@@ -1,5 +1,5 @@
 "use strict";
-// v0.21.10 Pick tracker page. Reads model/tracker_results.json (bash refresh_tracker.command,
+// v0.21.10 Pick tracker page (v0.21.11: closing-line value and a daily recap). Reads model/tracker_results.json (bash refresh_tracker.command,
 // or any picks refresh through refresh_all). No maths beyond formatting: the file has the totals.
 (function () {
   const X = () => window.JLExtras;
@@ -54,6 +54,94 @@
   function summaryRows(t, label) {
     return [label, t.picks, record(t), t.pending, pct(t.win_rate), pct(t.expected_win_rate), profitSpan(t.flat_profit), pct(t.flat_roi, 1), profitSpan(t.kelly_profit)];
   }
+  // v0.21.11 closing-line value: close = Kalshi's price for the same side in the last minute before the start.
+  const signedCents = (x) => {
+    if (x == null) return "—";
+    const c = Math.round(x * 100);
+    return (c > 0 ? "+" : c < 0 ? "−" : "") + Math.abs(c) + "¢";
+  };
+  function clvSpan(e) {
+    const s = document.createElement("span");
+    if (e.clv == null) {
+      const parlay = e.category === "parlay" || Array.isArray(e.legs);
+      s.textContent = parlay ? "—" : e.close_source === "unavailable" ? "n/a" : "at start";
+      s.className = "muted";
+      if (e.close_source === "unavailable") s.title = "Kalshi had no price history for the minutes before the start.";
+      else if (parlay) s.title = "Parlays are graded as one bet; closing-line value is tracked on single picks.";
+      else s.title = "The closing price is filled in on the first refresh after the game starts.";
+      return s;
+    }
+    s.textContent = cents(e.ask) + " → " + cents(e.close_price) + " (" + signedCents(e.clv) + ")";
+    s.className = e.beat_close === "beat" ? "dp-pos" : e.beat_close === "worse" ? "dp-neg" : "";
+    s.title =
+      "Took " + cents(e.ask) + ", closed " + cents(e.close_price) + (e.close_at ? " at " + new Date(e.close_at).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : "") + ". " +
+      (e.beat_close === "beat" ? "Beat the close: the market moved toward this pick." : e.beat_close === "worse" ? "Worse than the close: the market moved away from this pick." : "Even with the close.") +
+      (e.close_source === "last_refresh" ? " (Close from the site's last pregame price check; Kalshi had no minute-level history.)" : "");
+    return s;
+  }
+  function clvRate(t) {
+    return t && t.clv_picks ? pct(t.beat_close_rate) + " of " + t.clv_picks : "—";
+  }
+  function resultWord(r) {
+    return { won: "Hit", lost: "Miss", void: "Void", pending: "Pending" }[r] || r;
+  }
+  function recapSection(root, rc) {
+    const h = el("div", null, root, "picks-head");
+    const dt = new Date(rc.date + "T12:00:00");
+    const day = dt.toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" });
+    el("h2", (rc.is_yesterday ? "Yesterday's recap" : "Latest recap") + " · " + day, h);
+    const o = rc.overall || {};
+    el("span", record(o) + (o.pending ? ", " + o.pending + " open" : "") + " · " + usd(o.flat_profit) + " at $1 per pick", h);
+    if (!rc.is_yesterday) el("p", "No picks were recorded for yesterday. This is the most recent earlier day with picks.", root, "picks-note");
+    for (const [sp, r] of Object.entries(rc.by_sport || {})) {
+      const t = r.singles;
+      const sh = el("div", null, root, "jl-recap-head");
+      el("h3", SPORT[sp] || sp.toUpperCase(), sh);
+      el(
+        "p",
+        record(t) + " on single picks" + (t.pending ? " (" + t.pending + " still open)" : "") + ", " + usd(t.flat_profit) + " at $1 per pick" +
+          (t.clv_picks ? ". Beat the closing price on " + t.beat_close + " of " + t.clv_picks + " (average " + signedCents(t.avg_clv) + ")" : "") +
+          (r.parlays ? ". Parlays " + record(r.parlays) + ", " + usd(r.parlays.flat_profit) : "") + ".",
+        root,
+        "picks-note",
+      );
+      const rows = r.picks.map((e) => {
+        const pick = document.createElement("div");
+        el("strong", e.label, pick);
+        el("small", (e.side === "yes" ? "YES" : "NO") + " · " + (e.game || "") + " · " + e.categories.map((c) => (CAT[c] || c).replace(/s$/, "")).join(" + "), pick);
+        const res = result(e);
+        res.textContent = resultWord(e.result);
+        return [pick, cents(e.cost), pct(e.model_prob), res, e.profit == null ? "—" : profitSpan(e.profit), clvSpan(e)];
+      });
+      for (const e of r.parlay_picks || []) {
+        const pick = document.createElement("div");
+        el("strong", e.label, pick);
+        el("small", (e.legs || []).map((x) => x.label + " (" + resultWord(x.result).toLowerCase() + ")").join(" · "), pick);
+        const res = result(e);
+        res.textContent = resultWord(e.result);
+        rows.push([pick, cents(e.cost), pct(e.model_prob), res, e.profit == null ? "—" : profitSpan(e.profit), clvSpan(e)]);
+      }
+      table(root, [["Pick", ""], ["Price", "num"], ["Model", "num"], ["Result", ""], ["$1 profit", "num"], ["Took → close (CLV)", "num"]], rows);
+    }
+  }
+  function clvSection(root, s) {
+    const h = el("div", null, root, "picks-head");
+    el("h2", "Beat the closing line?", h);
+    el("span", "Single picks, by sport", h);
+    const rows = [];
+    const add = (label, t) => t && rows.push([label, t.clv_picks || 0, t.beat_close ?? "—", t.even_close ?? "—", t.worse_close ?? "—", clvRate(t), signedCents(t.avg_clv)]);
+    for (const [sp, cats] of Object.entries(s.by_sport || {})) {
+      for (const c of ["model_pick", "best_play"]) if (cats[c]) add((SPORT[sp] || sp.toUpperCase()) + " · " + CAT[c], cats[c]);
+    }
+    add("All sports · every single pick", s.overall);
+    table(root, [["", ""], ["Closed", "num"], ["Beat", "num"], ["Even", "num"], ["Worse", "num"], ["Beat rate", "num"], ["Avg CLV", "num"]], rows);
+    el(
+      "p",
+      "Took = Kalshi's price when the pick was recorded, before the fee (the Price column includes the fee). Closing-line value (CLV) compares the price the site took with Kalshi's price for the same side in the last minute before the game. If the market keeps moving toward our picks before the start (beat rate well above 50%, average CLV above 0¢), that is the earliest honest sign the picks have an edge, long before the win rate means anything. Beating the close by 1–2¢ on average is good; a negative average says the market knows something the model doesn't.",
+      root,
+      "picks-note",
+    );
+  }
   const SUMHEAD = [["", ""], ["Picks", "num"], ["W–L", "num"], ["Open", "num"], ["Win rate", "num"], ["Model said", "num"], ["$1 per pick", "num"], ["ROI", "num"], ["Suggested stakes", "num"]];
 
   function render(root, d) {
@@ -76,8 +164,11 @@
     stat(top, usd(o.flat_profit), "Profit at $1 per pick (" + pct(o.flat_roi, 1) + " ROI)");
     stat(top, usd(o.kelly_profit), "Profit at suggested stakes, $100 bankroll");
     if (s.parlays && s.parlays.picks) stat(top, record(s.parlays), "Parlays won–lost (" + usd(s.parlays.flat_profit) + " at $1)");
+    if (o.clv_picks) stat(top, pct(o.beat_close_rate), "Beat the closing price (" + o.beat_close + " of " + o.clv_picks + ", avg " + signedCents(o.avg_clv) + ")");
     if (o.settled < 100)
       el("p", "Small sample: " + o.settled + " settled single picks. Win rates swing a lot until there are a few hundred; judge the model on ROI against the model's own expected win rate, not on one weekend.", root, "picks-note dp-warn");
+
+    if (d.recap) recapSection(root, d.recap);
 
     const h1 = el("div", null, root, "picks-head");
     el("h2", "By sport", h1);
@@ -87,6 +178,8 @@
     if (Object.keys(s.by_sport || {}).length > 1) for (const [c, t] of Object.entries(s.by_category || {})) rows.push(summaryRows(t, "All sports · " + (CAT[c] || c)));
     table(root, SUMHEAD, rows);
     el("p", "Model said = the average model chance of the settled picks; if the win rate keeps landing below it, the model is overconfident. $1 per pick = profit if you spent $1 on every pick at the shown price plus Kalshi's fee. Suggested stakes = the site's stake rule on a fixed $100 bankroll.", root, "picks-note");
+
+    clvSection(root, s);
 
     const moves = (d.line_moves || []).filter((m) => m.direction);
     const h2 = el("div", null, root, "picks-head");
@@ -134,7 +227,7 @@
         .reverse();
       table(
         slot,
-        [["Date", ""], ["Type", ""], ["Pick", ""], ["Price", "num"], ["Model", "num"], ["Result", ""], ["$1 profit", "num"]],
+        [["Date", ""], ["Type", ""], ["Pick", ""], ["Price", "num"], ["Model", "num"], ["Result", ""], ["$1 profit", "num"], ["Took → close (CLV)", "num"]],
         list.map((e) => {
           const pick = document.createElement("div");
           if (e.url) {
@@ -152,6 +245,7 @@
             pct(e.model_prob),
             result(e),
             e.result === "pending" ? "—" : profitSpan(e.payout / e.cost - 1),
+            clvSpan(e),
           ];
         }),
       );
