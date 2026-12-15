@@ -1,0 +1,8 @@
+{
+ "schema_version": 1,
+ "generated_at": null,
+ "source": "Liquipedia Call of Duty wiki team templates (https://liquipedia.net/callofduty)",
+ "note": "No logos downloaded yet. Run bash refresh_cdl_logos.command. Until then each team shows its three-letter badge.",
+ "teams": {},
+ "missing": []
+}

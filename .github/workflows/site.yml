@@ -1,0 +1,118 @@
+# v0.21.10: refresh Junior's Locks in the cloud and publish it to GitHub Pages.
+# Runs without the Mac. Times are UTC (Pacific = UTC-8):
+#   full refresh  every day ~5 AM PT  (team models, players, projections, CDL, picks)
+#   quick refresh every 30 min 6 AM-midnight PT (Kalshi prices, injuries, picks, parlays)
+# You can also run it any time: GitHub -> Actions -> "Refresh and publish site" -> Run workflow.
+name: Refresh and publish site
+
+on:
+  schedule:
+    - cron: '7 13 * * *'
+    - cron: '17,47 14-23 * * *'
+    - cron: '17,47 0-7 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'quick = prices and picks (~2 min), full = every model (~15 min), publish = no refresh'
+        type: choice
+        options: [quick, full, publish]
+        default: quick
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+env:
+  TZ: America/Los_Angeles
+  PYTHONUNBUFFERED: '1'
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Pick refresh mode
+        id: mode
+        run: |
+          if [ "${{ github.event_name }}" = workflow_dispatch ]; then mode="${{ inputs.mode }}"
+          elif [ "${{ github.event_name }}" = push ]; then mode=publish
+          elif [ "${{ github.event.schedule }}" = '7 13 * * *' ]; then mode=full
+          else mode=quick; fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "Mode: $mode"
+
+      - name: Restore the last published data
+        run: |
+          if git ls-remote --exit-code --heads origin site-data >/dev/null; then
+            git fetch --depth=1 origin site-data
+            git archive FETCH_HEAD | tar -x
+            echo "Restored data from the site-data branch"
+          else
+            echo "No site-data branch yet; starting from the data in main"
+          fi
+
+      - uses: actions/setup-python@v7
+        if: steps.mode.outputs.mode != 'publish'
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: model/requirements.txt
+
+      - name: Install model packages
+        if: steps.mode.outputs.mode != 'publish'
+        run: python -m pip install -r model/requirements.txt
+
+      - name: Restore download cache
+        if: steps.mode.outputs.mode != 'publish'
+        uses: actions/cache@v6
+        with:
+          path: model/cache
+          key: model-cache-${{ github.run_id }}
+          restore-keys: model-cache-
+
+      - name: Refresh data
+        if: steps.mode.outputs.mode != 'publish'
+        env:
+          CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
+          CDL_CONTACT: ${{ secrets.CDL_CONTACT }}
+        run: python model/cloud.py refresh "${{ steps.mode.outputs.mode }}"
+
+      - name: Save data to the site-data branch
+        if: steps.mode.outputs.mode != 'publish'
+        # One commit with only the data files, force-pushed so the branch never grows.
+        # Files that did not change are not uploaded again.
+        run: |
+          data="$RUNNER_TEMP/data"
+          python model/cloud.py save-data "$data"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/data.index"
+          git --git-dir="$PWD/.git" --work-tree="$data" -C "$data" add -A .
+          tree=$(git write-tree)
+          commit=$(git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit-tree "$tree" -m "Data refresh (${{ steps.mode.outputs.mode }}) $(date -u +%Y-%m-%dT%H:%MZ)")
+          git push --force origin "$commit:refs/heads/site-data"
+
+      - name: Build the static site
+        run: python3 model/cloud.py build _site
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: refresh
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

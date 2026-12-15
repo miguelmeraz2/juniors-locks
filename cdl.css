@@ -1,0 +1,33 @@
+.cdl-modes{margin:10px 0 0}
+.cdl-modes label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+select{font:inherit;color:inherit;background:var(--jl-raised);border:1px solid var(--line);border-radius:7px;padding:9px 12px}
+.cdl-card .team .score{color:var(--mint)}
+.cdl-card .team .score.dim{color:var(--text)}
+.cdl-body{padding:0 16px 14px}
+.cdl-maps{width:100%;font-size:13px;margin:6px 0}
+.cdl-maps td{padding:4px 0;border-bottom:1px solid var(--line)}
+.cdl-maps td.num{text-align:right}
+.cdl-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.cdl-chip{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:3px 7px;font-variant-numeric:tabular-nums}
+.cdl-chip b{color:var(--mint);font-weight:700}
+.cdl-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.cdl-facts div{background:var(--jl-raised);border-radius:8px;padding:8px 10px}
+.cdl-facts span{display:block;font-size:11px;color:var(--muted);letter-spacing:.04em}
+.cdl-facts strong{font-size:16px;font-variant-numeric:tabular-nums}
+.cdl-ok{color:var(--mint)}
+.cdl-miss{color:var(--jl-warn)}
+.cdl-mapsrow td{background:var(--jl-bar);font-size:12px;color:var(--muted)}
+.val-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0}
+.val-grid div{background:var(--jl-raised);border-radius:8px;padding:10px}
+.val-grid span{display:block;font-size:11px;color:var(--muted)}
+.val-grid strong{font-size:18px}
+@media(max-width:720px){.cdl-facts,.val-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sportbar .tabs{overflow-x:auto}.tabs button{white-space:nowrap}}
+/* v0.21.6 team logos (light/dark versions follow the theme) */
+.cdl-logo{display:grid;place-items:center;background:transparent!important}
+.cdl-logo img{width:100%;height:100%;object-fit:contain;display:block}
+:root[data-theme=dark] .cdl-logo-light{display:none!important}
+:root:not([data-theme=dark]) .cdl-logo-dark{display:none!important}
+.logo-sm{width:22px;height:22px;flex-shrink:0;border-radius:5px;font-size:9px;font-weight:800}
+.logo-sm.fallback{display:grid;place-items:center;background:var(--jl-raised);color:var(--muted)}
+.cdl-name{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
+.cdl-vs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}

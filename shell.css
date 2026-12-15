@@ -1,0 +1,31 @@
+/* v0.21.5 home shell: persistent sport tabs; each section is a kept-alive frame. */
+:root{--bg:var(--jl-bg);--line:var(--jl-line);--muted:var(--jl-muted);--mint:var(--jl-accent);--text:var(--jl-text)}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.shell-top{display:flex;align-items:center;gap:18px;padding:0 max(16px,calc((100vw - 1180px)/2));background:var(--jl-bar);border-bottom:1px solid var(--line);box-shadow:inset 0 -3px 0 var(--jl-red);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:5px;font-weight:800;letter-spacing:.06em;white-space:nowrap;padding:12px 0}
+.mark{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:7px;background:var(--jl-fill);color:#fff;margin-right:7px;font-size:20px}
+.accent{color:var(--mint)}
+.shell-tabs{display:flex;gap:4px;flex:1;min-width:0;overflow-x:auto}
+.shell-tabs a{padding:17px 18px 14px;font-weight:800;letter-spacing:.03em;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+.shell-tabs a:hover{color:var(--text)}
+.shell-tabs a[aria-current=page]{color:var(--mint);border-bottom-color:var(--jl-red)}
+.shell-util{display:flex;gap:16px;font-size:13px;color:var(--muted)}
+.shell-util a:hover,.shell-util a[aria-current=page]{color:var(--mint)}
+.shell-sub{display:flex;gap:6px;padding:8px max(16px,calc((100vw - 1180px)/2));border-bottom:1px solid var(--line);background:var(--jl-bg);overflow-x:auto}
+.shell-sub a{font-size:13px;font-weight:650;color:var(--muted);padding:6px 12px;border:1px solid transparent;border-radius:999px;white-space:nowrap}
+.shell-sub a:hover{color:var(--text);border-color:var(--line)}
+.shell-sub a[aria-current=page]{color:var(--jl-onfill);background:var(--jl-fill)}
+.shell-sub:empty{display:none}
+.shell-frames{flex:1;min-height:0;position:relative}
+.shell-frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+.shell-frames iframe[hidden]{display:none}
+@media(max-width:720px){.shell-top{gap:4px 12px}.shell-tabs{order:3;flex-basis:100%}.shell-tabs a{padding:10px 12px}.shell-right{margin-left:auto}}
+.shell-util{align-items:center}
+.theme-toggle{font:inherit;font-size:13px;color:var(--text);background:var(--jl-raised);border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer}
+.theme-toggle:hover{border-color:var(--mint);color:var(--mint)}
+.theme-toggle:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.shell-right{display:flex;align-items:center;gap:16px}

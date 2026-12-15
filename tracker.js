@@ -1,0 +1,181 @@
+"use strict";
+// v0.21.10 Pick tracker page. Reads model/tracker_results.json (bash refresh_tracker.command,
+// or any picks refresh through refresh_all). No maths beyond formatting: the file has the totals.
+(function () {
+  const X = () => window.JLExtras;
+  const CAT = { model_pick: "Model picks", best_play: "Best plays", parlay: "Parlays" };
+  const SPORT = { nfl: "NFL", nba: "NBA", cfb: "College football", cdl: "CDL" };
+  const pct = (x, d = 0) => (x == null ? "—" : (x * 100).toFixed(d) + "%");
+  const cents = (x) => (x == null ? "—" : Math.round(x * 100) + "¢");
+  const usd = (x) => (x == null ? "—" : (x < 0 ? "−$" : x > 0 ? "+$" : "$") + Math.abs(x).toFixed(2));
+  function el(tag, txt, parent, cls) {
+    const n = document.createElement(tag);
+    if (txt != null) n.textContent = txt;
+    if (cls) n.className = cls;
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function stat(box, big, label, cls) {
+    const s = el("div", null, box, "dp-stat" + (cls ? " " + cls : ""));
+    el("b", big, s);
+    el("span", label, s);
+  }
+  function record(t) {
+    return t.won + "–" + t.lost + (t.void ? "–" + t.void : "");
+  }
+  function table(parent, heads, rows) {
+    const wrap = el("div", null, parent, "picks-wrap");
+    const t = el("table", null, wrap, "picks-table jl-tracker-table");
+    const hr = el("tr", null, el("thead", null, t));
+    for (const [h, c] of heads) el("th", h, hr, c || "");
+    const b = el("tbody", null, t);
+    for (const r of rows) {
+      const tr = el("tr", null, b);
+      r.forEach((v, i) => {
+        const td = el("td", null, tr, heads[i][1] || "");
+        if (v instanceof Node) td.appendChild(v);
+        else td.textContent = v == null ? "—" : String(v);
+      });
+    }
+    return t;
+  }
+  function profitSpan(v) {
+    const s = document.createElement("span");
+    s.textContent = usd(v);
+    s.className = v > 0 ? "dp-pos" : v < 0 ? "dp-neg" : "";
+    return s;
+  }
+  function result(e) {
+    const s = document.createElement("span");
+    s.textContent = { won: "Won", lost: "Lost", void: "Void", pending: "Pending" }[e.result] || e.result;
+    s.className = "jl-res jl-res-" + e.result;
+    return s;
+  }
+  function summaryRows(t, label) {
+    return [label, t.picks, record(t), t.pending, pct(t.win_rate), pct(t.expected_win_rate), profitSpan(t.flat_profit), pct(t.flat_roi, 1), profitSpan(t.kelly_profit)];
+  }
+  const SUMHEAD = [["", ""], ["Picks", "num"], ["W–L", "num"], ["Open", "num"], ["Win rate", "num"], ["Model said", "num"], ["$1 per pick", "num"], ["ROI", "num"], ["Suggested stakes", "num"]];
+
+  function render(root, d) {
+    root.replaceChildren();
+    if (!d) {
+      el("div", "No tracker file yet. Run bash refresh_tracker.command (or bash refresh_picks.command) and reload. The tracker starts recording from the first picks refresh.", root, "dp-banner dp-stale");
+      return;
+    }
+    const s = d.summary,
+      o = s.overall;
+    el(
+      "div",
+      "Updated " + new Date(d.generated_at).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + ". " + d.ledger.length + " picks recorded since " + (d.ledger[0] ? d.ledger[0].date : "—") + "." + (d.notes && d.notes.length ? " " + d.notes.join(" ") : ""),
+      root,
+      "dp-banner" + (d.notes && d.notes.length ? " dp-stale" : ""),
+    );
+    const top = el("div", null, root, "dp-sum");
+    stat(top, record(o), "Single picks won–lost", "dp-big");
+    stat(top, pct(o.win_rate), "Win rate (model expected " + pct(o.expected_win_rate) + ")");
+    stat(top, usd(o.flat_profit), "Profit at $1 per pick (" + pct(o.flat_roi, 1) + " ROI)");
+    stat(top, usd(o.kelly_profit), "Profit at suggested stakes, $100 bankroll");
+    if (s.parlays && s.parlays.picks) stat(top, record(s.parlays), "Parlays won–lost (" + usd(s.parlays.flat_profit) + " at $1)");
+    if (o.settled < 100)
+      el("p", "Small sample: " + o.settled + " settled single picks. Win rates swing a lot until there are a few hundred; judge the model on ROI against the model's own expected win rate, not on one weekend.", root, "picks-note dp-warn");
+
+    const h1 = el("div", null, root, "picks-head");
+    el("h2", "By sport", h1);
+    el("span", "A pick in two lists counts in each list", h1);
+    const rows = [];
+    for (const [sp, cats] of Object.entries(s.by_sport || {})) for (const [c, t] of Object.entries(cats)) rows.push(summaryRows(t, (SPORT[sp] || sp.toUpperCase()) + " · " + (CAT[c] || c)));
+    if (Object.keys(s.by_sport || {}).length > 1) for (const [c, t] of Object.entries(s.by_category || {})) rows.push(summaryRows(t, "All sports · " + (CAT[c] || c)));
+    table(root, SUMHEAD, rows);
+    el("p", "Model said = the average model chance of the settled picks; if the win rate keeps landing below it, the model is overconfident. $1 per pick = profit if you spent $1 on every pick at the shown price plus Kalshi's fee. Suggested stakes = the site's stake rule on a fixed $100 bankroll.", root, "picks-note");
+
+    const moves = (d.line_moves || []).filter((m) => m.direction);
+    const h2 = el("div", null, root, "picks-head");
+    el("h2", "Line movement on open picks", h2);
+    el("span", (d.line_moves || []).length + " open contracts checked", h2);
+    if (!moves.length) el("p", "No open pick has moved 3¢ or more on Kalshi.", root, "picks-note");
+    else
+      table(
+        root,
+        [["Pick", ""], ["Game", ""], ["Then", "num"], ["Now", "num"], ["Move", ""], ["Model", "num"]],
+        moves.map((m) => {
+          const t = X().moveText(m);
+          const sp = document.createElement("span");
+          sp.textContent = t.short;
+          sp.className = t.cls;
+          sp.title = t.long;
+          return [m.label, m.game, cents(m.since === "pick" ? m.price_first : m.price_24h), cents(m.price_now), sp, pct(m.model_prob)];
+        }),
+      );
+
+    const h3 = el("div", null, root, "picks-head");
+    el("h2", "Day by day", h3);
+    table(
+      root,
+      [["Date", ""], ["Picks", "num"], ["W–L", "num"], ["Open", "num"], ["$1 per pick", "num"]],
+      (s.by_day || []).map((x) => [x.date, x.picks, record(x), x.pending, x.settled ? profitSpan(x.flat_profit) : "—"]),
+    );
+
+    const h4 = el("div", null, root, "picks-head");
+    el("h2", "Every pick", h4);
+    el("span", "Newest first", h4);
+    const filt = el("div", null, root, "jl-filter");
+    const sel = el("select", null, filt);
+    sel.setAttribute("aria-label", "Filter picks");
+    for (const [v, l] of [["", "All picks"], ["model_pick", "Model picks"], ["best_play", "Best plays"], ["parlay", "Parlays"], ["pending", "Open only"]]) {
+      const op = el("option", l, sel);
+      op.value = v;
+    }
+    const slot = el("div", null, root);
+    const draw = () => {
+      slot.replaceChildren();
+      const list = d.ledger
+        .filter((e) => !sel.value || (sel.value === "pending" ? e.result === "pending" : e.category === sel.value))
+        .slice()
+        .reverse();
+      table(
+        slot,
+        [["Date", ""], ["Type", ""], ["Pick", ""], ["Price", "num"], ["Model", "num"], ["Result", ""], ["$1 profit", "num"]],
+        list.map((e) => {
+          const pick = document.createElement("div");
+          if (e.url) {
+            const a = el("a", e.label, pick, "dp-link");
+            a.href = e.url;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+          } else el("strong", e.label, pick);
+          el("small", e.category === "parlay" ? e.legs.map((x) => x.label + (x.result !== "pending" ? " (" + x.result + ")" : "")).join(" · ") : (e.side === "yes" ? "YES" : "NO") + " · " + (e.game || ""), pick);
+          return [
+            e.date,
+            (SPORT[e.sport] || e.sport) + " " + (CAT[e.category] || e.category).replace(/s$/, "").toLowerCase(),
+            pick,
+            cents(e.cost),
+            pct(e.model_prob),
+            result(e),
+            e.result === "pending" ? "—" : profitSpan(e.payout / e.cost - 1),
+          ];
+        }),
+      );
+    };
+    sel.onchange = draw;
+    draw();
+
+    const h5 = el("div", null, root, "picks-head");
+    el("h2", "Stake sizing", h5);
+    X().bankrollNote(root);
+    el(
+      "p",
+      "The stake rule: Kelly says to bet (model chance − cost) ÷ (1 − cost) of your bankroll, where cost is the Kalshi price plus fee. The site suggests a quarter of that, never more than 2% on one pick, and 1/8 Kelly capped at 0.5% on a parlay. Quarter Kelly gives up a little growth to cut swings a lot, which matters because the model's edges are small and uncertain.",
+      root,
+      "picks-note",
+    );
+    el("p", d.rules, root, "picks-note");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const root = document.getElementById("tracker");
+    el("p", "Loading the pick record…", root, "picks-note");
+    X()
+      .tracker()
+      .then((d) => render(root, d));
+  });
+})();

@@ -1,0 +1,62 @@
+{
+ "games": 1181,
+ "model_alone_bets": [
+  {
+   "min_edge": 0.0,
+   "bets": 948,
+   "roi": -0.0837,
+   "roi_se": 0.0345
+  },
+  {
+   "min_edge": 0.03,
+   "bets": 677,
+   "roi": -0.0928,
+   "roi_se": 0.0416
+  },
+  {
+   "min_edge": 0.05,
+   "bets": 533,
+   "roi": -0.0783,
+   "roi_se": 0.0482
+  }
+ ],
+ "seasons": [
+  "2025-26",
+  "2026-27"
+ ],
+ "first": "2025-10-21",
+ "last": "2026-12-12",
+ "model": {
+  "brier": 0.2276,
+  "log_loss": 0.6507,
+  "hit_rate": 0.6376
+ },
+ "kalshi": {
+  "brier": 0.2131,
+  "log_loss": 0.614,
+  "hit_rate": 0.6545
+ },
+ "blend": {
+  "brier": 0.2131,
+  "log_loss": 0.614,
+  "hit_rate": 0.6545
+ },
+ "w_fitted": -0.0864,
+ "w_se": 0.1207,
+ "w": 0.0,
+ "out_of_sample": [
+  {
+   "season": "2026-27",
+   "games": 356,
+   "w_from_earlier": 0.0,
+   "brier_blend": 0.2095,
+   "brier_market": 0.2095
+  }
+ ],
+ "flat_bets": {
+  "bets": 0,
+  "roi": null
+ },
+ "price_note": "Kalshi price = bid/ask midpoint of the last hourly candle before 16:00 UTC (11 AM ET) on game day.",
+ "note": "Game-winner markets only. Spreads and totals use the same weight; that is an assumption, not a test."
+}

@@ -1,0 +1,4 @@
+# Optional team-name aliases: map a Liquipedia name (left) to the name you want (right).
+# Use this when the same organisation appears under two spellings. A rebrand or relocation
+# can be merged here too, but only if you believe the roster carried over.
+from,to

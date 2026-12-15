@@ -1,0 +1,60 @@
+/* v0.21.6 Daily picks and Parlay of the day (uses theme variables only) */
+.dp{margin:8px 0 14px}
+.dp:empty{display:none}
+.dp-banner{font-size:13px;color:var(--jl-muted);background:var(--jl-soft);border:1px solid var(--jl-softline);border-radius:10px;padding:8px 12px;margin:10px 0}
+.dp-banner.dp-stale{color:var(--jl-warn);background:var(--jl-notice);border-color:var(--jl-noticeline)}
+.dp-parlay{border:1px solid var(--jl-line);border-radius:12px;padding:4px 14px 12px;margin:10px 0;background:var(--jl-panel)}
+details.dp-parlay>summary{cursor:pointer;list-style:none}
+details.dp-parlay>summary h2{display:inline}
+.dp-sum{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 10px}
+.dp-stat{background:var(--jl-raised);border-radius:10px;padding:8px 12px;min-width:120px}
+.dp-stat b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.dp-stat span{font-size:12px;color:var(--jl-muted)}
+.dp-stat.dp-big b{font-size:26px;color:var(--jl-accent)}
+.dp-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 10px}
+.dp-actions button{background:var(--jl-fill);color:var(--jl-onfill);border:0;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer}
+.dp-actions button+button{background:var(--jl-raised);color:var(--jl-text);border:1px solid var(--jl-line)}
+.dp-table td strong{display:block}
+.dp-link{font-weight:700;color:var(--jl-accent);white-space:nowrap}
+.dp-why td{font-size:12px;color:var(--jl-muted);padding-top:0!important;background:var(--jl-bar)}
+.dp-pos{color:var(--jl-accent);font-weight:700}
+.dp-neg{color:var(--jl-neg)}
+.dp-warn{color:var(--jl-warn)}
+.dp-game{border:1px solid var(--jl-line);border-radius:10px;margin:8px 0;padding:8px 12px;background:var(--jl-panel)}
+.dp-game>summary{cursor:pointer;font-size:14px}
+.dp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px}
+.dp-card{background:var(--jl-raised);border-radius:10px;padding:8px 12px}
+.dp-card h4{margin:0 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--jl-muted)}
+.dp-kv{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:2px 0}
+.dp-kv span{color:var(--jl-muted)}
+.dp-kv b{text-align:right;font-variant-numeric:tabular-nums}
+.dp-inj{font-size:13px;padding:2px 0}
+.dp-flags{color:var(--jl-warn);font-size:13px;margin:8px 0 0;padding-left:18px}
+.dp-nowrap{white-space:nowrap}
+.dp-best{border:2px solid var(--jl-accent);border-radius:12px;padding:4px 14px 12px;margin:10px 0;background:var(--jl-soft)}
+.dp-bestlist{margin:4px 0 8px;padding-left:22px;font-size:14px;line-height:1.6}
+.dp-outlook{grid-column:1/-1;background:var(--jl-soft)}
+.dp-outlook p{font-size:13px;margin:4px 0}
+.dp-props{margin:4px 0;padding-left:18px;font-size:13px}
+/* v0.21.8 compact parlay card */
+.dp-mini{border:1px solid var(--jl-line);border-left:4px solid var(--jl-accent);border-radius:10px;background:var(--jl-panel);padding:8px 12px;margin:8px 0;font-size:13px}
+.dp-mini-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.dp-mini-head strong{font-size:14px}
+.dp-mini-sum{color:var(--jl-muted)}
+.dp-mini-act{margin-left:auto;display:flex;gap:6px}
+.dp-mini-act button{font-size:12px;padding:4px 10px;border-radius:7px;border:1px solid var(--jl-line);background:var(--jl-raised);color:var(--jl-text);cursor:pointer;font-weight:650}
+.dp-mini-act button:first-child{background:var(--jl-fill);color:var(--jl-onfill);border-color:var(--jl-fill)}
+.dp-mini-legs{margin:6px 0 2px;padding-left:20px;line-height:1.55}
+.dp-mini-msg{font-size:12px;color:var(--jl-muted)}
+.dp-mini-msg:empty{display:none}
+.dp-mini-foot{font-size:12px;color:var(--jl-muted);margin-top:2px}
+.dp-stale-text{color:var(--jl-warn)}
+.dp-more{border:1px solid var(--jl-line);border-radius:12px;background:var(--jl-panel);padding:8px 14px;margin:16px 0}
+.dp-more>summary{cursor:pointer;font-size:15px}
+/* v0.21.10 model vs Kalshi strip on game cards (kalshi_sport.js) */
+.kx-slot:empty{display:none}
+.kx-outlook{border-top:1px solid var(--jl-softline);margin:0;padding:8px 16px 10px}
+.kx-grid{display:grid;grid-template-columns:1fr;gap:0}
+.kx-best{font-size:13px;margin-top:4px}
+.kx-outlook .smallnote{font-size:12px;margin-top:4px}
+.top-edges td.num small{display:block;font-size:11px;color:var(--jl-muted)}

@@ -1,0 +1,203 @@
+"""Kalshi public market data (read-only, no account or key needed).
+
+Reads open markets for the sports series the site models and normalises them
+into one row per binary contract. Prices are dollars per $1 contract.
+Fees follow Kalshi's published taker formula:
+    fee = round_up(0.07 * C * P * (1 - P))   (multiplier 1 for these series)
+We report the per-contract fee for a 10-contract order, rounded up to the cent
+for the whole order, so the cost shown is what a small order actually pays.
+"""
+from __future__ import annotations
+
+import json
+import math
+import re
+import time
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+
+API = 'https://api.elections.kalshi.com/trade-api/v2'
+UA = 'juniors-locks-local/1.0'
+TAKER_RATE = 0.07
+FEE_ORDER_SIZE = 10
+
+# series -> (sport, kind, stat)
+SERIES = {
+    'KXNFLGAME': ('nfl', 'moneyline', None),
+    'KXNFLSPREAD': ('nfl', 'spread', None),
+    'KXNFLTOTAL': ('nfl', 'total', None),
+    'KXNFLPASSYDS': ('nfl', 'prop', 'passing_yards'),
+    'KXNFLRSHYDS': ('nfl', 'prop', 'rushing_yards'),
+    'KXNFLRECYDS': ('nfl', 'prop', 'receiving_yards'),
+    'KXNFLREC': ('nfl', 'prop', 'receptions'),
+    'KXCODGAME': ('cdl', 'moneyline', None),
+}
+
+# Kalshi team codes that differ from nflverse codes.
+NFL_CODE = {'LAR': 'LA', 'JAC': 'JAX', 'WSH': 'WAS', 'LVR': 'LV', 'OAK': 'LV'}
+
+
+def fee_per_contract(price: float, contracts: int = FEE_ORDER_SIZE, multiplier: float = 1.0) -> float:
+    """Kalshi taker fee per contract for an order of `contracts` at `price`."""
+    if price is None or not 0 < price < 1:
+        return 0.0
+    total = math.ceil(round(multiplier * TAKER_RATE * contracts * price * (1 - price) * 100, 6)) / 100
+    return total / contracts
+
+
+def _get(path: str, params: dict, retries: int = 3) -> dict:
+    url = f"{API}{path}?{urllib.parse.urlencode(params)}"
+    last = None
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': 'application/json'})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.load(r)
+        except Exception as e:  # network or 429; back off and retry
+            last = e
+            time.sleep(1.5 * (attempt + 1))
+    raise RuntimeError(f'Kalshi request failed: {url}: {last}')
+
+
+def fetch_series(series: str) -> list[dict]:
+    out, cursor = [], None
+    while True:
+        params = {'series_ticker': series, 'status': 'open', 'limit': 1000}
+        if cursor:
+            params['cursor'] = cursor
+        d = _get('/markets', params)
+        out.extend(d.get('markets') or [])
+        cursor = d.get('cursor')
+        if not cursor:
+            return out
+        time.sleep(0.25)
+
+
+def _f(v):
+    try:
+        x = float(v)
+        return x if math.isfinite(x) else None
+    except (TypeError, ValueError):
+        return None
+
+
+EVENT_RE = re.compile(r'^(KX[A-Z0-9]+)-(\d{2})([A-Z]{3})(\d{2})(\d{4})?([A-Z]+)$')
+MONTHS = {m: i for i, m in enumerate(['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'], 1)}
+
+
+def parse_event(event_ticker: str) -> dict | None:
+    m = EVENT_RE.match(event_ticker)
+    if not m:
+        return None
+    yy, mon, dd, hhmm, teams = m.group(2), m.group(3), m.group(4), m.group(5), m.group(6)
+    return dict(date=f'20{yy}-{MONTHS[mon]:02d}-{dd}', teams=teams, time=hhmm)
+
+
+def normalise(series: str, m: dict) -> dict | None:
+    sport, kind, stat = SERIES[series]
+    ev = parse_event(m.get('event_ticker', ''))
+    if not ev:
+        return None
+    row = dict(
+        ticker=m['ticker'], event=m['event_ticker'], series=series, sport=sport, kind=kind, stat=stat,
+        title=m.get('title'), yes_label=m.get('yes_sub_title'), rules=m.get('rules_primary'),
+        date=ev['date'], event_teams=ev['teams'], strike=_f(m.get('floor_strike')),
+        yes_bid=_f(m.get('yes_bid_dollars')), yes_ask=_f(m.get('yes_ask_dollars')),
+        no_bid=_f(m.get('no_bid_dollars')), no_ask=_f(m.get('no_ask_dollars')),
+        last=_f(m.get('last_price_dollars')), volume=_f(m.get('volume_fp')),
+        open_interest=_f(m.get('open_interest_fp')), occurs=m.get('occurrence_datetime') or m.get('expected_expiration_time'),
+        close_time=m.get('close_time'), status=m.get('status'),
+    )
+    suffix = m['ticker'][len(m['event_ticker']) + 1:]
+    if kind in ('moneyline', 'spread'):
+        team = re.match(r'^([A-Z]+?)(\d+)?$', suffix)
+        code = team.group(1) if team else suffix
+        row['team'] = NFL_CODE.get(code, code) if sport == 'nfl' else code
+    if kind == 'prop':
+        # e.g. TENNSINGLETON32-30 -> team TEN, player name from title.
+        pm = re.match(r'^([A-Z]{2,3}?)([A-Z]+?)(\d+)-(\d+)$', suffix)
+        title = m.get('title') or ''
+        row['player'] = title.split(':')[0].strip()
+        row['player_key'] = suffix.rsplit('-', 1)[0]
+        tcode = None
+        for code in sorted(_teams_in(ev['teams']), key=len, reverse=True):
+            if suffix.startswith(code):
+                tcode = code
+                break
+        row['team'] = NFL_CODE.get(tcode, tcode) if tcode else (pm.group(1) if pm else None)
+        row['_suffix'] = suffix
+    return row
+
+
+def _teams_in(code: str) -> list[str]:
+    """All plausible 2-3 letter splits of an event's concatenated team codes."""
+    out = []
+    for i in (2, 3, 4):
+        if 2 <= i <= len(code) - 2:
+            a, b = code[:i], code[i:]
+            if 2 <= len(b) <= 4:
+                out += [a, b]
+    return out
+
+
+def market_url(r: dict) -> str:
+    """Kalshi's public event page. The middle path segment is a display slug that
+    Kalshi ignores; series and event tickers identify the page."""
+    return f"https://kalshi.com/markets/{r['series'].lower()}/event/{r['event'].lower()}"
+
+
+def split_teams(code: str, known: set[str]) -> tuple[str, str] | None:
+    """Split 'TENDET' into ('TEN','DET') using a set of known Kalshi codes."""
+    for i in range(2, len(code) - 1):
+        a, b = code[:i], code[i:]
+        if a in known and b in known:
+            return a, b
+    return None
+
+
+def snapshot(series: list[str] | None = None) -> dict:
+    series = series or list(SERIES)
+    rows, errors, mults = [], [], {}
+    for s in series:
+        try:
+            info = _get(f'/series/{s}', {}).get('series') or {}
+            mults[s] = float(info.get('fee_multiplier') or 1)
+            for m in fetch_series(s):
+                r = normalise(s, m)
+                if r:
+                    r['fee_multiplier'] = mults[s]
+                    r['url'] = market_url(r)
+                    rows.append(r)
+        except Exception as e:
+            errors.append(dict(series=s, error=str(e)))
+    # Assign prop teams using the real team codes seen in game markets.
+    known = {}
+    for r in rows:
+        if r['kind'] == 'moneyline':
+            raw = r['ticker'][len(r['event']) + 1:]
+            known.setdefault(r['sport'], set()).add(raw)
+    for r in rows:
+        r['home_away'] = None
+        pair = split_teams(r['event_teams'], known.get(r['sport'], set()))
+        if pair:
+            r['away_code'], r['home_code'] = pair
+            r['away'] = NFL_CODE.get(pair[0], pair[0]) if r['sport'] == 'nfl' else pair[0]
+            r['home'] = NFL_CODE.get(pair[1], pair[1]) if r['sport'] == 'nfl' else pair[1]
+        if r['kind'] == 'prop':
+            suf = r.pop('_suffix', '')
+            r['team'] = None
+            if pair:
+                for raw in sorted(pair, key=len, reverse=True):
+                    if suf.startswith(raw) and not (len(raw) < 3 and any(suf.startswith(o) for o in pair if len(o) > len(raw))):
+                        r['team'] = NFL_CODE.get(raw, raw) if r['sport'] == 'nfl' else raw
+                        break
+    return dict(retrieved_at=datetime.now(timezone.utc).isoformat(timespec='seconds'), source=API,
+                markets=rows, errors=errors, fee_multipliers=mults,
+                fee_note=f'Taker fee = round_up(0.07 x contracts x P x (1-P)); shown per contract for a {FEE_ORDER_SIZE}-contract order.')
+
+
+if __name__ == '__main__':
+    import sys
+    snap = snapshot()
+    json.dump(snap, sys.stdout if len(sys.argv) < 2 else open(sys.argv[1], 'w'), indent=1)

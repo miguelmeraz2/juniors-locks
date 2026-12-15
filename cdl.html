@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="theme.js?v=0.21.10"></script><script src="embed.js?v=0.21.10"></script><link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Junior’s Locks | Call of Duty League</title>
+<link rel="stylesheet" href="slate.css?v=0.21.10"><link rel="stylesheet" href="cdl.css?v=0.21.10">
+<script src="cdl_model.js?v=0.21.10" defer></script>
+<script src="daily_picks.js?v=0.21.10" defer></script><script src="cdl.js?v=0.21.10" defer></script>
+<link rel="stylesheet" href="theme.css?v=0.21.10"></head>
+<body>
+<header><a class="brand" href="index.html"><span class="mark">J</span> JUNIOR’S <span class="accent">LOCKS</span></a>
+<nav aria-label="Site"><a href="index.html">Games</a><a href="cdl.html" aria-current="page">CDL</a><a href="player_forecast.html">Player projections</a><a href="performance.html">Performance</a><a href="overview.html">Data status</a></nav></header>
+<div class="sportbar"><div class="wrap tabs" role="group" aria-label="Choose view">
+<button data-view="upcoming">Upcoming</button><button data-view="matchup">Matchup</button><button data-view="ratings">Power ratings</button><button data-view="results">Results</button><button data-view="validation">Validation</button>
+</div></div>
+<main class="wrap">
+<div class="hero"><div><div class="eyebrow">JUNIOR’S LOCKS / CALL OF DUTY LEAGUE</div><h1>Call of Duty League</h1><p id="subtitle">Series and map forecasts from a mode-aware team rating model.</p></div><span class="edition">LOCAL EDITION · 0.21.10</span></div>
+<p id="status" role="status" class="status">Loading model/cdl_results.json…</p>
+
+<section id="upcoming" data-panel hidden>
+  <div class="toolbar"><div class="dates"><input id="up-search" type="search" placeholder="Search teams…" aria-label="Search teams"></div><span class="pf-hint" id="up-count"></span></div>
+  <section id="up-picks" class="picks" aria-label="Model forecasts vs Kalshi"></section><div id="up-list"></div>
+</section>
+
+<section id="matchup" data-panel hidden>
+  <div class="toolbar pf-toolbar"><div class="dates">
+    <select id="mu-a" aria-label="Team 1"></select><span class="muted">vs</span><select id="mu-b" aria-label="Team 2"></select>
+    <select id="mu-bo" aria-label="Best of"><option value="3">Best of 3</option><option value="5" selected>Best of 5</option><option value="7">Best of 7</option></select>
+    <select id="mu-season" aria-label="Season"></select>
+  </div></div>
+  <div class="dates cdl-modes" id="mu-modes" aria-label="Mode order"></div>
+  <p class="pf-hint">Mode order starts from the season’s usual format. Change any map’s mode to match an announced series. Map names are not modelled, only modes.</p>
+  <div id="mu-out"></div>
+</section>
+
+<section id="ratings" data-panel hidden>
+  <div class="pf-tablewrap"><table class="pf-table"><thead id="rt-head"></thead><tbody id="rt-rows"></tbody></table></div>
+  <p class="pf-hint">“Bo5 vs average” is the model’s chance to beat a league-average team in a best-of-5 with this season’s mode order. Ratings are in Elo points (0 = league average); mode columns are offsets added to the overall rating for that mode. Records are this season only.</p>
+</section>
+
+<section id="results" data-panel hidden>
+  <div class="pf-tablewrap"><table class="pf-table"><thead><tr><th>Date</th><th>Event</th><th>Matchup</th><th class="num">Pregame</th><th class="num">Result</th><th>Favourite</th></tr></thead><tbody id="rs-rows"></tbody></table></div>
+  <p class="pf-hint" id="rs-note"></p>
+</section>
+
+<section id="validation" data-panel hidden>
+  <div id="val-body"></div>
+</section>
+
+<footer>Match data: <a href="https://liquipedia.net/callofduty/Main_Page" rel="noopener">Liquipedia Call of Duty wiki</a>, licensed CC-BY-SA 3.0 (or your own imported CSV). Team names and logos are their owners’ marks. Logos, when shown, are downloaded from Liquipedia to this computer by <code>bash refresh_cdl_logos.command</code> and are only for identifying teams on this local site; teams without one show a three-letter badge. Forecasts are statistical estimates from past map results. They assume the listed teams play with their usual rosters; substitutes, roster moves, patches and map vetoes are not modelled. Not sportsbook lines and not wagering advice. Times are in your browser’s local time zone.</footer>
+</main>
+</body>
+</html>

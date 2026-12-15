@@ -1,0 +1,498 @@
+"""v0.21.10 Pick tracker: a permanent record of every pick the site published.
+
+What it does, in order:
+ 1. Reads every published picks file (model/*picks*_results.json: NFL daily
+    picks, and the NBA / college football picks files when they exist).
+ 2. Records each pick the first time it appears, before its game starts, at the
+    price the site showed then. A recorded pick is never edited or removed, so
+    the record cannot be improved after the fact.
+      model_pick  the "Model picks" table (top_picks, or the top 4 game
+                  best_legs by edge when a file has no top_picks list)
+      best_play   "Best plays today"
+      parlay      each parlay card, graded as one bet
+ 3. Grades recorded picks from Kalshi's own settlement of each contract.
+ 4. Sums up win rate and profit per sport and per kind of pick, at a flat $1
+    per pick and at the site's suggested stake (fractional Kelly) on a $100
+    reference bankroll.
+ 5. Line movement: compares each still-open pick's Kalshi price now with the
+    price when the site first showed it, and with 24 hours ago.
+
+Nothing here changes a model or a pick. Kalshi prices and results are real
+downloads; if Kalshi cannot be reached, pending picks stay pending.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import sys
+import time
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+
+import kalshi  # noqa: E402
+
+OUTPUT = 'tracker_results.json'
+TOP_MODEL_PICKS = 4          # same as slate.js TOP_EDGES
+# Bet sizing (also in extras.js; tests/test_tracker.py checks they match).
+KELLY_FRACTION = 0.25        # quarter Kelly for single picks
+MAX_SINGLE = 0.02            # never more than 2% of bankroll on one pick
+PARLAY_KELLY_FRACTION = 0.125
+MAX_PARLAY = 0.005           # parlays: at most 0.5% of bankroll
+REFERENCE_BANKROLL = 100.0
+MOVE_FLAG = 0.03             # a price move of 3c or more is flagged
+WON, LOST, VOID, PENDING = 'won', 'lost', 'void', 'pending'
+
+
+def now_utc() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def iso(t: datetime) -> str:
+    return t.astimezone(timezone.utc).isoformat(timespec='seconds')
+
+
+def parse_time(s):
+    if not s:
+        return None
+    try:
+        t = datetime.fromisoformat(str(s).replace('Z', '+00:00'))
+    except ValueError:
+        return None
+    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+
+
+def r4(x):
+    return None if x is None or (isinstance(x, float) and not math.isfinite(x)) else round(float(x), 4)
+
+
+# ------------------------------------------------------------------ sizing
+def kelly_fraction(p: float, cost: float) -> float:
+    """Full-Kelly share of bankroll for a $1 contract bought at `cost` (price + fee) that wins with chance p."""
+    if p is None or cost is None or not 0 < cost < 1 or not 0 <= p <= 1:
+        return 0.0
+    return max(0.0, (p - cost) / (1 - cost))
+
+
+def suggested_share(p: float, cost: float, parlay: bool = False) -> float:
+    """The share of bankroll the site suggests: fractional Kelly with a hard cap."""
+    if parlay:
+        return min(MAX_PARLAY, PARLAY_KELLY_FRACTION * kelly_fraction(p, cost))
+    return min(MAX_SINGLE, KELLY_FRACTION * kelly_fraction(p, cost))
+
+
+# ------------------------------------------------------------------ inputs
+def sport_of(path: Path, d: dict) -> str:
+    name = path.name
+    if name.startswith('nba'):
+        return 'nba'
+    if name.startswith('cfb'):
+        return 'cfb'
+    return (d.get('sport') or 'nfl').lower()
+
+
+def leg_fields(lg: dict, sport: str) -> dict | None:
+    ask, p = lg.get('ask'), lg.get('model_prob')
+    if not lg.get('ticker') or lg.get('side') not in ('yes', 'no') or ask is None or p is None:
+        return None
+    fee = lg.get('fee')
+    if fee is None:
+        fee = kalshi.fee_per_contract(ask)
+    cost = lg.get('cost') if lg.get('cost') is not None else ask + fee
+    starts = lg.get('starts')
+    if not starts and parse_time(lg.get('occurs')):
+        # Kalshi's occurrence time is the expected end; games run about 3 hours.
+        starts = iso(parse_time(lg['occurs']) - timedelta(hours=3))
+    return dict(ticker=lg['ticker'], side=lg['side'], label=lg.get('label') or lg['ticker'], game=lg.get('game'),
+                kind=lg.get('kind'), sport=(lg.get('sport') or sport).lower(), url=lg.get('url'), starts=starts,
+                ask=r4(ask), fee=r4(fee), cost=r4(cost), model_prob=r4(p), market_prob=r4(lg.get('market_prob')),
+                edge=r4(lg['edge'] if lg.get('edge') is not None else p - cost))
+
+
+def model_picks(d: dict) -> list[dict]:
+    """What the "Model picks" table shows for this file."""
+    if isinstance(d.get('top_picks'), list):
+        return d['top_picks'][:TOP_MODEL_PICKS]
+    best = [g['best_leg'] for g in d.get('games') or [] if g.get('best_leg') and not g.get('flags')
+            and (g['best_leg'].get('edge') or 0) > 0]
+    return sorted(best, key=lambda x: -x['edge'])[:TOP_MODEL_PICKS]
+
+
+def published(path: Path, d: dict) -> list[dict]:
+    """Every pick in one picks file, as ledger candidates."""
+    sport = sport_of(path, d)
+    date = d.get('date')
+    seen_at = d.get('kalshi_retrieved_at') or d.get('generated_at')
+    out = []
+    for cat, legs in (('model_pick', model_picks(d)), ('best_play', d.get('best_plays') or [])):
+        for lg in legs:
+            f = leg_fields(lg, sport)
+            if f:
+                out.append(dict(f, category=cat, date=lg.get('date') or date, shown_at=seen_at, source=path.name))
+    for key, name in (('parlay', 'Parlay of the day'), ('parlay_alt', 'Bigger-payout parlay')):
+        p = d.get(key)
+        if not p or not p.get('legs'):
+            continue
+        legs = [leg_fields(lg, sport) for lg in p['legs']]
+        if any(x is None for x in legs):
+            continue
+        prob = p.get('combined_model_prob')
+        cost = p.get('price_with_fees')
+        if prob is None:
+            prob = math.prod(x['model_prob'] for x in legs)
+        if cost is None:
+            cost = math.prod(x['cost'] for x in legs)
+        starts = [x['starts'] for x in legs if x.get('starts')]
+        out.append(dict(category='parlay', name=p.get('name') or name, sport=sport, date=date, shown_at=seen_at, source=path.name,
+                        label=f"{p.get('name') or name}: {len(legs)} leg{'s' if len(legs) != 1 else ''}", game=None, kind='parlay',
+                        starts=min(starts) if starts else None, model_prob=r4(prob), cost=r4(cost),
+                        ask=r4(p.get('price_product') if p.get('price_product') is not None else math.prod(x['ask'] for x in legs)),
+                        edge=r4(prob - cost), legs=[dict(x, result=PENDING) for x in legs]))
+    return out
+
+
+def pick_id(c: dict) -> str:
+    if c['category'] == 'parlay':
+        body = '|'.join(sorted(f"{x['ticker']}:{x['side']}" for x in c['legs']))
+        key = f"{c['date']}|parlay|{c.get('name')}|{body}"
+    else:
+        key = f"{c['date']}|{c['category']}|{c['ticker']}|{c['side']}"
+    return hashlib.sha1(key.encode()).hexdigest()[:12]
+
+
+def record(ledger: list[dict], candidates: list[dict], at: datetime) -> int:
+    """Append picks not yet in the ledger. Picks whose game has started are not recorded."""
+    have = {e['id'] for e in ledger}
+    added = 0
+    for c in candidates:
+        start = parse_time(c.get('starts'))
+        shown = parse_time(c.get('shown_at')) or at
+        if start is not None and start <= shown:
+            continue  # shown after kickoff: live price, not a pregame pick
+        pid = pick_id(c)
+        if pid in have:
+            continue
+        e = dict(c, id=pid, recorded_at=iso(at), result=PENDING, payout=None, settled_at=None)
+        e['stake_share'] = r4(suggested_share(e['model_prob'], e['cost'], parlay=e['category'] == 'parlay'))
+        ledger.append(e)
+        have.add(pid)
+        added += 1
+    return added
+
+
+# ----------------------------------------------------------------- grading
+def payout_from_market(m: dict, side: str):
+    """$ paid per contract on `side`, or None while the market is unsettled."""
+    if m.get('status') not in ('finalized', 'settled'):
+        return None
+    sv = m.get('settlement_value_dollars')
+    if sv is not None and sv != '':
+        yes = float(sv)
+    elif m.get('result') == 'yes':
+        yes = 1.0
+    elif m.get('result') == 'no':
+        yes = 0.0
+    else:
+        return None
+    return round(yes if side == 'yes' else 1 - yes, 4)
+
+
+def outcome(payout: float, cost: float) -> str:
+    if payout >= 0.999:
+        return WON
+    if payout <= 0.001:
+        return LOST
+    return VOID  # settled at a partial value (tie, player inactive): money mostly back
+
+
+def grade(ledger: list[dict], fetch, at: datetime) -> dict:
+    """Fill in results from Kalshi. fetch(ticker) -> market dict, or raises."""
+    tickers = set()
+    for e in ledger:
+        if e['result'] != PENDING:
+            continue
+        for x in e.get('legs') or [e]:
+            if x.get('result', PENDING) == PENDING:
+                tickers.add(x['ticker'])
+    markets, errors = {}, []
+    for t in sorted(tickers):
+        try:
+            markets[t] = fetch(t)
+        except Exception as ex:  # keep pending, say so
+            errors.append(f'{t}: {ex}'[:200])
+    for e in ledger:
+        if e['result'] != PENDING:
+            continue
+        if e['category'] == 'parlay':
+            for x in e['legs']:
+                if x.get('result', PENDING) == PENDING and x['ticker'] in markets:
+                    pay = payout_from_market(markets[x['ticker']], x['side'])
+                    if pay is not None:
+                        x['payout'] = pay
+                        x['result'] = outcome(pay, x['cost'])
+            pays = [x.get('payout') for x in e['legs']]
+            if any(x['result'] == LOST for x in e['legs']):
+                e['payout'], e['result'], e['settled_at'] = 0.0, LOST, iso(at)
+            elif all(p is not None for p in pays):
+                e['payout'] = round(math.prod(pays), 4)
+                e['result'] = outcome(e['payout'], e['cost'])
+                e['settled_at'] = iso(at)
+        elif e['ticker'] in markets:
+            pay = payout_from_market(markets[e['ticker']], e['side'])
+            if pay is not None:
+                e['payout'], e['result'], e['settled_at'] = pay, outcome(pay, e['cost']), iso(at)
+    return dict(markets=markets, errors=errors)
+
+
+# ----------------------------------------------------------------- summary
+def tally(entries: list[dict]) -> dict:
+    done = [e for e in entries if e['result'] != PENDING]
+    won = sum(e['result'] == WON for e in done)
+    lost = sum(e['result'] == LOST for e in done)
+    void = sum(e['result'] == VOID for e in done)
+    # $1 on every pick: contracts = 1 / cost; profit = payout / cost - 1.
+    flat = sum(e['payout'] / e['cost'] - 1 for e in done)
+    staked_k = sum(e['stake_share'] * REFERENCE_BANKROLL for e in done)
+    kelly = sum(e['stake_share'] * REFERENCE_BANKROLL * (e['payout'] / e['cost'] - 1) for e in done)
+    decided = won + lost
+    return dict(picks=len(entries), settled=len(done), pending=len(entries) - len(done), won=won, lost=lost, void=void,
+                win_rate=r4(won / decided) if decided else None,
+                expected_win_rate=r4(sum(e['model_prob'] for e in done if e['result'] in (WON, LOST)) / decided) if decided else None,
+                avg_price=r4(sum(e['cost'] for e in done) / len(done)) if done else None,
+                flat_staked=len(done), flat_profit=r4(flat), flat_roi=r4(flat / len(done)) if done else None,
+                kelly_staked=r4(staked_k), kelly_profit=r4(kelly), kelly_roi=r4(kelly / staked_k) if staked_k else None)
+
+
+def summarise(ledger: list[dict]) -> dict:
+    singles = {}
+    for e in ledger:
+        if e['category'] != 'parlay':
+            singles.setdefault((e['date'], e['ticker'], e['side']), e)  # a pick in two lists counts once overall
+    out = dict(overall=tally(list(singles.values())), parlays=tally([e for e in ledger if e['category'] == 'parlay']),
+               by_sport={}, by_category={}, by_day=[])
+    for s in sorted({e['sport'] for e in ledger}):
+        out['by_sport'][s] = {c: tally([e for e in ledger if e['sport'] == s and e['category'] == c])
+                              for c in ('model_pick', 'best_play', 'parlay') if any(e['sport'] == s and e['category'] == c for e in ledger)}
+    for c in ('model_pick', 'best_play', 'parlay'):
+        sel = [e for e in ledger if e['category'] == c]
+        if sel:
+            out['by_category'][c] = tally(sel)
+    for d in sorted({e['date'] for e in ledger}, reverse=True):
+        out['by_day'].append(dict(date=d, **tally([e for e in singles.values() if e['date'] == d])))
+    return out
+
+
+# ----------------------------------------------------------- line movement
+def side_price(m: dict, side: str):
+    """Current cost to buy `side` (ask) from a Kalshi market record."""
+    def f(k):
+        v = m.get(k)
+        try:
+            return float(v) if v not in (None, '') else None
+        except ValueError:
+            return None
+    ask = f('yes_ask_dollars') if side == 'yes' else f('no_ask_dollars')
+    if ask is None and side == 'no' and f('yes_bid_dollars') is not None:
+        ask = 1 - f('yes_bid_dollars')
+    return ask if ask is not None and 0 < ask < 1 else None
+
+
+def candle_price(c: dict, side: str):
+    try:
+        if side == 'yes':
+            v = float(c['yes_ask']['close_dollars'])
+        else:
+            v = 1 - float(c['yes_bid']['close_dollars'])
+    except (KeyError, TypeError, ValueError):
+        return None
+    return v if 0 < v < 1 else None
+
+
+def move_entry(leg: dict, now_price, day_price, first_price, first_at, at: datetime) -> dict:
+    base = first_price if first_price is not None else day_price
+    delta = None if now_price is None or base is None else round(now_price - base, 4)
+    lean_yes = leg['model_prob'] > (base if base is not None else leg['ask'])
+    direction = None
+    if delta is not None and abs(delta) >= MOVE_FLAG - 1e-9:
+        # The model likes this side when its chance is above the price; a rising
+        # price means the market is moving toward the model.
+        direction = 'toward' if (delta > 0) == lean_yes else 'away'
+    fee = kalshi.fee_per_contract(now_price) if now_price is not None else None
+    return dict(ticker=leg['ticker'], side=leg['side'], label=leg.get('label'), game=leg.get('game'), sport=leg.get('sport'),
+                model_prob=leg['model_prob'], price_first=r4(first_price), first_at=first_at, price_24h=r4(day_price),
+                price_now=r4(now_price), move=r4(delta), since='pick' if first_price is not None else '24h', direction=direction,
+                edge_now=r4(leg['model_prob'] - now_price - fee) if now_price is not None else None, checked_at=iso(at))
+
+
+def line_moves(files: list[tuple[Path, dict]], ledger: list[dict], markets: dict, fetch, candles, at: datetime) -> list[dict]:
+    first = {}
+    for e in ledger:
+        for x in e.get('legs') or [e]:
+            k = (x['ticker'], x['side'])
+            if k not in first:
+                first[k] = (x['ask'], e['recorded_at'])
+    legs = {}
+    for path, d in files:
+        sport = sport_of(path, d)
+        pool = list(model_picks(d)) + list(d.get('best_plays') or []) + list((d.get('picks') or [])[:15])
+        pool += [g['best_leg'] for g in d.get('games') or [] if g.get('best_leg')]
+        for key in ('parlay', 'parlay_alt'):
+            pool += list((d.get(key) or {}).get('legs') or [])
+        for lg in pool:
+            f = leg_fields(lg, sport)
+            st = parse_time(f and f.get('starts'))
+            if f and (st is None or st > at):
+                legs.setdefault((f['ticker'], f['side']), f)
+    out = []
+    for (t, side), leg in legs.items():
+        try:
+            m = markets.get(t) or fetch(t)
+            markets[t] = m
+        except Exception:
+            continue
+        if m.get('status') not in (None, 'active', 'open', 'initialized'):
+            continue
+        now_p = side_price(m, side)
+        day_p = None
+        try:
+            cs = candles(t, at - timedelta(hours=26), at) or []
+            target = (at - timedelta(hours=24)).timestamp()
+            for c in sorted(cs, key=lambda c: c.get('end_period_ts', 0)):
+                if c.get('end_period_ts', 0) <= target + 3600:
+                    v = candle_price(c, side)
+                    if v is not None:
+                        day_p = v
+                else:
+                    break
+        except Exception:
+            pass
+        fp, fa = first.get((t, side), (None, None))
+        out.append(move_entry(leg, now_p, day_p, fp, fa, at))
+    out.sort(key=lambda x: -abs(x['move'] or 0))
+    return out
+
+
+# --------------------------------------------------------------- network
+def kalshi_market(ticker: str) -> dict:
+    for attempt in range(5):
+        try:
+            return kalshi._get(f'/markets/{ticker}', {}, retries=2)['market']
+        except Exception:
+            if attempt == 4:
+                raise
+            time.sleep(2 * (attempt + 1))
+    raise RuntimeError('unreachable')
+
+
+def kalshi_candles(ticker: str, start: datetime, end: datetime) -> list:
+    series = ticker.split('-')[0]
+    time.sleep(0.15)
+    d = kalshi._get(f'/series/{series}/markets/{ticker}/candlesticks',
+                    dict(start_ts=int(start.timestamp()), end_ts=int(end.timestamp()), period_interval=60), retries=3)
+    return d.get('candlesticks') or []
+
+
+def throttled(fn):
+    def call(*a):
+        time.sleep(0.12)
+        return fn(*a)
+    return call
+
+
+# ------------------------------------------------------------------ build
+def picks_files(root: Path) -> list[tuple[Path, dict]]:
+    out = []
+    for p in sorted(root.glob('*picks*_results.json')):
+        try:
+            d = json.loads(p.read_text())
+        except Exception as e:
+            print(f'Skipping {p.name}: {e}', file=sys.stderr)
+            continue
+        if isinstance(d, dict) and d.get('date'):
+            out.append((p, d))
+    return out
+
+
+def build(root: Path, old: dict | None, fetch=None, candles=None, at: datetime | None = None, extra: list[Path] = ()) -> dict:
+    at = at or now_utc()
+    fetch = fetch or throttled(kalshi_market)
+    candles = candles or kalshi_candles
+    ledger = [dict(e) for e in (old or {}).get('ledger', [])]
+    files = picks_files(root)
+    for p in extra:
+        files.append((p, json.loads(p.read_text())))
+    added = 0
+    for path, d in files:
+        added += record(ledger, published(path, d), at)
+    g = grade(ledger, fetch, at)
+    current = [(p, d) for p, d in files if p not in extra]
+    moves = line_moves(current, ledger, g['markets'], fetch, candles, at)
+    ledger.sort(key=lambda e: (e['date'], e['recorded_at'], e['id']))
+    notes = []
+    if g['errors']:
+        notes.append(f"Kalshi could not be reached for {len(g['errors'])} contracts; they stay pending until the next run.")
+    return dict(schema_version=1, generated_at=iso(at), added=added, ledger=ledger, summary=summarise(ledger), line_moves=moves,
+                files=[p.name for p, _ in files], errors=g['errors'][:20], notes=notes,
+                settings=dict(kelly_fraction=KELLY_FRACTION, max_single=MAX_SINGLE, parlay_kelly_fraction=PARLAY_KELLY_FRACTION,
+                              max_parlay=MAX_PARLAY, reference_bankroll=REFERENCE_BANKROLL, move_flag=MOVE_FLAG,
+                              top_model_picks=TOP_MODEL_PICKS),
+                rules=('A pick is recorded the first time the site shows it before its game starts, at the price shown then, '
+                       'and is never edited or removed. Results come from Kalshi\'s settlement of each contract. '
+                       'Profit is after Kalshi\'s taker fee. Parlays are graded as the product of their legs at the single-contract '
+                       'prices the site showed; Kalshi prices its own combos differently.'))
+
+
+def validate(d: dict, old: dict | None = None) -> None:
+    if d.get('schema_version') != 1 or not isinstance(d.get('ledger'), list) or 'summary' not in d:
+        raise ValueError('Bad tracker file')
+    ids = [e['id'] for e in d['ledger']]
+    if len(ids) != len(set(ids)):
+        raise ValueError('Duplicate pick in ledger')
+    if old:
+        prev = {e['id']: e for e in old.get('ledger', [])}
+        missing = set(prev) - set(ids)
+        if missing:
+            raise ValueError(f'Ledger lost {len(missing)} recorded picks; refusing to publish')
+        cur = {e['id']: e for e in d['ledger']}
+        for k, e in prev.items():
+            for f in ('ask', 'cost', 'model_prob', 'ticker', 'side', 'date'):
+                if e.get(f) != cur[k].get(f):
+                    raise ValueError(f'Recorded pick {k} changed ({f}); refusing to publish')
+            if e['result'] != PENDING and cur[k]['result'] != e['result']:
+                raise ValueError(f'Settled pick {k} changed result; refusing to publish')
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('--output', type=Path, default=ROOT / OUTPUT)
+    ap.add_argument('--seed', type=Path, action='append', default=[], help='also record picks from an older picks file')
+    ap.add_argument('--offline', action='store_true', help='record new picks only; no Kalshi grading or prices')
+    a = ap.parse_args()
+    old = json.loads(a.output.read_text()) if a.output.exists() else None
+    if a.offline:
+        def no_net(*_):
+            raise RuntimeError('offline')
+        out = build(ROOT, old, fetch=no_net, candles=no_net, extra=a.seed)
+        out['notes'].append('Offline run: results and prices were not checked.')
+    else:
+        out = build(ROOT, old, extra=a.seed)
+    validate(out, old)
+    tmp = a.output.with_suffix('.tmp')
+    tmp.write_text(json.dumps(out, indent=1, allow_nan=False))
+    tmp.replace(a.output)
+    s = out['summary']['overall']
+    print(f"Saved {a.output.name}: {len(out['ledger'])} picks recorded ({out['added']} new), {s['settled']} settled, "
+          f"{s['won']}-{s['lost']}" + (f", {s['void']} void" if s['void'] else '') + f", flat profit ${s['flat_profit']:+.2f} on ${s['flat_staked']} staked.")
+    flagged = [m for m in out['line_moves'] if m['direction']]
+    if flagged:
+        print(f'{len(flagged)} open picks moved {MOVE_FLAG*100:.0f}c or more.')
+    for n in out['notes']:
+        print('Note:', n)
+
+
+if __name__ == '__main__':
+    main()

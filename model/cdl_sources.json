@@ -1,0 +1,7 @@
+{
+  "wiki": "callofduty",
+  "prefixes": ["Call of Duty League/Season {cdl_season}", "Call of Duty League/{season}"],
+  "season_offset": 2019,
+  "first_season": 2020,
+  "note": "Liquipedia page-title roots per season. {season} = season end year (2026 for 2025-26); {cdl_season} = season - season_offset (Liquipedia numbers 2020 as Season 1, 2026 as Season 7). The root page and its subpages are fetched. Add a root here if Liquipedia renames its CDL pages."
+}

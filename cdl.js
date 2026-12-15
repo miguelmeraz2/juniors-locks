@@ -1,0 +1,365 @@
+"use strict";
+/* v0.21.2 CDL page. Reads model/cdl_results.json; all forecasts are recomputed in the
+   browser with CDLModel (cdl_model.js), which matches model/cdl.py exactly. */
+const $ = (id) => document.getElementById(id);
+let R = null;
+let LOGOS = {}; // v0.21.6: team -> {light, dark} image paths from model/cdl_logos.json
+const abbr = (name) => String(name).slice(0, 3).toUpperCase();
+// Team logo (light/dark versions switch with the theme), or the three-letter badge.
+function teamLogo(name, parent, cls) {
+  const box = el("div", null, parent, cls);
+  const badge = () => { box.replaceChildren(); box.className = cls + " fallback"; box.textContent = abbr(name); };
+  const e = LOGOS[name];
+  if (!e || !(e.light || e.dark)) { badge(); return box; }
+  box.className = cls + " cdl-logo";
+  box.title = name;
+  for (const m of ["light", "dark"]) {
+    const img = el("img", null, box, "cdl-logo-" + m);
+    img.alt = "";
+    img.decoding = "async";
+    img.onerror = badge;
+    img.src = e[m] || e.light || e.dark;
+  }
+  return box;
+}
+function nameWithLogo(parent, name, suffix) {
+  const wrap = el("span", null, parent, "cdl-name");
+  teamLogo(name, wrap, "logo-sm");
+  el("span", name + (suffix || ""), wrap);
+  return wrap;
+}
+function el(tag, txt, parent, cls) {
+  const e = document.createElement(tag);
+  if (txt !== null && txt !== undefined) e.textContent = txt;
+  if (cls) e.className = cls;
+  if (parent) parent.append(e);
+  return e;
+}
+const pct = (x, d = 0) => (Number.isFinite(x) ? (x * 100).toFixed(d) + "%" : "—");
+const num = (x, d = 3) => (Number.isFinite(x) ? x.toFixed(d) : "—");
+const signed = (x) => (Number.isFinite(x) ? (x >= 0 ? "+" : "−") + Math.abs(Math.round(x)) : "—");
+const localTime = (iso) =>
+  new Date(iso).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+const localDay = (iso) => new Date(iso).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+const short = (m) => ({ Hardpoint: "HP", "Search & Destroy": "S&D", Control: "Control", Overload: "Overload" })[m] || m;
+
+function forecastCard(parent, m, f, notes) {
+  const card = el("article", null, parent, "game cdl-card");
+  const meta = el("div", null, card, "meta");
+  el("span", m.event || "Match", meta);
+  el("span", (m.date ? localTime(m.date) + " · " : "") + "Best of " + m.best_of, meta);
+  for (const [name, p] of [[m.team1, f.p_win], [m.team2, 1 - f.p_win]]) {
+    const row = el("div", null, card, "team");
+    teamLogo(name, row, "logo");
+    el("div", name, row, "teamname");
+    el("div", pct(p), row, "score" + (p >= 0.5 ? "" : " dim"));
+  }
+  const body = el("div", null, card, "cdl-body");
+  const bar = el("div", null, body, "probbar");
+  el("span", null, bar).style.width = pct(f.p_win, 2);
+  el("span", null, bar).style.width = pct(1 - f.p_win, 2);
+  const facts = el("div", null, body, "cdl-facts");
+  const fact = (k, v) => { const d = el("div", null, facts); el("span", k, d); el("strong", v, d); };
+  fact("Goes to map " + m.best_of, pct(f.p_full));
+  fact(m.team1.split(" ").pop() + " −1.5 maps", pct(f.p_cover15));
+  const other = Object.entries(f.scores).filter(([k]) => +k.split("-")[1] === (m.best_of + 1) / 2 && +k.split("-")[0] <= +k.split("-")[1] - 2).reduce((a, [, v]) => a + v, 0);
+  fact(m.team2.split(" ").pop() + " −1.5 maps", pct(other));
+  el("div", "Map by map (" + m.team1 + " win chance)", body, "sectionlabel").style.marginTop = "12px";
+  const t = el("table", null, body, "cdl-maps");
+  f.modes.forEach((mode, i) => {
+    const tr = el("tr", null, t);
+    el("td", "Map " + (i + 1), tr);
+    el("td", mode, tr);
+    el("td", pct(f.map_probs[i]), tr, "num");
+  });
+  el("div", "Exact series score", body, "sectionlabel").style.marginTop = "10px";
+  const chips = el("div", null, body, "cdl-chips");
+  for (const [k, v] of Object.entries(f.scores)) {
+    const c = el("span", null, chips, "cdl-chip");
+    c.append(k + " ");
+    el("b", pct(v), c);
+  }
+  for (const n of notes || []) el("p", n, body, "pf-warn");
+  return card;
+}
+
+function notesFor(m) {
+  const out = [];
+  for (const t of [m.team1, m.team2]) if (!R.ratings[t]) out.push(t + " has no match history in the data, so it is rated as a league-average team.");
+  const fmt = CDLModel.formatFor(R.formats, m.season, m.best_of);
+  if (!fmt.exact) out.push("Mode order assumed from another season’s format.");
+  if (m.season > R.latest_season) out.push("New season: ratings are shrunk toward average for roster and game changes.");
+  return out;
+}
+
+// v0.21.5: model picks summary above the match cards. Display only; uses the same
+// CDLModel.forecast() output as the cards. Without sportsbook prices the pick is the
+// side the model favours and its series win chance; no edge is claimed.
+// Market slot: return {odds: "…", edge: "…", source: "…"} for a match once a sportsbook
+// comparison is connected (see docs/RELEASE_v0.21.5.md). Until then it shows "—".
+function marketFor(m) {
+  const x = window.JLMarket && typeof window.JLMarket.cdl === "function" ? window.JLMarket.cdl(m) : null;
+  return x && typeof x === "object" ? x : null;
+}
+function minus15For(m, f, team1) {
+  if (team1) return f.p_cover15;
+  return Object.entries(f.scores).filter(([k]) => +k.split("-")[1] === (m.best_of + 1) / 2 && +k.split("-")[0] <= +k.split("-")[1] - 2).reduce((a, [, v]) => a + v, 0);
+}
+let marketHooked = false;
+function renderPicks(rows) {
+  const box = $("up-picks");
+  if (!box) return;
+  // v0.21.6: Kalshi prices load from daily_picks.js; redraw once they arrive.
+  if (!marketHooked && window.JLMarket && window.JLMarket.ready) {
+    marketHooked = true;
+    window.JLMarket.ready().then(() => renderPicks(rows));
+  }
+  box.replaceChildren();
+  if (!rows.length) return;
+  const head = el("div", null, box, "picks-head");
+  el("h2", "Model forecasts vs Kalshi", head);
+  const wrap = el("div", null, box, "picks-wrap");
+  const t = el("table", null, wrap, "picks-table");
+  const hr = el("tr", null, el("thead", null, t));
+  for (const [x, c] of [["Match", ""], ["Model favourite", ""], ["Model series win", "num"], ["Favourite −1.5 maps", "num"], ["Kalshi price (comparison only)", "num"]]) el("th", x, hr, c);
+  const body = el("tbody", null, t);
+  for (const { m, f, id } of rows) {
+    const t1 = f.p_win >= 0.5, side = t1 ? m.team1 : m.team2, p = t1 ? f.p_win : 1 - f.p_win;
+    const tr = el("tr", null, body);
+    const game = el("td", null, tr);
+    const a = el("a", m.team1 + " vs " + m.team2, game, "picks-game");
+    a.href = "#" + id;
+    a.onclick = (e) => {
+      e.preventDefault();
+      const card = document.getElementById(id);
+      if (card) {
+        card.scrollIntoView({ behavior: "smooth", block: "start" });
+        card.classList.add("flash");
+        setTimeout(() => card.classList.remove("flash"), 1600);
+      }
+    };
+    el("small", (m.date ? localTime(m.date) + " · " : "") + "Bo" + m.best_of, game);
+    const ps = el("td", null, tr, "picks-side");
+    if (f.p_win === 0.5) ps.textContent = "No lean (even)";
+    else nameWithLogo(ps, side);
+    el("td", pct(p), tr, "num");
+    el("td", f.p_win === 0.5 ? "—" : pct(minus15For(m, f, t1)), tr, "num");
+    const mk = marketFor(m);
+    el("td", mk && mk.odds ? String(mk.odds) + (mk.source ? " (" + mk.source + ")" : "") : "—", tr, "num" + (mk ? "" : " muted"));
+  }
+  el("p", "Model favourite = the team the model gives the higher series win chance. “Favourite −1.5 maps” is the chance that team wins by two or more maps. The Kalshi column shows Kalshi’s price for team 1 when a daily picks file has it (bash refresh_picks.command), for comparison only. These are not picks and the gap to the model is not an edge: a backtest over 277 CDL matches found Kalshi more accurate than this model, and betting the model’s disagreements lost money. CDL is never used in picks or parlays. Tap a match to jump to its card.", box, "picks-note");
+}
+
+function renderUpcoming() {
+  const host = $("up-list"); host.replaceChildren();
+  const q = $("up-search").value.trim().toLowerCase();
+  const now = Date.now();
+  const list = R.upcoming
+    .filter((m) => m.date > R.data_through && Date.parse(m.date) > now - 6 * 3600e3)
+    .filter((m) => !q || (m.team1 + " " + m.team2 + " " + m.event).toLowerCase().includes(q))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  $("up-count").textContent = list.length + " scheduled match" + (list.length === 1 ? "" : "es");
+  const pickRows = [];
+  if (!list.length) {
+    el("div", R.upcoming.length ? "No scheduled matches match your search." : "No scheduled CDL matches in the data. Liquipedia lists matches once the bracket or schedule is published; refresh closer to the event, or use the Matchup tab.", host, "empty");
+    renderPicks([]);
+    return;
+  }
+  let day = "", grid = null;
+  for (const m of list) {
+    const d = localDay(m.date);
+    if (d !== day) {
+      day = d;
+      const h = el("div", null, host, "dayhead"); el("h2", d, h);
+      grid = el("div", null, host, "grid");
+    }
+    const f = CDLModel.forecast(R, m.team1, m.team2, m.season, m.best_of);
+    const notes = notesFor(m);
+    if (Date.parse(m.date) < now) notes.push("Start time has passed. This is the pregame forecast; refresh to record the result.");
+    const card = forecastCard(grid, m, f, notes);
+    card.id = "cdl-match-" + pickRows.length;
+    pickRows.push({ m, f, id: card.id });
+  }
+  renderPicks(pickRows);
+}
+
+function teamNames() {
+  const active = R.teams.filter((t) => t.active).sort((a, b) => b.vs_average_bo5 - a.vs_average_bo5).map((t) => t.team);
+  const rest = Object.keys(R.ratings).filter((t) => !active.includes(t)).sort();
+  return [active, rest];
+}
+
+function fillMatchup() {
+  const [active, rest] = teamNames();
+  for (const id of ["mu-a", "mu-b"]) {
+    const s = $(id); s.replaceChildren();
+    const g1 = el("optgroup", null, s); g1.label = "This season";
+    for (const t of active) el("option", t, g1).value = t;
+    if (rest.length) {
+      const g2 = el("optgroup", null, s); g2.label = "Earlier seasons";
+      for (const t of rest) el("option", t, g2).value = t;
+    }
+  }
+  if (active[1]) $("mu-b").value = active[1];
+  const ss = $("mu-season");
+  for (const s of [R.latest_season, R.latest_season + 1]) el("option", s === R.latest_season ? "Season " + s + " (current)" : "Season " + s + " (next)", ss).value = s;
+  modeInputs();
+}
+
+function modeInputs() {
+  const bo = +$("mu-bo").value, season = +$("mu-season").value;
+  const fmt = CDLModel.formatFor(R.formats, season, bo).modes;
+  const host = $("mu-modes"); host.replaceChildren();
+  const modes = [...new Set([...R.modes, ...fmt])];
+  fmt.forEach((m, i) => {
+    const l = el("label", "Map " + (i + 1), host);
+    const s = el("select", null, l); s.dataset.map = i;
+    for (const x of modes) el("option", x, s).value = x;
+    s.value = m; s.onchange = renderMatchup;
+  });
+  renderMatchup();
+}
+
+function renderMatchup() {
+  const a = $("mu-a").value, b = $("mu-b").value, bo = +$("mu-bo").value, season = +$("mu-season").value;
+  const host = $("mu-out"); host.replaceChildren();
+  if (!a || !b) return;
+  if (a === b) { el("div", "Pick two different teams.", host, "empty"); return; }
+  const modes = [...document.querySelectorAll("#mu-modes select")].map((s) => s.value);
+  const m = { team1: a, team2: b, best_of: bo, season, event: "Custom matchup" };
+  const notes = notesFor(m).filter((n) => !n.startsWith("Mode order"));
+  const card = forecastCard(el("div", null, host, "grid"), m, CDLModel.forecast(R, a, b, season, bo, modes), notes);
+  card.style.gridColumn = "1 / -1";
+}
+
+function renderRatings() {
+  const modes = R.modes;
+  const head = $("rt-head"); head.replaceChildren();
+  const hr = el("tr", null, head);
+  for (const h of ["#", "Team", "Bo5 vs average", "Overall", ...modes.map(short), "Series W-L", ...modes.map((m) => short(m) + " maps")]) el("th", h, hr, h === "Team" || h === "#" ? "" : "num");
+  const body = $("rt-rows"); body.replaceChildren();
+  const rows = R.teams.slice().sort((x, y) => (y.active - x.active) || (y.vs_average_bo5 - x.vs_average_bo5));
+  rows.forEach((t, i) => {
+    const tr = el("tr", null, body);
+    el("td", t.active ? String(i + 1) : "—", tr, "muted");
+    const n = el("td", null, tr, "pf-name"); nameWithLogo(n, t.team);
+    if (!t.active) el("span", " · last played season " + t.season, n, "muted");
+    el("td", pct(t.vs_average_bo5), tr, "num strong");
+    el("td", signed(t.overall), tr, "num");
+    for (const m of modes) el("td", m in t.modes ? signed(t.modes[m]) : "—", tr, "num");
+    el("td", t.active ? t.record.series.join("-") : "—", tr, "num");
+    for (const m of modes) el("td", t.record.maps[m] ? t.record.maps[m].join("-") : "—", tr, "num muted");
+  });
+}
+
+function renderResults() {
+  const body = $("rs-rows"); body.replaceChildren();
+  let right = 0, n = 0;
+  for (const r of R.recent.slice().reverse()) {
+    const tr = el("tr", null, body);
+    el("td", new Date(r.date).toLocaleDateString(), tr);
+    el("td", r.event, tr, "muted");
+    const tm = el("td", null, tr, "pf-name cdl-vs");
+    nameWithLogo(tm, r.team1);
+    el("span", "vs", tm, "muted");
+    nameWithLogo(tm, r.team2);
+    el("td", pct(r.p_win1) + " / " + pct(1 - r.p_win1), tr, "num");
+    el("td", r.score.join("-"), tr, "num strong");
+    const fav = r.p_win1 >= 0.5 ? 1 : 2, won = r.score[0] > r.score[1] ? 1 : 2;
+    const ok = r.p_win1 !== 0.5 && fav === won;
+    el("td", r.p_win1 === 0.5 ? "Even" : ok ? "Won" : "Lost", tr, ok ? "cdl-ok" : "cdl-miss");
+    if (r.out_of_sample && r.p_win1 !== 0.5) { n++; right += ok; }
+    const sub = el("tr", null, body, "cdl-mapsrow"); sub.hidden = true;
+    el("td", r.out_of_sample ? "Out of sample" : "In sample", sub);
+    el("td", r.maps.map((x) => `${short(x.mode)} ${x.map ? "(" + x.map + ") " : ""}${x.score.join("-")} · model ${pct(x.p1)}`).join("   |   "), sub).colSpan = 5;
+    tr.onclick = () => (sub.hidden = !sub.hidden);
+  }
+  $("rs-note").textContent = `Pregame numbers are each team’s series win chance before the match, from ratings built only on earlier matches. Out-of-sample rows also use settings tuned only on earlier seasons. Favourite won ${right} of ${n} out-of-sample matches shown. Click a row for map detail.`;
+}
+
+function renderValidation() {
+  const v = R.evaluation, host = $("val-body"); host.replaceChildren();
+  const c = el("section", null, host, "card");
+  el("h2", "How the CDL model was tested", c);
+  el("p", `Each season from ${v.test_seasons[0]} onward was forecast match by match using only earlier results, with settings tuned only on earlier seasons (season ${v.burn_in} is a warm-up and is never scored). The production model, ${v.chosen}, had the lowest pooled map log loss. That choice used the same folds, so the numbers below carry a small selection effect.`, c);
+  const p = v.pooled[v.chosen], coin = v.pooled["Coin flip"];
+  const g = el("div", null, c, "val-grid");
+  for (const [k, val] of [["Test series", String(p.series)], ["Favourite won", pct(p.series_accuracy, 1)], ["Map winner accuracy", pct(p.map_accuracy, 1)], ["Series Brier (coin flip 0.250)", num(p.series_brier)]]) {
+    const d = el("div", null, g); el("span", k, d); el("strong", val, d);
+  }
+  const t1 = el("table", null, c);
+  const h = el("tr", null, t1);
+  for (const x of ["Model", "Maps", "Map log loss", "Map Brier", "Map accuracy", "Series Brier", "Series accuracy", "Goes-the-distance Brier"]) el("th", x, h);
+  for (const [name, m] of Object.entries(v.pooled)) {
+    const tr = el("tr", null, t1);
+    el("td", name + (name === v.chosen ? " (production)" : ""), tr, name === v.chosen ? "strong" : "");
+    for (const x of [String(m.maps), num(m.map_log_loss), num(m.map_brier), pct(m.map_accuracy, 1), num(m.series_brier), pct(m.series_accuracy, 1), num(m.full_length_brier)]) el("td", x, tr);
+  }
+  el("p", `Lower log loss and Brier are better. A coin flip scores ${num(coin.map_log_loss)} map log loss and 0.250 Brier. Settings in production: K ${R.params.k}, mode K ${R.params.km}, off-season shrink ${pct(R.params.regress)}, scale ${R.params.scale}, margin weight ${R.params.margin}.`, c, "pf-hint");
+
+  const s = el("section", null, host, "card");
+  el("h2", "By season", s);
+  const t2 = el("table", null, s);
+  const h2 = el("tr", null, t2);
+  for (const x of ["Season", "Series", "Accuracy", "Series Brier", "Coin flip Brier", "Map log loss", "Tuned on"]) el("th", x, h2);
+  for (const f of v.folds) {
+    const m = f[v.chosen], tr = el("tr", null, t2);
+    for (const x of [String(f.season), String(m.series), pct(m.series_accuracy, 1), num(m.series_brier), num(f["Coin flip"].series_brier), num(m.map_log_loss), m.tuned_on.join(", ")]) el("td", x, tr);
+  }
+  const k = el("section", null, host, "card");
+  el("h2", "Calibration of series win chances (favourite’s side)", k);
+  const t3 = el("table", null, k);
+  const h3 = el("tr", null, t3);
+  for (const x of ["Predicted range", "Series", "Average predicted", "Observed"]) el("th", x, h3);
+  for (const b of v.calibration) {
+    const tr = el("tr", null, t3);
+    for (const x of [b.bin, String(b.n), pct(b.predicted, 1), pct(b.observed, 1)]) el("td", x, tr);
+  }
+  el("p", "Well-calibrated forecasts have observed rates close to the predicted average in each row. Small rows are noisy. No sportsbook lines were tested, so this is not evidence of an edge over the market.", k, "pf-hint");
+  const cov = el("section", null, host, "card");
+  el("h2", "Data coverage", cov);
+  const t4 = el("table", null, cov);
+  const h4 = el("tr", null, t4);
+  for (const x of ["Season", "Completed matches", "Maps", "Scheduled", "Latest result"]) el("th", x, h4);
+  for (const r of R.coverage) {
+    const tr = el("tr", null, t4);
+    for (const x of [String(r.season), String(r.matches), String(r.maps), String(r.upcoming), r.latest_date ? new Date(r.latest_date).toLocaleDateString() : "—"]) el("td", x, tr);
+  }
+  el("p", R.source + ". " + R.note, cov, "pf-hint");
+}
+
+function show(view) {
+  for (const b of document.querySelectorAll("[data-view]")) b.setAttribute("aria-pressed", String(b.dataset.view === view));
+  for (const p of document.querySelectorAll("[data-panel]")) p.hidden = p.id !== view;
+  history.replaceState(null, "", "#" + view);
+}
+
+async function load() {
+  try {
+    const r = await fetch("model/cdl_results.json", { cache: "no-store" });
+    if (!r.ok) throw Error("No CDL results yet. Run bash refresh_cdl.command (or bash refresh_all.command --sport cdl), then reload.");
+    const d = await r.json();
+    if (d.schema_version !== 1 || !d.ratings || !d.params || !Array.isArray(d.upcoming)) throw Error("Invalid CDL results file.");
+    R = d;
+    try {
+      const lr = await fetch("model/cdl_logos.json", { cache: "no-store" });
+      if (lr.ok) {
+        const ld = await lr.json();
+        if (ld && ld.teams && typeof ld.teams === "object") LOGOS = ld.teams;
+      }
+    } catch {}
+  } catch (e) {
+    $("status").textContent = e.message;
+    return;
+  }
+  $("status").textContent = `${R.matches.toLocaleString()} matches · ${R.maps.toLocaleString()} maps · results through ${localTime(R.data_through)} · model ${R.model} · built ${new Date(R.generated_at).toLocaleString()}`;
+  $("up-search").oninput = renderUpcoming;
+  for (const id of ["mu-a", "mu-b"]) $(id).onchange = renderMatchup;
+  $("mu-bo").onchange = modeInputs;
+  $("mu-season").onchange = modeInputs;
+  renderUpcoming(); fillMatchup(); renderRatings(); renderResults(); renderValidation();
+}
+
+for (const b of document.querySelectorAll("[data-view]")) b.onclick = () => show(b.dataset.view);
+show(["upcoming", "matchup", "ratings", "results", "validation"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "upcoming");
+load();

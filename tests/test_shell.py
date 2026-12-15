@@ -1,0 +1,71 @@
+"""v0.21.5/6: static checks for the home shell, embed mode and colour theme."""
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PAGES = sorted(p for p in ROOT.glob('*.html'))
+
+
+def test_every_page_loads_theme_and_embed():
+    for p in PAGES:
+        s = p.read_text(encoding='utf-8')
+        assert 'src="theme.js?v=' in s, p.name
+        assert 'href="theme.css?v=' in s, p.name
+        if p.name != 'index.html':
+            assert 'src="embed.js?v=' in s, p.name
+    assert 'src="shell.js?v=' in (ROOT / 'index.html').read_text(encoding='utf-8')
+
+
+def test_shell_routes_point_to_existing_pages():
+    js = (ROOT / 'shell.js').read_text(encoding='utf-8')
+    targets = re.findall(r'"([a-z_]+\.html)[?#"]', js)
+    assert len(targets) >= 15
+    for t in set(targets):
+        assert (ROOT / t).exists(), t
+
+
+def test_shell_has_no_invented_sports():
+    js = (ROOT / 'shell.js').read_text(encoding='utf-8')
+    ids = re.findall(r'\{ id: "([a-z]+)", label:', js)
+    assert ids == ['nfl', 'nba', 'cfb', 'cdl']
+
+
+def test_stylesheets_use_theme_variables():
+    for p in ROOT.glob('*.css'):
+        if p.name == 'theme.css':
+            continue
+        assert not re.search(r'#[0-9a-fA-F]{6}\b', p.read_text(encoding='utf-8')), p.name
+    for p in PAGES:
+        for block in re.findall(r'<style>(.*?)</style>', p.read_text(encoding='utf-8'), re.S):
+            assert not re.search(r'#[0-9a-fA-F]{6}\b', block), p.name
+
+
+def test_theme_has_both_modes_and_dodger_blue():
+    css = (ROOT / 'theme.css').read_text(encoding='utf-8').lower()
+    assert ':root[data-theme=dark]' in css and ':root[data-theme=light]' in css
+    assert '#005a9c' in css and '#ef3e42' in css
+
+
+def test_no_hard_coded_colours_in_scripts_or_markup():
+    # v0.21.6: every colour comes from theme.css, so light/dark mode reaches every page.
+    pat = re.compile(r'(?<![&\w])#[0-9a-fA-F]{6}\b|(?<![&\w])#[0-9a-fA-F]{3}\b(?![-\w])|color:\s*(?:white|black)\b')
+    for p in list(ROOT.glob('*.js')) + PAGES:
+        hits = pat.findall(p.read_text(encoding='utf-8'))
+        assert not hits, (p.name, hits[:5])
+
+
+def test_local_assets_are_versioned():
+    # v0.21.6: ?v= on every local script and stylesheet so an upgrade never shows cached files.
+    js = (ROOT / 'shell.js').read_text(encoding='utf-8')
+    version = re.search(r'const VERSION = "([0-9.]+)"', js).group(1)
+    for p in PAGES:
+        s = p.read_text(encoding='utf-8')
+        for ref in re.findall(r'(?:src|href)="([a-z_]+\.(?:js|css)[^"]*)"', s):
+            assert ref.endswith('?v=' + version), (p.name, ref)
+        assert 'LOCAL EDITION · 0.21.4' not in s and 'LOCAL EDITION · 0.21.5' not in s
+
+
+def test_server_disables_stale_cache():
+    s = (ROOT / 'model' / 'serve_site.py').read_text(encoding='utf-8')
+    assert "'Cache-Control', 'no-cache'" in s and "'127.0.0.1'" in s
+    assert 'model/serve_site.py' in (ROOT / 'serve.command').read_text(encoding='utf-8')

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="theme.js?v=0.21.10"></script><script src="embed.js?v=0.21.10"></script><link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Junior’s Locks | Player projections</title>
+<link rel="stylesheet" href="slate.css?v=0.21.10">
+<script src="nba_player_model.js?v=0.21.10" defer></script>
+<script src="player_forecast.js?v=0.21.10" defer></script>
+<link rel="stylesheet" href="theme.css?v=0.21.10"></head>
+<body>
+<header><a class="brand" href="index.html"><span class="mark">J</span> JUNIOR’S <span class="accent">LOCKS</span></a>
+<nav aria-label="Site"><a href="index.html">Games</a><a href="cdl.html">CDL</a><a href="player_forecast.html" aria-current="page">Player projections</a><a href="explorer.html">Player history</a><a href="performance.html">Performance</a><a href="research.html">Models</a></nav></header>
+<div class="sportbar"><div class="wrap tabs" role="group" aria-label="Choose sport"><button data-sport="NBA">NBA</button><button data-sport="NFL">NFL</button><button data-sport="NCAAF" disabled title="Planned for v0.21.2">NCAAF</button></div></div>
+<main class="wrap">
+<div class="hero"><div><div class="eyebrow" id="eyebrow">PLAYER PROJECTIONS</div><h1 id="title">Player projections</h1><p id="subtitle"></p></div><span class="edition">LOCAL EDITION · 0.21.10</span></div>
+<p id="status" role="status" class="status"></p>
+
+<section id="nba" hidden>
+  <div class="toolbar pf-toolbar">
+    <div class="dates">
+      <input id="nba-search" type="search" placeholder="Search player or team…" aria-label="Search player or team">
+      <select id="nba-stat" aria-label="Statistic"></select>
+      <select id="nba-team" aria-label="Team"><option value="">All teams</option></select>
+    </div>
+    <div class="dates">
+      <select id="nba-opp" aria-label="Opponent"><option value="">Average opponent</option></select>
+      <select id="nba-venue" aria-label="Venue"><option value="">Venue unknown</option><option value="1">Home</option><option value="0">Away</option></select>
+      <select id="nba-rest" aria-label="Days since last game"><option value="">Rest unknown</option><option value="1">Back-to-back</option><option value="2">1 day off</option><option value="3">2 days off</option><option value="4">3+ days off</option></select>
+      <input id="nba-line" type="number" step="0.5" min="0" placeholder="Line" aria-label="Optional comparison line" class="pf-line">
+    </div>
+  </div>
+  <p class="pf-hint">Projections assume the player plays. Pick an opponent, venue and rest to see a matchup-specific projection; the game slate fills these in automatically. A line you type is compared with the model’s historical error distribution. It is not a sportsbook price.</p>
+  <div class="pf-tablewrap"><table class="pf-table" id="nba-table"><thead><tr>
+    <th data-sort="name">Player</th><th data-sort="team">Team</th><th data-sort="proj" class="num">Projection</th><th class="num">80% range</th><th class="num" id="nba-over-head" hidden>P(over)</th><th data-sort="l5" class="num">Last 5</th><th data-sort="l10" class="num">Last 10</th><th data-sort="season" class="num">Season</th><th data-sort="min" class="num">Proj. min</th><th>Status</th>
+  </tr></thead><tbody id="nba-rows"></tbody></table></div>
+  <p id="nba-count" class="pf-hint"></p>
+  <section id="nba-detail" class="card pf-detail" hidden></section>
+  <details class="card pf-validation" id="nba-validation"><summary>Model validation · season-forward historical tests</summary><div id="nba-validation-body"></div></details>
+</section>
+
+<section id="nfl" hidden>
+  <section class="card"><h2>Season-forward historical evaluation</h2><table><thead><tr><th>Metric</th><th>Test records</th><th>Ridge MAE</th><th>Last 5 MAE</th></tr></thead><tbody id="eval"></tbody></table><p>Lower MAE means smaller historical absolute error. Seasons are held out chronologically; not independent prospective validation. The v0.21 NFL test pools all offensive positions (for example, receivers count in passing-yard error), so these numbers are not position-specific. Position-specific models are planned for v0.21.3.</p></section>
+  <section class="card"><h2>Conditional player estimates</h2><div class="toolbar"><input id="search" type="search" placeholder="Search player or last recorded team" aria-label="Search player"><select id="metric" aria-label="Statistic"></select></div><table><thead><tr><th>Player</th><th>Last team</th><th>Last recorded week</th><th>Estimate</th><th>Last 5 mean</th></tr></thead><tbody id="profiles"></tbody></table><p id="count"></p></section>
+</section>
+<footer>Statistical estimates from historical box scores (SportsDataverse NBA logs; nflverse weekly stats). Conditional on the player appearing; injuries, lineups and minutes restrictions are not modelled. Last recorded team is not a confirmed roster. Historical accuracy does not guarantee future accuracy. Not wagering advice.</footer>
+</main>
+</body>
+</html>
