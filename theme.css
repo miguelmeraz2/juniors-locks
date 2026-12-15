@@ -122,3 +122,28 @@ html{transition:none}
   .shell-util a{white-space:nowrap;padding:6px 0}
   .shell-top .theme-toggle{min-height:32px;white-space:nowrap;flex-shrink:0}
 }
+/* v0.21.12 confidence tiers next to the model outlook (confidence.js). Lives here because
+   theme.css loads on every page, after slate.css. */
+.outlookrow{display:flex;gap:12px;align-items:flex-start;margin-top:4px}
+.outlookmain{flex:1 1 auto;min-width:0}
+.outlookrow .outlook{font-size:16px;line-height:1.3;margin:3px 0}
+.outlookrow .facts{font-size:12px}
+.conf-slot{flex:0 0 172px;max-width:46%}
+.conf-slot:empty{display:none}
+.conf{border:1px solid var(--jl-line);border-radius:10px;padding:7px 9px;background:var(--jl-panel);font-size:11.5px;line-height:1.35}
+.conf-head{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.conf-label{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--jl-muted);font-weight:700}
+.conf-badge{font-weight:800;font-size:12px;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:1px 9px;border:1px solid var(--jl-line);color:var(--jl-muted)}
+.conf-strong{border-color:var(--jl-accent)}
+.conf-strong .conf-badge{background:var(--jl-fill);border-color:var(--jl-fill);color:var(--jl-onfill)}
+.conf-lean .conf-badge{background:var(--jl-soft);border-color:var(--jl-softline);color:var(--jl-accent)}
+.conf-pass .conf-badge{background:var(--jl-raised)}
+.conf-bet{margin-top:5px;color:var(--jl-text);overflow-wrap:anywhere}
+.conf-bet a,.conf-bet b{font-weight:700;color:var(--jl-text)}
+.conf-nums{color:var(--jl-muted)}
+.conf-why{margin-top:4px;color:var(--jl-muted)}
+.cdl-card .conf-slot{max-width:none;margin-top:10px}
+@media(max-width:480px){.outlookrow{flex-direction:column}.conf-slot{flex-basis:auto;max-width:none;width:100%}.outlookrow .outlook{font-size:15px}}
+.conf-float{float:right;width:196px;max-width:48%;margin:0 0 6px 10px}
+.dp-outlook p{font-size:12.5px}
+@media(max-width:480px){.conf-float{float:none;width:auto;max-width:none;margin:6px 0}}

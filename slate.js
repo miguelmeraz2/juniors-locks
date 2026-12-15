@@ -599,21 +599,22 @@ function summaryPanel(g, f, card) {
     );
     return;
   }
+  // v0.21.12: outlook (side + total) on the left, confidence tier on the right, same box.
+  const orow = el("div", null, panel, "outlookrow"),
+    omain = el("div", null, orow, "outlookmain");
   el(
     "div",
-    half(margin) === 0
-      ? "Projected scoring margin is near even"
-      : leader.team.displayName + " -" + halfText(Math.abs(margin)),
-    panel,
+    (half(margin) === 0
+      ? "Near even"
+      : leader.team.displayName + " -" + halfText(Math.abs(margin))) +
+      " · Total " + halfText(f.away_score + f.home_score),
+    omain,
     "outlook",
   );
+  if (window.JLConfidence && pre)
+    window.JLConfidence.mount(el("div", null, orow, "conf-slot"), sport, g);
   const p = f.home_win_probability;
-  const facts = el("div", null, panel, "facts");
-  el(
-    "span",
-    "Projected total: " + halfText(f.away_score + f.home_score),
-    facts,
-  );
+  const facts = el("div", null, omain, "facts");
   if (Number.isFinite(p) && p >= 0 && p <= 1)
     el(
       "span",
