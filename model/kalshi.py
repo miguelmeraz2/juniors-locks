@@ -201,3 +201,32 @@ if __name__ == '__main__':
     import sys
     snap = snapshot()
     json.dump(snap, sys.stdout if len(sys.argv) < 2 else open(sys.argv[1], 'w'), indent=1)
+
+
+def model_alone(leg: dict) -> float | None:
+    """v0.21.13: the model's own chance for this leg's side, before any blend with Kalshi's price."""
+    raw = leg.get('model_raw')
+    if raw is None:
+        why = leg.get('why') or {}
+        raw = why.get('model_raw', why.get('player_model_prob'))
+        if raw is not None and leg.get('side') == 'no':  # why.* is for the YES side
+            raw = 1 - raw
+    return None if raw is None else float(raw)
+
+
+def model_leans(legs: list[dict], band: tuple[float, float], n: int = 4) -> list[dict]:
+    """v0.21.13 fair-price view: up to n unflagged sides or totals priced inside band, one per game,
+    where the model on its own likes the bet most relative to cost (ask + fee). These are the
+    model's opinions, shown next to Kalshi's price; the season backtests found no proven edge."""
+    pool = [lg for lg in legs if lg.get('kind') != 'prop' and not lg.get('flags') and lg.get('ask') is not None
+            and band[0] <= lg['ask'] <= band[1] and model_alone(lg) is not None]
+    pool.sort(key=lambda lg: -(model_alone(lg) - lg['cost']))
+    out, seen = [], set()
+    for lg in pool:
+        if lg['game_key'] in seen:
+            continue
+        seen.add(lg['game_key'])
+        out.append(dict(lg, model_alone=round(model_alone(lg), 4), lean=round(model_alone(lg) - lg['cost'], 4)))
+        if len(out) == n:
+            break
+    return out

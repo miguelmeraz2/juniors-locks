@@ -969,33 +969,27 @@ function jumpTo(g, a) {
   };
 }
 function renderTopEdges(games, box) {
+  // v0.21.13 fair-price view: the season check found Kalshi more accurate than the NFL model, so
+  // these are the model's best-priced leans next to Kalshi's fair price, not claimed edges.
   const head = el("div", null, box, "picks-head");
   el("h2", "Model picks", head);
-  const M = window.JLMarket;
+  const M = window.JLMarket,
+    F = window.JLFair;
   const loaded = M && M.data && M.data();
   const band = (loaded && loaded.settings && loaded.settings.pick_price) || EVEN_MONEY;
-  const rows = loaded
-    ? games
-        .map((g) => [g, M.nfl(g)])
-        .filter(([, mk]) => mk && !mk.flagged && Number.isFinite(mk.edgeValue) && mk.edgeValue > 0 && mk.price >= band[0] && mk.price <= band[1])
-        .sort((x, y) => y[1].edgeValue - x[1].edgeValue)
-        .slice(0, TOP_EDGES)
-    : [];
-  el(
-    "span",
-    !loaded
-      ? "Waiting for Kalshi prices"
-      : rows.length
-        ? "Top " + rows.length + " bets priced 35–60¢ where the model beats Kalshi"
-        : "No bet priced 35–60¢ where the model beats Kalshi",
-    head,
-  );
+  const code = (a) => ({ LAR: "LA", WSH: "WAS", JAC: "JAX", LVR: "LV" })[a] || a;
+  const gameFor = (l) => games.find((g) => code(g.away.team.abbreviation) + " @ " + code(g.home.team.abbreviation) === l.game);
+  const rows = loaded && F ? F.leans(loaded, band, TOP_EDGES).map((l) => [gameFor(l), l]).filter(([g]) => g) : [];
+  const lo = Math.round(band[0] * 100),
+    hi = Math.round(band[1] * 100);
+  el("span", !loaded ? "Waiting for Kalshi prices" : rows.length ? (rows.length === 1 ? "The model’s top lean priced " : "The model’s top " + rows.length + " leans priced ") + lo + "–" + hi + "¢, with Kalshi’s fair price" : "No side or total priced " + lo + "–" + hi + "¢ today", head);
   if (!loaded) {
     el("p", "Kalshi prices are not loaded yet. If this stays empty, run bash refresh_picks.command and reload.", box, "picks-note");
     return;
   }
+  if (F) F.record(box, "NFL");
   if (!rows.length) {
-    el("p", "No side or total priced 35–60¢ clears Kalshi’s price after fees, so no pick is shown. Every game still has its full breakdown below.", box, "picks-note");
+    el("p", "No unflagged side or total is priced " + lo + "–" + hi + "¢ for these games. Every game still has its full breakdown below.", box, "picks-note");
     return;
   }
   const wrap = el("div", null, box, "picks-wrap");
@@ -1005,37 +999,42 @@ function renderTopEdges(games, box) {
     ["#", "num"],
     ["Game", ""],
     ["Bet on Kalshi", ""],
-    ["Model chance", "num"],
     ["Kalshi price", "num"],
-    ["Edge after fee", "num"],
+    ["Pays", "num"],
+    ["Kalshi chance", "num"],
+    ["Model alone", "num"],
+    ["Model vs price", "num"],
   ])
     el("th", x, hr, c);
   const X = window.JLExtras; // v0.21.10 stake + price move columns
   if (X) X.headCells(hr);
   const body = el("tbody", null, t);
-  rows.forEach(([g, mk], i) => {
+  rows.forEach(([g, l], i) => {
     const tr = el("tr", null, body);
     el("td", String(i + 1), tr, "num");
     const game = el("td", null, tr);
     jumpTo(g, el("a", g.away.team.abbreviation + " @ " + g.home.team.abbreviation, game, "picks-game"));
     el("small", new Date(g.date).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" }), game);
     const bet = el("td", null, tr, "picks-side");
-    if (mk.url) {
-      const a = el("a", mk.label, bet);
-      a.href = mk.url;
+    if (l.url) {
+      const a = el("a", l.label, bet);
+      a.href = l.url;
       a.target = "_blank";
       a.rel = "noopener";
-    } else bet.textContent = mk.label;
-    el("td", Math.round(mk.modelProb * 100) + "%", tr, "num");
-    el("td", Math.round(mk.price * 100) + "¢", tr, "num");
-    const ec = el("td", mk.edge, tr, "num");
-    ec.title = mk.source;
-    if (X) X.legCells(tr, mk.leg);
+    } else bet.textContent = l.label;
+    el("td", Math.round(l.ask * 100) + "¢", tr, "num");
+    el("td", F.payout(l.ask), tr, "num");
+    el("td", Math.round(l.market_prob * 100) + "%", tr, "num");
+    const lean = F.leanOf(l);
+    el("td", Math.round((lean + l.cost) * 100) + "%", tr, "num");
+    const ec = el("td", (lean >= 0 ? "+" : "−") + Math.abs(lean * 100).toFixed(1) + "¢", tr, "num");
+    ec.title = "Model alone minus Kalshi’s price plus fee (" + Math.round(l.fee * 1000) / 10 + "¢). The site’s own chance blends 10% model with 90% Kalshi, because Kalshi was more accurate.";
+    if (X) X.legCells(tr, l);
   });
   if (X) X.bankrollNote(box);
   el(
     "p",
-    "Only bets priced 35–60¢ (about +185 to −150), at most " + TOP_EDGES + ", where the model’s chance is furthest above Kalshi’s price after fees, best first. Games that are flagged, have no edge or only have long-shot or heavy-favourite edges are left out. Edges of a few points are small: these lose often. The full analysis and every other bet is on the Kalshi picks & parlay tab. Tap a game to jump to its card.",
+    "Up to " + TOP_EDGES + " sides or totals priced " + lo + "–" + hi + "¢ (about +185 to −150), one per game, where the model on its own likes the bet most relative to Kalshi’s price. Kalshi chance is the fair price (the middle of the bid and ask). Pays is the return per $1 if it wins, before fees. Model vs price is the model alone minus the cost: a plus number is the model’s opinion, not a proven edge. Tap a game to jump to its card.",
     box,
     "picks-note",
   );

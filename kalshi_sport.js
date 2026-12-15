@@ -178,32 +178,23 @@
           span.textContent = "No picks file";
           return noFile(body, "Model picks");
         }
-        const rows = data.top_picks || [];
-        const lo = Math.round(((data.settings || {}).pick_price || [0.35, 0.60])[0] * 100),
-          hi = Math.round(((data.settings || {}).pick_price || [0.35, 0.60])[1] * 100);
-        span.textContent = rows.length
-          ? "Top " + rows.length + " bets priced " + lo + "–" + hi + "¢ where the model beats Kalshi"
-          : "No bet priced " + lo + "–" + hi + "¢ where the model beats Kalshi";
+        // v0.21.13 fair-price view: Kalshi was more accurate than the model in the season check, so
+        // these are the model's best-priced leans next to Kalshi's fair price, not claimed edges.
+        const F = window.JLFair;
+        const band = (data.settings || {}).pick_price || [0.35, 0.60];
+        const lo = Math.round(band[0] * 100),
+          hi = Math.round(band[1] * 100);
+        const rows = F ? F.leans(data, band, (data.settings || {}).top_picks || 4) : data.top_picks || [];
+        span.textContent = rows.length ? (rows.length === 1 ? "The model’s top lean priced " : "The model’s top " + rows.length + " leans priced ") + lo + "–" + hi + "¢, with Kalshi’s fair price" : "No side or total priced " + lo + "–" + hi + "¢ today";
+        if (F) F.record(body, sport);
         if (!rows.length) {
-          const b = data.backtest || {};
-          const alone = (b.model_alone_bets || [])[0];
-          el(
-            "p",
-            (data.model && data.model.w === 0 && b.games
-              ? "No pick today. Over " + Number(b.games).toLocaleString() + " games since " + new Date(b.first + "T12:00:00").toLocaleDateString([], { month: "short", year: "numeric" }) + " the model was less accurate than Kalshi’s pre-game price (Brier " + (+b.model.brier).toFixed(3) + " vs " + (+b.kalshi.brier).toFixed(3) + ")" +
-                (alone ? ", and betting every spot where the model alone beat Kalshi returned " + pct(alone.roi, 0) + " over " + alone.bets + " bets" : "") +
-                ". So the model gets no weight and no edge is claimed. "
-              : "No side or total priced " + lo + "–" + hi + "¢ clears Kalshi’s price after fees today, so no pick is shown. ") +
-              "Each game’s model outlook is still on its card below.",
-            body,
-            "picks-note",
-          );
+          el("p", "No unflagged side or total is priced " + lo + "–" + hi + "¢ for these games. Each game’s model outlook is still on its card below.", body, "picks-note");
           return;
         }
         const wrap = el("div", null, body, "picks-wrap");
         const t = el("table", null, wrap, "picks-table top-edges");
         const hr = el("tr", null, el("thead", null, t));
-        for (const [x, c] of [["#", "num"], ["Game", ""], ["Bet on Kalshi", ""], ["Model chance", "num"], ["Kalshi price", "num"], ["Edge after fee", "num"]]) el("th", x, hr, c);
+        for (const [x, c] of [["#", "num"], ["Game", ""], ["Bet on Kalshi", ""], ["Kalshi price", "num"], ["Pays", "num"], ["Kalshi chance", "num"], ["Model alone", "num"], ["Model vs price", "num"]]) el("th", x, hr, c);
         if (window.JLExtras && window.JLExtras.headCells) window.JLExtras.headCells(hr);
         const tb = el("tbody", null, t);
         rows.forEach((l, i) => {
@@ -219,16 +210,19 @@
           if (l.occurs) el("small", new Date(Date.parse(l.occurs) - 3 * 36e5).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" }), gtd);
           const bet = el("td", null, tr, "picks-side");
           link(bet, l.url, l.label) || (bet.textContent = l.label);
-          el("td", pct(l.model_prob), tr, "num");
           const pc = el("td", cents(l.ask), tr, "num");
           el("small", american(l.ask), pc);
-          const ec = el("td", signed(l.edge), tr, "num");
-          ec.title = "Model " + pct(l.model_prob, 1) + " vs Kalshi " + cents(l.ask) + " + fee " + cents(l.fee) + ". Model alone: " + pct(l.model_raw, 1) + ".";
+          el("td", F ? F.payout(l.ask) : "—", tr, "num");
+          el("td", pct(l.market_prob), tr, "num");
+          const lean = F ? F.leanOf(l) : l.edge;
+          el("td", pct(lean + l.cost), tr, "num");
+          const ec = el("td", signed(lean), tr, "num");
+          ec.title = "Model alone " + pct(lean + l.cost, 1) + " minus Kalshi " + cents(l.ask) + " + fee " + cents(l.fee) + ". A plus number is the model’s opinion, not a proven edge.";
           if (window.JLExtras && window.JLExtras.legCells) window.JLExtras.legCells(tr, l);
         });
         el(
           "p",
-          "Only bets priced " + lo + "–" + hi + "¢ (about " + american(lo / 100).replace("−", "+") + " to " + american(hi / 100) + "), at most one per game, ranked by edge. Model chance is the model blended with Kalshi’s price (weight from the backtest). Edges of a few cents are small: these lose often. Tap a game to jump to its card.",
+          "Up to " + ((data.settings || {}).top_picks || 4) + " sides or totals priced " + lo + "–" + hi + "¢ (about " + american(lo / 100).replace("−", "+") + " to " + american(hi / 100) + "), one per game, where the model on its own likes the bet most relative to Kalshi’s price. Kalshi chance is the fair price (the middle of the bid and ask). Pays is the return per $1 if it wins, before fees. Tap a game to jump to its card.",
           body,
           "picks-note",
         );
