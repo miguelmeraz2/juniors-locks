@@ -85,6 +85,7 @@ function parse(payload) {
           e.status?.type?.description ||
           "Status unknown",
         state: e.status?.type?.state || "unknown",
+        completed: e.status?.type?.completed === true,
         venue: c.venue?.fullName || "",
         neutral: c.neutralSite === true,
         venueKnown: typeof c.neutralSite === "boolean",
@@ -556,6 +557,15 @@ function referencePanel(g, box) {
 }
 function summaryPanel(g, f, card) {
   const panel = el("div", null, card, "probpanel");
+  // v0.21.12: started or finished games show the final score and whether each pregame
+  // model call (winner, spread, total) was right, instead of "Unavailable".
+  if (g.state !== "pre" && window.JLResults) {
+    let storage = null;
+    try {
+      storage = localStorage;
+    } catch {}
+    if (window.JLResults.panel(panel, g, sport, storage)) return;
+  }
   const pre = g.state === "pre" && Date.parse(g.date) > Date.now();
   const ref = pre && !g.cached ? g.reference : null;
   const linegrid = el("div", null, panel, "linegrid");
@@ -619,6 +629,8 @@ function summaryPanel(g, f, card) {
     );
   if (ref && Number.isFinite(ref.total))
     el("span", "Reference total: " + ref.total, facts);
+  // v0.21.12: winner, spread and total calls against the market line (graded after the game).
+  if (window.JLResults) window.JLResults.pregame(panel, g, sport, f);
 }
 function compareTable(box, g, rows) {
   const t = el("table", null, box, "compare");
@@ -942,8 +954,8 @@ function renderPicks(games) {
 // Kalshi's price after fees (JLMarket.nfl edge), ranked by edge. Every game still has
 // its own card below; this table is not the full slate.
 const TOP_EDGES = 4;
-// v0.21.10: top picks only near even money (40-60¢, about +150 to −150).
-const EVEN_MONEY = [0.4, 0.6];
+// v0.21.12: top picks priced 35–60¢ (about +185 to −150; was 40–60¢). Same as PICK_PRICE in model/daily_picks.py.
+const EVEN_MONEY = [0.35, 0.60];
 function jumpTo(g, a) {
   a.href = "#game-" + g.id;
   a.onclick = (e) => {
@@ -961,10 +973,11 @@ function renderTopEdges(games, box) {
   el("h2", "Model picks", head);
   const M = window.JLMarket;
   const loaded = M && M.data && M.data();
+  const band = (loaded && loaded.settings && loaded.settings.pick_price) || EVEN_MONEY;
   const rows = loaded
     ? games
         .map((g) => [g, M.nfl(g)])
-        .filter(([, mk]) => mk && !mk.flagged && Number.isFinite(mk.edgeValue) && mk.edgeValue > 0 && mk.price >= EVEN_MONEY[0] && mk.price <= EVEN_MONEY[1])
+        .filter(([, mk]) => mk && !mk.flagged && Number.isFinite(mk.edgeValue) && mk.edgeValue > 0 && mk.price >= band[0] && mk.price <= band[1])
         .sort((x, y) => y[1].edgeValue - x[1].edgeValue)
         .slice(0, TOP_EDGES)
     : [];
@@ -973,8 +986,8 @@ function renderTopEdges(games, box) {
     !loaded
       ? "Waiting for Kalshi prices"
       : rows.length
-        ? "Top " + rows.length + " bets near even money where the model beats Kalshi"
-        : "No even-money bet where the model beats Kalshi",
+        ? "Top " + rows.length + " bets priced 35–60¢ where the model beats Kalshi"
+        : "No bet priced 35–60¢ where the model beats Kalshi",
     head,
   );
   if (!loaded) {
@@ -982,7 +995,7 @@ function renderTopEdges(games, box) {
     return;
   }
   if (!rows.length) {
-    el("p", "No side or total priced 40–60¢ clears Kalshi’s price after fees, so no pick is shown. Every game still has its full breakdown below.", box, "picks-note");
+    el("p", "No side or total priced 35–60¢ clears Kalshi’s price after fees, so no pick is shown. Every game still has its full breakdown below.", box, "picks-note");
     return;
   }
   const wrap = el("div", null, box, "picks-wrap");
@@ -1022,7 +1035,7 @@ function renderTopEdges(games, box) {
   if (X) X.bankrollNote(box);
   el(
     "p",
-    "Only bets priced 40–60¢ (about +150 to −150), at most " + TOP_EDGES + ", where the model’s chance is furthest above Kalshi’s price after fees, best first. Games that are flagged, have no edge or only have long-shot or heavy-favourite edges are left out. Edges of a few points are small: these lose often. The full analysis and every other bet is on the Kalshi picks & parlay tab. Tap a game to jump to its card.",
+    "Only bets priced 35–60¢ (about +185 to −150), at most " + TOP_EDGES + ", where the model’s chance is furthest above Kalshi’s price after fees, best first. Games that are flagged, have no edge or only have long-shot or heavy-favourite edges are left out. Edges of a few points are small: these lose often. The full analysis and every other bet is on the Kalshi picks & parlay tab. Tap a game to jump to its card.",
     box,
     "picks-note",
   );
@@ -1203,7 +1216,7 @@ async function load() {
   ].sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
   failures = results.flatMap((r) => (r.warning ? [r.warning] : []));
   const kxLoad = window.JLKalshi && window.JLKalshi.get(k);
-  if (kxLoad) await kxLoad.ready();
+  await Promise.all([kxLoad ? kxLoad.ready() : null, window.JLResults ? window.JLResults.load() : null]);
   try {
     const m = await json("model/" + files[k] + "_results.json");
     if (token !== request) return;

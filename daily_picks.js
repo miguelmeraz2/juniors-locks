@@ -37,6 +37,11 @@
     const v = Math.abs(x * 100).toFixed(1);
     return (v === "0.0" ? "" : x > 0 ? "+" : "−") + v + "¢";
   };
+  // v0.21.12: the single-pick price band, from the picks file (PICK_PRICE in model/daily_picks.py).
+  function priceBand() {
+    const b = (data && data.settings && data.settings.pick_price) || [0.35, 0.60];
+    return Math.round(b[0] * 100) + "–" + Math.round(b[1] * 100) + "¢ (about +" + Math.round((100 * (1 - b[0])) / b[0]) + " to −" + Math.round((100 * b[1]) / (1 - b[1])) + ")";
+  }
   const num = (x, d = 1) => (x == null || !Number.isFinite(x) ? "—" : (+x).toFixed(d));
   function el(tag, txt, parent, cls) {
     const n = document.createElement(tag);
@@ -513,7 +518,7 @@
       const top = (data.picks || []).slice(0, 15);
       const ph = el("div", null, body, "picks-head");
       el("h2", "Top single picks by edge", ph);
-      el("span", "Kalshi price 40–60¢ (near even money), 300+ contracts open, no data flags", ph);
+      el("span", "Kalshi price " + priceBand() + ", 300+ contracts open, no data flags", ph);
       if (top.length) legsTable(body, top, true);
       el("p", "Edge = model chance − (Kalshi price + taker fee). Edges of a few cents are small. " + (data.fee_note || ""), body, "picks-note");
       const gh = el("div", null, body, "picks-head");

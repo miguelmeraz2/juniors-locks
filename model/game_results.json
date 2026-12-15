@@ -1,0 +1,1120 @@
+{
+ "schema_version": 1,
+ "generated_at": "2026-12-15T05:47:53+00:00",
+ "added": 3,
+ "updated": 3,
+ "errors": [],
+ "games": [
+  {
+   "key": "nba:2026-12-14:BKN@DET",
+   "sport": "nba",
+   "date": "2026-12-14",
+   "away": "BKN",
+   "home": "DET",
+   "away_name": "Brooklyn Nets",
+   "home_name": "Detroit Pistons",
+   "kickoff": "2026-12-15T00:00:00+00:00",
+   "snapshot_at": "2026-12-14T10:35:16+00:00",
+   "source": "NBA team model",
+   "model": {
+    "away_score": 101.7665,
+    "home_score": 111.3944,
+    "home_margin": 9.6279,
+    "total": 213.1609,
+    "home_win": 0.7869
+   },
+   "market": {
+    "spread_home": -8.5,
+    "total": 213.5,
+    "spread_source": "Kalshi main spread",
+    "total_source": "Kalshi main total",
+    "kalshi_home_win": 0.735,
+    "lines_at": "2026-12-14T10:35:16+00:00"
+   },
+   "final": null,
+   "predictions": [
+    {
+     "market": "winner",
+     "side": "home",
+     "pick": "DET",
+     "label": "DET to win",
+     "model_prob": 0.7869,
+     "price": 0.735,
+     "playable": false,
+     "result": "pending"
+    },
+    {
+     "market": "spread",
+     "side": "home",
+     "pick": "DET",
+     "line": -8.5,
+     "spread_home": -8.5,
+     "label": "DET \u22128.5",
+     "model_home_margin": 9.63,
+     "playable": true,
+     "result": "pending"
+    },
+    {
+     "market": "total",
+     "side": "under",
+     "pick": "under",
+     "line": 213.5,
+     "label": "Under 213.5",
+     "model_total": 213.16,
+     "playable": true,
+     "result": "pending"
+    }
+   ],
+   "summary": {
+    "hit": 0,
+    "miss": 0,
+    "push": 0,
+    "pending": 3
+   }
+  },
+  {
+   "key": "nba:2026-12-14:PHI@ORL",
+   "sport": "nba",
+   "date": "2026-12-14",
+   "away": "PHI",
+   "home": "ORL",
+   "away_name": "Philadelphia 76ers",
+   "home_name": "Orlando Magic",
+   "kickoff": "2026-12-15T00:00:00+00:00",
+   "snapshot_at": "2026-12-14T10:35:16+00:00",
+   "source": "NBA team model",
+   "model": {
+    "away_score": 105.123,
+    "home_score": 107.8643,
+    "home_margin": 2.7412,
+    "total": 212.9873,
+    "home_win": 0.5801
+   },
+   "market": {
+    "spread_home": 2.5,
+    "total": 211.5,
+    "spread_source": "Kalshi main spread",
+    "total_source": "Kalshi main total",
+    "kalshi_home_win": 0.445,
+    "lines_at": "2026-12-14T10:35:16+00:00"
+   },
+   "final": null,
+   "predictions": [
+    {
+     "market": "winner",
+     "side": "home",
+     "pick": "ORL",
+     "label": "ORL to win",
+     "model_prob": 0.5801,
+     "price": 0.445,
+     "playable": true,
+     "result": "pending"
+    },
+    {
+     "market": "spread",
+     "side": "home",
+     "pick": "ORL",
+     "line": 2.5,
+     "spread_home": 2.5,
+     "label": "ORL +2.5",
+     "model_home_margin": 2.74,
+     "playable": true,
+     "result": "pending"
+    },
+    {
+     "market": "total",
+     "side": "over",
+     "pick": "over",
+     "line": 211.5,
+     "label": "Over 211.5",
+     "model_total": 212.99,
+     "playable": true,
+     "result": "pending"
+    }
+   ],
+   "summary": {
+    "hit": 0,
+    "miss": 0,
+    "push": 0,
+    "pending": 3
+   }
+  },
+  {
+   "key": "nba:2026-12-14:TOR@CHA",
+   "sport": "nba",
+   "date": "2026-12-14",
+   "away": "TOR",
+   "home": "CHA",
+   "away_name": "Toronto Raptors",
+   "home_name": "Charlotte Hornets",
+   "kickoff": "2026-12-15T00:00:00+00:00",
+   "snapshot_at": "2026-12-14T10:35:16+00:00",
+   "source": "NBA team model",
+   "model": {
+    "away_score": 106.7682,
+    "home_score": 106.0213,
+    "home_margin": -0.7469,
+    "total": 212.7895,
+    "home_win": 0.4564
+   },
+   "market": {
+    "spread_home": 1.5,
+    "total": 210.5,
+    "spread_source": "Kalshi main spread",
+    "total_source": "Kalshi main total",
+    "kalshi_home_win": 0.485,
+    "lines_at": "2026-12-14T10:35:16+00:00"
+   },
+   "final": null,
+   "predictions": [
+    {
+     "market": "winner",
+     "side": "away",
+     "pick": "TOR",
+     "label": "TOR to win",
+     "model_prob": 0.5436,
+     "price": 0.515,
+     "playable": true,
+     "result": "pending"
+    },
+    {
+     "market": "spread",
+     "side": "home",
+     "pick": "CHA",
+     "line": 1.5,
+     "spread_home": 1.5,
+     "label": "CHA +1.5",
+     "model_home_margin": -0.75,
+     "playable": true,
+     "result": "pending"
+    },
+    {
+     "market": "total",
+     "side": "over",
+     "pick": "over",
+     "line": 210.5,
+     "label": "Over 210.5",
+     "model_total": 212.79,
+     "playable": true,
+     "result": "pending"
+    }
+   ],
+   "summary": {
+    "hit": 0,
+    "miss": 0,
+    "push": 0,
+    "pending": 3
+   }
+  },
+  {
+   "key": "nba:2026-12-14:WAS@BOS",
+   "sport": "nba",
+   "date": "2026-12-14",
+   "away": "WAS",
+   "home": "BOS",
+   "away_name": "Washington Wizards",
+   "home_name": "Boston Celtics",
+   "kickoff": "2026-12-15T00:30:00+00:00",
+   "snapshot_at": "2026-12-14T10:35:16+00:00",
+   "source": "NBA team model",
+   "model": {
+    "away_score": 97.6858,
+    "home_score": 109.8302,
+    "home_margin": 12.1443,
+    "total": 207.516,
+    "home_win": 0.841
+   },
+   "market": {
+    "spread_home": -10.5,
+    "total": 214.5,
+    "spread_source": "Kalshi main spread",
+    "total_source": "Kalshi main total",
+    "kalshi_home_win": 0.785,
+    "lines_at": "2026-12-14T10:35:16+00:00"
+   },
+   "final": null,
+   "predictions": [
+    {
+     "market": "winner",
+     "side": "home",
+     "pick": "BOS",
+     "label": "BOS to win",
+     "model_prob": 0.841,
+     "price": 0.785,
+     "playable": false,
+     "result": "pending"
+    },
+    {
+     "market": "spread",
+     "side": "home",
+     "pick": "BOS",
+     "line": -10.5,
+     "spread_home": -10.5,
+     "label": "BOS \u221210.5",
+     "model_home_margin": 12.14,
+     "playable": true,
+     "result": "pending"
+    },
+    {
+     "market": "total",
+     "side": "under",
+     "pick": "under",
+     "line": 214.5,
+     "label": "Under 214.5",
+     "model_total": 207.52,
+     "playable": true,
+     "result": "pending"
+    }
+   ],
+   "summary": {
+    "hit": 0,
+    "miss": 0,
+    "push": 0,
+    "pending": 3
+   }
+  },
+  {
+   "key": "nba:2026-12-14:GSW@MEM",
+   "sport": "nba",
+   "date": "2026-12-14",
+   "away": "GSW",
+   "home": "MEM",
+   "away_name": "Golden State Warriors",
+   "home_name": "Memphis Grizzlies",
+   "kickoff": "2026-12-15T01:00:00+00:00",
+   "snapshot_at": "2026-12-14T10:35:16+00:00",
+   "source": "NBA team model",
+   "model": {
+    "away_score": 108.3651,
+    "home_score": 108.9767,
+    "home_margin": 0.6116,
+    "total": 217.3418,
+    "home_win": 0.5048
+   },
+   "market": {
+    "spread_home": 1.5,
+    "total": 222.5,
+    "spread_source": "Kalshi main spread",
+    "total_source": "Kalshi main total",
+    "kalshi_home_win": 0.475,
+    "lines_at": "2026-12-14T10:35:16+00:00"
+   },
+   "final": null,
+   "predictions": [
+    {
+     "market": "winner",
+     "side": "home",
+     "pick": "MEM",
+     "label": "MEM to win",
+     "model_prob": 0.5048,
+     "price": 0.475,
+     "playable": true,
+     "result": "pending"
+    },
+    {
+     "market": "spread",
+     "side": "home",
+     "pick": "MEM",
+     "line": 1.5,
+     "spread_home": 1.5,
+     "label": "MEM +1.5",
+     "model_home_margin": 0.61,
+     "playable": true,
+     "result": "pending"
+    },
+    {
+     "market": "total",
+     "side": "under",
+     "pick": "under",
+     "line": 222.5,
+     "label": "Under 222.5",
+     "model_total": 217.34,
+     "playable": true,
+     "result": "pending"
+    }
+   ],
+   "summary": {
+    "hit": 0,
+    "miss": 0,
+    "push": 0,
+    "pending": 3
+   }
+  },
+  {
+   "key": "nba:2026-12-14:MIA@CHI",
+   "sport": "nba",
+   "date": "2026-12-14",
+   "away": "MIA",
+   "home": "CHI",
+   "away_name": "Miami Heat",
+   "home_name": "Chicago Bulls",
+   "kickoff": "2026-12-15T01:00:00+00:00",
+   "snapshot_at": "2026-12-14T10:35:16+00:00",
+   "source": "NBA team model",
+   "model": {
+    "away_score": 121.1102,
+    "home_score": 112.5047,
+    "home_margin": -8.6055,
+    "total": 233.615,
+    "home_win": 0.2147
+   },
+   "market": {
+    "spread_home": 7.5,
+    "total": 235.5,
+    "spread_source": "Kalshi main spread",
+    "total_source": "Kalshi main total",
+    "kalshi_home_win": 0.27,
+    "lines_at": "2026-12-14T10:35:16+00:00"
+   },
+   "final": null,
+   "predictions": [
+    {
+     "market": "winner",
+     "side": "away",
+     "pick": "MIA",
+     "label": "MIA to win",
+     "model_prob": 0.7853,
+     "price": 0.73,
+     "playable": false,
+     "result": "pending"
+    },
+    {
+     "market": "spread",
+     "side": "away",
+     "pick": "MIA",
+     "line": -7.5,
+     "spread_home": 7.5,
+     "label": "MIA \u22127.5",
+     "model_home_margin": -8.61,
+     "playable": true,
+     "result": "pending"
+    },
+    {
+     "market": "total",
+     "side": "under",
+     "pick": "under",
+     "line": 235.5,
+     "label": "Under 235.5",
+     "model_total": 233.62,
+     "playable": true,
+     "result": "pending"
+    }
+   ],
+   "summary": {
+    "hit": 0,
+    "miss": 0,
+    "push": 0,
+    "pending": 3
+   }
+  },
+  {
+   "key": "nba:2026-12-14:MIL@DAL",
+   "sport": "nba",
+   "date": "2026-12-14",
+   "away": "MIL",
+   "home": "DAL",
+   "away_name": "Milwaukee Bucks",
+   "home_name": "Dallas Mavericks",
+   "kickoff": "2026-12-15T01:00:00+00:00",
+   "snapshot_at": "2026-12-14T10:35:16+00:00",
+   "source": "NBA team model",
+   "model": {
+    "away_score": 109.0327,
+    "home_score": 117.8446,
+    "home_margin": 8.8119,
+    "total": 226.8773,
+    "home_win": 0.7667
+   },
+   "market": {
+    "spread_home": -7.5,
+    "total": 231.5,
+    "spread_source": "Kalshi main spread",
+    "total_source": "Kalshi main total",
+    "kalshi_home_win": 0.715,
+    "lines_at": "2026-12-14T10:35:16+00:00"
+   },
+   "final": null,
+   "predictions": [
+    {
+     "market": "winner",
+     "side": "home",
+     "pick": "DAL",
+     "label": "DAL to win",
+     "model_prob": 0.7667,
+     "price": 0.715,
+     "playable": false,
+     "result": "pending"
+    },
+    {
+     "market": "spread",
+     "side": "home",
+     "pick": "DAL",
+     "line": -7.5,
+     "spread_home": -7.5,
+     "label": "DAL \u22127.5",
+     "model_home_margin": 8.81,
+     "playable": true,
+     "result": "pending"
+    },
+    {
+     "market": "total",
+     "side": "under",
+     "pick": "under",
+     "line": 231.5,
+     "label": "Under 231.5",
+     "model_total": 226.88,
+     "playable": true,
+     "result": "pending"
+    }
+   ],
+   "summary": {
+    "hit": 0,
+    "miss": 0,
+    "push": 0,
+    "pending": 3
+   }
+  },
+  {
+   "key": "nfl:2026-12-14:PIT@JAX",
+   "sport": "nfl",
+   "date": "2026-12-14",
+   "away": "PIT",
+   "home": "JAX",
+   "away_name": "PIT",
+   "home_name": "JAX",
+   "kickoff": "2026-12-15T01:15:00+00:00",
+   "snapshot_at": "2026-12-15T00:27:35+00:00",
+   "source": "NFL team model",
+   "model": {
+    "away_score": 21.85,
+    "home_score": 23.6,
+    "home_margin": 1.75,
+    "total": 45.45,
+    "home_win": 0.5292
+   },
+   "market": {
+    "spread_home": -6.0,
+    "total": 37.5,
+    "spread_source": "Sportsbook line (nflverse)",
+    "total_source": "Sportsbook total (nflverse)",
+    "kalshi_home_win": 0.715,
+    "home_ml": -280.0,
+    "away_ml": 229.0,
+    "lines_at": "2026-12-14T10:37:49+00:00"
+   },
+   "final": null,
+   "predictions": [
+    {
+     "market": "winner",
+     "side": "home",
+     "pick": "JAX",
+     "label": "JAX to win",
+     "model_prob": 0.5292,
+     "price": 0.715,
+     "playable": false,
+     "result": "pending"
+    },
+    {
+     "market": "spread",
+     "side": "away",
+     "pick": "PIT",
+     "line": 6.0,
+     "spread_home": -6.0,
+     "label": "PIT +6",
+     "model_home_margin": 1.75,
+     "playable": true,
+     "result": "pending"
+    },
+    {
+     "market": "total",
+     "side": "over",
+     "pick": "over",
+     "line": 37.5,
+     "label": "Over 37.5",
+     "model_total": 45.45,
+     "playable": true,
+     "result": "pending"
+    }
+   ],
+   "summary": {
+    "hit": 0,
+    "miss": 0,
+    "push": 0,
+    "pending": 3
+   }
+  },
+  {
+   "key": "nba:2026-12-14:NYK@HOU",
+   "sport": "nba",
+   "date": "2026-12-14",
+   "away": "NYK",
+   "home": "HOU",
+   "away_name": "New York Knicks",
+   "home_name": "Houston Rockets",
+   "kickoff": "2026-12-15T01:30:00+00:00",
+   "snapshot_at": "2026-12-14T10:35:16+00:00",
+   "source": "NBA team model",
+   "model": {
+    "away_score": 104.0396,
+    "home_score": 110.9819,
+    "home_margin": 6.9422,
+    "total": 215.0215,
+    "home_win": 0.7156
+   },
+   "market": {
+    "spread_home": -4.5,
+    "total": 213.5,
+    "spread_source": "Kalshi main spread",
+    "total_source": "Kalshi main total",
+    "kalshi_home_win": 0.615,
+    "lines_at": "2026-12-14T10:35:16+00:00"
+   },
+   "final": null,
+   "predictions": [
+    {
+     "market": "winner",
+     "side": "home",
+     "pick": "HOU",
+     "label": "HOU to win",
+     "model_prob": 0.7156,
+     "price": 0.615,
+     "playable": false,
+     "result": "pending"
+    },
+    {
+     "market": "spread",
+     "side": "home",
+     "pick": "HOU",
+     "line": -4.5,
+     "spread_home": -4.5,
+     "label": "HOU \u22124.5",
+     "model_home_margin": 6.94,
+     "playable": true,
+     "result": "pending"
+    },
+    {
+     "market": "total",
+     "side": "over",
+     "pick": "over",
+     "line": 213.5,
+     "label": "Over 213.5",
+     "model_total": 215.02,
+     "playable": true,
+     "result": "pending"
+    }
+   ],
+   "summary": {
+    "hit": 0,
+    "miss": 0,
+    "push": 0,
+    "pending": 3
+   }
+  },
+  {
+   "key": "nba:2026-12-14:ATL@PHX",
+   "sport": "nba",
+   "date": "2026-12-14",
+   "away": "ATL",
+   "home": "PHX",
+   "away_name": "Atlanta Hawks",
+   "home_name": "Phoenix Suns",
+   "kickoff": "2026-12-15T02:00:00+00:00",
+   "snapshot_at": "2026-12-14T10:35:16+00:00",
+   "source": "NBA team model",
+   "model": {
+    "away_score": 112.0604,
+    "home_score": 111.0005,
+    "home_margin": -1.0598,
+    "total": 223.0609,
+    "home_win": 0.4453
+   },
+   "market": {
+    "spread_home": -2.5,
+    "total": 223.5,
+    "spread_source": "Kalshi main spread",
+    "total_source": "Kalshi main total",
+    "kalshi_home_win": 0.5495,
+    "lines_at": "2026-12-14T10:35:16+00:00"
+   },
+   "final": null,
+   "predictions": [
+    {
+     "market": "winner",
+     "side": "away",
+     "pick": "ATL",
+     "label": "ATL to win",
+     "model_prob": 0.5547,
+     "price": 0.4505,
+     "playable": true,
+     "result": "pending"
+    },
+    {
+     "market": "spread",
+     "side": "away",
+     "pick": "ATL",
+     "line": 2.5,
+     "spread_home": -2.5,
+     "label": "ATL +2.5",
+     "model_home_margin": -1.06,
+     "playable": true,
+     "result": "pending"
+    },
+    {
+     "market": "total",
+     "side": "under",
+     "pick": "under",
+     "line": 223.5,
+     "label": "Under 223.5",
+     "model_total": 223.06,
+     "playable": true,
+     "result": "pending"
+    }
+   ],
+   "summary": {
+    "hit": 0,
+    "miss": 0,
+    "push": 0,
+    "pending": 3
+   }
+  },
+  {
+   "key": "nba:2026-12-14:MIN@UTA",
+   "sport": "nba",
+   "date": "2026-12-14",
+   "away": "MIN",
+   "home": "UTA",
+   "away_name": "Minnesota Timberwolves",
+   "home_name": "Utah Jazz",
+   "kickoff": "2026-12-15T02:00:00+00:00",
+   "snapshot_at": "2026-12-14T10:35:16+00:00",
+   "source": "NBA team model",
+   "model": {
+    "away_score": 117.373,
+    "home_score": 111.0993,
+    "home_margin": -6.2738,
+    "total": 228.4723,
+    "home_win": 0.2761
+   },
+   "market": {
+    "spread_home": 5.5,
+    "total": 224.5,
+    "spread_source": "Kalshi main spread",
+    "total_source": "Kalshi main total",
+    "kalshi_home_win": 0.3614,
+    "lines_at": "2026-12-14T10:35:16+00:00"
+   },
+   "final": null,
+   "predictions": [
+    {
+     "market": "winner",
+     "side": "away",
+     "pick": "MIN",
+     "label": "MIN to win",
+     "model_prob": 0.7239,
+     "price": 0.6386,
+     "playable": false,
+     "result": "pending"
+    },
+    {
+     "market": "spread",
+     "side": "away",
+     "pick": "MIN",
+     "line": -5.5,
+     "spread_home": 5.5,
+     "label": "MIN \u22125.5",
+     "model_home_margin": -6.27,
+     "playable": true,
+     "result": "pending"
+    },
+    {
+     "market": "total",
+     "side": "over",
+     "pick": "over",
+     "line": 224.5,
+     "label": "Over 224.5",
+     "model_total": 228.47,
+     "playable": true,
+     "result": "pending"
+    }
+   ],
+   "summary": {
+    "hit": 0,
+    "miss": 0,
+    "push": 0,
+    "pending": 3
+   }
+  },
+  {
+   "key": "nba:2026-12-14:NOP@LAL",
+   "sport": "nba",
+   "date": "2026-12-14",
+   "away": "NOP",
+   "home": "LAL",
+   "away_name": "New Orleans Pelicans",
+   "home_name": "Los Angeles Lakers",
+   "kickoff": "2026-12-15T03:00:00+00:00",
+   "snapshot_at": "2026-12-14T10:35:16+00:00",
+   "source": "NBA team model",
+   "model": {
+    "away_score": 105.9593,
+    "home_score": 118.7396,
+    "home_margin": 12.7803,
+    "total": 224.6989,
+    "home_win": 0.8528
+   },
+   "market": {
+    "spread_home": -6.5,
+    "total": 227.5,
+    "spread_source": "Kalshi main spread",
+    "total_source": "Kalshi main total",
+    "kalshi_home_win": 0.705,
+    "lines_at": "2026-12-14T10:35:16+00:00"
+   },
+   "final": null,
+   "predictions": [
+    {
+     "market": "winner",
+     "side": "home",
+     "pick": "LAL",
+     "label": "LAL to win",
+     "model_prob": 0.8528,
+     "price": 0.705,
+     "playable": false,
+     "result": "pending"
+    },
+    {
+     "market": "spread",
+     "side": "home",
+     "pick": "LAL",
+     "line": -6.5,
+     "spread_home": -6.5,
+     "label": "LAL \u22126.5",
+     "model_home_margin": 12.78,
+     "playable": true,
+     "result": "pending"
+    },
+    {
+     "market": "total",
+     "side": "under",
+     "pick": "under",
+     "line": 227.5,
+     "label": "Under 227.5",
+     "model_total": 224.7,
+     "playable": true,
+     "result": "pending"
+    }
+   ],
+   "summary": {
+    "hit": 0,
+    "miss": 0,
+    "push": 0,
+    "pending": 3
+   }
+  },
+  {
+   "key": "nba:2026-12-15:SAS@CLE",
+   "sport": "nba",
+   "date": "2026-12-15",
+   "away": "SAS",
+   "home": "CLE",
+   "away_name": "San Antonio Spurs",
+   "home_name": "Cleveland Cavaliers",
+   "kickoff": "2026-12-16T01:00:00+00:00",
+   "snapshot_at": "2026-12-15T05:34:30+00:00",
+   "source": "NBA team model",
+   "model": {
+    "away_score": 118.66,
+    "home_score": 109.2979,
+    "home_margin": -9.3621,
+    "total": 227.9579,
+    "home_win": 0.197
+   },
+   "market": {
+    "spread_home": 5.5,
+    "total": 225.5,
+    "spread_source": "Kalshi main spread",
+    "total_source": "Kalshi main total",
+    "kalshi_home_win": 0.355,
+    "lines_at": "2026-12-15T05:34:30+00:00"
+   },
+   "final": null,
+   "predictions": [
+    {
+     "market": "winner",
+     "side": "away",
+     "pick": "SAS",
+     "label": "SAS to win",
+     "model_prob": 0.803,
+     "price": 0.645,
+     "playable": false,
+     "result": "pending"
+    },
+    {
+     "market": "spread",
+     "side": "away",
+     "pick": "SAS",
+     "line": -5.5,
+     "spread_home": 5.5,
+     "label": "SAS \u22125.5",
+     "model_home_margin": -9.36,
+     "playable": true,
+     "result": "pending"
+    },
+    {
+     "market": "total",
+     "side": "over",
+     "pick": "over",
+     "line": 225.5,
+     "label": "Over 225.5",
+     "model_total": 227.96,
+     "playable": true,
+     "result": "pending"
+    }
+   ],
+   "summary": {
+    "hit": 0,
+    "miss": 0,
+    "push": 0,
+    "pending": 3
+   }
+  },
+  {
+   "key": "nba:2026-12-15:DEN@POR",
+   "sport": "nba",
+   "date": "2026-12-15",
+   "away": "DEN",
+   "home": "POR",
+   "away_name": "Denver Nuggets",
+   "home_name": "Portland Trail Blazers",
+   "kickoff": "2026-12-16T04:00:00+00:00",
+   "snapshot_at": "2026-12-15T05:34:30+00:00",
+   "source": "NBA team model",
+   "model": {
+    "away_score": 112.5436,
+    "home_score": 114.4541,
+    "home_margin": 1.9105,
+    "total": 226.9977,
+    "home_win": 0.551
+   },
+   "market": {
+    "spread_home": 1.5,
+    "total": 232.5,
+    "spread_source": "Kalshi main spread",
+    "total_source": "Kalshi main total",
+    "kalshi_home_win": 0.4673,
+    "lines_at": "2026-12-15T05:34:30+00:00"
+   },
+   "final": null,
+   "predictions": [
+    {
+     "market": "winner",
+     "side": "home",
+     "pick": "POR",
+     "label": "POR to win",
+     "model_prob": 0.551,
+     "price": 0.4673,
+     "playable": true,
+     "result": "pending"
+    },
+    {
+     "market": "spread",
+     "side": "home",
+     "pick": "POR",
+     "line": 1.5,
+     "spread_home": 1.5,
+     "label": "POR +1.5",
+     "model_home_margin": 1.91,
+     "playable": true,
+     "result": "pending"
+    },
+    {
+     "market": "total",
+     "side": "under",
+     "pick": "under",
+     "line": 232.5,
+     "label": "Under 232.5",
+     "model_total": 227.0,
+     "playable": true,
+     "result": "pending"
+    }
+   ],
+   "summary": {
+    "hit": 0,
+    "miss": 0,
+    "push": 0,
+    "pending": 3
+   }
+  },
+  {
+   "key": "nfl:2026-12-17:SF@LAC",
+   "sport": "nfl",
+   "date": "2026-12-17",
+   "away": "SF",
+   "home": "LAC",
+   "away_name": "SF",
+   "home_name": "LAC",
+   "kickoff": "2026-12-18T01:15:00+00:00",
+   "snapshot_at": "2026-12-15T00:27:35+00:00",
+   "source": "NFL team model",
+   "model": {
+    "away_score": 29.1,
+    "home_score": 19.79,
+    "home_margin": -9.31,
+    "total": 48.89,
+    "home_win": 0.2117
+   },
+   "market": {
+    "spread_home": 11.5,
+    "total": 49.5,
+    "spread_source": "Sportsbook line (nflverse)",
+    "total_source": "Sportsbook total (nflverse)",
+    "kalshi_home_win": 0.145,
+    "home_ml": 498.0,
+    "away_ml": -690.0,
+    "lines_at": "2026-12-15T05:34:20+00:00"
+   },
+   "final": null,
+   "predictions": [
+    {
+     "market": "winner",
+     "side": "away",
+     "pick": "SF",
+     "label": "SF to win",
+     "model_prob": 0.7883,
+     "price": 0.855,
+     "playable": false,
+     "result": "pending"
+    },
+    {
+     "market": "spread",
+     "side": "home",
+     "pick": "LAC",
+     "line": 11.5,
+     "spread_home": 11.5,
+     "label": "LAC +11.5",
+     "model_home_margin": -9.31,
+     "playable": true,
+     "result": "pending"
+    },
+    {
+     "market": "total",
+     "side": "under",
+     "pick": "under",
+     "line": 49.5,
+     "label": "Under 49.5",
+     "model_total": 48.89,
+     "playable": true,
+     "result": "pending"
+    }
+   ],
+   "summary": {
+    "hit": 0,
+    "miss": 0,
+    "push": 0,
+    "pending": 3
+   }
+  }
+ ],
+ "totals": {
+  "all": {
+   "hit": 0,
+   "miss": 0,
+   "push": 0,
+   "pending": 45,
+   "hit_rate": null
+  },
+  "nba": {
+   "hit": 0,
+   "miss": 0,
+   "push": 0,
+   "pending": 39,
+   "hit_rate": null
+  },
+  "nba:winner": {
+   "hit": 0,
+   "miss": 0,
+   "push": 0,
+   "pending": 13,
+   "hit_rate": null
+  },
+  "winner": {
+   "hit": 0,
+   "miss": 0,
+   "push": 0,
+   "pending": 15,
+   "hit_rate": null
+  },
+  "nba:spread": {
+   "hit": 0,
+   "miss": 0,
+   "push": 0,
+   "pending": 13,
+   "hit_rate": null
+  },
+  "spread": {
+   "hit": 0,
+   "miss": 0,
+   "push": 0,
+   "pending": 15,
+   "hit_rate": null
+  },
+  "playable": {
+   "hit": 0,
+   "miss": 0,
+   "push": 0,
+   "pending": 35,
+   "hit_rate": null
+  },
+  "nba:total": {
+   "hit": 0,
+   "miss": 0,
+   "push": 0,
+   "pending": 13,
+   "hit_rate": null
+  },
+  "total": {
+   "hit": 0,
+   "miss": 0,
+   "push": 0,
+   "pending": 15,
+   "hit_rate": null
+  },
+  "nfl": {
+   "hit": 0,
+   "miss": 0,
+   "push": 0,
+   "pending": 6,
+   "hit_rate": null
+  },
+  "nfl:winner": {
+   "hit": 0,
+   "miss": 0,
+   "push": 0,
+   "pending": 2,
+   "hit_rate": null
+  },
+  "nfl:spread": {
+   "hit": 0,
+   "miss": 0,
+   "push": 0,
+   "pending": 2,
+   "hit_rate": null
+  },
+  "nfl:total": {
+   "hit": 0,
+   "miss": 0,
+   "push": 0,
+   "pending": 2,
+   "hit_rate": null
+  }
+ },
+ "rules": [
+  "Winner: the side the model gives the higher win chance (moneyline). A tie is a push.",
+  "Spread: the side the model says covers the market line (its projected margin against the line). Landing exactly on the line is a push.",
+  "A winner call priced worse than -150 on Kalshi (above 60c) is shown for information and left out of the \"playable\" record.",
+  "Total: over if the model total is above the market total, under if below. Landing exactly on the total is a push.",
+  "Only predictions saved from a model file generated before kickoff count. After kickoff the prediction is frozen.",
+  "Final scores: ESPN scoreboard. If ESPN is unreachable the game stays pending.",
+  "NFL lines are sportsbook lines (nflverse). NBA and college football lines are Kalshi's main spread and total (the strike nearest 50\u00a2)."
+ ]
+}

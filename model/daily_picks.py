@@ -64,7 +64,7 @@ PARLAY_LEGS = 5         # most legs in a parlay
 PARLAY_TARGET = (1.85, 2.30)   # v0.21.11: payout multiple (1 / product of asks), about 2x
 ALT_TARGET = (2.70, 3.60)      # bigger-payout version, about 3x
 PARLAY_PER_GAME = 3     # candidate legs kept per game when searching combinations
-PICK_PRICE = (0.40, 0.60)  # v0.21.10: single picks near even money (about +150 to -150)
+PICK_PRICE = (0.35, 0.60)  # v0.21.12: single picks priced 35-60c (about +185 to -150; was 40-60c)
 PICK_MIN_OI = 300         # single picks: contracts open
 MIN_SIMILAR = 300     # past games with a similar line needed to price a side or total
 KALSHI_LINE_GAP = 0.07  # Kalshi win price vs the sportsbook line's history
@@ -598,7 +598,7 @@ def build(target_date: str, snap: dict, games_csv, cache: Path, players_path: Pa
                kalshi_retrieved_at=snap['retrieved_at'], kalshi_errors=snap['errors'], fee_note=snap['fee_note'],
                markets_seen=len(markets), legs_priced=len(legs), legs_flagged=len(legs) - len(clean),
                picks=top[:40], best_plays=best_plays, parlay=parlay, parlay_alt=alt, parlay_note=parlay_note, cdl_compare=cdl_compare, games=list(games.values()), calibration=calibration, notes=notes,
-               settings=dict(prop_weight=PROP_WEIGHT, team_weight=TEAM_WEIGHT, edge_floor=EDGE_FLOOR, max_leg_price=MAX_LEG_PRICE,
+               settings=dict(pick_price=PICK_PRICE, prop_weight=PROP_WEIGHT, team_weight=TEAM_WEIGHT, edge_floor=EDGE_FLOOR, max_leg_price=MAX_LEG_PRICE,
                              min_open_interest=MIN_OPEN_INTEREST, legs=PARLAY_LEGS, parlay_target=PARLAY_TARGET, alt_target=ALT_TARGET),
                disclaimer='Model estimates, not guarantees. Most single picks are close to the market price; a 5-leg parlay usually loses.')
     return out
