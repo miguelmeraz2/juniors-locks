@@ -293,6 +293,7 @@
     const grid = el("div", null, d, "dp-grid");
     const oc = el("div", null, grid, "dp-card dp-outlook");
     el("h4", "Model outlook", oc);
+    if (window.JLConfidence) window.JLConfidence.mountFile(el("div", null, oc, "conf-slot conf-float"), "NCAAF", g, data); // v0.21.12 confidence tier
     if (o && o.text) el("p", o.text, oc);
     else if (o) el("p", o.favourite + " wins " + pct(o.favourite_win) + " of the time by our numbers (Kalshi " + pct(o.kalshi_win) + ").", oc);
     else el("p", g.fcs ? "FCS game. The team model covers FBS only, so only Kalshi's price is shown." : "No model estimate for this game (run " + REFRESH + " on the Mac).", oc);
