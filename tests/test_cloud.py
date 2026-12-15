@@ -22,7 +22,7 @@ def site(tmp_path_factory):
 
 
 def test_quick_plan_is_only_picks_jobs():
-    assert cloud.plan('quick', ['nfl-team', 'picks-daily', 'picks-nba', 'cdl-team']) == ['picks-daily', 'picks-nba']
+    assert cloud.plan('quick', ['nfl-team', 'picks-daily', 'picks-nba', 'cdl-team', 'nba-injuries', 'nba-lineups']) == ['picks-daily', 'picks-nba', 'nba-injuries', 'nba-lineups']
     assert 'picks-daily' in cloud.plan('quick')
     assert cloud.plan('full') == cloud.jobs()
     assert len(cloud.jobs()) >= 10

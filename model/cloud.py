@@ -3,8 +3,8 @@
 Two commands, both run from the site folder (edge-analytics):
 
   python model/cloud.py refresh quick|full
-      quick: every refresh_all job whose name contains "picks" (Kalshi prices, injuries,
-             today's picks and parlays). Runs about every 30 minutes on game days.
+      quick: every refresh_all job whose name contains "picks", "injur" or "lineup"
+             (Kalshi prices, injury reports, today's picks and parlays). Runs about every 30 minutes on game days.
       full:  every refresh_all job (team models, players, projections, CDL, picks).
       Jobs that fail (a source is down, a key is missing) keep their last good data,
       exactly like refresh_all.command on the Mac. Always exits 0 so the site still
@@ -33,6 +33,8 @@ ROOT = MODEL.parent
 SKIP_DIRS = {'.git', '.github', '.venv', 'tests', 'cache', 'docs', '__pycache__', 'cdl_logos', '_site', '_data'}
 SKIP_SUFFIXES = {'.py', '.pyc', '.command', '.md', '.csv', '.txt', '.log', '.tmp', '.part', '.lock', '.key'}
 SKIP_NAMES = {'.DS_Store', 'requirements.txt'}
+# Jobs refreshed every 30 minutes: prices, picks and parlays, and injury or lineup news.
+QUICK_KEYS = ('picks', 'injur', 'lineup')
 # Data files the cloud run keeps between runs (published model outputs).
 DATA_GLOBS = ('model/*_results.json', 'model/refresh_status.json', 'model/prospective_v07.json')
 
@@ -77,7 +79,7 @@ def jobs():
 def plan(mode, names=None):
     names = jobs() if names is None else names
     if mode == 'quick':
-        return [j for j in names if 'picks' in j]
+        return [j for j in names if any(k in j for k in QUICK_KEYS)]
     if mode == 'full':
         return list(names)
     raise SystemExit('mode must be quick or full')
