@@ -1235,14 +1235,43 @@ for (const b of document.querySelectorAll("[data-sport]"))
     load();
   };
 $("date").onchange = load;
-$("prev").onclick = () => {
-  $("date").value = shift($("date").value || today(), week ? -7 : -1);
+// The arrows jump to the closest earlier or later date that has games for the
+// current sport (in either the 1-day or 7-day view), instead of a fixed step.
+// Days are checked a week at a time, up to GAME_DAY_SEARCH_DAYS away; if none
+// turn up (deep offseason or no data) the arrow falls back to a one-day step.
+const GAME_DAY_SEARCH_DAYS = 120;
+async function findGameDay(k, from, dir) {
+  for (let start = 1; start <= GAME_DAY_SEARCH_DAYS; start += 7) {
+    const days = Array.from({ length: 7 }, (_, i) => shift(from, dir * (start + i)));
+    const results = await Promise.all(days.map((x) => getDay(k, x)));
+    const found = results
+      .flatMap((r) => r.games)
+      .map((g) => localDate(new Date(g.date)))
+      .filter((x) => (dir > 0 ? x > from : x < from))
+      .sort();
+    if (found.length) return dir > 0 ? found[0] : found[found.length - 1];
+  }
+  return null;
+}
+let stepping = 0;
+async function stepGameDay(dir) {
+  const token = ++stepping,
+    k = sport,
+    from = $("date").value || today();
+  $("prev").disabled = $("next").disabled = true;
+  $("status").textContent = dir > 0 ? "Finding the next game day…" : "Finding the previous game day…";
+  let target = null;
+  try {
+    target = await findGameDay(k, from, dir);
+  } catch {}
+  if (token !== stepping) return;
+  $("prev").disabled = $("next").disabled = false;
+  if (k !== sport || ($("date").value || today()) !== from) return;
+  $("date").value = target || shift(from, dir);
   load();
-};
-$("next").onclick = () => {
-  $("date").value = shift($("date").value || today(), week ? 7 : 1);
-  load();
-};
+}
+$("prev").onclick = () => stepGameDay(-1);
+$("next").onclick = () => stepGameDay(1);
 $("today").onclick = () => {
   $("date").value = today();
   load();
