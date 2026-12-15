@@ -344,6 +344,7 @@
         for (const x of data.games || []) {
           const c = el("div", null, grid, "dp-card");
           el("h4", x.away_name + " @ " + x.home_name + (x.start ? " · " + new Date(x.start).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : ""), c);
+          if (window.JLConfidence) window.JLConfidence.mountFile(el("div", null, c, "conf-slot conf-float"), sport, x, data); // v0.21.12 confidence tier
           outlook(c, { away: { team: { abbreviation: x.away } }, home: { team: { abbreviation: x.home } }, date: x.start });
           for (const f of x.flags || []) el("div", f, c, "smallnote dp-warn");
         }

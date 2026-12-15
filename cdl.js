@@ -64,6 +64,7 @@ function forecastCard(parent, m, f, notes) {
   fact(m.team1.split(" ").pop() + " −1.5 maps", pct(f.p_cover15));
   const other = Object.entries(f.scores).filter(([k]) => +k.split("-")[1] === (m.best_of + 1) / 2 && +k.split("-")[0] <= +k.split("-")[1] - 2).reduce((a, [, v]) => a + v, 0);
   fact(m.team2.split(" ").pop() + " −1.5 maps", pct(other));
+  if (window.JLConfidence) window.JLConfidence.mountCdl(el("div", null, body, "conf-slot"), m, f); // v0.21.12 confidence tier
   el("div", "Map by map (" + m.team1 + " win chance)", body, "sectionlabel").style.marginTop = "12px";
   const t = el("table", null, body, "cdl-maps");
   f.modes.forEach((mode, i) => {

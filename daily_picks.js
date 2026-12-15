@@ -259,6 +259,7 @@
     const grid = el("div", null, d, "dp-grid");
     const oc = el("div", null, grid, "dp-card dp-outlook");
     el("h4", "Model outlook", oc);
+    if (window.JLConfidence) window.JLConfidence.mountFile(el("div", null, oc, "conf-slot conf-float"), "NFL", g, data); // v0.21.12 confidence tier
     if (o) {
       const lead = el("p", null, oc);
       lead.textContent =
