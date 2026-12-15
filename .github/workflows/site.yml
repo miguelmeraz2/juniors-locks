@@ -45,7 +45,7 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = workflow_dispatch ]; then mode="${{ inputs.mode }}"
           elif [ "${{ github.event_name }}" = push ]; then mode=publish
-          elif [ "${{ github.event.schedule }}" = '7 13 * * *' ]; then mode=full
+          elif [ "${{ github.event.schedule }}" = '5 13 * * *' ]; then mode=full
           else mode=quick; fi
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
           echo "Mode: $mode"
