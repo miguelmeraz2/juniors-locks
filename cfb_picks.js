@@ -447,8 +447,8 @@
       else el("p", "No parlay: no legs passed the filters" + (dd.model ? "." : " (team model data missing).") + " No bet is better than a bad one.", body, "picks-note dp-warn");
       if (data.parlay_alt) parlayBlock(body, data.parlay_alt, false);
       const ph = el("div", null, body, "picks-head");
-      el("h2", "Model picks: near even money", ph);
-      el("span", "Kalshi price 40–60¢ (about +150 to −150), one per game, best edge first, no data flags", ph);
+      el("h2", "Model picks", ph);
+      el("span", "Kalshi price " + Math.round(((data.settings || {}).top_price || [0.35, 0.60])[0] * 100) + "–" + Math.round(((data.settings || {}).top_price || [0.35, 0.60])[1] * 100) + "¢ (about +185 to −150), one per game, best edge first, no data flags", ph);
       const top = data.top_picks || [];
       if (top.length) legsTable(body, top, true);
       else el("p", "No single bet clears Kalshi's price after fees with clean data.", body, "picks-note");

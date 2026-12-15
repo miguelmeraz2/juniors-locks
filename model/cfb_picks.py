@@ -42,7 +42,7 @@ SERIES = {
 kalshi.SERIES.update(SERIES)
 
 HIST_YEARS = (2022, 2023, 2024, 2025, 2026)
-TOP_PRICE = (0.40, 0.60)        # "Model picks": near even money only (about -150 to +150)
+TOP_PRICE = (0.35, 0.60)        # v0.21.12: "Model picks" priced 35-60c (about +185 to -150; was 40-60c)
 TOP_N = 4
 TOP_MIN_OI = 100
 PARLAY_BAND = (0.45, 0.55)      # combined Kalshi price -> pays about 1.8x-2.2x

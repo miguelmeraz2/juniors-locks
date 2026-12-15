@@ -179,11 +179,11 @@
           return noFile(body, "Model picks");
         }
         const rows = data.top_picks || [];
-        const lo = Math.round(((data.settings || {}).pick_price || [0.4, 0.6])[0] * 100),
-          hi = Math.round(((data.settings || {}).pick_price || [0.4, 0.6])[1] * 100);
+        const lo = Math.round(((data.settings || {}).pick_price || [0.35, 0.60])[0] * 100),
+          hi = Math.round(((data.settings || {}).pick_price || [0.35, 0.60])[1] * 100);
         span.textContent = rows.length
-          ? "Top " + rows.length + " bets near even money where the model beats Kalshi"
-          : "No even-money bet where the model beats Kalshi";
+          ? "Top " + rows.length + " bets priced " + lo + "–" + hi + "¢ where the model beats Kalshi"
+          : "No bet priced " + lo + "–" + hi + "¢ where the model beats Kalshi";
         if (!rows.length) {
           const b = data.backtest || {};
           const alone = (b.model_alone_bets || [])[0];
@@ -228,7 +228,7 @@
         });
         el(
           "p",
-          "Only bets priced " + lo + "–" + hi + "¢ (about +150 to −150), at most one per game, ranked by edge. Model chance is the model blended with Kalshi’s price (weight from the backtest). Edges of a few cents are small: these lose often. Tap a game to jump to its card.",
+          "Only bets priced " + lo + "–" + hi + "¢ (about " + american(lo / 100).replace("−", "+") + " to " + american(hi / 100) + "), at most one per game, ranked by edge. Model chance is the model blended with Kalshi’s price (weight from the backtest). Edges of a few cents are small: these lose often. Tap a game to jump to its card.",
           body,
           "picks-note",
         );

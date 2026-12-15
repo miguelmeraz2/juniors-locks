@@ -108,7 +108,7 @@ def test_top_picks_are_even_money_and_beat_kalshi(logs, frozen):
     assert len(out['top_picks']) <= npk.TOP_PICKS
     assert len({lg['game_key'] for lg in out['top_picks']}) == len(out['top_picks'])
     for lg in out['top_picks']:
-        assert 0.40 <= lg['ask'] <= 0.60 and lg['edge'] > 0
+        assert npk.PICK_PRICE[0] <= lg["ask"] <= npk.PICK_PRICE[1] and lg["edge"] > 0
         assert lg['edge'] == pytest.approx(lg['model_prob'] - lg['ask'] - lg['fee'], abs=1e-4)
     edges = [lg['edge'] for lg in out['top_picks']]
     assert edges == sorted(edges, reverse=True)
