@@ -1,0 +1,450 @@
+"""v0.21.12 Game results: what the model said before each game, and whether it was right.
+
+For every NFL, NBA and college football game the site covers, this keeps the model's
+last pregame prediction and grades it once the game is final:
+  winner  the side the model gives the higher win chance (moneyline)
+  spread  the model's margin against the market line: the side it says covers
+  total   the model's total against the market total: over or under
+
+Honesty rules:
+ - A prediction is only saved from a file that was generated before kickoff. Until
+   kickoff a newer pregame file replaces the snapshot; after kickoff it is frozen.
+ - A graded game is never changed again (validate() refuses it).
+ - Final scores come from ESPN's public scoreboard. If ESPN can't be reached the game
+   stays pending; nothing is guessed.
+
+Reads (from the folder it runs in):
+  nfl_results.json            NFL team model (scores, win chance)
+  daily_picks_results.json    NFL sportsbook line and total, Kalshi win prices
+  nba_picks_results.json      NBA model and Kalshi line, total and win price
+  cfb_picks_results.json      college football model and Kalshi line, total and win price
+  game_results.json           this file's previous output (the archive)
+Writes game_results.json.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+import time
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+OUTPUT = 'game_results.json'
+ET = ZoneInfo('America/New_York')
+KEEP_DAYS = 200               # archive window
+MAX_PRICE = 0.60             # -150: a call priced above this is info only, not a pick
+GRADE_AFTER = timedelta(hours=2)   # don't ask ESPN before a game could be over
+HIT, MISS, PUSH, PENDING, NO_PICK = 'hit', 'miss', 'push', 'pending', 'no_pick'
+UA = 'juniors-locks/1.0'
+ESPN = 'https://site.api.espn.com/apis/site/v2/sports/{route}/scoreboard?dates={day}&limit=300{extra}'
+ROUTES = {'nfl': ('football/nfl', ''), 'nba': ('basketball/nba', ''),
+          'cfb': ('football/college-football', '&groups=80')}
+# ESPN abbreviations -> the codes the site's files use (same maps as daily_picks.js,
+# kalshi_sport.js and cfb_picks.js).
+CODE = {
+    'nfl': {'LAR': 'LA', 'WSH': 'WAS', 'JAC': 'JAX', 'LVR': 'LV'},
+    'nba': {'GS': 'GSW', 'NY': 'NYK', 'NO': 'NOP', 'SA': 'SAS', 'UTAH': 'UTA', 'WSH': 'WAS', 'BK': 'BKN', 'PHO': 'PHX'},
+    'cfb': {'MTSU': 'MTU', 'M-OH': 'MOH', 'UL': 'ULL', 'UL MON': 'ULM', 'MIA (OH)': 'MOH'},
+}
+
+
+def now_utc() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def iso(t: datetime) -> str:
+    return t.astimezone(timezone.utc).isoformat(timespec='seconds')
+
+
+def parse_time(s):
+    if not s:
+        return None
+    try:
+        t = datetime.fromisoformat(str(s).replace('Z', '+00:00'))
+    except ValueError:
+        return None
+    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+
+
+def num(x):
+    try:
+        v = float(x)
+    except (TypeError, ValueError):
+        return None
+    return v if math.isfinite(v) else None
+
+
+def r2(x):
+    v = num(x)
+    return None if v is None else round(v, 2)
+
+
+def r4(x):
+    v = num(x)
+    return None if v is None else round(v, 4)
+
+
+def et_date(t: datetime) -> str:
+    return t.astimezone(ET).date().isoformat()
+
+
+def read(path: Path):
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def norm(s) -> str:
+    return ''.join(ch for ch in str(s or '').lower() if ch.isalnum())
+
+
+def fmt_line(x: float) -> str:
+    """-3.5 -> '−3.5', 3 -> '+3', 0 -> 'PK'."""
+    if x == 0:
+        return 'PK'
+    v = ('%g' % abs(x))
+    return ('+' if x > 0 else '−') + v
+
+
+# ------------------------------------------------------------------ grading
+def predictions(model: dict, market: dict, away: str, home: str) -> list:
+    """The model's winner, spread and total calls for one game (no result yet).
+    model: home_margin, total, home_win (any may be None). market: spread_home, total."""
+    out = []
+    m, t, p = num(model.get('home_margin')), num(model.get('total')), num(model.get('home_win'))
+    # Winner: the higher win chance; the projected margin breaks a missing or 50/50 chance.
+    side = None
+    if p is not None and p != 0.5:
+        side = 'home' if p > 0.5 else 'away'
+    elif m is not None and m != 0:
+        side = 'home' if m > 0 else 'away'
+    if side:
+        team = home if side == 'home' else away
+        kh = num(market.get('kalshi_home_win'))
+        price = None if kh is None else (kh if side == 'home' else 1 - kh)
+        out.append(dict(market='winner', side=side, pick=team, label=team + ' to win',
+                        model_prob=r4(None if p is None else (p if side == 'home' else 1 - p)),
+                        price=r4(price), playable=price is None or price <= MAX_PRICE))
+    # Spread: home covers if (home margin + home spread) > 0.
+    h = num(market.get('spread_home'))
+    if m is not None and h is not None and m + h != 0:
+        side = 'home' if m + h > 0 else 'away'
+        team, line = (home, h) if side == 'home' else (away, -h)
+        out.append(dict(market='spread', side=side, pick=team, line=line, spread_home=h,
+                        label=team + ' ' + fmt_line(line), model_home_margin=r2(m), playable=True))
+    # Total: over if the model total is above the line.
+    tl = num(market.get('total'))
+    if t is not None and tl is not None and t != tl:
+        side = 'over' if t > tl else 'under'
+        out.append(dict(market='total', side=side, pick=side, line=tl,
+                        label=('Over ' if side == 'over' else 'Under ') + ('%g' % tl), model_total=r2(t), playable=True))
+    return out
+
+
+def grade_one(pred: dict, away_pts: float, home_pts: float) -> str:
+    margin = home_pts - away_pts
+    if pred['market'] == 'winner':
+        if margin == 0:
+            return PUSH
+        return HIT if (margin > 0) == (pred['side'] == 'home') else MISS
+    if pred['market'] == 'spread':
+        cover = margin + pred['spread_home']
+        if cover == 0:
+            return PUSH
+        return HIT if (cover > 0) == (pred['side'] == 'home') else MISS
+    if pred['market'] == 'total':
+        total = away_pts + home_pts
+        if total == pred['line']:
+            return PUSH
+        return HIT if (total > pred['line']) == (pred['side'] == 'over') else MISS
+    return PENDING
+
+
+def grade(rec: dict) -> dict:
+    """Fill each prediction's result and the game's summary from rec['final']."""
+    f = rec.get('final')
+    preds = predictions(rec.get('model') or {}, rec.get('market') or {}, rec['away'], rec['home'])
+    for pr in preds:
+        pr['result'] = grade_one(pr, f['away'], f['home']) if f else PENDING
+    rec['predictions'] = preds
+    rec['summary'] = {k: sum(1 for pr in preds if pr['result'] == k) for k in (HIT, MISS, PUSH, PENDING)}
+    return rec
+
+
+# ------------------------------------------------------------------ snapshots
+def snap(sport, away, home, away_name, home_name, kickoff, generated, source, model, market):
+    return dict(key=f'{sport}:{et_date(kickoff)}:{away}@{home}', sport=sport, date=et_date(kickoff),
+                away=away, home=home, away_name=away_name or away, home_name=home_name or home,
+                kickoff=iso(kickoff), snapshot_at=iso(generated), source=source,
+                model={k: r4(v) for k, v in model.items()}, market=market, final=None)
+
+
+def nfl_snapshots(results, picks):
+    """NFL: the team model (same numbers as the game cards) plus the sportsbook line from the picks file."""
+    out = []
+    gen = parse_time((results or {}).get('generated_at'))
+    lines = {}
+    pgen = parse_time((picks or {}).get('generated_at'))
+    for g in (picks or {}).get('games') or []:
+        k = parse_time(g.get('kickoff_utc'))
+        if not k or not pgen or pgen >= k:
+            continue
+        sp, tot = num(g.get('line_spread_home')), num(g.get('line_total'))
+        kw = g.get('kalshi_win') or {}
+        kh = num(kw.get(g['home']))
+        # nflverse spread_line is the expected home margin (+3 = home favoured by 3),
+        # so the home team's betting spread is its negative (home -3).
+        lines[(g['away'], g['home'], g.get('date'))] = dict(
+            kickoff=k, spread_home=None if sp is None else -sp, total=tot, spread_source='Sportsbook line (nflverse)',
+            total_source='Sportsbook total (nflverse)', kalshi_home_win=kh,
+            home_ml=num(g.get('home_moneyline')), away_ml=num(g.get('away_moneyline')), lines_at=iso(pgen))
+    for f in (results or {}).get('forecasts') or []:
+        ln = lines.get((f.get('away'), f.get('home'), f.get('date')))
+        kick = ln['kickoff'] if ln else None
+        if kick is None:
+            # The team model file has no kickoff time; without the picks file we can't prove "before kickoff".
+            continue
+        if not gen or gen >= kick:
+            continue
+        hs, as_ = num(f.get('home_score')), num(f.get('away_score'))
+        if hs is None or as_ is None:
+            continue
+        market = {k: v for k, v in ln.items() if k != 'kickoff'}
+        out.append(snap('nfl', f['away'], f['home'], None, None, kick, gen, 'NFL team model',
+                        dict(away_score=as_, home_score=hs, home_margin=hs - as_, total=hs + as_,
+                             home_win=num(f.get('home_win_probability'))), market))
+    return out
+
+
+def kalshi_sport_snapshots(sport, picks):
+    """NBA and college football: the picks file has the model and Kalshi's main line and total."""
+    out = []
+    gen = parse_time((picks or {}).get('generated_at'))
+    for g in (picks or {}).get('games') or []:
+        kick = parse_time(g.get('start'))
+        if not kick or not gen or gen >= kick:
+            continue
+        m = g.get('team_model') if sport == 'cfb' and g.get('team_model') else g.get('model')
+        if not m:
+            continue
+        if sport == 'nba':
+            model = dict(away_score=m.get('away_score'), home_score=m.get('home_score'),
+                         home_margin=m.get('home_margin'), total=m.get('total'), home_win=m.get('home_win'))
+            src = 'NBA team model'
+        else:
+            hw = m.get('home_win')
+            if isinstance(hw, dict):
+                hw = hw.get(g.get('home_name'))
+            model = dict(home_margin=m.get('home_margin'), total=m.get('total'), home_win=hw)
+            src = 'College football model' if g.get('team_model') else 'College football model (blended with lines)'
+        if num(model.get('home_margin')) is None and num(model.get('home_win')) is None:
+            continue
+        sp = g.get('kalshi_spread') or None
+        spread_home = None
+        if sp and sp.get('team') in (g['home'], g['away']) and num(sp.get('points')) is not None:
+            pts = num(sp['points'])
+            if sport == 'nba' and 'strike' not in sp:
+                # Files before v0.21.12 stored "win by N+" (strike + 0.5); Kalshi's contract is "wins by over strike".
+                pts -= 0.5
+            spread_home = -pts if sp['team'] == g['home'] else pts
+        market = dict(spread_home=spread_home, total=num(g.get('kalshi_total')),
+                      spread_source='Kalshi main spread', total_source='Kalshi main total',
+                      kalshi_home_win=num(g.get('kalshi_home_win')), lines_at=iso(gen))
+        out.append(snap(sport, g['away'], g['home'], g.get('away_name'), g.get('home_name'), kick, gen, src, model, market))
+    return out
+
+
+def merge(archive: dict, cand: dict) -> bool:
+    """Put a pregame snapshot into the archive. Returns True if anything changed."""
+    old = archive.get(cand['key'])
+    if old and old.get('final'):
+        return False                                   # graded: frozen
+    if old and parse_time(old['snapshot_at']) >= parse_time(cand['snapshot_at']) and old.get('market') == cand.get('market'):
+        return False
+    if old:
+        # Keep a market line the new file no longer carries (lines leave the file near kickoff).
+        mk = dict(old.get('market') or {})
+        mk.update({k: v for k, v in (cand.get('market') or {}).items() if v is not None})
+        cand = dict(cand, market=mk)
+        if parse_time(old['snapshot_at']) > parse_time(cand['snapshot_at']):
+            cand = dict(cand, model=old['model'], snapshot_at=old['snapshot_at'], source=old['source'])
+    archive[cand['key']] = grade(cand)
+    return True
+
+
+# ------------------------------------------------------------------ final scores
+def fetch_json(url, retries=2):
+    last = None
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': 'application/json'})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                return json.load(r)
+        except Exception as e:  # network error: retry once, then give up (game stays pending)
+            last = e
+            time.sleep(1.0 * (attempt + 1))
+    raise RuntimeError(f'{url}: {last}')
+
+
+def espn_finals(payload, sport):
+    """Completed games in an ESPN scoreboard payload: list of dict(away, home, names, kickoff, scores)."""
+    out = []
+    cmap = CODE.get(sport, {})
+    for e in (payload or {}).get('events') or []:
+        st = ((e.get('status') or {}).get('type') or {})
+        if st.get('state') != 'post' or st.get('completed') is not True or not str(st.get('name', '')).startswith('STATUS_FINAL'):
+            continue
+        c = (e.get('competitions') or [{}])[0]
+        teams = {x.get('homeAway'): x for x in c.get('competitors') or []}
+        a, h = teams.get('away'), teams.get('home')
+        if not a or not h:
+            continue
+        try:
+            ap, hp = int(str(a.get('score'))), int(str(h.get('score')))
+        except ValueError:
+            continue
+
+        def ident(x):
+            t = x.get('team') or {}
+            ab = str(t.get('abbreviation') or '').upper()
+            return dict(code=cmap.get(ab, ab), names={norm(t.get(k)) for k in ('displayName', 'location', 'shortDisplayName', 'name') if t.get(k)})
+        out.append(dict(id=str(e.get('id')), away=ident(a), home=ident(h), kickoff=parse_time(e.get('date')),
+                        away_pts=ap, home_pts=hp, status=st.get('shortDetail') or st.get('description') or 'Final'))
+    return out
+
+
+def side_match(rec_code, rec_name, ident) -> bool:
+    return rec_code == ident['code'] or (rec_name and norm(rec_name) in ident['names'])
+
+
+def attach_finals(archive: dict, fetch=fetch_json, now=None) -> list:
+    """Look up final scores for pending games. Returns a list of error strings."""
+    now = now or now_utc()
+    errors = []
+    want = {}
+    for rec in archive.values():
+        k = parse_time(rec['kickoff'])
+        if rec.get('final') or not k or now - k < GRADE_AFTER:
+            continue
+        for day in {et_date(k), k.astimezone(timezone.utc).date().isoformat()}:
+            want.setdefault((rec['sport'], day), []).append(rec)
+    for (sport, day), recs in sorted(want.items()):
+        route, extra = ROUTES[sport]
+        try:
+            finals = espn_finals(fetch(ESPN.format(route=route, day=day.replace('-', ''), extra=extra)), sport)
+        except Exception as e:
+            errors.append(f'{sport} {day}: ESPN unavailable ({str(e)[:120]})')
+            continue
+        for rec in recs:
+            if rec.get('final'):
+                continue
+            k = parse_time(rec['kickoff'])
+            for f in finals:
+                if f['kickoff'] and abs((f['kickoff'] - k).total_seconds()) > 36 * 3600:
+                    continue
+                if side_match(rec['away'], rec.get('away_name'), f['away']) and side_match(rec['home'], rec.get('home_name'), f['home']):
+                    rec['final'] = dict(away=f['away_pts'], home=f['home_pts'], status=f['status'], espn_id=f['id'],
+                                        observed_at=iso(now), source='ESPN scoreboard')
+                    grade(rec)
+                    break
+    return errors
+
+
+# ------------------------------------------------------------------ totals
+def totals(recs) -> dict:
+    out = {}
+    for rec in recs:
+        for pr in rec.get('predictions') or []:
+            keys = ['all', rec['sport'], rec['sport'] + ':' + pr['market'], pr['market']]
+            if pr.get('playable'):
+                keys.append('playable')   # calls priced -150 or better
+            for key in keys:
+                s = out.setdefault(key, {HIT: 0, MISS: 0, PUSH: 0, PENDING: 0})
+                s[pr['result']] = s.get(pr['result'], 0) + 1
+    for s in out.values():
+        n = s[HIT] + s[MISS]
+        s['hit_rate'] = round(s[HIT] / n, 4) if n else None
+    return out
+
+
+def validate(d: dict, old: dict | None = None) -> None:
+    if not isinstance(d, dict) or d.get('schema_version') != 1 or not isinstance(d.get('games'), list):
+        raise ValueError('game_results.json: bad schema')
+    keys = set()
+    for rec in d['games']:
+        if rec['key'] in keys:
+            raise ValueError('duplicate game ' + rec['key'])
+        keys.add(rec['key'])
+        k, s = parse_time(rec['kickoff']), parse_time(rec['snapshot_at'])
+        if not k or not s or s >= k:
+            raise ValueError('snapshot not before kickoff: ' + rec['key'])
+        for pr in rec.get('predictions') or []:
+            if pr['result'] not in (HIT, MISS, PUSH, PENDING):
+                raise ValueError('bad result in ' + rec['key'])
+            if pr['result'] != PENDING and not rec.get('final'):
+                raise ValueError('graded without a final score: ' + rec['key'])
+    if old:
+        cutoff = now_utc() - timedelta(days=KEEP_DAYS - 2)
+        new = {r['key']: r for r in d['games']}
+        for r in old.get('games') or []:
+            if not r.get('final'):
+                continue
+            n = new.get(r['key'])
+            if n is None:
+                if parse_time(r['kickoff']) and parse_time(r['kickoff']) > cutoff:
+                    raise ValueError('graded game removed: ' + r['key'])
+                continue
+            if n.get('final') != r['final'] or n.get('model') != r.get('model') or n.get('market') != r.get('market'):
+                raise ValueError('graded game changed: ' + r['key'])
+
+
+def build(folder: Path, offline=False, fetch=fetch_json, now=None) -> dict:
+    now = now or now_utc()
+    old = read(folder / OUTPUT) or {}
+    archive = {r['key']: r for r in old.get('games') or []}
+    cands = (nfl_snapshots(read(folder / 'nfl_results.json'), read(folder / 'daily_picks_results.json'))
+             + kalshi_sport_snapshots('nba', read(folder / 'nba_picks_results.json'))
+             + kalshi_sport_snapshots('cfb', read(folder / 'cfb_picks_results.json')))
+    added = sum(1 for c in cands if c['key'] not in archive)
+    changed = sum(merge(archive, c) for c in cands)
+    errors = [] if offline else attach_finals(archive, fetch, now)
+    cutoff = now - timedelta(days=KEEP_DAYS)
+    recs = sorted((r for r in archive.values() if parse_time(r['kickoff']) > cutoff), key=lambda r: (r['kickoff'], r['key']))
+    return dict(
+        schema_version=1, generated_at=iso(now), added=added, updated=changed, errors=errors,
+        games=recs, totals=totals(recs),
+        rules=[
+            'Winner: the side the model gives the higher win chance (moneyline). A tie is a push.',
+            'Spread: the side the model says covers the market line (its projected margin against the line). Landing exactly on the line is a push.',
+            'A winner call priced worse than -150 on Kalshi (above 60c) is shown for information and left out of the "playable" record.',
+            'Total: over if the model total is above the market total, under if below. Landing exactly on the total is a push.',
+            'Only predictions saved from a model file generated before kickoff count. After kickoff the prediction is frozen.',
+            'Final scores: ESPN scoreboard. If ESPN is unreachable the game stays pending.',
+            'NFL lines are sportsbook lines (nflverse). NBA and college football lines are Kalshi\'s main spread and total (the strike nearest 50¢).',
+        ])
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('--offline', action='store_true', help='save snapshots only; do not look up final scores')
+    a = ap.parse_args(argv)
+    folder = Path.cwd()
+    old = read(folder / OUTPUT)
+    d = build(folder, offline=a.offline)
+    validate(d, old)
+    (folder / OUTPUT).write_text(json.dumps(d, indent=1))
+    t = d['totals'].get('all', {})
+    print(f"game results: {len(d['games'])} games, {d['added']} new; graded predictions "
+          f"{t.get(HIT, 0)} hit, {t.get(MISS, 0)} miss, {t.get(PUSH, 0)} push, {t.get(PENDING, 0)} pending")
+    for e in d['errors']:
+        print('warning:', e)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

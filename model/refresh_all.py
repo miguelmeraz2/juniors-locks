@@ -2,7 +2,7 @@
 import argparse, datetime as dt, fcntl, json, os, pathlib, shutil, subprocess, sys, tempfile
 ROOT=pathlib.Path(__file__).resolve().parent
 STATE=pathlib.Path.home()/ 'Library'/'Application Support'/'Edge Analytics'/ 'v18'
-JOBS={'nfl-team':('ensemble.py','nfl_results.json'), 'nfl-players':('nfl_players.py','nfl_players_results.json'), 'nfl-player-forecast':('nfl_player_forecast.py','nfl_player_forecast_results.json'), 'nba-team':('nba.py','nba_results.json'), 'nba-players':('nba_players.py','nba_players_results.json'), 'nba-player-forecast':('nba_player_forecast.py','nba_player_forecast_results.json'), 'nba-injuries':('nba_injuries.py','nba_injuries_results.json'), 'cfb-team':('cfb.py','cfb_results.json'), 'cfb-players':('cfb_players.py','cfb_players_results.json'), 'cdl-team':('cdl.py','cdl_results.json'), 'picks-daily':('daily_picks.py','daily_picks_results.json'), 'picks-cfb':('cfb_picks.py','cfb_picks_results.json'), 'picks-nba':('nba_picks.py','nba_picks_results.json'), 'picks-tracker':('tracker.py','tracker_results.json')}
+JOBS={'nfl-team':('ensemble.py','nfl_results.json'), 'nfl-players':('nfl_players.py','nfl_players_results.json'), 'nfl-player-forecast':('nfl_player_forecast.py','nfl_player_forecast_results.json'), 'nba-team':('nba.py','nba_results.json'), 'nba-players':('nba_players.py','nba_players_results.json'), 'nba-player-forecast':('nba_player_forecast.py','nba_player_forecast_results.json'), 'nba-injuries':('nba_injuries.py','nba_injuries_results.json'), 'cfb-team':('cfb.py','cfb_results.json'), 'cfb-players':('cfb_players.py','cfb_players_results.json'), 'cdl-team':('cdl.py','cdl_results.json'), 'picks-daily':('daily_picks.py','daily_picks_results.json'), 'picks-cfb':('cfb_picks.py','cfb_picks_results.json'), 'picks-nba':('nba_picks.py','nba_picks_results.json'), 'picks-results':('game_results.py','game_results.json'), 'picks-tracker':('tracker.py','tracker_results.json')}
 # Forecast jobs read the published player history of the same sport; they run after it in JOBS order.
 FORECAST_JOBS={'nfl-player-forecast','nba-player-forecast'}
 def now(): return dt.datetime.now(dt.timezone.utc).isoformat()
@@ -62,8 +62,16 @@ def validate_tracker(d,old=None):
     s=d['summary']['overall']
     return {'picks':len(d['ledger']),'new':d.get('added'),'settled':s['settled'],'won':s['won'],'lost':s['lost'],'open_moves':len(d.get('line_moves',[]))}
 
+def validate_game_results(d,old=None):
+    # v0.21.12: graded games are frozen; game_results.validate refuses changed or lost grades.
+    import game_results
+    game_results.validate(d,old)
+    t=d['totals'].get('all',{})
+    return {'games':len(d['games']),'new':d.get('added'),'hit':t.get('hit',0),'miss':t.get('miss',0),'push':t.get('push',0),'pending':t.get('pending',0),'errors':len(d.get('errors',[]))}
+
 def validate(d,job,old=None):
     if not isinstance(d,dict) or not d.get('generated_at'): raise ValueError('Missing result metadata')
+    if job=='picks-results': return validate_game_results(d,old)
     if job=='picks-tracker': return validate_tracker(d,old)
     if job=='nba-injuries':
         import nba_injuries  # v0.21.11: ESPN NBA injury report for the game cards
@@ -110,10 +118,12 @@ def audit_cfb(d):
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--sport',choices=['nfl','nba','cfb','cdl','all'],default='all');p.add_argument('--only',choices=list(JOBS));p.add_argument('--offline',action='store_true');p.add_argument('--dry-run',action='store_true');p.add_argument('--audit',action='store_true');a=p.parse_args()
-    jobs=[j for j in JOBS if (a.sport=='all' or j.startswith(a.sport+'-') or (j=='picks-cfb' and a.sport=='cfb') or (j=='picks-daily' and a.sport in ('nfl','cdl')) or (j=='picks-nba' and a.sport=='nba') or j=='picks-tracker') and (not a.only or j==a.only)]
+    jobs=[j for j in JOBS if (a.sport=='all' or j.startswith(a.sport+'-') or (j=='picks-cfb' and a.sport=='cfb') or (j=='picks-daily' and a.sport in ('nfl','cdl')) or (j=='picks-nba' and a.sport=='nba') or j in ('picks-results','picks-tracker')) and (not a.only or j==a.only)]
     # v0.21.10: any picks refresh also updates the Pick tracker, so every published pick gets recorded.
     # (The cloud quick run already lists picks-tracker as its own job, so it is not added twice there.)
-    if a.only and a.only.startswith('picks-') and a.only!='picks-tracker' and not a.offline and not os.environ.get('GITHUB_ACTIONS'): jobs.append('picks-tracker')
+    if a.only and a.only.startswith('picks-') and a.only!='picks-tracker' and not a.offline and not os.environ.get('GITHUB_ACTIONS'):
+        if a.only!='picks-results': jobs.append('picks-results')  # v0.21.12: save pregame predictions, grade finished games
+        jobs.append('picks-tracker')
     if a.audit:
         failed=False
         for job in jobs:
@@ -156,6 +166,10 @@ def main():
                     if job=='picks-nba' and (ROOT/'nba_kalshi_backtest.json').exists():
                         # v0.21.10: the model-vs-Kalshi backtest sets the model's weight in the blend.
                         shutil.copy2(ROOT/'nba_kalshi_backtest.json',stage/'nba_kalshi_backtest.json')
+                    if job=='picks-results':
+                        # v0.21.12: pregame predictions from the model and picks files; the archive itself.
+                        for f in list(ROOT.glob('*picks*_results.json'))+[ROOT/'nfl_results.json',ROOT/'game_results.json']:
+                            if f.exists(): shutil.copy2(f,stage/f.name)
                     if job=='picks-tracker':
                         # v0.21.10: reads every published picks file and the existing pick record.
                         for f in list(ROOT.glob('*picks*_results.json'))+[ROOT/'tracker_results.json']:

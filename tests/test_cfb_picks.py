@@ -142,7 +142,7 @@ def test_picks_parlay_and_flags(world):
     # Model picks: near even money only, at most 4, one per game, best edge first.
     top = out['top_picks']
     assert len(top) <= 4 and len({lg['game_key'] for lg in top}) == len(top)
-    assert all(0.40 <= lg['ask'] <= 0.60 for lg in top)
+    assert all(cp.TOP_PRICE[0] <= lg['ask'] <= cp.TOP_PRICE[1] for lg in top)
     assert [lg['edge'] for lg in top] == sorted([lg['edge'] for lg in top], reverse=True)
     assert top, 'the underpriced spread in game 1 should be a pick'
     p = out['parlay']
@@ -161,7 +161,7 @@ def test_picks_parlay_and_flags(world):
     assert ab['model'] and set(ab['model']) == {'home_win', 'home_margin', 'total'}
     assert ab['kalshi_home_win'] is not None and ab['kalshi_spread']['team'] == ab['home'] and ab['kalshi_total'] is not None
     assert all(lg['game'] in {g['away'] + ' @ ' + g['home'] for g in out['games']} for lg in out['picks'])
-    assert out['settings']['pick_price'] == (0.40, 0.60) and 'data_through' in out
+    assert out['settings']['pick_price'] == cp.TOP_PRICE == (0.35, 0.60) and 'data_through' in out
 
 
 def test_spread_probability_falls_with_strike(world):

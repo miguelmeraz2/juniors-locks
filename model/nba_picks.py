@@ -17,7 +17,7 @@ What it does, in order:
     edge is claimed. The same w is used for spreads and totals; only the
     winner market was backtested, so that part is an assumption.
  5. Edge = p - (Kalshi ask + taker fee).
-    Model picks: at most 4, one per game, Kalshi price 40-60c (near even
+    Model picks: at most 4, one per game, Kalshi price 35-60c (v0.21.12; -150 or better
     money), edge > 0.
     Parlay: one leg per game, each leg with edge > 0, combined Kalshi price
     giving about a 2x payout. Among those, the combination most likely to hit.
@@ -50,7 +50,7 @@ from nba import REQUIRED  # noqa: E402
 from nba_research import KEYS  # noqa: E402
 
 SERIES = {'KXNBAGAME': 'moneyline', 'KXNBASPREAD': 'spread', 'KXNBATOTAL': 'total'}
-PICK_PRICE = (0.40, 0.60)      # model picks: near even money (about -150 to +150)
+PICK_PRICE = (0.35, 0.60)      # v0.21.12: model picks priced 35-60c (about +185 to -150; was 40-60c)
 TOP_PICKS = 4
 PARLAY_TARGET = (1.90, 2.25)   # payout multiple (1 / product of asks)
 PARLAY_LEG_PRICE = (0.50, 0.92)
@@ -416,7 +416,9 @@ def build(target: str, snap: dict, p: pd.DataFrame, backtest: dict | None) -> di
         tot = sorted((x for x in gm if x['kind'] == 'total' and mid(x) is not None), key=lambda x: abs(mid(x) - .5))
         g['kalshi_total'] = tot[0]['strike'] if tot else None
         sp = sorted((x for x in gm if x['kind'] == 'spread' and mid(x) is not None), key=lambda x: abs(mid(x) - .5))
-        g['kalshi_spread'] = dict(team=sp[0]['team'], points=sp[0]['strike'] + .5) if sp else None
+        # v0.21.12: points = Kalshi's strike ("wins by over 5.5" = -5.5), as for college football.
+        # (Before v0.21.12 this was strike + 0.5, i.e. "win by 6+".)
+        g['kalshi_spread'] = dict(team=sp[0]['team'], points=sp[0]['strike'], strike=sp[0]['strike']) if sp else None
         if 'model_raw' in g:
             f = g.pop('model_raw')
             g['model'] = dict(home_score=r4(f['home_score']), away_score=r4(f['away_score']), home_margin=r4(f['margin']),
