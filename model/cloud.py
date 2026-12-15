@@ -104,13 +104,32 @@ def refresh(mode):
     for job in selected:
         e = status.get(job, {})
         lines.append(f"| {job} | {e.get('state', 'not run')} | {e.get('last_success') or '-'} | {(e.get('error') or '-')[:120]} |")
-    text = '\n'.join(lines) + '\n'
+    text = '\n'.join(lines) + '\n' + failure_logs(selected, status)
     print(text)
     summary = os.environ.get('GITHUB_STEP_SUMMARY')
     if summary:
         with open(summary, 'a', encoding='utf-8') as f:
             f.write(text)
     return 0
+
+
+def failure_logs(selected, status):
+    """Last lines of each failed job's private log, with secret values blanked, for the run page."""
+    runs = pathlib.Path.home() / 'Library' / 'Application Support' / 'Edge Analytics' / 'v18' / 'runs'
+    secrets = [v for v in (os.environ.get('CFBD_API_KEY'), os.environ.get('CDL_CONTACT')) if v and v.strip()]
+    out = []
+    for job in selected:
+        if status.get(job, {}).get('state') != 'failed':
+            continue
+        logs = sorted(runs.glob(f'*/{job}.log'), key=lambda f: f.stat().st_mtime) if runs.exists() else []
+        if not logs:
+            continue
+        tail = logs[-1].read_text(errors='replace').splitlines()[-15:]
+        body = '\n'.join(tail)
+        for v in secrets:
+            body = body.replace(v.strip(), '***')
+        out.append(f'\n### {job} log (last lines)\n```\n{body}\n```\n')
+    return ''.join(out)
 
 
 def publishable(rel):
