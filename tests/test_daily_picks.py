@@ -199,3 +199,31 @@ def test_cdl_is_comparison_only(tmp_path, monkeypatch):
     assert par['model_prob'] == pytest.approx(0.44)
     assert not any(p['sport'] == 'cdl' for p in out['picks'])
     assert not out['parlay'] or not any(p['sport'] == 'cdl' for p in out['parlay']['legs'])
+
+
+def _leg(game, kind, ask, p, player=None):
+    fee = 0.01
+    return dict(sport='nfl', game_key=f'nfl:2026-12-14:{game}', game=game, kind=kind, player=player, label=f'{game} {kind} {player}',
+                ask=ask, cost=ask + fee, model_prob=p, market_prob=ask, edge=p - ask - fee, starts=None, flags=[])
+
+
+def test_parlay_aims_for_about_2x_one_leg_per_game():
+    legs = [_leg(g, 'total', a, a + 0.01) for g, a in (('A@B', 0.9), ('C@D', 0.8), ('E@F', 0.75), ('G@H', 0.7), ('I@J', 0.65))]
+    p = dp.choose_parlay(legs, dp.PARLAY_TARGET, 'x', 'y')
+    assert p and not p['same_game']
+    assert dp.PARLAY_TARGET[0] <= p['payout_multiple'] <= dp.PARLAY_TARGET[1]
+    assert len({l['game_key'] for l in p['legs']}) == len(p['legs']) >= 2
+    # nothing reaches the target -> no forced parlay
+    assert dp.choose_parlay(legs[:1] + [_leg('C@D', 'total', 0.9, 0.91)], dp.PARLAY_TARGET, 'x', 'y') is None
+
+
+def test_parlay_single_game_left_uses_distinct_players_and_is_marked():
+    legs = [_leg('PIT@JAX', 'total', 0.92, 0.93), _leg('PIT@JAX', 'spread', 0.9, 0.92),
+            _leg('PIT@JAX', 'prop', 0.85, 0.86, 'P1'), _leg('PIT@JAX', 'prop', 0.84, 0.85, 'P1'),
+            _leg('PIT@JAX', 'prop', 0.7, 0.71, 'P2'), _leg('PIT@JAX', 'prop', 0.8, 0.8, 'P3')]
+    p = dp.choose_parlay(legs, dp.PARLAY_TARGET, 'x', 'y')
+    assert p and p['same_game'] and 'same game' in p['note']
+    assert dp.PARLAY_TARGET[0] <= p['payout_multiple'] <= dp.PARLAY_TARGET[1]
+    assert sum(l['kind'] != 'prop' for l in p['legs']) <= 1
+    players = [l['player'] for l in p['legs'] if l['kind'] == 'prop']
+    assert len(players) == len(set(players))

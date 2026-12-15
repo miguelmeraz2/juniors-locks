@@ -58,3 +58,4 @@ details.dp-parlay>summary h2{display:inline}
 .kx-best{font-size:13px;margin-top:4px}
 .kx-outlook .smallnote{font-size:12px;margin-top:4px}
 .top-edges td.num small{display:block;font-size:11px;color:var(--jl-muted)}
+.dp-mini-warn{font-size:12px;color:var(--jl-muted);margin:2px 0 4px;font-style:italic}

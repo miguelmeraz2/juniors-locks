@@ -27,6 +27,7 @@ the time; the combined probability shown is the product of the legs.
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import math
 import re
@@ -59,7 +60,10 @@ EDGE_FLOOR = -0.02      # parlay legs: model probability at least ask + fee - 2c
 MAX_LEG_PRICE = 0.92    # legs above this add almost no payout
 MIN_LEG_PRICE = 0.05
 MIN_OPEN_INTEREST = 50  # contracts; thinner books are skipped
-PARLAY_LEGS = 5
+PARLAY_LEGS = 5         # most legs in a parlay
+PARLAY_TARGET = (1.85, 2.30)   # v0.21.11: payout multiple (1 / product of asks), about 2x
+ALT_TARGET = (2.70, 3.60)      # bigger-payout version, about 3x
+PARLAY_PER_GAME = 3     # candidate legs kept per game when searching combinations
 PICK_PRICE = (0.40, 0.60)  # v0.21.10: single picks near even money (about +150 to -150)
 PICK_MIN_OI = 300         # single picks: contracts open
 MIN_SIMILAR = 300     # past games with a similar line needed to price a side or total
@@ -582,41 +586,92 @@ def build(target_date: str, snap: dict, games_csv, cache: Path, players_path: Pa
             g['outlook'] = dict(favourite=fav, favourite_win=g['line_win_history'][fav], kalshi_win=(g.get('kalshi_win') or {}).get(fav),
                                 model_margin_home=(g.get('model') or {}).get('home_margin'), line_home=g['line_spread_home'],
                                 total_line=g['line_total'], total_blend=g['blend'].get('total'), total_model=(g.get('model') or {}).get('total'))
-    def make_parlay(lo, hi, name, about):
-        eligible = [lg for lg in clean if lg['edge'] >= EDGE_FLOOR and lo <= lg['ask'] <= hi and lg['model_prob'] >= 0.5]
-        eligible.sort(key=lambda x: (-x['model_prob'], -x['edge']))
-        chosen, used = [], set()
-        for lg in eligible:
-            if lg['game_key'] in used:
-                continue
-            chosen.append(lg); used.add(lg['game_key'])
-            if len(chosen) == PARLAY_LEGS:
-                break
-        if not chosen:
-            return None
-        prob = float(np.prod([c['model_prob'] for c in chosen]))
-        price = float(np.prod([c['ask'] for c in chosen]))
-        cost = float(np.prod([c['cost'] for c in chosen]))
-        mkt = float(np.prod([c['market_prob'] for c in chosen if c['market_prob'] is not None]))
-        return dict(name=name, about=about, legs=chosen, combined_model_prob=r4(prob), combined_market_prob=r4(mkt), price_product=r4(price),
-                    price_with_fees=r4(cost), payout_multiple=r4(1 / price), ev_per_dollar=r4(prob / cost - 1),
-                    rule=f'Highest model probability legs with edge >= {EDGE_FLOOR:+.2f}, Kalshi price {lo:.2f}-{hi:.2f}, '
-                         f'open interest >= {MIN_OPEN_INTEREST}, no data flags, one leg per game.',
-                    note='Combined probability assumes the legs are independent (different games). Kalshi prices a combo with its own quote, '
-                         'which can differ from the product of single prices. Check the combo price in the Kalshi app before buying.')
-    parlay = make_parlay(MIN_LEG_PRICE, MAX_LEG_PRICE, 'Parlay of the day', 'Highest chance to hit. Small payout.')
-    alt = make_parlay(0.55, 0.80, 'Bigger-payout version', 'Each leg priced 55-80c: pays more, hits less often.')
+    games_left = len({lg['game_key'] for lg in clean if lg['sport'] == 'nfl'})
+    parlay = choose_parlay(clean, PARLAY_TARGET, 'Parlay of the day', 'Aims for about 2x your money: the most likely set of legs that pays about 2x.')
+    alt = choose_parlay(clean, ALT_TARGET, 'Bigger-payout version', 'Aims for about 3x: hits less often.')
+    parlay_note = None
     if not parlay:
-        notes.append('No legs passed the parlay filters today.')
+        parlay_note = (f'No parlay today: no set of NFL legs on {target_date} pays about {PARLAY_TARGET[0]:.1f}-{PARLAY_TARGET[1]:.1f}x '
+                       f'within the rules ({games_left} game{"s" if games_left != 1 else ""} with clean legs). No bet is better than a forced one.')
+        notes.append(parlay_note)
     out = dict(schema_version=1, generated_at=now_utc().isoformat(timespec='seconds'), date=target_date,
                kalshi_retrieved_at=snap['retrieved_at'], kalshi_errors=snap['errors'], fee_note=snap['fee_note'],
                markets_seen=len(markets), legs_priced=len(legs), legs_flagged=len(legs) - len(clean),
-               picks=top[:40], best_plays=best_plays, parlay=parlay, parlay_alt=alt, cdl_compare=cdl_compare, games=list(games.values()), calibration=calibration, notes=notes,
+               picks=top[:40], best_plays=best_plays, parlay=parlay, parlay_alt=alt, parlay_note=parlay_note, cdl_compare=cdl_compare, games=list(games.values()), calibration=calibration, notes=notes,
                settings=dict(prop_weight=PROP_WEIGHT, team_weight=TEAM_WEIGHT, edge_floor=EDGE_FLOOR, max_leg_price=MAX_LEG_PRICE,
-                             min_open_interest=MIN_OPEN_INTEREST, legs=PARLAY_LEGS),
+                             min_open_interest=MIN_OPEN_INTEREST, legs=PARLAY_LEGS, parlay_target=PARLAY_TARGET, alt_target=ALT_TARGET),
                disclaimer='Model estimates, not guarantees. Most single picks are close to the market price; a 5-leg parlay usually loses.')
     return out
 
+
+
+def _slot(lg: dict):
+    """What a leg is about inside one game: a player, or the game's result/total.
+    Same-game legs must use different slots (never two bets on one player, never
+    a spread and a total together)."""
+    return ('player', lg.get('player')) if lg['kind'] == 'prop' else ('game',)
+
+
+def choose_parlay(clean: list, target: tuple, name: str, about: str):
+    """v0.21.11: the parlay that pays about target[0]-target[1]x and is most likely to hit.
+
+    Legs: no data flags, model chance >= 50%, model chance at least Kalshi ask + fee + EDGE_FLOOR,
+    price MIN_LEG_PRICE-MAX_LEG_PRICE. With two or more games, one leg per game (independent).
+    With a single game left (e.g. Monday night), legs may share the game, one per player plus at
+    most one spread/total/moneyline; such legs are linked, so the combined chance is rough."""
+    eligible = [lg for lg in clean if lg['sport'] == 'nfl' and lg['edge'] >= EDGE_FLOOR and MIN_LEG_PRICE <= lg['ask'] <= MAX_LEG_PRICE
+                and lg['model_prob'] >= 0.5]
+    by_game = defaultdict(list)
+    for lg in sorted(eligible, key=lambda x: (-x['model_prob'], -x['edge'])):
+        by_game[lg['game_key']].append(lg)
+    best = None
+
+    def consider(combo):
+        nonlocal best
+        price = float(np.prod([c['ask'] for c in combo]))
+        if not target[0] <= 1 / price <= target[1]:
+            return
+        prob = float(np.prod([c['model_prob'] for c in combo]))
+        key = (prob, prob / float(np.prod([c['cost'] for c in combo])))
+        if best is None or key > best[0]:
+            best = (key, combo)
+
+    same_game = len(by_game) < 2
+    if not same_game:
+        cands = [v[:PARLAY_PER_GAME] for v in by_game.values()]
+        for n in range(2, PARLAY_LEGS + 1):
+            for gs in itertools.combinations(range(len(cands)), n):
+                for combo in itertools.product(*[cands[i] for i in gs]):
+                    consider(combo)
+    elif by_game:
+        pool, seen = [], set()
+        for lg in next(iter(by_game.values())):
+            if _slot(lg) not in seen:  # best leg per player / one game-level leg
+                seen.add(_slot(lg)); pool.append(lg)
+        pool = pool[:12]
+        for n in range(2, PARLAY_LEGS + 1):
+            for combo in itertools.combinations(pool, n):
+                consider(combo)
+    if not best:
+        return None
+    chosen = sorted(best[1], key=lambda c: (c.get('starts') or '', -c['model_prob']))
+    prob = float(np.prod([c['model_prob'] for c in chosen])); price = float(np.prod([c['ask'] for c in chosen]))
+    cost = float(np.prod([c['cost'] for c in chosen]))
+    mk = [c['market_prob'] for c in chosen if c['market_prob'] is not None]
+    rule = (f'Legs with no data flags, model chance 50%+ and at least Kalshi price + fee {EDGE_FLOOR:+.2f}, priced '
+            f'{MIN_LEG_PRICE:.2f}-{MAX_LEG_PRICE:.2f} with {MIN_OPEN_INTEREST}+ contracts open; '
+            + ('one game left, so legs share it: one per player and at most one spread/total/winner leg; '
+               if same_game else 'one leg per game; ')
+            + f'payout {target[0]:.2f}-{target[1]:.2f}x. Among those, the set most likely to hit.')
+    note = ('Only one game is left today, so these legs are from the same game. They are linked (a high-scoring game moves several '
+            'of them together), so the combined chance is a rough estimate. Kalshi quotes its own price for a same-game combo: '
+            'check it in the app before buying.' if same_game else
+            'Combined chance assumes the legs are independent (different games). Kalshi prices a combo with its own quote, which can '
+            'differ from the product of single prices. Check the combo price in the Kalshi app before buying.')
+    return dict(name=name, about=about, legs=list(chosen), same_game=same_game, combined_model_prob=r4(prob),
+                combined_market_prob=r4(float(np.prod(mk))) if len(mk) == len(chosen) else None, price_product=r4(price),
+                price_with_fees=r4(cost), payout_multiple=r4(1 / price), ev_per_dollar=r4(prob / cost - 1),
+                target_multiple=round(sum(target) / 2), rule=rule, note=note)
 
 def pick_date(snap: dict) -> str:
     """Today in US Pacific time; if nothing modelled is still to start today, the next day that has games."""
@@ -688,7 +743,8 @@ def main():
     p = out['parlay']
     print(f"Saved {a.output}: {len(out['picks'])} picks, {out['legs_flagged']} flagged legs left out.")
     if p:
-        print(f"Parlay of the day: {len(p['legs'])} legs, model {p['combined_model_prob']:.1%} vs Kalshi {p['combined_market_prob']:.1%}, pays about {p['payout_multiple']:.2f}x.")
+        print(f"Parlay of the day: {len(p['legs'])} legs{' (same game)' if p.get('same_game') else ''}, model {p['combined_model_prob']:.1%}"
+              f"{' vs Kalshi ' + format(p['combined_market_prob'], '.1%') if p.get('combined_market_prob') is not None else ''}, pays about {p['payout_multiple']:.2f}x.")
     for n in out['notes']:
         print('Note:', n)
 

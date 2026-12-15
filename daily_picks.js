@@ -439,6 +439,7 @@
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
       else fallbackCopy(text, done);
     };
+    if (p.same_game) el("p", "Same game: only one game is left today, so these legs move together and the chance to hit is rough. Check Kalshi's combo price.", card, "dp-mini-warn");
     const ol = el("ol", null, card, "dp-mini-legs");
     for (const l of p.legs) {
       const li = el("li", null, ol);
@@ -470,7 +471,7 @@
       const when = new Date(data.kalshi_retrieved_at).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
       let card;
       if (data.parlay) card = compactParlay(root, data.parlay);
-      else card = el("div", "Parlay of the day: no legs passed the filters today.", root, "dp-mini");
+      else card = el("div", data.parlay_note || "Parlay of the day: no legs passed the filters today.", root, "dp-mini");
       const foot = el("div", null, card, "dp-mini-foot" + (stale ? " dp-stale-text" : ""));
       foot.appendChild(
         document.createTextNode(
@@ -507,6 +508,7 @@
       bestPlays(body);
       if (window.JLExtras) window.JLExtras.bankrollNote(body);
       if (data.parlay) parlayBlock(body, data.parlay, true);
+      else if (data.parlay_note) el("p", data.parlay_note, body, "picks-note dp-warn");
       if (data.parlay_alt) parlayBlock(body, data.parlay_alt, false);
       const top = (data.picks || []).slice(0, 15);
       const ph = el("div", null, body, "picks-head");
