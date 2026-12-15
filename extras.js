@@ -5,7 +5,7 @@
      headCells(tr)            -> adds "Stake" and "Price move" headers to a picks table
      legCells(tr, leg)        -> adds the matching cells for one leg (daily_picks leg() schema)
      bankrollNote(parent)     -> one line explaining the stake with an editable bankroll
-     injuries(card, g, sport) -> key-player injury flags on an NFL game card
+     injuries(card, g, sport) -> key-player injury flags on an NFL game card; NBA injury report (v0.21.11)
      tracker()                -> Promise of model/tracker_results.json (or null)
    No model maths here: sizing is the published rule below, moves come from tracker_results.json. */
 (function () {
@@ -226,7 +226,64 @@
     }
     return key;
   }
+  // v0.21.11 NBA: model/nba_injuries_results.json (ESPN's injury list, refreshed every 30 minutes).
+  const NBA_SHOWN = { out: ["OUT", "out"], doubtful: ["D", "doubtful"], questionable: ["Q", "questionable"], "day-to-day": ["DTD", "questionable"] };
+  const NBA_MAX_CHIPS = 5;
+  let nbaInj = null;
+  function nbaInjuryData() {
+    if (!nbaInj)
+      nbaInj = fetch("model/nba_injuries_results.json", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null);
+    return nbaInj;
+  }
+  function nbaTeam(d, t) {
+    const teams = (d && d.teams) || [];
+    const norm = (x) => String(x || "").toLowerCase();
+    return (
+      teams.find((x) => t.id != null && x.team_id === String(t.id)) ||
+      teams.find((x) => x.abbreviation && norm(x.abbreviation) === norm(t.abbreviation)) ||
+      teams.find((x) => x.team && norm(x.team) === norm(t.displayName)) ||
+      null
+    );
+  }
+  function nbaInjuryRow(slot, entry, label) {
+    const all = (entry && entry.players) || [];
+    const shown = all.filter((x) => NBA_SHOWN[String(x.status).toLowerCase()]);
+    const chips = shown.slice(0, NBA_MAX_CHIPS);
+    const rest = all.filter((x) => !chips.includes(x));
+    const row = el("div", null, slot, "jl-inj-row");
+    el("b", label, row, "jl-inj-team");
+    if (!chips.length) el("span", all.length ? "Nobody listed out or questionable" : "Nobody on the injury report", row, "muted");
+    for (const x of chips) {
+      const [tag, cls] = NBA_SHOWN[String(x.status).toLowerCase()];
+      const chip = el("span", null, row, "jl-inj jl-inj-" + cls);
+      el("i", tag, chip);
+      chip.appendChild(document.createTextNode(" " + x.player + (x.pos ? " " + x.pos : "")));
+      chip.title = x.player + (x.pos ? " (" + x.pos + ")" : "") + ": " + x.status + (x.detail ? ", " + x.detail : "") + (x.comment ? ". " + x.comment : "");
+    }
+    if (rest.length) {
+      const more = el("span", "+" + rest.length + " other" + (rest.length > 1 ? "s" : ""), row, "muted jl-inj-more");
+      more.title = rest.map((x) => x.player + (x.pos ? " " + x.pos : "") + " (" + x.status + ")").join(", ");
+    }
+    return chips;
+  }
+  function nbaInjuries(card, g) {
+    if (g.state === "post") return; // finished game: the report no longer matters
+    const slot = el("div", null, card, "jl-injuries");
+    nbaInjuryData().then((d) => {
+      if (!d || !Array.isArray(d.teams)) return;
+      const away = nbaTeam(d, g.away.team),
+        home = nbaTeam(d, g.home.team);
+      const head = el("div", null, slot, "jl-inj-head");
+      el("span", "INJURY REPORT", head, "sectionlabel");
+      if (d.generated_at) el("small", "ESPN, read " + new Date(d.generated_at).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }), head, "muted");
+      const k = nbaInjuryRow(slot, away, g.away.team.abbreviation || "Away").concat(nbaInjuryRow(slot, home, g.home.team.abbreviation || "Home"));
+      if (k.some((x) => /^(out|doubtful)$/i.test(x.status))) el("div", "The NBA model does not adjust for injuries. Check who is out before betting.", slot, "jl-inj-warn");
+    });
+  }
   function injuries(card, g, sport) {
+    if (sport === "NBA" && card && g && g.away && g.home) return nbaInjuries(card, g);
     if (sport !== "NFL" || !card || !g || !window.JLMarket || !window.JLMarket.ready) return;
     const slot = el("div", null, card, "jl-injuries");
     window.JLMarket.ready().then(() => {
