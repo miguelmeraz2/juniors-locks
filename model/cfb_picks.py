@@ -200,6 +200,9 @@ def similar_resid(line_vals: np.ndarray, resid: np.ndarray, line: float, symmetr
 
 
 # --------------------------------------------------------------- model
+REST_CAP = 14  # days; see model_forecast
+
+
 def model_forecast(state: dict, home_id, away_id, neutral: bool, kickoff: str) -> dict | None:
     """Python twin of slate.js cfbForecast for one game (postseason allowed)."""
     if not state:
@@ -214,7 +217,11 @@ def model_forecast(state: dict, home_id, away_id, neutral: bool, kickoff: str) -
         rest = (day - datetime.fromisoformat(t['last_date']).date()).days
         if rest < 1:
             return None, None
-        return list(t['features']) + [min(rest, 28), t['games']], t.get('conference')
+        # Rest is capped at 14 days (a bye week), the most the regular-season training rows really
+        # cover. Bowl and playoff layoffs of 3+ weeks otherwise push the rest term far outside the
+        # training range: BYU's 21 days vs Indiana's 13 added about 2 points for BYU on its own.
+        # Checked on 2023-25 postseason games: margin error 13.95 -> 13.84, log loss .742 -> .728.
+        return list(t['features']) + [min(rest, REST_CAP), t['games']], t.get('conference')
 
     h, hc = vec(home_id); a, ac = vec(away_id)
     if h is None or a is None:

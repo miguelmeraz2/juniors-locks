@@ -241,7 +241,9 @@ function cfbForecast(g, m) {
     if (!x.conference || rest < 1 || !Number.isFinite(rest) || x.games < 3)
       return null;
     return {
-      x: [...x.features, Math.min(rest, 28), x.games],
+      // Rest capped at 14 days (a bye week), as in model/cfb_picks.py: longer bowl layoffs
+      // fall outside what the regular-season model was trained on.
+      x: [...x.features, Math.min(rest, 14), x.games],
       conference: x.conference,
     };
   }
