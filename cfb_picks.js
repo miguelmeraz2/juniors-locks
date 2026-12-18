@@ -164,13 +164,15 @@
     const parts = [];
     if (w.source === "model only") parts.push("no sportsbook line: team model only (less reliable)");
     if (p.kind !== "total") {
-      if (w.line_margin != null) parts.push("sportsbook margin " + sgn(w.line_margin) + " for " + (p.team || "this team"));
-      if (w.model_margin != null) parts.push("team model " + sgn(w.model_margin));
-      if (w.blend_margin != null) parts.push("blend " + sgn(w.blend_margin));
+      // v0.21.15: every margin names its team, and the blend is called our pick.
+      const t = p.team || "this team";
+      if (w.line_margin != null) parts.push("sportsbook margin " + sgn(w.line_margin) + " for " + t);
+      if (w.blend_margin != null) parts.push("our pick " + sgn(w.blend_margin) + " for " + t);
+      if (w.model_margin != null) parts.push("team model alone " + sgn(w.model_margin) + " for " + t);
     } else {
       if (w.line_total != null) parts.push("sportsbook total " + num(w.line_total));
-      if (w.model_total != null) parts.push("team model " + num(w.model_total));
-      if (w.blend_total != null) parts.push("blend " + num(w.blend_total));
+      if (w.blend_total != null) parts.push("our pick " + num(w.blend_total));
+      if (w.model_total != null) parts.push("team model alone " + num(w.model_total));
     }
     if (w.weight_on_model != null) parts.push("model weight " + num(w.weight_on_model, 2) + (w.backtest_games ? " (fitted on " + w.backtest_games + " games)" : ""));
     return parts.join(" · ");
@@ -281,16 +283,20 @@
     const s = el("summary", null, d);
     el("strong", g.away_name + (g.neutral ? " vs " : " @ ") + g.home_name, s);
     const o = g.outlook;
+    // v0.21.15: lead with our pick (line blended with the team model); the raw team model is labelled.
+    const P = window.JLPrediction,
+      pred = P ? P.fromCFB(g, data) : null;
     el(
       "span",
       " · " +
         kickoff(g) +
         (g.notes ? " · " + g.notes : "") +
-        (o ? " · " + o.favourite + " " + pct(o.favourite_win) + " to win" + (o.total != null ? " · total " + num(o.total) : "") : g.fcs ? " · FCS: Kalshi price only" : " · no model") +
+        (pred ? " · " + P.summary(pred) + (pred.total != null ? " · total " + num(pred.total) : "") : o ? " · " + o.favourite + " " + pct(o.favourite_win) + " to win" + (o.total != null ? " · total " + num(o.total) : "") : g.fcs ? " · FCS: Kalshi price only" : " · no model") +
         (g.best_leg ? " · best: " + g.best_leg.label + " " + signed(g.best_leg.edge) : g.fcs ? "" : " · no edge") +
         (g.flags && g.flags.length ? " · ⚠ " + g.flags.length + " flag" + (g.flags.length > 1 ? "s" : "") : ""),
       s,
     );
+    if (pred) P.banner(d, pred);
     const grid = el("div", null, d, "dp-grid");
     const oc = el("div", null, grid, "dp-card dp-outlook");
     el("h4", "Model outlook", oc);
@@ -330,11 +336,11 @@
     const m = card("Model vs line vs Kalshi");
     const homeLine = (v) => (v == null ? "—" : v === 0 ? "Even" : (v > 0 ? g.home_name : g.away_name) + " by " + num(Math.abs(v)));
     kv(m, "Sportsbook margin" + (g.line && g.line.provider ? " (" + g.line.provider + ")" : ""), homeLine(g.line ? g.line.spread_home : null));
-    kv(m, "Team model margin", homeLine(g.team_model ? g.team_model.home_margin : null));
-    kv(m, "Blended margin", homeLine(g.blend ? g.blend.home_margin : null));
+    kv(m, "Team model alone, margin", homeLine(g.team_model ? g.team_model.home_margin : null));
+    kv(m, "Our pick, margin (blend)", homeLine(g.blend ? g.blend.home_margin : null));
     kv(m, "Sportsbook total", num(g.line ? g.line.total : null));
-    kv(m, "Team model total", num(g.team_model ? g.team_model.total : null));
-    kv(m, "Blended total", num(g.blend ? g.blend.total : null));
+    kv(m, "Team model alone, total", num(g.team_model ? g.team_model.total : null));
+    kv(m, "Our pick, total (blend)", num(g.blend ? g.blend.total : null));
     for (const t of [g.away_name, g.home_name]) kv(m, t + " win: ours / Kalshi", pct(g.win ? g.win[t] : null) + " / " + pct(g.kalshi_win ? g.kalshi_win[t] : null));
     const v = card("Game");
     kv(v, "Kickoff", kickoff(g));

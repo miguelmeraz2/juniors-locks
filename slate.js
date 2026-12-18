@@ -557,6 +557,33 @@ function referencePanel(g, box) {
     box,
   );
 }
+function predReady(k) {
+  if (k === "NFL" && window.JLMarket && window.JLMarket.ready) return window.JLMarket.ready();
+  if (k === "NCAAF" && window.JLCfb && window.JLCfb.ready) return window.JLCfb.ready();
+  const kx = window.JLKalshi && window.JLKalshi.get(k);
+  return kx ? kx.ready() : Promise.resolve();
+}
+function mountPick(slot, g, f, card) {
+  const k = sport;
+  const draw = () => {
+    const p = window.JLPrediction.forSlate(g, k, f);
+    slot.replaceChildren();
+    if (!p) return;
+    window.JLPrediction.banner(slot, p);
+    // The big projected scores follow the same pick, so the card never shows two different winners.
+    const sc = card.querySelectorAll(".team .score"),
+      cap = card.querySelector(".caption");
+    if (p.source === "blend" && Number.isFinite(p.awayScore) && Number.isFinite(p.homeScore) && sc.length === 2) {
+      sc[0].textContent = fmt(p.awayScore);
+      sc[1].textContent = fmt(p.homeScore);
+      if (cap) cap.textContent = "Projected score · our pick (team model blended with the market)";
+    } else if (cap && f) cap.textContent = "Projected score · team model alone (no market blend yet)";
+  };
+  draw();
+  predReady(k).then(() => {
+    if (k === sport) draw();
+  });
+}
 function summaryPanel(g, f, card) {
   const panel = el("div", null, card, "probpanel");
   // v0.21.12: started or finished games show the final score and whether each pregame
@@ -570,13 +597,16 @@ function summaryPanel(g, f, card) {
   }
   const pre = g.state === "pre" && Date.parse(g.date) > Date.now();
   const ref = pre && !g.cached ? g.reference : null;
+  // v0.21.15: every upcoming game leads with the site's own pick (model blended with the market).
+  // The raw team model below is labelled as secondary so it is never mistaken for the pick.
+  if (pre && window.JLPrediction) mountPick(el("div", null, panel, "pred-slot"), g, f, card);
   const linegrid = el("div", null, panel, "linegrid");
   const market = el("div", null, linegrid);
   el("div", "Reference market line", market, "sectionlabel");
   el("div", ref?.line || "Unavailable", market, "linevalue");
   if (ref) el("div", ref.provider + " via ESPN", market, "smallnote");
   const model = el("div", null, linegrid);
-  el("div", "Model line · rounded", model, "sectionlabel");
+  el("div", "Team model alone · rounded", model, "sectionlabel");
   const margin = f ? f.home_score - f.away_score : null;
   const leader = margin > 0 ? g.home : g.away;
   el(
@@ -589,7 +619,7 @@ function summaryPanel(g, f, card) {
     model,
     "linevalue",
   );
-  el("div", "MODEL OUTLOOK", panel, "sectionlabel outlooklabel");
+  el("div", "TEAM MODEL ALONE (NOT OUR PICK ON ITS OWN)", panel, "sectionlabel outlooklabel");
   if (!f) {
     el(
       "div",

@@ -200,15 +200,15 @@
   function describe(pr, g, rec) {
     if (pr.market === "winner")
       return (
-        "Model: " + pr.pick + (fin(pr.model_prob) ? " (" + Math.round(pr.model_prob * 100) + "% to win)" : "") +
+        "Team model alone: " + pr.pick + (fin(pr.model_prob) ? " (" + Math.round(pr.model_prob * 100) + "% to win)" : "") +
         (fin(pr.price) ? " · Kalshi " + Math.round(pr.price * 100) + "¢ " + american(pr.price) : "") +
         (pr.playable === false ? " · worse than −150, info only" : "")
       );
     if (pr.market === "spread") {
       const m = pr.model_home_margin, lead = m >= 0 ? rec.home : rec.away;
-      return "Model: " + pr.label + " (model " + (half(m) === 0 ? "even" : lead + " by " + Math.abs(half(m))) + ")";
+      return "Team model alone: " + pr.label + " (model " + (half(m) === 0 ? "even" : lead + " by " + Math.abs(half(m))) + ")";
     }
-    return "Model: " + pr.label + " (model total " + half(pr.model_total) + ")";
+    return "Team model alone: " + pr.label + " (model total " + half(pr.model_total) + ")";
   }
   function outcome(pr, f, rec) {
     if (!f) return "";
@@ -265,7 +265,7 @@
       const done = preds.filter((p) => p.result === HIT || p.result === MISS);
       el(
         "div",
-        f ? "MODEL CALLS · " + done.filter((p) => p.result === HIT).length + " of " + done.length + " right" + (preds.some((p) => p.result === PUSH) ? " (+ push)" : "") : "MODEL CALLS · pending",
+        f ? "TEAM MODEL CALLS · " + done.filter((p) => p.result === HIT).length + " of " + done.length + " right" + (preds.some((p) => p.result === PUSH) ? " (+ push)" : "") : "TEAM MODEL CALLS · pending",
         wrap,
         "sectionlabel outlooklabel",
       );
@@ -326,7 +326,7 @@
     const preds = predictions(model, market, away, home);
     if (!preds.length) return false;
     const r = { away, home };
-    el("div", "MODEL CALLS · winner, spread, total", box, "sectionlabel outlooklabel");
+    el("div", "TEAM MODEL ALONE CALLS · winner, spread, total (graded after the game; not our pick)", box, "sectionlabel outlooklabel");
     const list = el("ul", null, box, "gr-list");
     for (const pr of preds) {
       const li = el("li", null, list, "gr-row gr-pending");

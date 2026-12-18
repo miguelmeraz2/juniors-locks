@@ -59,3 +59,15 @@ details.dp-parlay>summary h2{display:inline}
 .kx-outlook .smallnote{font-size:12px;margin-top:4px}
 .top-edges td.num small{display:block;font-size:11px;color:var(--jl-muted)}
 .dp-mini-warn{font-size:12px;color:var(--jl-muted);margin:2px 0 4px;font-style:italic}
+
+/* v0.21.15 "Our pick": the site's own forecast (model blended with the market), shown first on every game */
+.jl-pred{border:2px solid var(--jl-accent);border-radius:12px;background:var(--jl-soft);padding:10px 14px;margin:8px 0 10px}
+.jl-pred-label{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--jl-accent)}
+.jl-pred-main{font-size:20px;font-weight:800;line-height:1.25;margin:2px 0;color:var(--jl-text)}
+.jl-pred-sub{font-size:14px;font-weight:600;color:var(--jl-text)}
+.jl-pred-basis,.jl-pred-raw{font-size:12px;color:var(--jl-muted);margin-top:4px;line-height:1.45}
+.jl-pred-warn{color:var(--jl-warn);font-weight:600}
+.jl-pred-model{border-style:dashed;border-color:var(--jl-line);background:var(--jl-panel)}
+.jl-pred-model .jl-pred-label{color:var(--jl-muted)}
+details.dp-game>.jl-pred{margin-top:10px}
+@media (max-width:600px){.jl-pred-main{font-size:17px}}
