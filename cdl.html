@@ -12,7 +12,7 @@
 <header><a class="brand" href="index.html"><span class="mark">J</span> JUNIOR’S <span class="accent">LOCKS</span></a>
 <nav aria-label="Site"><a href="index.html">Games</a><a href="cdl.html" aria-current="page">CDL</a><a href="player_forecast.html">Player projections</a><a href="performance.html">Performance</a><a href="overview.html">Data status</a></nav></header>
 <div class="sportbar"><div class="wrap tabs" role="group" aria-label="Choose view">
-<button data-view="upcoming">Upcoming</button><button data-view="matchup">Matchup</button><button data-view="ratings">Power ratings</button><button data-view="results">Results</button><button data-view="validation">Validation</button>
+<button data-view="upcoming">Upcoming</button><button data-view="matchup">Matchup</button><button data-view="ratings">Power ratings</button><button data-view="results">Results</button><button data-view="validation">Validation</button><button data-view="papertrade">Kalshi test</button>
 </div></div>
 <main class="wrap">
 <div class="hero"><div><div class="eyebrow">JUNIOR’S LOCKS / CALL OF DUTY LEAGUE</div><h1>Call of Duty League</h1><p id="subtitle">Series and map forecasts from a mode-aware team rating model.</p></div><span class="edition">LOCAL EDITION · 0.21.11</span></div>
@@ -46,6 +46,10 @@
 
 <section id="validation" data-panel hidden>
   <div id="val-body"></div>
+</section>
+
+<section id="papertrade" data-panel hidden>
+  <div id="pt-body"><p class="status">Loading model/cdl_paper_results.json…</p></div>
 </section>
 
 <footer>Match data: <a href="https://liquipedia.net/callofduty/Main_Page" rel="noopener">Liquipedia Call of Duty wiki</a>, licensed CC-BY-SA 3.0 (or your own imported CSV). Team names and logos are their owners’ marks. Logos, when shown, are downloaded from Liquipedia to this computer by <code>bash refresh_cdl_logos.command</code> and are only for identifying teams on this local site; teams without one show a three-letter badge. Forecasts are statistical estimates from past map results. They assume the listed teams play with their usual rosters; substitutes, roster moves, patches and map vetoes are not modelled. Not sportsbook lines and not wagering advice. Times are in your browser’s local time zone.</footer>
