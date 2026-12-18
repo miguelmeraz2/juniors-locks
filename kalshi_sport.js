@@ -97,11 +97,12 @@
         home = o.code(g.home.team.abbreviation);
       return (data.games || []).find((x) => x.away === away && x.home === home && (!x.date || !g.date || Math.abs(Date.parse(x.start || x.date) - Date.parse(g.date)) < 36 * 36e5)) || null;
     }
-    function legLine(parent, l) {
+    // Each leg shows the same chance the parlay's headline multiplies: the blended model chance,
+    // or for a consensus parlay (where the blend is Kalshi's own price) the model on its own, labelled so.
+    function legLine(parent, l, consensus) {
       el("b", l.label, parent);
-      parent.appendChild(
-        document.createTextNode(" · " + l.game + " · Kalshi " + cents(l.ask) + " · model " + pct(l.model_raw != null ? l.model_raw : l.model_prob) + " "),
-      );
+      const chance = consensus && l.model_raw != null ? "model alone " + pct(l.model_raw) : "model " + pct(l.model_prob);
+      parent.appendChild(document.createTextNode(" · " + l.game + " · Kalshi " + cents(l.ask) + " · " + chance + " "));
       link(parent, l.url);
     }
     function parlayText(p) {
@@ -148,7 +149,7 @@
           copy.type = "button";
           copy.onclick = () => copyText(parlayText(p), () => (msg.textContent = "Copied."));
           const ol = el("ol", null, card, "dp-mini-legs");
-          for (const l of p.legs) legLine(el("li", null, ol), l);
+          for (const l of p.legs) legLine(el("li", null, ol), l, consensus);
           if (window.JLExtras && window.JLExtras.parlayCost) window.JLExtras.parlayCost(card, p);
         } else el("span", data.parlay_note || "No combination of legs passed the parlay rules at about 2x today, so there is no parlay.", head, "dp-mini-sum");
         const foot = el("div", null, card, "dp-mini-foot" + (stale() ? " dp-stale-text" : ""));
