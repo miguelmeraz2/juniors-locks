@@ -3,7 +3,10 @@
 #   full refresh  every day ~5 AM PT  (team models, players, projections, CDL, picks)
 #   quick refresh every 30 min 6 AM-midnight PT (Kalshi prices, injuries, picks, parlays)
 # You can also run it any time: GitHub -> Actions -> "Refresh and publish site" -> Run workflow.
+# v0.21.14: GitHub often skips these schedules, so pacer.yml now starts the runs on time;
+# the schedules below stay as a backup. run-name lets the pacer tell full runs from quick ones.
 name: Refresh and publish site
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('Refresh {0}', inputs.mode) || github.event_name == 'push' && 'Refresh publish' || github.event.schedule == '5 13 * * *' && 'Refresh full' || 'Refresh quick' }}
 
 on:
   schedule:

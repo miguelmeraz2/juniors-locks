@@ -1,0 +1,30 @@
+# v0.21.14: keeps "Refresh and publish site" on time. GitHub's schedules are best effort and were
+# firing only 4-6 times a day; this job watches the clock and starts each refresh itself
+# (quick every ~30 min 6 AM-midnight PT, full once a day from 5:05 AM PT). See model/pacer.py.
+# Free on a public repository. To stop it: Actions -> "Keep refresh on time" -> ... -> Disable workflow.
+name: Keep refresh on time
+
+on:
+  schedule:
+    - cron: '41 */3 * * *'   # restarts the pacer if it ever stops; a duplicate just waits in line
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: pacer
+  cancel-in-progress: false
+
+jobs:
+  pace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start refreshes on time (about 5.5 hours, then hands over to the next pacer)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TZ: America/Los_Angeles
+        run: python3 model/pacer.py run --minutes 330
