@@ -41,7 +41,7 @@
     ["references", "Reference data", "references.html"],
     ["tracker", "Pick tracker", "tracker.html"], // v0.21.10
   ];
-  const VERSION = "0.21.11"; // also added to frame URLs so an upgrade never shows cached pages
+  const VERSION = "0.21.13"; // also added to frame URLs so an upgrade never shows cached pages
   const MAX_FRAMES = 12;
   const STORE = "jl-shell-v0215:sport";
   const byId = Object.fromEntries(SPORTS.map((s) => [s.id, s]));

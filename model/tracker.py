@@ -23,6 +23,13 @@ What it does, in order:
     than the price we took: the market moved toward the pick. Over many
     picks this is the quickest honest sign of a real edge, long before win
     rates settle down. Parlays get no CLV (graded as one bet).
+ 8. v0.21.13 One stake cap per game: single picks on the same game win or
+    lose together, so their suggested stakes share one 2% cap. A new pick
+    only gets the room its game has left (a pick already in another list
+    keeps the stake it was recorded with).
+ 9. v0.21.13 Luck check: a one-sided t-test on profit per $1 and on CLV,
+    and how many picks it would take to confirm the current average edge
+    (n = (2.33 x sd / edge)^2, about a 1-in-100 chance of luck).
  7. v0.21.11 Daily recap: yesterday's picks (Pacific time) per sport, with
     record, profit and hit or miss for each pick.
 
@@ -53,6 +60,9 @@ KELLY_FRACTION = 0.25        # quarter Kelly for single picks
 MAX_SINGLE = 0.02            # never more than 2% of bankroll on one pick
 PARLAY_KELLY_FRACTION = 0.125
 MAX_PARLAY = 0.005           # parlays: at most 0.5% of bankroll
+MAX_GAME = 0.02              # v0.21.13: all single picks on one game together, at most 2% of bankroll
+T_CONFIRM = 2.33             # v0.21.13: one-sided t needed before an edge counts as more than luck (about 1 in 100)
+REFERENCE_EDGE = 0.02        # v0.21.13: "picks needed" is also shown for a 2% edge
 REFERENCE_BANKROLL = 100.0
 MOVE_FLAG = 0.03             # a price move of 3c or more is flagged
 WON, LOST, VOID, PENDING = 'won', 'lost', 'void', 'pending'
@@ -180,6 +190,46 @@ def pick_id(c: dict) -> str:
     return hashlib.sha1(key.encode()).hexdigest()[:12]
 
 
+def game_of(e: dict):
+    """Key for "the same game": date, sport and game name. None when the pick has no game."""
+    return (e.get('date'), e.get('sport'), e['game']) if e.get('game') else None
+
+
+def cap_by_game(ledger: list[dict], e: dict) -> None:
+    """v0.21.13: picks on one game share MAX_GAME. Recorded stakes are never changed; a new pick gets what is left."""
+    key = game_of(e)
+    if key is None:
+        return
+    same = {}
+    for x in ledger:
+        if x['category'] != 'parlay' and game_of(x) == key:
+            same.setdefault((x['ticker'], x['side']), x.get('stake_share') or 0.0)
+    if (e['ticker'], e['side']) in same:  # the same bet already recorded in another list: same stake
+        e['stake_share'] = r4(min(e['stake_share'], same[(e['ticker'], e['side'])]))
+        return
+    room = max(0.0, MAX_GAME - sum(same.values()))
+    if e['stake_share'] > room + 1e-9:
+        e['stake_uncapped'] = e['stake_share']
+        e['stake_share'] = r4(room)
+        e['stake_capped_by_game'] = True
+
+
+def luck(xs: list[float]) -> dict:
+    """One-sided t-test of the mean, and the sample needed to confirm it: n = (T_CONFIRM * sd / mean)^2."""
+    n = len(xs)
+    if n < 2:
+        return dict(n=n, mean=r4(xs[0]) if xs else None, sd=None, t=None, needed=None, needed_at_ref=None, verdict='too_few')
+    mean = sum(xs) / n
+    sd = math.sqrt(sum((x - mean) ** 2 for x in xs) / (n - 1))
+    if sd <= 1e-12:
+        return dict(n=n, mean=r4(mean), sd=0.0, t=None, needed=None, needed_at_ref=None, verdict='too_few')
+    t = mean / (sd / math.sqrt(n))
+    needed = math.ceil((T_CONFIRM * sd / mean) ** 2) if mean > 0 else None
+    verdict = 'confirmed' if t >= T_CONFIRM else 'losing' if t <= -T_CONFIRM else 'not_yet' if mean > 0 else 'no_edge'
+    return dict(n=n, mean=r4(mean), sd=r4(sd), t=round(t, 2), needed=needed,
+                needed_at_ref=math.ceil((T_CONFIRM * sd / REFERENCE_EDGE) ** 2), verdict=verdict)
+
+
 def record(ledger: list[dict], candidates: list[dict], at: datetime) -> int:
     """Append picks not yet in the ledger. Picks whose game has started are not recorded."""
     have = {e['id'] for e in ledger}
@@ -194,6 +244,8 @@ def record(ledger: list[dict], candidates: list[dict], at: datetime) -> int:
             continue
         e = dict(c, id=pid, recorded_at=iso(at), result=PENDING, payout=None, settled_at=None)
         e['stake_share'] = r4(suggested_share(e['model_prob'], e['cost'], parlay=e['category'] == 'parlay'))
+        if e['category'] != 'parlay':
+            cap_by_game(ledger, e)
         ledger.append(e)
         have.add(pid)
         added += 1
@@ -281,7 +333,8 @@ def tally(entries: list[dict]) -> dict:
     clv = dict(clv_picks=len(closes), beat_close=beat, even_close=len(closes) - beat - worse, worse_close=worse,
                beat_close_rate=r4(beat / len(closes)) if closes else None,
                avg_clv=r4(sum(closes) / len(closes)) if closes else None)
-    return dict(**clv, picks=len(entries), settled=len(done), pending=len(entries) - len(done), won=won, lost=lost, void=void,
+    luck_ = dict(profit=luck([e['payout'] / e['cost'] - 1 for e in done]), clv=luck(closes))
+    return dict(**clv, luck=luck_, picks=len(entries), settled=len(done), pending=len(entries) - len(done), won=won, lost=lost, void=void,
                 win_rate=r4(won / decided) if decided else None,
                 expected_win_rate=r4(sum(e['model_prob'] for e in done if e['result'] in (WON, LOST)) / decided) if decided else None,
                 avg_price=r4(sum(e['cost'] for e in done) / len(done)) if done else None,
@@ -565,14 +618,15 @@ def build(root: Path, old: dict | None, fetch=None, candles=None, at: datetime |
                 recap=recap(ledger, at), clv_run=clv,
                 files=[p.name for p, _ in files], errors=g['errors'][:20], notes=notes,
                 settings=dict(kelly_fraction=KELLY_FRACTION, max_single=MAX_SINGLE, parlay_kelly_fraction=PARLAY_KELLY_FRACTION,
-                              max_parlay=MAX_PARLAY, reference_bankroll=REFERENCE_BANKROLL, move_flag=MOVE_FLAG,
+                              max_parlay=MAX_PARLAY, max_game=MAX_GAME, t_confirm=T_CONFIRM, reference_edge=REFERENCE_EDGE, reference_bankroll=REFERENCE_BANKROLL, move_flag=MOVE_FLAG,
                               top_model_picks=TOP_MODEL_PICKS, clv_tie=CLV_TIE),
                 rules=('A pick is recorded the first time the site shows it before its game starts, at the price shown then, '
                        'and is never edited or removed. Results come from Kalshi\'s settlement of each contract. '
                        'Profit is after Kalshi\'s taker fee. Parlays are graded as the product of their legs at the single-contract '
                        'prices the site showed; Kalshi prices its own combos differently. '
                        'Closing price = Kalshi\'s price to buy the same side in the last minute before the game started; '
-                       'a pick beat the close when that price is at least 1\u00a2 above the price recorded.'))
+                       'a pick beat the close when that price is at least 1\u00a2 above the price recorded. '
+                       'Since 18 Dec 2026, suggested stakes on single picks of the same game share one 2% cap.'))
 
 
 def validate(d: dict, old: dict | None = None) -> None:
