@@ -424,6 +424,42 @@
     });
   }
 
+  // v0.21.14: the NFL-style "Best plays today" box that leads the page: the highest edges after
+  // Kalshi's fee with clean data, one per game, each with its stake and Open link.
+  function bestPlays(root) {
+    const seen = new Set(),
+      rows = [];
+    for (const p of (data.picks || []).slice().sort((a, b) => b.edge - a.edge)) {
+      if (!(p.edge > 0) || (p.flags && p.flags.length) || seen.has(p.game)) continue;
+      seen.add(p.game);
+      rows.push(p);
+      if (rows.length >= 5) break;
+    }
+    const box = el("div", null, root, "dp-best");
+    const h = el("div", null, box, "picks-head");
+    el("h2", "Best plays today", h);
+    el("span", "Highest edge after Kalshi's fee, one per game", h);
+    if (!rows.length) el("p", "Nothing clears Kalshi's prices with clean data right now. That is a real answer: no bet is better than a bad one.", box, "picks-note");
+    else {
+      const ol = el("ol", null, box, "dp-bestlist");
+      for (const p of rows) {
+        const li = el("li", null, ol);
+        el("strong", p.label, li);
+        li.appendChild(document.createTextNode(" · " + p.game + " · buy " + (p.side === "yes" ? "YES" : "NO") + " at " + cents(p.ask) + " · model " + pct(p.model_prob) + " vs Kalshi " + pct(p.market_prob) + " · edge " + signed(p.edge) + " "));
+        if (window.JLExtras && window.JLExtras.stakeCell) window.JLExtras.stakeCell(li, p.model_prob, p.cost != null ? p.cost : p.ask + (p.fee || 0), false, "span", p);
+        link(li, p.url);
+      }
+    }
+    if (data.parlay)
+      el("p", "College football parlay (below): " + data.parlay.legs.length + " legs, model " + pct(data.parlay.combined_model_prob, 1) + " to hit, pays about " + num(data.parlay.payout_multiple, 2) + "x.", box, "picks-note");
+    el(
+      "p",
+      "Honest read: these edges are small. Kalshi's price has been more accurate than the college football model this season, and bowl games were the model's worst, so no play here is a sure thing and none should be bet big.",
+      box,
+      "picks-note dp-warn",
+    );
+  }
+
   function mountDetails(body) {
     if (!body) return;
     body.replaceChildren();
@@ -446,6 +482,8 @@
         body,
         "dp-banner" + (stale ? " dp-stale" : ""),
       );
+      bestPlays(body);
+      if (window.JLExtras && window.JLExtras.bankrollNote) window.JLExtras.bankrollNote(body);
       if (data.parlay) parlayBlock(body, data.parlay, true);
       else el("p", "No parlay: no legs passed the filters" + (dd.model ? "." : " (team model data missing).") + " No bet is better than a bad one.", body, "picks-note dp-warn");
       if (data.parlay_alt) parlayBlock(body, data.parlay_alt, false);

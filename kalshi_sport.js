@@ -309,6 +309,64 @@
         "picks-note",
       );
     }
+    // v0.21.14: the NFL-style "Best plays today" box that leads the Kalshi picks page.
+    // The model's top leans (fair-price view), one per game, each with its stake and Open link.
+    function bestPlays(root) {
+      const F = window.JLFair;
+      const band = (data.settings || {}).pick_price || [0.35, 0.60];
+      const lo = Math.round(band[0] * 100),
+        hi = Math.round(band[1] * 100);
+      const rows = F ? F.leans(data, band, 5) : (data.top_picks || []).slice(0, 5);
+      const box = el("div", null, root, "dp-best");
+      const h = el("div", null, box, "picks-head");
+      el("h2", "Best plays today", h);
+      el("span", "The model’s top leans priced " + lo + "–" + hi + "¢, one per game", h);
+      if (!rows.length) el("p", "Nothing is priced " + lo + "–" + hi + "¢ with clean data right now. That is a real answer: no bet is better than a bad one.", box, "picks-note");
+      else {
+        const ol = el("ol", null, box, "dp-bestlist");
+        for (const l of rows) {
+          const li = el("li", null, ol);
+          el("strong", l.label, li);
+          const lean = F ? F.leanOf(l) : l.edge;
+          li.appendChild(
+            document.createTextNode(
+              " · " + l.game + " · buy " + (l.side === "yes" ? "YES" : "NO") + " at " + cents(l.ask) + " · model alone " + pct(lean + l.cost) + " vs Kalshi " + pct(l.market_prob) + " · model vs price " + signed(lean) + " ",
+            ),
+          );
+          if (window.JLExtras && window.JLExtras.stakeCell) window.JLExtras.stakeCell(li, l.model_prob, l.cost, false, "span", l);
+          link(li, l.url);
+        }
+      }
+      if (data.parlay) el("p", sport + " parlay of the day (below): " + data.parlay.legs.length + " legs, pays about " + (+data.parlay.payout_multiple).toFixed(2) + "x.", box, "picks-note");
+      el(
+        "p",
+        "Honest read: Kalshi’s price has been more accurate than the " + sport + " model this season, so these are the model’s leans next to Kalshi’s fair price, not proven edges. None is a sure thing and none should be bet big.",
+        box,
+        "picks-note dp-warn",
+      );
+    }
+    // v0.21.14: one collapsible row per game (same look as the NFL page) instead of a card grid.
+    function gameRow(parent, x) {
+      const d = el("details", null, parent, "dp-game");
+      const s = el("summary", null, d);
+      el("strong", x.away_name + " @ " + x.home_name, s);
+      const m = x.model,
+        b = x.best_even_leg || x.best_leg;
+      const fav = m ? (m.home_win >= 0.5 ? x.home : x.away) : null;
+      const kp = m && x.kalshi_home_win != null ? (m.home_win >= 0.5 ? x.kalshi_home_win : 1 - x.kalshi_home_win) : null;
+      el(
+        "span",
+        (x.start ? " · " + new Date(x.start).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : "") +
+          (m ? " · " + fav + " " + pct(m.home_win >= 0.5 ? m.home_win : 1 - m.home_win) + " to win" + (kp != null ? " (Kalshi " + pct(kp) + ")" : "") + " · total " + (+m.total).toFixed(1) : " · no model") +
+          (b ? " · best: " + b.label + " " + signed(b.edge) : " · no edge") +
+          ((x.flags || []).length ? " · ⚠ " + x.flags.length + " flag" + (x.flags.length > 1 ? "s" : "") : ""),
+        s,
+      );
+      const c = el("div", null, d, "dp-card dp-outlook");
+      if (window.JLConfidence) window.JLConfidence.mountFile(el("div", null, c, "conf-slot conf-float"), sport, x, data); // v0.21.12 confidence tier
+      outlook(c, { away: { team: { abbreviation: x.away } }, home: { team: { abbreviation: x.home } }, date: x.start });
+      for (const f of x.flags || []) el("div", f, c, "smallnote dp-warn");
+    }
     function mountDetails(body) {
       if (!body) return;
       body.replaceChildren();
@@ -323,6 +381,8 @@
           body,
           "dp-banner" + (stale() ? " dp-stale" : ""),
         );
+        bestPlays(body);
+        if (window.JLExtras && window.JLExtras.bankrollNote) window.JLExtras.bankrollNote(body);
         const pbox = el("div", null, body);
         mountParlay(pbox);
         const th = el("div", null, body);
@@ -342,14 +402,7 @@
         const gh = el("div", null, body, "picks-head");
         el("h2", "Every game: model vs Kalshi", gh);
         el("span", (data.games || []).length + " games", gh);
-        const grid = el("div", null, body, "dp-grid");
-        for (const x of data.games || []) {
-          const c = el("div", null, grid, "dp-card");
-          el("h4", x.away_name + " @ " + x.home_name + (x.start ? " · " + new Date(x.start).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : ""), c);
-          if (window.JLConfidence) window.JLConfidence.mountFile(el("div", null, c, "conf-slot conf-float"), sport, x, data); // v0.21.12 confidence tier
-          outlook(c, { away: { team: { abbreviation: x.away } }, home: { team: { abbreviation: x.home } }, date: x.start });
-          for (const f of x.flags || []) el("div", f, c, "smallnote dp-warn");
-        }
+        for (const x of data.games || []) gameRow(body, x);
         backtest(body);
         for (const n of data.notes || []) el("p", n, body, "picks-note dp-warn");
         el("p", data.disclaimer, body, "picks-note");
