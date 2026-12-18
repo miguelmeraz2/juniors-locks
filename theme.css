@@ -42,6 +42,12 @@ html{transition:none}
 .jl-bank-form input{width:96px;font-size:14px;padding:4px 8px}
 .jl-inline-stake{color:var(--jl-accent);font-weight:650}
 .jl-parlay-stake{font-size:12px;color:var(--jl-text);margin-top:4px}
+.jl-parlay-cost{font-size:12px;color:var(--jl-muted);margin-top:6px;padding:6px 10px;border-left:3px solid var(--jl-noticeline);background:var(--jl-notice);border-radius:4px;line-height:1.45}
+.jl-parlay-cost b{color:var(--jl-warn)}
+.jl-gamecap{display:block;font-size:10px;color:var(--jl-warn);text-transform:uppercase;letter-spacing:.04em}
+.jl-luck{display:grid;gap:4px}
+.jl-luck-good{color:var(--jl-accent);font-weight:650}
+.jl-luck-bad{color:var(--jl-neg);font-weight:650}
 .jl-injuries:empty{display:none}
 .jl-injuries{border-top:1px solid var(--jl-line);padding:8px 16px 10px;font-size:13px}
 .jl-inj-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}

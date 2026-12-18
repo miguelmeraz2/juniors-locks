@@ -1,5 +1,5 @@
 "use strict";
-// v0.21.10 Pick tracker page (v0.21.11: closing-line value and a daily recap). Reads model/tracker_results.json (bash refresh_tracker.command,
+// v0.21.10 Pick tracker page (v0.21.11: closing-line value and a daily recap; v0.21.13: skill-or-luck check). Reads model/tracker_results.json (bash refresh_tracker.command,
 // or any picks refresh through refresh_all). No maths beyond formatting: the file has the totals.
 (function () {
   const X = () => window.JLExtras;
@@ -142,6 +142,53 @@
       "picks-note",
     );
   }
+  // v0.21.13 luck check: is the record more than luck yet? One-sided t-test; t ≥ 2.33 is about a 1-in-100 chance of luck.
+  const VERDICT = {
+    confirmed: ["Real so far", "jl-luck-good", "t is past 2.33: luck alone would do this about 1 time in 100."],
+    losing: ["Losing for real", "jl-luck-bad", "t is below −2.33: this is very unlikely to be bad luck."],
+    not_yet: ["Could be luck", "", "Ahead so far, but not by enough to rule out luck."],
+    no_edge: ["No edge yet", "", "At or below break-even so far."],
+    too_few: ["Too few", "muted", "Needs at least 2 results."],
+  };
+  function verdictSpan(l) {
+    const s = document.createElement("span");
+    const v = VERDICT[(l && l.verdict) || "too_few"];
+    s.textContent = v[0];
+    s.className = v[1];
+    s.title = v[2];
+    return s;
+  }
+  const tNum = (l) => (l && l.t != null ? (l.t >= 0 ? "+" : "−") + Math.abs(l.t).toFixed(2) : "—");
+  const count = (x) => (x == null ? "—" : x.toLocaleString());
+  function neededText(l) {
+    if (!l || l.verdict === "too_few") return "—";
+    if (l.verdict === "confirmed") return "done";
+    if (l.mean == null || l.mean <= 0) return "never at this rate";
+    return "about " + count(l.needed);
+  }
+  function luckSection(root, s) {
+    const h = el("div", null, root, "picks-head");
+    el("h2", "Skill or luck?", h);
+    el("span", "One-sided t-test, 2.33 to count", h);
+    const rows = [];
+    const add = (label, t, what) => {
+      const l = t && t.luck && t.luck[what];
+      if (!l) return;
+      const avg = what === "clv" ? signedCents(l.mean) : l.mean == null ? "—" : (l.mean >= 0 ? "+" : "−") + Math.abs(l.mean * 100).toFixed(1) + "%";
+      rows.push([label, l.n, avg, tNum(l), verdictSpan(l), neededText(l), l.needed_at_ref == null ? "—" : "about " + count(l.needed_at_ref)]);
+    };
+    add("Profit · every single pick", s.overall, "profit");
+    for (const [sp, cats] of Object.entries(s.by_sport || {})) if (cats.model_pick) add("Profit · " + (SPORT[sp] || sp.toUpperCase()) + " model picks", cats.model_pick, "profit");
+    if (s.parlays && s.parlays.settled) add("Profit · parlays", s.parlays, "profit");
+    add("Closing price · every single pick", s.overall, "clv");
+    table(root, [["", ""], ["Picks", "num"], ["Average", "num"], ["t", "num"], ["Verdict", ""], ["Picks to confirm this average", "num"], ["Picks to confirm a 2% (2¢) edge", "num"]], rows);
+    el(
+      "p",
+      "Average = profit per $1 after fees, or the average move of Kalshi's price toward our picks before the start. t = average ÷ (spread of results ÷ √picks). A run of good days proves very little: luck alone pushes t past 2.33 only about 1 time in 100, and until then the record could be noise. Picks to confirm = (2.33 × spread ÷ average)², the sample this average would need. Small edges need thousands of picks, which is why the closing-price row matters: prices move much less than results, so it can show an edge far sooner.",
+      root,
+      "picks-note",
+    );
+  }
   const SUMHEAD = [["", ""], ["Picks", "num"], ["W–L", "num"], ["Open", "num"], ["Win rate", "num"], ["Model said", "num"], ["$1 per pick", "num"], ["ROI", "num"], ["Suggested stakes", "num"]];
 
   function render(root, d) {
@@ -164,6 +211,8 @@
     stat(top, usd(o.flat_profit), "Profit at $1 per pick (" + pct(o.flat_roi, 1) + " ROI)");
     stat(top, usd(o.kelly_profit), "Profit at suggested stakes, $100 bankroll");
     if (s.parlays && s.parlays.picks) stat(top, record(s.parlays), "Parlays won–lost (" + usd(s.parlays.flat_profit) + " at $1)");
+    const lp = o.luck && o.luck.profit;
+    if (lp && lp.verdict !== "too_few") stat(top, VERDICT[lp.verdict][0], "Skill or luck? (t = " + tNum(lp) + "; 2.33 to count)");
     if (o.clv_picks) stat(top, pct(o.beat_close_rate), "Beat the closing price (" + o.beat_close + " of " + o.clv_picks + ", avg " + signedCents(o.avg_clv) + ")");
     if (o.settled < 100)
       el("p", "Small sample: " + o.settled + " settled single picks. Win rates swing a lot until there are a few hundred; judge the model on ROI against the model's own expected win rate, not on one weekend.", root, "picks-note dp-warn");
@@ -180,6 +229,7 @@
     el("p", "Model said = the average model chance of the settled picks; if the win rate keeps landing below it, the model is overconfident. $1 per pick = profit if you spent $1 on every pick at the shown price plus Kalshi's fee. Suggested stakes = the site's stake rule on a fixed $100 bankroll.", root, "picks-note");
 
     clvSection(root, s);
+    luckSection(root, s);
 
     const moves = (d.line_moves || []).filter((m) => m.direction);
     const h2 = el("div", null, root, "picks-head");
@@ -258,7 +308,7 @@
     X().bankrollNote(root);
     el(
       "p",
-      "The stake rule: Kelly says to bet (model chance − cost) ÷ (1 − cost) of your bankroll, where cost is the Kalshi price plus fee. The site suggests a quarter of that, never more than 2% on one pick, and 1/8 Kelly capped at 0.5% on a parlay. Quarter Kelly gives up a little growth to cut swings a lot, which matters because the model's edges are small and uncertain.",
+      "The stake rule: Kelly says to bet (model chance − cost) ÷ (1 − cost) of your bankroll, where cost is the Kalshi price plus fee. The site suggests a quarter of that, never more than 2% on one pick, and 1/8 Kelly capped at 0.5% on a parlay. Since Dec 18, single picks on the same game also share one 2% cap: they win or lose together, so they count as one bet. A pick added later only gets the room its game has left. Quarter Kelly gives up a little growth to cut swings a lot, which matters because the model's edges are small and uncertain.",
       root,
       "picks-note",
     );

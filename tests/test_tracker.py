@@ -55,7 +55,8 @@ def test_kelly_and_caps():
 def test_js_sizing_matches_python():
     js = (ROOT / 'extras.js').read_text()
     for name, val in (('KELLY_FRACTION', T.KELLY_FRACTION), ('MAX_SINGLE', T.MAX_SINGLE),
-                      ('PARLAY_KELLY_FRACTION', T.PARLAY_KELLY_FRACTION), ('MAX_PARLAY', T.MAX_PARLAY)):
+                      ('PARLAY_KELLY_FRACTION', T.PARLAY_KELLY_FRACTION), ('MAX_PARLAY', T.MAX_PARLAY),
+                      ('MAX_GAME', T.MAX_GAME)):
         m = re.search(rf'const {name} = ([0-9.]+);', js)
         assert m and float(m.group(1)) == val, name
     assert re.search(r'const TOP_EDGES = (\d+);', (ROOT / 'slate.js').read_text()).group(1) == str(T.TOP_MODEL_PICKS)

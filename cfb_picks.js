@@ -262,6 +262,7 @@
     stat("pays per $1 staked", "≈" + num(p.payout_multiple, 2) + "x");
     stat("cost per $1 payout, with fees", "$" + num(p.price_with_fees, 2));
     stat("expected return", signed(p.ev_per_dollar).replace("¢", "¢ per $"));
+    if (window.JLExtras && window.JLExtras.parlayCost) window.JLExtras.parlayCost(box, p);
     const act = el("div", null, box, "dp-actions");
     const msg = el("span", "", null, "picks-note");
     actions(act, p, msg, ["Open all " + p.legs.length + " legs on Kalshi", "Copy parlay"]);
@@ -384,6 +385,7 @@
       li.appendChild(document.createTextNode(" · " + (l.game_names || l.game) + " · " + (l.side === "yes" ? "YES" : "NO") + " " + cents(l.ask) + " · model " + pct(l.model_prob) + " vs Kalshi " + pct(l.market_prob) + " · edge " + signed(l.edge) + " "));
       link(li, l.url);
     }
+    if (window.JLExtras && window.JLExtras.parlayCost) window.JLExtras.parlayCost(card, p);
     return card;
   }
 

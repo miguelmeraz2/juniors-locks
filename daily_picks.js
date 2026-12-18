@@ -189,6 +189,7 @@
     stat("pays per $1 staked", "≈" + num(p.payout_multiple, 2) + "x");
     stat("cost per $1 payout, with fees", "$" + num(p.price_with_fees, 2));
     stat("expected return", signed(p.ev_per_dollar).replace("¢", "¢ per $"));
+    if (window.JLExtras && window.JLExtras.parlayCost) window.JLExtras.parlayCost(box, p);
     const act = el("div", null, box, "dp-actions");
     const openAll = el("button", "Open all " + p.legs.length + " legs on Kalshi", act);
     openAll.type = "button";
@@ -354,8 +355,7 @@
         el("strong", p.label, li);
         li.appendChild(document.createTextNode(" · " + p.game + " · buy " + (p.side === "yes" ? "YES" : "NO") + " at " + cents(p.ask) + " · model " + pct(p.model_prob) + " vs Kalshi " + pct(p.market_prob) + " · edge " + signed(p.edge) + " "));
         if (window.JLExtras) {
-          const st = window.JLExtras.stake(p.model_prob, p.cost != null ? p.cost : p.ask + (p.fee || 0));
-          el("span", st.contracts >= 1 ? "stake " + window.JLExtras.money(st.dollars) + " · " : "stake: under 1 contract · ", li, "jl-inline-stake");
+          window.JLExtras.stakeCell(li, p.model_prob, p.cost != null ? p.cost : p.ask + (p.fee || 0), false, "span", p);
         }
         if (p.url) {
           const a = el("a", "Open ↗", li, "dp-link");
@@ -454,6 +454,7 @@
       legLink(li, l.url);
     }
     if (window.JLExtras) window.JLExtras.parlayStake(card, p);
+    if (window.JLExtras && window.JLExtras.parlayCost) window.JLExtras.parlayCost(card, p);
     return card;
   }
 

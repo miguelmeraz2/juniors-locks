@@ -150,6 +150,7 @@
           copy.onclick = () => copyText(parlayText(p), () => (msg.textContent = "Copied."));
           const ol = el("ol", null, card, "dp-mini-legs");
           for (const l of p.legs) legLine(el("li", null, ol), l, consensus);
+          if (window.JLExtras && window.JLExtras.parlayCost) window.JLExtras.parlayCost(card, p);
         } else el("span", data.parlay_note || "No combination of legs passed the parlay rules at about 2x today, so there is no parlay.", head, "dp-mini-sum");
         const foot = el("div", null, card, "dp-mini-foot" + (stale() ? " dp-stale-text" : ""));
         foot.appendChild(
