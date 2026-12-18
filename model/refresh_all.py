@@ -2,7 +2,7 @@
 import argparse, datetime as dt, fcntl, json, os, pathlib, shutil, subprocess, sys, tempfile
 ROOT=pathlib.Path(__file__).resolve().parent
 STATE=pathlib.Path.home()/ 'Library'/'Application Support'/'Edge Analytics'/ 'v18'
-JOBS={'nfl-team':('ensemble.py','nfl_results.json'), 'nfl-players':('nfl_players.py','nfl_players_results.json'), 'nfl-player-forecast':('nfl_player_forecast.py','nfl_player_forecast_results.json'), 'nba-team':('nba.py','nba_results.json'), 'nba-players':('nba_players.py','nba_players_results.json'), 'nba-player-forecast':('nba_player_forecast.py','nba_player_forecast_results.json'), 'nba-injuries':('nba_injuries.py','nba_injuries_results.json'), 'cfb-team':('cfb.py','cfb_results.json'), 'cfb-players':('cfb_players.py','cfb_players_results.json'), 'cdl-team':('cdl.py','cdl_results.json'), 'picks-daily':('daily_picks.py','daily_picks_results.json'), 'picks-cfb':('cfb_picks.py','cfb_picks_results.json'), 'picks-nba':('nba_picks.py','nba_picks_results.json'), 'picks-results':('game_results.py','game_results.json'), 'picks-tracker':('tracker.py','tracker_results.json')}
+JOBS={'nfl-team':('ensemble.py','nfl_results.json'), 'nfl-players':('nfl_players.py','nfl_players_results.json'), 'nfl-player-forecast':('nfl_player_forecast.py','nfl_player_forecast_results.json'), 'nba-team':('nba.py','nba_results.json'), 'nba-players':('nba_players.py','nba_players_results.json'), 'nba-player-forecast':('nba_player_forecast.py','nba_player_forecast_results.json'), 'nba-injuries':('nba_injuries.py','nba_injuries_results.json'), 'cfb-team':('cfb.py','cfb_results.json'), 'cfb-players':('cfb_players.py','cfb_players_results.json'), 'cdl-team':('cdl.py','cdl_results.json'), 'cdl-paper':('cdl_paper_trade.py','cdl_paper_results.json'), 'picks-daily':('daily_picks.py','daily_picks_results.json'), 'picks-cfb':('cfb_picks.py','cfb_picks_results.json'), 'picks-nba':('nba_picks.py','nba_picks_results.json'), 'picks-results':('game_results.py','game_results.json'), 'picks-tracker':('tracker.py','tracker_results.json')}
 # Forecast jobs read the published player history of the same sport; they run after it in JOBS order.
 FORECAST_JOBS={'nfl-player-forecast','nba-player-forecast'}
 def now(): return dt.datetime.now(dt.timezone.utc).isoformat()
@@ -78,6 +78,9 @@ def validate(d,job,old=None):
         return nba_injuries.validate(d)
     if job in ('picks-daily','picks-nba','picks-cfb'): return validate_picks(d)
     if job=='cdl-team': return validate_cdl(d,old)
+    if job=='cdl-paper':
+        import cdl_paper_trade  # v0.21.13: frozen CDL paper trade vs Kalshi; scored matches are append-only
+        return cdl_paper_trade.validate(d,old)
     if job in FORECAST_JOBS: return validate_forecast(d,job,old)
     if job.endswith('players'):
         players=d['players']; ids=set(); count=0; seasons={}
@@ -174,6 +177,9 @@ def main():
                         # v0.21.10: reads every published picks file and the existing pick record.
                         for f in list(ROOT.glob('*picks*_results.json'))+[ROOT/'tracker_results.json']:
                             if f.exists(): shutil.copy2(f,stage/f.name)
+                    if job=='cdl-paper' and (ROOT/'cdl_paper_results.json').exists():
+                        # v0.21.13: the existing ledger; already-scored matches are kept as they are.
+                        shutil.copy2(ROOT/'cdl_paper_results.json',stage/'cdl_paper_results.json')
                     if job=='nba-injuries' and a.offline and (ROOT/'nba_injuries_results.json').exists():
                         shutil.copy2(ROOT/'nba_injuries_results.json',stage/'nba_injuries_results.json')
                     if job in FORECAST_JOBS:

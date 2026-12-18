@@ -329,6 +329,92 @@ function renderValidation() {
   el("p", R.source + ". " + R.note, cov, "pf-hint");
 }
 
+// v0.21.13: forward paper trade of the frozen CDL models against Kalshi (model/cdl_paper_results.json,
+// written by model/cdl_paper_trade.py in the daily refresh). Display only: no picks, no money placed.
+const money = (x) => (Number.isFinite(x) ? (x >= 0 ? "+$" : "−$") + Math.abs(x).toFixed(2) : "—");
+const roi = (x) => (Number.isFinite(x) ? (x >= 0 ? "+" : "−") + Math.abs(x * 100).toFixed(1) + "%" : "—");
+function renderPaper(P, err) {
+  const host = $("pt-body"); host.replaceChildren();
+  const intro = el("section", null, host, "card");
+  el("h2", "Forward test: CDL model vs Kalshi", intro);
+  el("p", "The backtest (277 matches, Dec 2025 to Dec 2026) found Kalshi’s pre-match price more accurate than this model: log loss 0.545 vs 0.608, and betting the model’s disagreements lost money. This page tracks the same question on matches the model has never seen. Two model versions and two betting rules were frozen on 13 Dec 2026, before any of these matches; each settled Kalshi CDL match is scored automatically after the daily refresh. No money is placed.", intro);
+  if (!P) {
+    el("div", err || "No paper-trade results yet. They appear after the next daily refresh (or run bash refresh_cdl.command).", host, "empty");
+    return;
+  }
+  const S = P.summary, F = S.forecasts;
+  const verdict = { waiting: `Waiting: ${S.scored} of ${S.needed} matches scored`, pass: "Passed: the model beat Kalshi", fail: "Not passed: Kalshi is still better" }[S.verdict] || S.verdict;
+  const g = el("div", null, intro, "val-grid");
+  for (const [k, v] of [["Status", verdict], ["Matches scored", `${S.scored} / ${S.needed}`], ["Kalshi log loss", num(F.kalshi.log_loss)], ["Model log loss (v0.21.4)", num(F["v0.21.4"].log_loss)]]) {
+    const d = el("div", null, g); el("span", k, d); el("strong", v, d);
+  }
+  el("p", `Updated ${new Date(P.generated_at).toLocaleString()} · Liquipedia results through ${P.liquipedia_through ? localTime(P.liquipedia_through) : "—"}. The pass mark is checked only after ${S.needed} scored matches; until then the model is information, not a betting signal. Lower log loss and Brier are better.`, intro, "pf-hint");
+
+  const fc = el("section", null, host, "card");
+  el("h2", "Who forecast better", fc);
+  const t1 = el("table", null, fc);
+  const h1 = el("tr", null, t1);
+  for (const x of ["Forecast", "Log loss", "Brier", "Favourite won"]) el("th", x, h1);
+  for (const [k, v] of Object.entries(F)) {
+    const tr = el("tr", null, t1);
+    el("td", k === "kalshi" ? "Kalshi pre-match price" : "Model " + k, tr, k === "kalshi" ? "strong" : "");
+    for (const x of [num(v.log_loss), num(v.brier), S.scored ? `${v.fav_hits} of ${S.scored}` : "—"]) el("td", x, tr);
+  }
+
+  const st = el("section", null, host, "card");
+  el("h2", "Frozen betting rules ($1 a bet at Kalshi’s ask, fees included)", st);
+  const t2 = el("table", null, st, "pt-strat");
+  const h2 = el("tr", null, t2);
+  for (const x of ["Rule", "Bets", "Won", "Profit", "ROI", "95% range of ROI"]) el("th", x, h2);
+  for (const s of S.strategies) {
+    const tr = el("tr", null, t2);
+    const rule = s.min_edge > 0 ? `Bet when model ${s.model} beats the cost by more than ${Math.round(s.min_edge * 100)} points` : `Bet when model ${s.model} beats the cost`;
+    el("td", rule, tr);
+    for (const x of [String(s.bets), String(s.won), money(s.units), roi(s.roi), s.roi_ci95 ? roi(s.roi_ci95[0]) + " to " + roi(s.roi_ci95[1]) : "—"]) el("td", x, tr);
+  }
+  el("p", "The 95% range comes from resampling the bets. A rule passes only if its range sits fully above zero after the pass mark, so a few lucky wins don’t count.", st, "pf-hint");
+
+  const ms = el("section", null, host, "card");
+  el("h2", "Scored matches", ms);
+  if (!P.matches.length) el("p", "None yet. The next CDL matches are scored the day after they finish.", ms, "pf-hint");
+  else {
+    const wrap = el("div", null, ms, "pf-tablewrap");
+    const t3 = el("table", null, wrap, "pf-table");
+    const h3 = el("tr", null, el("thead", null, t3));
+    for (const [x, c] of [["Date", ""], ["Match", ""], ["Kalshi", "num"], ["Model v0.21.4", "num"], ["Early-boost", "num"], ["Result", "num"], ["Bets", ""]]) el("th", x, h3, c);
+    const body = el("tbody", null, t3);
+    for (const r of P.matches.slice().reverse()) {
+      const tr = el("tr", null, body);
+      el("td", new Date(r.start_utc).toLocaleDateString(), tr);
+      const tm = el("td", null, tr, "pf-name cdl-vs");
+      nameWithLogo(tm, r.team1); el("span", "vs", tm, "muted"); nameWithLogo(tm, r.team2);
+      for (const k of ["market_p1", "model_v0.21.4", "model_early-boost"]) el("td", pct(r[k]), tr, "num");
+      el("td", (r.score ? r.score.join("-") : r.team1_won ? "W" : "L"), tr, "num strong");
+      const b = P.bets.filter((x) => x.kalshi_event === r.kalshi_event);
+      el("td", b.length ? b.map((x) => `${x.strategy.split(" ")[0]}: ${x.pick} ${x.won ? "won" : "lost"}`).join(" · ") : "No bet", tr, b.length ? "" : "muted");
+    }
+    el("p", "Percentages are each source’s chance for the first-listed team before the match. Kalshi is the bid/ask midpoint 5 minutes before the start.", ms, "pf-hint");
+  }
+  if (P.skipped.length) {
+    const sk = el("details", null, host, "card");
+    el("summary", `${P.skipped.length} Kalshi match${P.skipped.length === 1 ? "" : "es"} not scored yet or left out`, sk);
+    el("p", "Matches missing from Liquipedia so far are retried on the next refresh. Matches without a usable pre-match quote, or that can’t be told apart from a same-day rematch, are left out under the frozen rules.", sk, "pf-hint");
+    const ul = el("ul", null, sk);
+    for (const s of P.skipped) el("li", `${s.kalshi_event}: ${s.reason}`, ul);
+  }
+}
+async function loadPaper() {
+  try {
+    const r = await fetch("model/cdl_paper_results.json", { cache: "no-store" });
+    if (!r.ok) return renderPaper(null);
+    const d = await r.json();
+    if (d.schema_version !== 1 || !d.summary || !Array.isArray(d.matches)) return renderPaper(null, "Invalid CDL paper-trade file.");
+    renderPaper(d);
+  } catch (e) {
+    renderPaper(null, "Couldn’t load the CDL paper-trade file.");
+  }
+}
+
 function show(view) {
   for (const b of document.querySelectorAll("[data-view]")) b.setAttribute("aria-pressed", String(b.dataset.view === view));
   for (const p of document.querySelectorAll("[data-panel]")) p.hidden = p.id !== view;
@@ -358,9 +444,9 @@ async function load() {
   for (const id of ["mu-a", "mu-b"]) $(id).onchange = renderMatchup;
   $("mu-bo").onchange = modeInputs;
   $("mu-season").onchange = modeInputs;
-  renderUpcoming(); fillMatchup(); renderRatings(); renderResults(); renderValidation();
+  renderUpcoming(); fillMatchup(); renderRatings(); renderResults(); renderValidation(); loadPaper();
 }
 
 for (const b of document.querySelectorAll("[data-view]")) b.onclick = () => show(b.dataset.view);
-show(["upcoming", "matchup", "ratings", "results", "validation"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "upcoming");
+show(["upcoming", "matchup", "ratings", "results", "validation", "papertrade"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "upcoming");
 load();

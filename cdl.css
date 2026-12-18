@@ -31,3 +31,6 @@ select{font:inherit;color:inherit;background:var(--jl-raised);border:1px solid v
 .logo-sm.fallback{display:grid;place-items:center;background:var(--jl-raised);color:var(--muted)}
 .cdl-name{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
 .cdl-vs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#papertrade details.card summary{cursor:pointer;font-weight:650;color:var(--mint)}#papertrade details.card ul{font-size:13px;color:var(--muted);margin:8px 0 0;padding-left:18px}
+@media(max-width:720px){#papertrade .pf-table th:nth-child(5),#papertrade .pf-table td:nth-child(5),#papertrade .pf-table th:nth-child(7),#papertrade .pf-table td:nth-child(7){display:none}#papertrade .pf-table .cdl-vs{white-space:normal}}
+#papertrade .pt-strat td:not(:first-child){white-space:nowrap}
