@@ -19,7 +19,7 @@ def test_cdl_suite():
     assert 'All CDL tests passed.' in run([sys.executable, str(HERE / 'test_cdl.py')])
 
 
-@pytest.mark.parametrize('name', ['test_evaluation.js', 'test_references.js'])
+@pytest.mark.parametrize('name', ['test_evaluation.js', 'test_references.js', 'test_prediction.js'])
 def test_js_suite(name):
     node = shutil.which('node')
     if not node:

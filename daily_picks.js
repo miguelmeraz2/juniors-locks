@@ -166,7 +166,7 @@
         .filter(Boolean)
         .join(" · ");
     const parts = [];
-    if (w.line_margin != null) parts.push("sportsbook line " + (w.line_margin > 0 ? "+" : "") + num(w.line_margin) + " for this team, model " + num(w.model_margin));
+    if (w.line_margin != null) parts.push("sportsbook line " + (w.line_margin > 0 ? "+" : "") + num(w.line_margin) + " for this team, team model alone " + (w.model_margin > 0 ? "+" : "") + num(w.model_margin));
     if (w.line_total != null) parts.push("sportsbook total " + num(w.line_total) + ", model-adjusted " + num(w.model_total));
     parts.push(w.similar_games + " past games with a similar line");
     parts.push("model weight " + num(w.weight_on_model, 2) + " (fitted on " + w.backtest_games + " games)");
@@ -248,15 +248,19 @@
     const s = el("summary", null, d);
     el("strong", g.away + " @ " + g.home, s);
     const o = g.outlook;
+    // v0.21.15: lead with our pick (line blended with the model); the raw team model is labelled.
+    const P = window.JLPrediction,
+      pred = P ? P.fromNFL(g, data) : null;
     el(
       "span",
       " · " +
         kickoff(g) +
-        (o ? " · " + o.favourite + " " + pct(o.favourite_win) + " to win · total " + num(o.total_line) : "") +
+        (pred ? " · " + P.summary(pred) + (pred.total != null ? " · total " + num(pred.total) : "") : o ? " · " + o.favourite + " " + pct(o.favourite_win) + " to win · total " + num(o.total_line) : "") +
         (g.best_leg ? " · best: " + g.best_leg.label + " " + signed(g.best_leg.edge) : " · no side/total edge") +
         (g.flags.length ? " · ⚠ " + g.flags.length + " flag" + (g.flags.length > 1 ? "s" : "") : ""),
       s,
     );
+    if (pred) P.banner(d, pred);
     const grid = el("div", null, d, "dp-grid");
     const oc = el("div", null, grid, "dp-card dp-outlook");
     el("h4", "Model outlook", oc);
@@ -297,7 +301,7 @@
       el("b", v, r);
     };
     kv(m, "Sportsbook line (home)", g.line_spread_home == null ? "—" : (g.line_spread_home > 0 ? g.home + " −" : g.away + " −") + num(Math.abs(g.line_spread_home)));
-    kv(m, "Model margin (home)", g.model ? num(g.model.home_margin) : "—");
+    kv(m, "Team model alone, margin (home)", g.model ? num(g.model.home_margin) : "—");
     kv(m, "Sportsbook total", num(g.line_total));
     kv(m, "Model total", g.model ? num(g.model.total) : "—");
     for (const t of [g.away, g.home])

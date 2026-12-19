@@ -245,10 +245,12 @@
         el("span", k, d);
         el("b", v, d);
       };
-      kv(fav + " to win", "model " + pct(fp) + " · Kalshi " + pct(kp));
+      // v0.21.15: say which number this is. NBA files hold the model alone; college football files hold the blend (our pick).
+      const who = sport === "NCAAF" ? "our pick " : "model alone ";
+      kv(fav + " to win", who + pct(fp) + " · Kalshi " + pct(kp));
       const lead = m.home_margin >= 0 ? x.home : x.away;
-      kv("Line", "model " + lead + " −" + Math.abs(m.home_margin).toFixed(1) + (x.kalshi_spread ? " · Kalshi " + x.kalshi_spread.team + " −" + x.kalshi_spread.points : ""));
-      kv("Total", "model " + (+m.total).toFixed(1) + (x.kalshi_total != null ? " · Kalshi " + x.kalshi_total : ""));
+      kv("Line", who + lead + " −" + Math.abs(m.home_margin).toFixed(1) + (x.kalshi_spread ? " · Kalshi " + x.kalshi_spread.team + " −" + x.kalshi_spread.points : ""));
+      kv("Total", who + (+m.total).toFixed(1) + (x.kalshi_total != null ? " · Kalshi " + x.kalshi_total : ""));
       const b = x.best_even_leg || x.best_leg;
       const best = el("div", null, div, "kx-best");
       if (b) {
@@ -352,16 +354,19 @@
       el("strong", x.away_name + " @ " + x.home_name, s);
       const m = x.model,
         b = x.best_even_leg || x.best_leg;
+      // v0.21.15: the row leads with our pick (blend), not the model alone.
+      const P = window.JLPrediction,
+        pred = P && m ? (sport === "NBA" ? P.fromNBA(x, data) : null) : null;
       const fav = m ? (m.home_win >= 0.5 ? x.home : x.away) : null;
-      const kp = m && x.kalshi_home_win != null ? (m.home_win >= 0.5 ? x.kalshi_home_win : 1 - x.kalshi_home_win) : null;
       el(
         "span",
         (x.start ? " · " + new Date(x.start).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : "") +
-          (m ? " · " + fav + " " + pct(m.home_win >= 0.5 ? m.home_win : 1 - m.home_win) + " to win" + (kp != null ? " (Kalshi " + pct(kp) + ")" : "") + " · total " + (+m.total).toFixed(1) : " · no model") +
+          (pred ? " · " + P.summary(pred) + (pred.total != null ? " · total " + pred.total.toFixed(1) : "") : m ? " · model alone " + fav + " " + pct(m.home_win >= 0.5 ? m.home_win : 1 - m.home_win) + " · total " + (+m.total).toFixed(1) : " · no model") +
           (b ? " · best: " + b.label + " " + signed(b.edge) : " · no edge") +
           ((x.flags || []).length ? " · ⚠ " + x.flags.length + " flag" + (x.flags.length > 1 ? "s" : "") : ""),
         s,
       );
+      if (pred) P.banner(d, pred);
       const c = el("div", null, d, "dp-card dp-outlook");
       if (window.JLConfidence) window.JLConfidence.mountFile(el("div", null, c, "conf-slot conf-float"), sport, x, data); // v0.21.12 confidence tier
       outlook(c, { away: { team: { abbreviation: x.away } }, home: { team: { abbreviation: x.home } }, date: x.start });

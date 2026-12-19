@@ -1,0 +1,258 @@
+/* prediction.js (v0.21.15): one clear "Our pick" for every game, every sport.
+   The site's forecast is a blend of the team model and the market (sportsbook line or Kalshi),
+   weighted by how accurate each has been. The raw team model on its own can disagree a lot
+   (Dec 18: BYU by 8.6 on its own, while the site's pick was Indiana by 0.6). So every game leads
+   with the blended pick and labels the raw team model as secondary.
+
+   window.JLPrediction:
+     fromNFL(x, data)                    daily_picks_results.json game -> pred
+     fromCFB(x, data)                    cfb_picks_results.json game -> pred
+     fromNBA(x, data)                    nba_picks_results.json game -> pred
+     fromModel(g, f, sport)              slate forecast only (no market blend) -> pred (source "model")
+     forSlate(g, sport, f)               the best pred for an ESPN game card (blend if loaded, else model)
+     banner(parent, pred)                the "Our pick" box
+     summary(pred)                       short text for a one-line game row: "Our pick: Indiana by 0.6, 52%"
+   pred = {source: "blend"|"model", fav, favName, other, prob, margin, total, homeScore, awayScore,
+           basis, market, raw: {fav, margin, total, prob} | null, rawDisagrees, best} */
+(function () {
+  "use strict";
+  const pct = (x) => (x == null || !Number.isFinite(+x) ? "—" : Math.round(x * 100) + "%");
+  const num = (x, d = 1) => (x == null || !Number.isFinite(+x) ? "—" : (+x).toFixed(d));
+  const fin = (x) => x != null && Number.isFinite(+x);
+  function el(tag, txt, parent, cls) {
+    const n = document.createElement(tag);
+    if (txt != null) n.textContent = txt;
+    if (cls) n.className = cls;
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  // Margin text from a home margin (positive = home wins by that much).
+  const by = (homeMargin, home, away) => (Math.abs(homeMargin) < 0.05 ? "even" : (homeMargin > 0 ? home : away) + " by " + num(Math.abs(homeMargin)));
+  const lineText = (homeMargin, home, away) => (Math.abs(homeMargin) < 0.05 ? "pick’em" : (homeMargin > 0 ? home : away) + " −" + num(Math.abs(homeMargin)));
+
+  function build(o) {
+    // o: {home, away, homeName, awayName, homeWin, homeMargin, total, basis, market, raw: {homeMargin, total, homeWin}, best, source}
+    const homeFav = fin(o.homeWin) ? o.homeWin >= 0.5 : o.homeMargin >= 0;
+    const pred = {
+      homeFav,
+      source: o.source || "blend",
+      fav: homeFav ? o.home : o.away,
+      favName: homeFav ? o.homeName || o.home : o.awayName || o.away,
+      other: homeFav ? o.awayName || o.away : o.homeName || o.home,
+      prob: fin(o.homeWin) ? (homeFav ? o.homeWin : 1 - o.homeWin) : null,
+      margin: fin(o.homeMargin) ? (homeFav ? o.homeMargin : -o.homeMargin) : null,
+      total: fin(o.total) ? +o.total : null,
+      basis: o.basis || "",
+      market: o.market || "",
+      raw: null,
+      rawDisagrees: false,
+      best: null,
+    };
+    if (fin(o.homeMargin) && fin(o.total)) {
+      pred.homeScore = (o.total + o.homeMargin) / 2;
+      pred.awayScore = (o.total - o.homeMargin) / 2;
+    }
+    if (o.raw && fin(o.raw.homeMargin)) {
+      const rHomeFav = fin(o.raw.homeWin) ? o.raw.homeWin >= 0.5 : o.raw.homeMargin >= 0;
+      pred.raw = {
+        text: by(o.raw.homeMargin, o.homeName || o.home, o.awayName || o.away),
+        prob: fin(o.raw.homeWin) ? (rHomeFav ? o.raw.homeWin : 1 - o.raw.homeWin) : null,
+        fav: rHomeFav ? o.homeName || o.home : o.awayName || o.away,
+        total: fin(o.raw.total) ? +o.raw.total : null,
+        weight: o.raw.weight,
+        homeFav: rHomeFav,
+        margin: Math.abs(o.raw.homeMargin),
+      };
+      pred.rawDisagrees = rHomeFav !== homeFav && Math.abs(o.raw.homeMargin) >= 0.5;
+    }
+    // A spread or winner bet on the team that is NOT our pick reads like a contradiction. Say why.
+    const b = o.best;
+    if (b && b.kind !== "total" && b.kind !== "prop" && b.team) {
+      const t = String(b.team);
+      const onFav = t === pred.fav || t === pred.favName;
+      const onOther = t === (homeFav ? o.away : o.home) || t === pred.other;
+      const backsOther = (onOther && b.side === "yes") || (onFav && b.side === "no");
+      if (backsOther)
+        pred.best =
+          "The best Kalshi bet in this game (" + b.label + ") goes against our pick on price: Kalshi charges less than our chance for it. It is not a call that " + pred.other + " wins.";
+    }
+    return pred;
+  }
+
+  function fromNFL(x, data) {
+    if (!x || !x.outlook) return null;
+    const o = x.outlook,
+      b = x.blend || {},
+      c = ((data && data.calibration) || {}).nfl_team || {};
+    const homeWin = o.favourite === x.home ? o.favourite_win : 1 - o.favourite_win;
+    const w = c.weights && fin(c.weights.margin) ? c.weights.margin : null;
+    return build({
+      home: x.home,
+      away: x.away,
+      homeWin,
+      homeMargin: fin(b.home_margin) ? b.home_margin : o.line_home,
+      total: fin(b.total) ? b.total : o.total_blend,
+      basis:
+        (w === 0
+          ? "Follows the sportsbook line on the margin: the team model gets no weight there, because the line has been more accurate. The total blends in the model a little."
+          : "Blend of the sportsbook line and the team model" + (w != null ? " (" + Math.round(w * 100) + "% team model)" : "") + ", weighted by which has been more accurate.") +
+        " Chance = how often teams favoured by this line have won.",
+      market: fin(x.line_spread_home) ? "Sportsbook " + lineText(x.line_spread_home, x.home, x.away) + (fin(x.line_total) ? ", total " + num(x.line_total) : "") : "",
+      raw: x.model ? { homeMargin: x.model.home_margin, total: x.model.total, weight: w } : null,
+      best: x.best_leg,
+    });
+  }
+
+  function fromCFB(x, data) {
+    if (!x || !x.outlook) return null;
+    const o = x.outlook,
+      m = x.model || {},
+      tm = x.team_model || {},
+      w = (((data && data.calibration) || {}).weights || {}).margin;
+    const homeWin = fin(m.home_win) ? m.home_win : o.favourite === x.home_name ? o.favourite_win : 1 - o.favourite_win;
+    const why = (x.best_leg && x.best_leg.why) || {};
+    const weight = fin(w) ? w : fin(why.weight_on_model) ? why.weight_on_model : null;
+    return build({
+      home: x.home,
+      away: x.away,
+      homeName: x.home_name,
+      awayName: x.away_name,
+      homeWin,
+      homeMargin: fin(m.home_margin) ? m.home_margin : x.blend && x.blend.home_margin,
+      total: fin(m.total) ? m.total : x.blend && x.blend.total,
+      basis: x.line
+        ? "Blend of the sportsbook line and the team model" + (weight != null ? " (" + Math.round(weight * 100) + "% team model)" : "") + ", weighted by which has been more accurate."
+        : "No sportsbook line for this game, so this is the team model alone (less reliable).",
+      market: x.line && fin(x.line.spread_home) ? "Sportsbook " + lineText(x.line.spread_home, x.home_name, x.away_name) + (fin(x.line.total) ? ", total " + num(x.line.total) : "") : "",
+      raw: x.line && fin(tm.home_margin) ? { homeMargin: tm.home_margin, total: tm.total, homeWin: tm.home_win, weight } : null,
+      best: x.best_leg,
+    });
+  }
+
+  function fromNBA(x, data) {
+    if (!x || !x.model) return null;
+    const m = x.model,
+      w = data && data.model && fin(data.model.w) ? +data.model.w : 0;
+    const kSpread = x.kalshi_spread && fin(x.kalshi_spread.points) ? (x.kalshi_spread.team === x.home ? 1 : -1) * x.kalshi_spread.points : null;
+    const homeWin = fin(x.blend_home_win) ? x.blend_home_win : fin(x.kalshi_home_win) ? w * m.home_win + (1 - w) * x.kalshi_home_win : m.home_win;
+    const homeMargin = kSpread != null ? w * m.home_margin + (1 - w) * kSpread : m.home_margin;
+    const total = fin(x.kalshi_total) ? w * m.total + (1 - w) * x.kalshi_total : m.total;
+    const market = kSpread == null && !fin(x.kalshi_home_win);
+    return build({
+      home: x.home,
+      away: x.away,
+      homeWin,
+      homeMargin,
+      total,
+      source: market ? "model" : "blend",
+      basis: market
+        ? "No Kalshi price for this game yet, so this is the NBA model alone (less reliable)."
+        : w === 0
+          ? "Follows Kalshi’s price: the NBA model gets no weight, because Kalshi has been more accurate this season. Margin and total are Kalshi’s main spread and total."
+          : "Blend of Kalshi’s price and the NBA model (" + Math.round(w * 100) + "% model).",
+      market: kSpread != null ? "Kalshi " + lineText(kSpread, x.home, x.away) + (fin(x.kalshi_total) ? ", total " + num(x.kalshi_total) : "") : "",
+      raw: market ? null : { homeMargin: m.home_margin, total: m.total, homeWin: m.home_win, weight: w },
+      best: x.best_even_leg || x.best_leg,
+    });
+  }
+
+  function fromModel(g, f, sport) {
+    if (!g || !f || !fin(f.home_score) || !fin(f.away_score)) return null;
+    return build({
+      source: "model",
+      home: g.home.team.abbreviation,
+      away: g.away.team.abbreviation,
+      homeName: g.home.team.displayName,
+      awayName: g.away.team.displayName,
+      homeWin: f.home_win_probability,
+      homeMargin: f.home_score - f.away_score,
+      total: f.home_score + f.away_score,
+      basis: "Team model alone: no market price is loaded for this game yet, so this is not blended with the line. The team model on its own has been less accurate than the market" + (sport ? " in " + (sport === "NCAAF" ? "college football" : sport) : "") + ".",
+    });
+  }
+
+  // The best pred for an ESPN game on the Games tab: the blended pick from today's picks file if it
+  // covers the game, otherwise the team model alone (clearly labelled).
+  function forSlate(g, sport, f) {
+    let p = null,
+      swapped = false;
+    try {
+      if (sport === "NFL" && window.JLMarket && window.JLMarket.data) {
+        const d = window.JLMarket.data();
+        const code = (a) => ({ LAR: "LA", WSH: "WAS", JAC: "JAX", LVR: "LV" })[a] || a;
+        const x = d && (d.games || []).find((y) => y.away === code(g.away.team.abbreviation) && y.home === code(g.home.team.abbreviation));
+        p = fromNFL(x, d);
+      } else if (sport === "NCAAF" && window.JLCfb && window.JLCfb.game) {
+        const r = window.JLCfb.game(g);
+        p = r && r.game ? fromCFB(r.game, window.JLCfb.data()) : null;
+        if (p && r.game.home_name !== g.home.team.displayName && r.game.home_name === g.away.team.displayName) {
+          // Neutral site listed the other way round: keep scores on the right rows.
+          const t = p.homeScore;
+          p.homeScore = p.awayScore;
+          p.awayScore = t;
+          swapped = true;
+        }
+      } else if (sport === "NBA" && window.JLKalshi && window.JLKalshi.get) {
+        const kx = window.JLKalshi.get("NBA");
+        const x = kx && kx.game(g);
+        p = x ? fromNBA(x, kx.data()) : null;
+      }
+    } catch (e) {
+      p = null;
+    }
+    const m = fromModel(g, f, sport);
+    if (!p) return m;
+    // On a game card the team model shown below the pick is the card's own forecast, so the
+    // "team model alone" line in the pick box uses the same numbers.
+    if (m && f) {
+      const homeMargin = f.home_score - f.away_score;
+      p.raw = {
+        text: by(homeMargin, g.home.team.displayName, g.away.team.displayName),
+        prob: m.prob,
+        fav: m.favName,
+        total: m.total,
+        weight: p.raw ? p.raw.weight : null,
+        homeFav: m.homeFav,
+        margin: Math.abs(homeMargin),
+      };
+      p.rawDisagrees = (swapped ? !m.homeFav : m.homeFav) !== p.homeFav && Math.abs(homeMargin) >= 0.5;
+    }
+    return p;
+  }
+
+  function headline(p) {
+    if (p.margin != null && p.margin < 0.5) return p.favName + " slight favourite · " + (p.prob != null ? pct(p.prob) + " to win" : "near even");
+    return p.favName + " to win" + (p.margin != null ? " by " + num(p.margin) : "") + (p.prob != null ? " · " + pct(p.prob) + " chance" : "");
+  }
+
+  function banner(parent, p) {
+    if (!p) return null;
+    const box = el("div", null, parent, "jl-pred" + (p.source === "model" ? " jl-pred-model" : ""));
+    el("div", p.source === "model" ? "TEAM MODEL ONLY (NO MARKET BLEND)" : "OUR PICK", box, "jl-pred-label");
+    el("div", headline(p), box, "jl-pred-main");
+    const sub = [];
+    if (p.total != null) sub.push("Total " + num(p.total));
+    if (p.market) sub.push(p.market);
+    if (sub.length) el("div", sub.join(" · "), box, "jl-pred-sub");
+    if (p.basis) el("div", p.basis, box, "jl-pred-basis");
+    if (p.raw) {
+      const r = el("div", null, box, "jl-pred-raw" + (p.rawDisagrees ? " jl-pred-warn" : ""));
+      r.textContent =
+        "Team model alone (" + (p.raw.weight != null ? Math.round(p.raw.weight * 100) + "% of our pick" : "secondary") + "): " + p.raw.text +
+        (p.raw.prob != null ? ", " + pct(p.raw.prob) + " " + p.raw.fav : "") +
+        (p.raw.total != null ? ", total " + num(p.raw.total) : "") +
+        (p.rawDisagrees ? ". It picks a different winner, so it is not our pick. Go by our pick above, not this number." : ". Not our pick on its own.");
+    }
+    if (p.best) el("div", p.best, box, "jl-pred-raw");
+    return box;
+  }
+
+  function summary(p) {
+    if (!p) return "";
+    return (p.source === "model" ? "Team model only: " : "Our pick: ") +
+      (p.margin != null && p.margin < 0.5 ? p.favName + " slight favourite" : p.favName + (p.margin != null ? " by " + num(p.margin) : "")) +
+      (p.prob != null ? ", " + pct(p.prob) : "");
+  }
+
+  window.JLPrediction = { fromNFL, fromCFB, fromNBA, fromModel, forSlate, banner, summary, headline };
+})();
