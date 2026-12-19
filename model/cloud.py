@@ -34,7 +34,7 @@ SKIP_DIRS = {'.git', '.github', '.venv', 'tests', 'cache', 'docs', '__pycache__'
 SKIP_SUFFIXES = {'.py', '.pyc', '.command', '.md', '.csv', '.txt', '.log', '.tmp', '.part', '.lock', '.key'}
 SKIP_NAMES = {'.DS_Store', 'requirements.txt'}
 # Jobs refreshed every 30 minutes: prices, picks and parlays, and injury or lineup news.
-QUICK_KEYS = ('picks', 'injur', 'lineup')
+QUICK_KEYS = ('picks', 'injur', 'lineup', 'laliga')  # v0.21.16: La Liga prices move on match days
 # Data files the cloud run keeps between runs (published model outputs).
 DATA_GLOBS = ('model/*_results.json', 'model/refresh_status.json', 'model/prospective_v07.json')
 

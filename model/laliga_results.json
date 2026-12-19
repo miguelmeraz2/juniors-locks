@@ -1,0 +1,5853 @@
+{
+ "schema_version": 1,
+ "generated_at": "2026-12-19T19:50:04+00:00",
+ "season": "2026-27",
+ "latest_completed_game": "2026-12-19",
+ "data_through": "2026-12-19",
+ "games": 1284,
+ "season_games": 159,
+ "teams_in_season": 20,
+ "params": {
+  "half_life": 365,
+  "ridge": 4.0,
+  "rho": 0.0,
+  "promoted_att": -0.15,
+  "promoted_def": 0.15,
+  "mu": 0.1667,
+  "home": 0.2439,
+  "avg_home_goals": 1.508,
+  "avg_away_goals": 1.181
+ },
+ "teams": [
+  {
+   "team": "FC Barcelona",
+   "short": "Barcelona",
+   "attack": 0.762,
+   "defence": -0.275,
+   "rating": 1.037,
+   "xgf": 2.88,
+   "xga": 1.02,
+   "vs_avg": {
+    "home": 0.753,
+    "draw": 0.142,
+    "away": 0.105
+   },
+   "played": 17,
+   "w": 16,
+   "d": 0,
+   "l": 1,
+   "gf": 68,
+   "ga": 18,
+   "pts": 48,
+   "rank": 1
+  },
+  {
+   "team": "Real Madrid CF",
+   "short": "Real Madrid",
+   "attack": 0.488,
+   "defence": -0.42,
+   "rating": 0.908,
+   "xgf": 2.19,
+   "xga": 0.88,
+   "vs_avg": {
+    "home": 0.67,
+    "draw": 0.191,
+    "away": 0.139
+   },
+   "played": 17,
+   "w": 13,
+   "d": 1,
+   "l": 3,
+   "gf": 44,
+   "ga": 14,
+   "pts": 40,
+   "rank": 2
+  },
+  {
+   "team": "Club Atlético de Madrid",
+   "short": "Atlético",
+   "attack": 0.297,
+   "defence": -0.274,
+   "rating": 0.571,
+   "xgf": 1.81,
+   "xga": 1.02,
+   "vs_avg": {
+    "home": 0.557,
+    "draw": 0.231,
+    "away": 0.212
+   },
+   "played": 16,
+   "w": 11,
+   "d": 2,
+   "l": 3,
+   "gf": 32,
+   "ga": 16,
+   "pts": 35,
+   "rank": 3
+  },
+  {
+   "team": "Villarreal CF",
+   "short": "Villarreal",
+   "attack": 0.302,
+   "defence": -0.09,
+   "rating": 0.392,
+   "xgf": 1.82,
+   "xga": 1.23,
+   "vs_avg": {
+    "home": 0.511,
+    "draw": 0.231,
+    "away": 0.258
+   },
+   "played": 17,
+   "w": 8,
+   "d": 3,
+   "l": 6,
+   "gf": 29,
+   "ga": 21,
+   "pts": 27,
+   "rank": 4
+  },
+  {
+   "team": "Real Betis Balompié",
+   "short": "Betis",
+   "attack": 0.117,
+   "defence": -0.097,
+   "rating": 0.214,
+   "xgf": 1.51,
+   "xga": 1.22,
+   "vs_avg": {
+    "home": 0.439,
+    "draw": 0.254,
+    "away": 0.307
+   },
+   "played": 15,
+   "w": 8,
+   "d": 4,
+   "l": 3,
+   "gf": 22,
+   "ga": 18,
+   "pts": 28,
+   "rank": 5
+  },
+  {
+   "team": "Athletic Club",
+   "short": "Athletic",
+   "attack": -0.001,
+   "defence": -0.143,
+   "rating": 0.142,
+   "xgf": 1.34,
+   "xga": 1.17,
+   "vs_avg": {
+    "home": 0.407,
+    "draw": 0.269,
+    "away": 0.323
+   },
+   "played": 15,
+   "w": 5,
+   "d": 6,
+   "l": 4,
+   "gf": 21,
+   "ga": 17,
+   "pts": 21,
+   "rank": 6
+  },
+  {
+   "team": "RC Celta de Vigo",
+   "short": "Celta",
+   "attack": 0.003,
+   "defence": -0.036,
+   "rating": 0.039,
+   "xgf": 1.35,
+   "xga": 1.3,
+   "vs_avg": {
+    "home": 0.381,
+    "draw": 0.262,
+    "away": 0.357
+   },
+   "played": 14,
+   "w": 2,
+   "d": 6,
+   "l": 6,
+   "gf": 14,
+   "ga": 19,
+   "pts": 12,
+   "rank": 7
+  },
+  {
+   "team": "Sevilla FC",
+   "short": "Sevilla",
+   "attack": 0.039,
+   "defence": 0.026,
+   "rating": 0.013,
+   "xgf": 1.4,
+   "xga": 1.38,
+   "vs_avg": {
+    "home": 0.377,
+    "draw": 0.255,
+    "away": 0.368
+   },
+   "played": 17,
+   "w": 8,
+   "d": 5,
+   "l": 4,
+   "gf": 32,
+   "ga": 23,
+   "pts": 29,
+   "rank": 8
+  },
+  {
+   "team": "Real Sociedad de Fútbol",
+   "short": "Real Sociedad",
+   "attack": 0.109,
+   "defence": 0.139,
+   "rating": -0.031,
+   "xgf": 1.5,
+   "xga": 1.55,
+   "vs_avg": {
+    "home": 0.369,
+    "draw": 0.242,
+    "away": 0.389
+   },
+   "played": 16,
+   "w": 8,
+   "d": 0,
+   "l": 8,
+   "gf": 28,
+   "ga": 34,
+   "pts": 24,
+   "rank": 9
+  },
+  {
+   "team": "Deportivo Alavés",
+   "short": "Alavés",
+   "attack": -0.056,
+   "defence": -0.009,
+   "rating": -0.047,
+   "xgf": 1.27,
+   "xga": 1.33,
+   "vs_avg": {
+    "home": 0.353,
+    "draw": 0.265,
+    "away": 0.382
+   },
+   "played": 16,
+   "w": 5,
+   "d": 6,
+   "l": 5,
+   "gf": 25,
+   "ga": 24,
+   "pts": 21,
+   "rank": 10
+  },
+  {
+   "team": "Rayo Vallecano de Madrid",
+   "short": "Rayo",
+   "attack": -0.164,
+   "defence": -0.08,
+   "rating": -0.084,
+   "xgf": 1.14,
+   "xga": 1.24,
+   "vs_avg": {
+    "home": 0.337,
+    "draw": 0.279,
+    "away": 0.385
+   },
+   "played": 15,
+   "w": 5,
+   "d": 3,
+   "l": 7,
+   "gf": 18,
+   "ga": 25,
+   "pts": 18,
+   "rank": 11
+  },
+  {
+   "team": "RCD Espanyol de Barcelona",
+   "short": "Espanyol",
+   "attack": -0.152,
+   "defence": -0.058,
+   "rating": -0.095,
+   "xgf": 1.15,
+   "xga": 1.27,
+   "vs_avg": {
+    "home": 0.335,
+    "draw": 0.276,
+    "away": 0.39
+   },
+   "played": 17,
+   "w": 5,
+   "d": 6,
+   "l": 6,
+   "gf": 19,
+   "ga": 17,
+   "pts": 21,
+   "rank": 12
+  },
+  {
+   "team": "Valencia CF",
+   "short": "Valencia",
+   "attack": -0.122,
+   "defence": -0.003,
+   "rating": -0.119,
+   "xgf": 1.19,
+   "xga": 1.34,
+   "vs_avg": {
+    "home": 0.33,
+    "draw": 0.268,
+    "away": 0.401
+   },
+   "played": 16,
+   "w": 4,
+   "d": 4,
+   "l": 8,
+   "gf": 15,
+   "ga": 25,
+   "pts": 16,
+   "rank": 13
+  },
+  {
+   "team": "Elche CF",
+   "short": "Elche",
+   "attack": -0.067,
+   "defence": 0.086,
+   "rating": -0.152,
+   "xgf": 1.26,
+   "xga": 1.46,
+   "vs_avg": {
+    "home": 0.325,
+    "draw": 0.256,
+    "away": 0.419
+   },
+   "played": 16,
+   "w": 2,
+   "d": 6,
+   "l": 8,
+   "gf": 17,
+   "ga": 26,
+   "pts": 12,
+   "rank": 14
+  },
+  {
+   "team": "Levante UD",
+   "short": "Levante",
+   "attack": 0.052,
+   "defence": 0.25,
+   "rating": -0.197,
+   "xgf": 1.42,
+   "xga": 1.73,
+   "vs_avg": {
+    "home": 0.317,
+    "draw": 0.235,
+    "away": 0.449
+   },
+   "played": 14,
+   "w": 2,
+   "d": 5,
+   "l": 7,
+   "gf": 22,
+   "ga": 30,
+   "pts": 11,
+   "rank": 15
+  },
+  {
+   "team": "CA Osasuna",
+   "short": "Osasuna",
+   "attack": -0.101,
+   "defence": 0.099,
+   "rating": -0.2,
+   "xgf": 1.22,
+   "xga": 1.48,
+   "vs_avg": {
+    "home": 0.31,
+    "draw": 0.257,
+    "away": 0.433
+   },
+   "played": 16,
+   "w": 5,
+   "d": 3,
+   "l": 8,
+   "gf": 17,
+   "ga": 32,
+   "pts": 18,
+   "rank": 16
+  },
+  {
+   "team": "RC Deportivo La Coruña",
+   "short": "Deportivo",
+   "attack": -0.134,
+   "defence": 0.075,
+   "rating": -0.208,
+   "xgf": 1.18,
+   "xga": 1.45,
+   "vs_avg": {
+    "home": 0.307,
+    "draw": 0.261,
+    "away": 0.433
+   },
+   "played": 16,
+   "w": 4,
+   "d": 7,
+   "l": 5,
+   "gf": 20,
+   "ga": 24,
+   "pts": 19,
+   "rank": 17
+  },
+  {
+   "team": "Getafe CF",
+   "short": "Getafe",
+   "attack": -0.469,
+   "defence": -0.136,
+   "rating": -0.333,
+   "xgf": 0.84,
+   "xga": 1.17,
+   "vs_avg": {
+    "home": 0.263,
+    "draw": 0.303,
+    "away": 0.434
+   },
+   "played": 16,
+   "w": 3,
+   "d": 4,
+   "l": 9,
+   "gf": 8,
+   "ga": 26,
+   "pts": 13,
+   "rank": 18
+  },
+  {
+   "team": "Real Racing Club de Santander",
+   "short": "Racing",
+   "attack": 0.036,
+   "defence": 0.451,
+   "rating": -0.415,
+   "xgf": 1.39,
+   "xga": 2.11,
+   "vs_avg": {
+    "home": 0.251,
+    "draw": 0.21,
+    "away": 0.539
+   },
+   "played": 17,
+   "w": 6,
+   "d": 3,
+   "l": 8,
+   "gf": 25,
+   "ga": 40,
+   "pts": 21,
+   "rank": 19
+  },
+  {
+   "team": "Málaga CF",
+   "short": "Málaga",
+   "attack": -0.335,
+   "defence": 0.537,
+   "rating": -0.873,
+   "xgf": 0.96,
+   "xga": 2.3,
+   "vs_avg": {
+    "home": 0.143,
+    "draw": 0.184,
+    "away": 0.673
+   },
+   "played": 15,
+   "w": 0,
+   "d": 4,
+   "l": 11,
+   "gf": 13,
+   "ga": 40,
+   "pts": 4,
+   "rank": 20
+  }
+ ],
+ "upcoming": [
+  {
+   "date": "2026-12-19",
+   "home": "FC Barcelona",
+   "away": "Real Sociedad de Fútbol",
+   "home_short": "Barcelona",
+   "away_short": "Real Sociedad",
+   "event_ticker": "KXLALIGAGAME-26DEC19BARRSO",
+   "url": "https://kalshi.com/markets/kxlaligagame",
+   "model": {
+    "home": 0.8526,
+    "draw": 0.0896,
+    "away": 0.0578,
+    "xg_home": 3.71,
+    "xg_away": 1.0,
+    "scores": [
+     [
+      "3-1",
+      0.0767
+     ],
+     [
+      "3-0",
+      0.0766
+     ],
+     [
+      "4-1",
+      0.0712
+     ],
+     [
+      "4-0",
+      0.0711
+     ],
+     [
+      "2-1",
+      0.062
+     ],
+     [
+      "2-0",
+      0.0619
+     ]
+    ],
+    "over": {
+     "0.5": 0.991,
+     "1.5": 0.9487,
+     "2.5": 0.8489,
+     "3.5": 0.6921,
+     "4.5": 0.5073,
+     "5.5": 0.333,
+     "6.5": 0.1961
+    },
+    "home_by": {
+     "1": 0.8526,
+     "2": 0.7044,
+     "3": 0.5198,
+     "4": 0.3392,
+     "5": 0.1956
+    },
+    "away_by": {
+     "1": 0.0578,
+     "2": 0.0179,
+     "3": 0.0045,
+     "4": 0.0009,
+     "5": 0.0002
+    },
+    "btts": 0.6171
+   },
+   "markets": [
+    {
+     "label": "Barcelona wins",
+     "ticker": "KXLALIGAGAME-26DEC19BARRSO-BAR",
+     "model": 0.8526,
+     "ask": 0.87,
+     "bid": 0.86,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.008,
+     "edge": -0.0254,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXLALIGAGAME-26DEC19BARRSO-TIE",
+     "model": 0.0896,
+     "ask": 0.09,
+     "bid": 0.08,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.0058,
+     "edge": -0.0062,
+     "rank": 1
+    },
+    {
+     "label": "Real Sociedad wins",
+     "ticker": "KXLALIGAGAME-26DEC19BARRSO-RSO",
+     "model": 0.0578,
+     "ask": 0.06,
+     "bid": 0.05,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.004,
+     "edge": -0.0062,
+     "rank": 2
+    },
+    {
+     "label": "Real Sociedad wins by 2+",
+     "ticker": "KXLALIGASPREAD-26DEC19BARRSO-RSO2",
+     "model": 0.0179,
+     "ask": 0.02,
+     "bid": 0.01,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.0014,
+     "edge": -0.0035
+    },
+    {
+     "label": "Barcelona wins by 2+",
+     "ticker": "KXLALIGASPREAD-26DEC19BARRSO-BAR2",
+     "model": 0.7044,
+     "ask": 0.71,
+     "bid": 0.7,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.0145,
+     "edge": -0.0201
+    },
+    {
+     "label": "Real Sociedad wins by 3+",
+     "ticker": "KXLALIGASPREAD-26DEC19BARRSO-RSO3",
+     "model": 0.0045,
+     "ask": 0.02,
+     "bid": null,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.0014,
+     "edge": -0.0169
+    },
+    {
+     "label": "Barcelona wins by 3+",
+     "ticker": "KXLALIGASPREAD-26DEC19BARRSO-BAR3",
+     "model": 0.5198,
+     "ask": 0.5,
+     "bid": 0.49,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.0175,
+     "edge": 0.0023
+    },
+    {
+     "label": "Barcelona wins by 4+",
+     "ticker": "KXLALIGASPREAD-26DEC19BARRSO-BAR4",
+     "model": 0.3392,
+     "ask": 0.32,
+     "bid": 0.31,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.0153,
+     "edge": 0.0039
+    },
+    {
+     "label": "Barcelona wins by 5+",
+     "ticker": "KXLALIGASPREAD-26DEC19BARRSO-BAR5",
+     "model": 0.1956,
+     "ask": 0.18,
+     "bid": 0.17,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.0104,
+     "edge": 0.0052
+    },
+    {
+     "label": "Over 0.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC19BARRSO-1",
+     "model": 0.991,
+     "ask": null,
+     "bid": 0.99,
+     "url": "https://kalshi.com/markets/kxlaligatotal"
+    },
+    {
+     "label": "Over 1.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC19BARRSO-2",
+     "model": 0.9487,
+     "ask": 0.95,
+     "bid": 0.94,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0034,
+     "edge": -0.0047
+    },
+    {
+     "label": "Over 2.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC19BARRSO-3",
+     "model": 0.8489,
+     "ask": 0.85,
+     "bid": 0.84,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.009,
+     "edge": -0.0101
+    },
+    {
+     "label": "Over 3.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC19BARRSO-4",
+     "model": 0.6921,
+     "ask": 0.67,
+     "bid": 0.66,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0155,
+     "edge": 0.0066
+    },
+    {
+     "label": "Over 4.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC19BARRSO-5",
+     "model": 0.5073,
+     "ask": 0.47,
+     "bid": 0.46,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0175,
+     "edge": 0.0198
+    },
+    {
+     "label": "Over 5.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC19BARRSO-6",
+     "model": 0.333,
+     "ask": 0.3,
+     "bid": 0.29,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0147,
+     "edge": 0.0183
+    },
+    {
+     "label": "Over 6.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC19BARRSO-7",
+     "model": 0.1961,
+     "ask": 0.17,
+     "bid": 0.16,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0099,
+     "edge": 0.0162
+    },
+    {
+     "label": "Both teams score",
+     "ticker": "KXLALIGABTTS-26DEC19BARRSO-BTTS",
+     "model": 0.6171,
+     "ask": 0.61,
+     "bid": 0.6,
+     "url": "https://kalshi.com/markets/kxlaligabtts",
+     "fee": 0.0167,
+     "edge": -0.0096
+    }
+   ],
+   "best": {
+    "label": "Over 4.5 goals",
+    "ticker": "KXLALIGATOTAL-26DEC19BARRSO-5",
+    "model": 0.5073,
+    "ask": 0.47,
+    "bid": 0.46,
+    "url": "https://kalshi.com/markets/kxlaligatotal",
+    "fee": 0.0175,
+    "edge": 0.0198
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2026-12-19T20:00:00Z",
+   "started": false
+  },
+  {
+   "date": "2026-12-20",
+   "home": "Deportivo Alavés",
+   "away": "Elche CF",
+   "home_short": "Alavés",
+   "away_short": "Elche",
+   "event_ticker": "KXLALIGAGAME-26DEC20ALAELC",
+   "url": "https://kalshi.com/markets/kxlaligagame",
+   "model": {
+    "home": 0.4788,
+    "draw": 0.2531,
+    "away": 0.2681,
+    "xg_home": 1.55,
+    "xg_away": 1.1,
+    "scores": [
+     [
+      "1-1",
+      0.1204
+     ],
+     [
+      "1-0",
+      0.1099
+     ],
+     [
+      "2-1",
+      0.0935
+     ],
+     [
+      "2-0",
+      0.0853
+     ],
+     [
+      "0-1",
+      0.0775
+     ],
+     [
+      "0-0",
+      0.0708
+     ]
+    ],
+    "over": {
+     "0.5": 0.9292,
+     "1.5": 0.7418,
+     "2.5": 0.4936,
+     "3.5": 0.2745,
+     "4.5": 0.1295,
+     "5.5": 0.0527,
+     "6.5": 0.0188
+    },
+    "home_by": {
+     "1": 0.4788,
+     "2": 0.2448,
+     "3": 0.0996,
+     "4": 0.0331,
+     "5": 0.0092
+    },
+    "away_by": {
+     "1": 0.2681,
+     "2": 0.103,
+     "3": 0.0307,
+     "4": 0.0074,
+     "5": 0.0015
+    },
+    "btts": 0.5247
+   },
+   "markets": [
+    {
+     "label": "Alavés wins",
+     "ticker": "KXLALIGAGAME-26DEC20ALAELC-ALA",
+     "model": 0.4788,
+     "ask": 0.53,
+     "bid": 0.52,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.0175,
+     "edge": -0.0687,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXLALIGAGAME-26DEC20ALAELC-TIE",
+     "model": 0.2531,
+     "ask": 0.27,
+     "bid": 0.26,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.0138,
+     "edge": -0.0307,
+     "rank": 1
+    },
+    {
+     "label": "Elche wins",
+     "ticker": "KXLALIGAGAME-26DEC20ALAELC-ELC",
+     "model": 0.2681,
+     "ask": 0.21,
+     "bid": 0.2,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.0117,
+     "edge": 0.0464,
+     "rank": 2
+    },
+    {
+     "label": "Alavés wins by 2+",
+     "ticker": "KXLALIGASPREAD-26DEC20ALAELC-ALA2",
+     "model": 0.2448,
+     "ask": 0.29,
+     "bid": 0.28,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.0145,
+     "edge": -0.0597
+    },
+    {
+     "label": "Elche wins by 2+",
+     "ticker": "KXLALIGASPREAD-26DEC20ALAELC-ELC2",
+     "model": 0.103,
+     "ask": 0.08,
+     "bid": 0.06,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.0052,
+     "edge": 0.0178
+    },
+    {
+     "label": "Alavés wins by 3+",
+     "ticker": "KXLALIGASPREAD-26DEC20ALAELC-ALA3",
+     "model": 0.0996,
+     "ask": 0.13,
+     "bid": 0.12,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.008,
+     "edge": -0.0384
+    },
+    {
+     "label": "Elche wins by 3+",
+     "ticker": "KXLALIGASPREAD-26DEC20ALAELC-ELC3",
+     "model": 0.0307,
+     "ask": 0.02,
+     "bid": 0.01,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.0014,
+     "edge": 0.0093
+    },
+    {
+     "label": "Over 0.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC20ALAELC-1",
+     "model": 0.9292,
+     "ask": 0.93,
+     "bid": 0.92,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0046,
+     "edge": -0.0054
+    },
+    {
+     "label": "Over 1.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC20ALAELC-2",
+     "model": 0.7418,
+     "ask": 0.77,
+     "bid": 0.75,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0124,
+     "edge": -0.0406
+    },
+    {
+     "label": "Over 2.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC20ALAELC-3",
+     "model": 0.4936,
+     "ask": 0.52,
+     "bid": 0.51,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0175,
+     "edge": -0.0439
+    },
+    {
+     "label": "Over 3.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC20ALAELC-4",
+     "model": 0.2745,
+     "ask": 0.3,
+     "bid": 0.29,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0147,
+     "edge": -0.0402
+    },
+    {
+     "label": "Over 4.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC20ALAELC-5",
+     "model": 0.1295,
+     "ask": 0.15,
+     "bid": 0.13,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.009,
+     "edge": -0.0295
+    },
+    {
+     "label": "Over 5.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC20ALAELC-6",
+     "model": 0.0527,
+     "ask": 0.06,
+     "bid": 0.05,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.004,
+     "edge": -0.0113
+    },
+    {
+     "label": "Both teams score",
+     "ticker": "KXLALIGABTTS-26DEC20ALAELC-BTTS",
+     "model": 0.5247,
+     "ask": 0.54,
+     "bid": 0.53,
+     "url": "https://kalshi.com/markets/kxlaligabtts",
+     "fee": 0.0174,
+     "edge": -0.0327
+    }
+   ],
+   "best": {
+    "label": "Elche wins",
+    "ticker": "KXLALIGAGAME-26DEC20ALAELC-ELC",
+    "model": 0.2681,
+    "ask": 0.21,
+    "bid": 0.2,
+    "url": "https://kalshi.com/markets/kxlaligagame",
+    "fee": 0.0117,
+    "edge": 0.0464,
+    "rank": 2
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2026-12-20T17:30:00Z",
+   "started": false
+  },
+  {
+   "date": "2026-12-20",
+   "home": "Getafe CF",
+   "away": "Levante UD",
+   "home_short": "Getafe",
+   "away_short": "Levante",
+   "event_ticker": "KXLALIGAGAME-26DEC20GETLEV",
+   "url": "https://kalshi.com/markets/kxlaligagame",
+   "model": {
+    "home": 0.3891,
+    "draw": 0.2832,
+    "away": 0.3276,
+    "xg_home": 1.21,
+    "xg_away": 1.09,
+    "scores": [
+     [
+      "1-1",
+      0.1323
+     ],
+     [
+      "1-0",
+      0.1218
+     ],
+     [
+      "0-1",
+      0.1092
+     ],
+     [
+      "0-0",
+      0.1006
+     ],
+     [
+      "2-1",
+      0.0801
+     ],
+     [
+      "2-0",
+      0.0737
+     ]
+    ],
+    "over": {
+     "0.5": 0.8994,
+     "1.5": 0.6684,
+     "2.5": 0.4031,
+     "3.5": 0.2,
+     "4.5": 0.0834,
+     "5.5": 0.0298,
+     "6.5": 0.0093
+    },
+    "home_by": {
+     "1": 0.3891,
+     "2": 0.1677,
+     "3": 0.0559,
+     "4": 0.015,
+     "5": 0.0033
+    },
+    "away_by": {
+     "1": 0.3276,
+     "2": 0.129,
+     "3": 0.039,
+     "4": 0.0094,
+     "5": 0.0019
+    },
+    "btts": 0.4651
+   },
+   "markets": [
+    {
+     "label": "Getafe wins",
+     "ticker": "KXLALIGAGAME-26DEC20GETLEV-GET",
+     "model": 0.3891,
+     "ask": 0.4,
+     "bid": 0.39,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.0168,
+     "edge": -0.0277,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXLALIGAGAME-26DEC20GETLEV-TIE",
+     "model": 0.2832,
+     "ask": 0.31,
+     "bid": 0.3,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.015,
+     "edge": -0.0418,
+     "rank": 1
+    },
+    {
+     "label": "Levante wins",
+     "ticker": "KXLALIGAGAME-26DEC20GETLEV-LEV",
+     "model": 0.3276,
+     "ask": 0.3,
+     "bid": 0.29,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.0147,
+     "edge": 0.0129,
+     "rank": 2
+    },
+    {
+     "label": "Getafe wins by 2+",
+     "ticker": "KXLALIGASPREAD-26DEC20GETLEV-GET2",
+     "model": 0.1677,
+     "ask": 0.17,
+     "bid": 0.16,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.0099,
+     "edge": -0.0122
+    },
+    {
+     "label": "Levante wins by 2+",
+     "ticker": "KXLALIGASPREAD-26DEC20GETLEV-LEV2",
+     "model": 0.129,
+     "ask": 0.12,
+     "bid": 0.1,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.0074,
+     "edge": 0.0016
+    },
+    {
+     "label": "Getafe wins by 3+",
+     "ticker": "KXLALIGASPREAD-26DEC20GETLEV-GET3",
+     "model": 0.0559,
+     "ask": 0.06,
+     "bid": 0.05,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.004,
+     "edge": -0.0081
+    },
+    {
+     "label": "Levante wins by 3+",
+     "ticker": "KXLALIGASPREAD-26DEC20GETLEV-LEV3",
+     "model": 0.039,
+     "ask": 0.04,
+     "bid": 0.03,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.0027,
+     "edge": -0.0037
+    },
+    {
+     "label": "Over 0.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC20GETLEV-1",
+     "model": 0.8994,
+     "ask": 0.9,
+     "bid": 0.89,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0063,
+     "edge": -0.0069
+    },
+    {
+     "label": "Over 1.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC20GETLEV-2",
+     "model": 0.6684,
+     "ask": 0.69,
+     "bid": 0.67,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.015,
+     "edge": -0.0366
+    },
+    {
+     "label": "Over 2.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC20GETLEV-3",
+     "model": 0.4031,
+     "ask": 0.42,
+     "bid": 0.41,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0171,
+     "edge": -0.034
+    },
+    {
+     "label": "Over 3.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC20GETLEV-4",
+     "model": 0.2,
+     "ask": 0.21,
+     "bid": 0.2,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0117,
+     "edge": -0.0217
+    },
+    {
+     "label": "Over 4.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC20GETLEV-5",
+     "model": 0.0834,
+     "ask": 0.09,
+     "bid": 0.08,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0058,
+     "edge": -0.0124
+    },
+    {
+     "label": "Over 5.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC20GETLEV-6",
+     "model": 0.0298,
+     "ask": 0.04,
+     "bid": 0.02,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0027,
+     "edge": -0.0129
+    },
+    {
+     "label": "Both teams score",
+     "ticker": "KXLALIGABTTS-26DEC20GETLEV-BTTS",
+     "model": 0.4651,
+     "ask": 0.49,
+     "bid": 0.48,
+     "url": "https://kalshi.com/markets/kxlaligabtts",
+     "fee": 0.0175,
+     "edge": -0.0424
+    }
+   ],
+   "best": {
+    "label": "Levante wins",
+    "ticker": "KXLALIGAGAME-26DEC20GETLEV-LEV",
+    "model": 0.3276,
+    "ask": 0.3,
+    "bid": 0.29,
+    "url": "https://kalshi.com/markets/kxlaligagame",
+    "fee": 0.0147,
+    "edge": 0.0129,
+    "rank": 2
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2026-12-20T17:30:00Z",
+   "started": false
+  },
+  {
+   "date": "2026-12-20",
+   "home": "RC Celta de Vigo",
+   "away": "Club Atlético de Madrid",
+   "home_short": "Celta",
+   "away_short": "Atlético",
+   "event_ticker": "KXLALIGAGAME-26DEC20RCCATM",
+   "url": "https://kalshi.com/markets/kxlaligagame",
+   "model": {
+    "home": 0.2851,
+    "draw": 0.2536,
+    "away": 0.4614,
+    "xg_home": 1.15,
+    "xg_away": 1.53,
+    "scores": [
+     [
+      "1-1",
+      0.1205
+     ],
+     [
+      "0-1",
+      0.1048
+     ],
+     [
+      "1-2",
+      0.0924
+     ],
+     [
+      "0-2",
+      0.0804
+     ],
+     [
+      "1-0",
+      0.0786
+     ],
+     [
+      "2-1",
+      0.0693
+     ]
+    ],
+    "over": {
+     "0.5": 0.9317,
+     "1.5": 0.7483,
+     "2.5": 0.5024,
+     "3.5": 0.2823,
+     "4.5": 0.1347,
+     "5.5": 0.0554,
+     "6.5": 0.02
+    },
+    "home_by": {
+     "1": 0.2851,
+     "2": 0.1136,
+     "3": 0.0353,
+     "4": 0.0089,
+     "5": 0.0019
+    },
+    "away_by": {
+     "1": 0.4614,
+     "2": 0.2327,
+     "3": 0.0934,
+     "4": 0.0306,
+     "5": 0.0084
+    },
+    "btts": 0.5359
+   },
+   "markets": [
+    {
+     "label": "Celta wins",
+     "ticker": "KXLALIGAGAME-26DEC20RCCATM-RCC",
+     "model": 0.2851,
+     "ask": 0.26,
+     "bid": 0.25,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.0135,
+     "edge": 0.0116,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXLALIGAGAME-26DEC20RCCATM-TIE",
+     "model": 0.2536,
+     "ask": 0.29,
+     "bid": 0.27,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.0145,
+     "edge": -0.0509,
+     "rank": 1
+    },
+    {
+     "label": "Atlético wins",
+     "ticker": "KXLALIGAGAME-26DEC20RCCATM-ATM",
+     "model": 0.4614,
+     "ask": 0.47,
+     "bid": 0.46,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.0175,
+     "edge": -0.0261,
+     "rank": 2
+    },
+    {
+     "label": "Celta wins by 2+",
+     "ticker": "KXLALIGASPREAD-26DEC20RCCATM-RCC2",
+     "model": 0.1136,
+     "ask": 0.1,
+     "bid": 0.09,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.0063,
+     "edge": 0.0073
+    },
+    {
+     "label": "Atlético wins by 2+",
+     "ticker": "KXLALIGASPREAD-26DEC20RCCATM-ATM2",
+     "model": 0.2327,
+     "ask": 0.23,
+     "bid": 0.22,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.0124,
+     "edge": -0.0097
+    },
+    {
+     "label": "Atlético wins by 3+",
+     "ticker": "KXLALIGASPREAD-26DEC20RCCATM-ATM3",
+     "model": 0.0934,
+     "ask": 0.09,
+     "bid": 0.08,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.0058,
+     "edge": -0.0024
+    },
+    {
+     "label": "Celta wins by 3+",
+     "ticker": "KXLALIGASPREAD-26DEC20RCCATM-RCC3",
+     "model": 0.0353,
+     "ask": 0.03,
+     "bid": 0.02,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.0021,
+     "edge": 0.0032
+    },
+    {
+     "label": "Over 0.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC20RCCATM-1",
+     "model": 0.9317,
+     "ask": 0.93,
+     "bid": 0.91,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0046,
+     "edge": -0.0029
+    },
+    {
+     "label": "Over 1.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC20RCCATM-2",
+     "model": 0.7483,
+     "ask": 0.74,
+     "bid": 0.73,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0135,
+     "edge": -0.0052
+    },
+    {
+     "label": "Over 2.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC20RCCATM-3",
+     "model": 0.5024,
+     "ask": 0.49,
+     "bid": 0.48,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0175,
+     "edge": -0.0051
+    },
+    {
+     "label": "Over 3.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC20RCCATM-4",
+     "model": 0.2823,
+     "ask": 0.27,
+     "bid": 0.26,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0138,
+     "edge": -0.0015
+    },
+    {
+     "label": "Over 4.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC20RCCATM-5",
+     "model": 0.1347,
+     "ask": 0.12,
+     "bid": 0.11,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0074,
+     "edge": 0.0073
+    },
+    {
+     "label": "Over 5.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC20RCCATM-6",
+     "model": 0.0554,
+     "ask": 0.05,
+     "bid": 0.04,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0034,
+     "edge": 0.002
+    },
+    {
+     "label": "Both teams score",
+     "ticker": "KXLALIGABTTS-26DEC20RCCATM-BTTS",
+     "model": 0.5359,
+     "ask": 0.54,
+     "bid": 0.52,
+     "url": "https://kalshi.com/markets/kxlaligabtts",
+     "fee": 0.0174,
+     "edge": -0.0215
+    }
+   ],
+   "best": {
+    "label": "Celta wins",
+    "ticker": "KXLALIGAGAME-26DEC20RCCATM-RCC",
+    "model": 0.2851,
+    "ask": 0.26,
+    "bid": 0.25,
+    "url": "https://kalshi.com/markets/kxlaligagame",
+    "fee": 0.0135,
+    "edge": 0.0116,
+    "rank": 0
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2026-12-20T15:15:00Z",
+   "started": false
+  },
+  {
+   "date": "2026-12-20",
+   "home": "RC Deportivo La Coruña",
+   "away": "Real Madrid CF",
+   "home_short": "Deportivo",
+   "away_short": "Real Madrid",
+   "event_ticker": "KXLALIGAGAME-26DEC20DEPRMA",
+   "url": "https://kalshi.com/markets/kxlaligagame",
+   "model": {
+    "home": 0.1469,
+    "draw": 0.2,
+    "away": 0.653,
+    "xg_home": 0.87,
+    "xg_away": 2.07,
+    "scores": [
+     [
+      "0-2",
+      0.1137
+     ],
+     [
+      "0-1",
+      0.1096
+     ],
+     [
+      "1-2",
+      0.0985
+     ],
+     [
+      "1-1",
+      0.095
+     ],
+     [
+      "0-3",
+      0.0786
+     ],
+     [
+      "1-3",
+      0.0681
+     ]
+    ],
+    "over": {
+     "0.5": 0.9471,
+     "1.5": 0.7917,
+     "2.5": 0.5632,
+     "3.5": 0.3393,
+     "4.5": 0.1747,
+     "5.5": 0.078,
+     "6.5": 0.0306
+    },
+    "home_by": {
+     "1": 0.1469,
+     "2": 0.0456,
+     "3": 0.0109,
+     "4": 0.0021,
+     "5": 0.0003
+    },
+    "away_by": {
+     "1": 0.653,
+     "2": 0.4106,
+     "3": 0.2116,
+     "4": 0.0908,
+     "5": 0.033
+    },
+    "btts": 0.5066
+   },
+   "markets": [
+    {
+     "label": "Deportivo wins",
+     "ticker": "KXLALIGAGAME-26DEC20DEPRMA-DEP",
+     "model": 0.1469,
+     "ask": 0.08,
+     "bid": 0.07,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.0052,
+     "edge": 0.0617,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXLALIGAGAME-26DEC20DEPRMA-TIE",
+     "model": 0.2,
+     "ask": 0.13,
+     "bid": 0.12,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.008,
+     "edge": 0.062,
+     "rank": 1
+    },
+    {
+     "label": "Real Madrid wins",
+     "ticker": "KXLALIGAGAME-26DEC20DEPRMA-RMA",
+     "model": 0.653,
+     "ask": 0.81,
+     "bid": 0.8,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.0108,
+     "edge": -0.1678,
+     "rank": 2
+    },
+    {
+     "label": "Real Madrid wins by 2+",
+     "ticker": "KXLALIGASPREAD-26DEC20DEPRMA-RMA2",
+     "model": 0.4106,
+     "ask": 0.6,
+     "bid": 0.59,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.0168,
+     "edge": -0.2062
+    },
+    {
+     "label": "Deportivo wins by 2+",
+     "ticker": "KXLALIGASPREAD-26DEC20DEPRMA-DEP2",
+     "model": 0.0456,
+     "ask": 0.03,
+     "bid": 0.01,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.0021,
+     "edge": 0.0135
+    },
+    {
+     "label": "Deportivo wins by 3+",
+     "ticker": "KXLALIGASPREAD-26DEC20DEPRMA-DEP3",
+     "model": 0.0109,
+     "ask": 0.02,
+     "bid": null,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.0014,
+     "edge": -0.0105
+    },
+    {
+     "label": "Real Madrid wins by 3+",
+     "ticker": "KXLALIGASPREAD-26DEC20DEPRMA-RMA3",
+     "model": 0.2116,
+     "ask": 0.39,
+     "bid": 0.38,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.0167,
+     "edge": -0.1951
+    },
+    {
+     "label": "Real Madrid wins by 4+",
+     "ticker": "KXLALIGASPREAD-26DEC20DEPRMA-RMA4",
+     "model": 0.0908,
+     "ask": 0.22,
+     "bid": 0.21,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.0121,
+     "edge": -0.1413
+    },
+    {
+     "label": "Real Madrid wins by 5+",
+     "ticker": "KXLALIGASPREAD-26DEC20DEPRMA-RMA5",
+     "model": 0.033,
+     "ask": 0.12,
+     "bid": 0.11,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.0074,
+     "edge": -0.0944
+    },
+    {
+     "label": "Over 0.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC20DEPRMA-1",
+     "model": 0.9471,
+     "ask": 0.98,
+     "bid": 0.97,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0014,
+     "edge": -0.0343
+    },
+    {
+     "label": "Over 1.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC20DEPRMA-2",
+     "model": 0.7917,
+     "ask": 0.9,
+     "bid": 0.88,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0063,
+     "edge": -0.1146
+    },
+    {
+     "label": "Over 2.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC20DEPRMA-3",
+     "model": 0.5632,
+     "ask": 0.73,
+     "bid": 0.71,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0138,
+     "edge": -0.1806
+    },
+    {
+     "label": "Over 3.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC20DEPRMA-4",
+     "model": 0.3393,
+     "ask": 0.51,
+     "bid": 0.5,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0175,
+     "edge": -0.1882
+    },
+    {
+     "label": "Over 4.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC20DEPRMA-5",
+     "model": 0.1747,
+     "ask": 0.32,
+     "bid": 0.31,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0153,
+     "edge": -0.1606
+    },
+    {
+     "label": "Over 5.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC20DEPRMA-6",
+     "model": 0.078,
+     "ask": 0.17,
+     "bid": 0.16,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0099,
+     "edge": -0.1019
+    },
+    {
+     "label": "Both teams score",
+     "ticker": "KXLALIGABTTS-26DEC20DEPRMA-BTTS",
+     "model": 0.5066,
+     "ask": 0.54,
+     "bid": 0.53,
+     "url": "https://kalshi.com/markets/kxlaligabtts",
+     "fee": 0.0174,
+     "edge": -0.0508
+    }
+   ],
+   "best": {
+    "label": "Draw",
+    "ticker": "KXLALIGAGAME-26DEC20DEPRMA-TIE",
+    "model": 0.2,
+    "ask": 0.13,
+    "bid": 0.12,
+    "url": "https://kalshi.com/markets/kxlaligagame",
+    "fee": 0.008,
+    "edge": 0.062,
+    "rank": 1
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2026-12-20T20:00:00Z",
+   "started": false
+  },
+  {
+   "date": "2026-12-20",
+   "home": "Rayo Vallecano de Madrid",
+   "away": "Málaga CF",
+   "home_short": "Rayo",
+   "away_short": "Málaga",
+   "event_ticker": "KXLALIGAGAME-26DEC20RVCMCF",
+   "url": "https://kalshi.com/markets/kxlaligagame",
+   "model": {
+    "home": 0.6965,
+    "draw": 0.1841,
+    "away": 0.1193,
+    "xg_home": 2.19,
+    "xg_away": 0.78,
+    "scores": [
+     [
+      "2-0",
+      0.123
+     ],
+     [
+      "1-0",
+      0.1123
+     ],
+     [
+      "2-1",
+      0.0959
+     ],
+     [
+      "3-0",
+      0.0899
+     ],
+     [
+      "1-1",
+      0.0876
+     ],
+     [
+      "3-1",
+      0.0701
+     ]
+    ],
+    "over": {
+     "0.5": 0.9488,
+     "1.5": 0.7965,
+     "2.5": 0.5703,
+     "3.5": 0.3463,
+     "4.5": 0.1799,
+     "5.5": 0.081,
+     "6.5": 0.0321
+    },
+    "home_by": {
+     "1": 0.6965,
+     "2": 0.4567,
+     "3": 0.2468,
+     "4": 0.1113,
+     "5": 0.0426
+    },
+    "away_by": {
+     "1": 0.1193,
+     "2": 0.034,
+     "3": 0.0074,
+     "4": 0.0013,
+     "5": 0.0002
+    },
+    "btts": 0.481
+   },
+   "markets": [
+    {
+     "label": "Rayo wins",
+     "ticker": "KXLALIGAGAME-26DEC20RVCMCF-RVC",
+     "model": 0.6965,
+     "ask": 0.63,
+     "bid": 0.62,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.0164,
+     "edge": 0.0501,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXLALIGAGAME-26DEC20RVCMCF-TIE",
+     "model": 0.1841,
+     "ask": 0.22,
+     "bid": 0.21,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.0121,
+     "edge": -0.048,
+     "rank": 1
+    },
+    {
+     "label": "Málaga wins",
+     "ticker": "KXLALIGAGAME-26DEC20RVCMCF-MCF",
+     "model": 0.1193,
+     "ask": 0.17,
+     "bid": 0.16,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.0099,
+     "edge": -0.0606,
+     "rank": 2
+    },
+    {
+     "label": "Málaga wins by 2+",
+     "ticker": "KXLALIGASPREAD-26DEC20RVCMCF-MCF2",
+     "model": 0.034,
+     "ask": 0.06,
+     "bid": 0.05,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.004,
+     "edge": -0.03
+    },
+    {
+     "label": "Rayo wins by 2+",
+     "ticker": "KXLALIGASPREAD-26DEC20RVCMCF-RVC2",
+     "model": 0.4567,
+     "ask": 0.39,
+     "bid": 0.37,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.0167,
+     "edge": 0.05
+    },
+    {
+     "label": "Málaga wins by 3+",
+     "ticker": "KXLALIGASPREAD-26DEC20RVCMCF-MCF3",
+     "model": 0.0074,
+     "ask": 0.02,
+     "bid": 0.01,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.0014,
+     "edge": -0.014
+    },
+    {
+     "label": "Rayo wins by 3+",
+     "ticker": "KXLALIGASPREAD-26DEC20RVCMCF-RVC3",
+     "model": 0.2468,
+     "ask": 0.2,
+     "bid": 0.18,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.0112,
+     "edge": 0.0356
+    },
+    {
+     "label": "Over 0.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC20RVCMCF-1",
+     "model": 0.9488,
+     "ask": 0.96,
+     "bid": 0.94,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0027,
+     "edge": -0.0139
+    },
+    {
+     "label": "Over 1.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC20RVCMCF-2",
+     "model": 0.7965,
+     "ask": 0.81,
+     "bid": 0.8,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0108,
+     "edge": -0.0243
+    },
+    {
+     "label": "Over 2.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC20RVCMCF-3",
+     "model": 0.5703,
+     "ask": 0.6,
+     "bid": 0.58,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0168,
+     "edge": -0.0465
+    },
+    {
+     "label": "Over 3.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC20RVCMCF-4",
+     "model": 0.3463,
+     "ask": 0.36,
+     "bid": 0.35,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0162,
+     "edge": -0.0299
+    },
+    {
+     "label": "Over 4.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC20RVCMCF-5",
+     "model": 0.1799,
+     "ask": 0.19,
+     "bid": 0.18,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0108,
+     "edge": -0.0209
+    },
+    {
+     "label": "Over 5.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC20RVCMCF-6",
+     "model": 0.081,
+     "ask": 0.08,
+     "bid": 0.07,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0052,
+     "edge": -0.0042
+    },
+    {
+     "label": "Both teams score",
+     "ticker": "KXLALIGABTTS-26DEC20RVCMCF-BTTS",
+     "model": 0.481,
+     "ask": 0.56,
+     "bid": 0.55,
+     "url": "https://kalshi.com/markets/kxlaligabtts",
+     "fee": 0.0173,
+     "edge": -0.0963
+    }
+   ],
+   "best": {
+    "label": "Rayo wins",
+    "ticker": "KXLALIGAGAME-26DEC20RVCMCF-RVC",
+    "model": 0.6965,
+    "ask": 0.63,
+    "bid": 0.62,
+    "url": "https://kalshi.com/markets/kxlaligagame",
+    "fee": 0.0164,
+    "edge": 0.0501,
+    "rank": 0
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2026-12-20T13:00:00Z",
+   "started": false
+  },
+  {
+   "date": "2026-12-21",
+   "home": "Athletic Club",
+   "away": "Real Betis Balompié",
+   "home_short": "Athletic",
+   "away_short": "Betis",
+   "event_ticker": "KXLALIGAGAME-26DEC21ATHRBB",
+   "url": "https://kalshi.com/markets/kxlaligagame",
+   "model": {
+    "home": 0.4178,
+    "draw": 0.2669,
+    "away": 0.3153,
+    "xg_home": 1.37,
+    "xg_away": 1.15,
+    "scores": [
+     [
+      "1-1",
+      0.1268
+     ],
+     [
+      "1-0",
+      0.1101
+     ],
+     [
+      "0-1",
+      0.0927
+     ],
+     [
+      "2-1",
+      0.0867
+     ],
+     [
+      "0-0",
+      0.0805
+     ],
+     [
+      "2-0",
+      0.0753
+     ]
+    ],
+    "over": {
+     "0.5": 0.9195,
+     "1.5": 0.7167,
+     "2.5": 0.4612,
+     "3.5": 0.2466,
+     "4.5": 0.1115,
+     "5.5": 0.0433,
+     "6.5": 0.0147
+    },
+    "home_by": {
+     "1": 0.4178,
+     "2": 0.195,
+     "3": 0.0715,
+     "4": 0.0213,
+     "5": 0.0053
+    },
+    "away_by": {
+     "1": 0.3153,
+     "2": 0.1277,
+     "3": 0.0401,
+     "4": 0.0102,
+     "5": 0.0021
+    },
+    "btts": 0.5098
+   },
+   "markets": [
+    {
+     "label": "Athletic wins",
+     "ticker": "KXLALIGAGAME-26DEC21ATHRBB-ATH",
+     "model": 0.4178,
+     "ask": 0.51,
+     "bid": 0.5,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.0175,
+     "edge": -0.1097,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXLALIGAGAME-26DEC21ATHRBB-TIE",
+     "model": 0.2669,
+     "ask": 0.25,
+     "bid": 0.24,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.0132,
+     "edge": 0.0037,
+     "rank": 1
+    },
+    {
+     "label": "Betis wins",
+     "ticker": "KXLALIGAGAME-26DEC21ATHRBB-RBB",
+     "model": 0.3153,
+     "ask": 0.26,
+     "bid": 0.25,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.0135,
+     "edge": 0.0418,
+     "rank": 2
+    },
+    {
+     "label": "Athletic wins by 2+",
+     "ticker": "KXLALIGASPREAD-26DEC21ATHRBB-ATH2",
+     "model": 0.195,
+     "ask": 0.27,
+     "bid": 0.26,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.0138,
+     "edge": -0.0888
+    },
+    {
+     "label": "Betis wins by 2+",
+     "ticker": "KXLALIGASPREAD-26DEC21ATHRBB-RBB2",
+     "model": 0.1277,
+     "ask": 0.1,
+     "bid": 0.09,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.0063,
+     "edge": 0.0214
+    },
+    {
+     "label": "Betis wins by 3+",
+     "ticker": "KXLALIGASPREAD-26DEC21ATHRBB-RBB3",
+     "model": 0.0401,
+     "ask": 0.04,
+     "bid": 0.02,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.0027,
+     "edge": -0.0026
+    },
+    {
+     "label": "Athletic wins by 3+",
+     "ticker": "KXLALIGASPREAD-26DEC21ATHRBB-ATH3",
+     "model": 0.0715,
+     "ask": 0.12,
+     "bid": 0.11,
+     "url": "https://kalshi.com/markets/kxlaligaspread",
+     "fee": 0.0074,
+     "edge": -0.0559
+    },
+    {
+     "label": "Over 0.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC21ATHRBB-1",
+     "model": 0.9195,
+     "ask": 0.95,
+     "bid": 0.94,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0034,
+     "edge": -0.0339
+    },
+    {
+     "label": "Over 1.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC21ATHRBB-2",
+     "model": 0.7167,
+     "ask": 0.8,
+     "bid": 0.78,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0112,
+     "edge": -0.0945
+    },
+    {
+     "label": "Over 2.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC21ATHRBB-3",
+     "model": 0.4612,
+     "ask": 0.57,
+     "bid": 0.56,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0172,
+     "edge": -0.126
+    },
+    {
+     "label": "Over 3.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC21ATHRBB-4",
+     "model": 0.2466,
+     "ask": 0.34,
+     "bid": 0.33,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0158,
+     "edge": -0.1092
+    },
+    {
+     "label": "Over 4.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC21ATHRBB-5",
+     "model": 0.1115,
+     "ask": 0.18,
+     "bid": 0.16,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0104,
+     "edge": -0.0789
+    },
+    {
+     "label": "Over 5.5 goals",
+     "ticker": "KXLALIGATOTAL-26DEC21ATHRBB-6",
+     "model": 0.0433,
+     "ask": 0.08,
+     "bid": 0.07,
+     "url": "https://kalshi.com/markets/kxlaligatotal",
+     "fee": 0.0052,
+     "edge": -0.0419
+    },
+    {
+     "label": "Both teams score",
+     "ticker": "KXLALIGABTTS-26DEC21ATHRBB-BTTS",
+     "model": 0.5098,
+     "ask": 0.59,
+     "bid": 0.58,
+     "url": "https://kalshi.com/markets/kxlaligabtts",
+     "fee": 0.017,
+     "edge": -0.0972
+    }
+   ],
+   "best": {
+    "label": "Betis wins",
+    "ticker": "KXLALIGAGAME-26DEC21ATHRBB-RBB",
+    "model": 0.3153,
+    "ask": 0.26,
+    "bid": 0.25,
+    "url": "https://kalshi.com/markets/kxlaligagame",
+    "fee": 0.0135,
+    "edge": 0.0418,
+    "rank": 2
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2026-12-21T20:00:00Z",
+   "started": false
+  },
+  {
+   "date": "2027-01-02",
+   "home": "Levante UD",
+   "away": "Valencia CF",
+   "home_short": "Levante",
+   "away_short": "Valencia",
+   "event_ticker": "KXLALIGAGAME-27JAN02LEVVCF",
+   "url": "https://kalshi.com/markets/kxlaligagame",
+   "model": {
+    "home": 0.4314,
+    "draw": 0.2445,
+    "away": 0.3241,
+    "xg_home": 1.58,
+    "xg_away": 1.34,
+    "scores": [
+     [
+      "1-1",
+      0.1139
+     ],
+     [
+      "2-1",
+      0.0903
+     ],
+     [
+      "1-0",
+      0.0849
+     ],
+     [
+      "1-2",
+      0.0765
+     ],
+     [
+      "0-1",
+      0.0719
+     ],
+     [
+      "2-0",
+      0.0672
+     ]
+    ],
+    "over": {
+     "0.5": 0.9464,
+     "1.5": 0.7897,
+     "2.5": 0.5603,
+     "3.5": 0.3364,
+     "4.5": 0.1726,
+     "5.5": 0.0767,
+     "6.5": 0.03
+    },
+    "home_by": {
+     "1": 0.4314,
+     "2": 0.218,
+     "3": 0.0884,
+     "4": 0.0295,
+     "5": 0.0083
+    },
+    "away_by": {
+     "1": 0.3241,
+     "2": 0.1433,
+     "3": 0.0503,
+     "4": 0.0144,
+     "5": 0.0035
+    },
+    "btts": 0.5873
+   },
+   "markets": [
+    {
+     "label": "Levante wins",
+     "ticker": "KXLALIGAGAME-27JAN02LEVVCF-LEV",
+     "model": 0.4314,
+     "ask": 0.37,
+     "bid": 0.35,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.0164,
+     "edge": 0.045,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXLALIGAGAME-27JAN02LEVVCF-TIE",
+     "model": 0.2445,
+     "ask": 0.28,
+     "bid": 0.27,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.0142,
+     "edge": -0.0497,
+     "rank": 1
+    },
+    {
+     "label": "Valencia wins",
+     "ticker": "KXLALIGAGAME-27JAN02LEVVCF-VCF",
+     "model": 0.3241,
+     "ask": 0.37,
+     "bid": 0.35,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.0164,
+     "edge": -0.0623,
+     "rank": 2
+    }
+   ],
+   "best": {
+    "label": "Levante wins",
+    "ticker": "KXLALIGAGAME-27JAN02LEVVCF-LEV",
+    "model": 0.4314,
+    "ask": 0.37,
+    "bid": 0.35,
+    "url": "https://kalshi.com/markets/kxlaligagame",
+    "fee": 0.0164,
+    "edge": 0.045,
+    "rank": 0
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2027-01-02T15:15:00Z",
+   "started": false
+  },
+  {
+   "date": "2027-01-02",
+   "home": "RCD Espanyol de Barcelona",
+   "away": "FC Barcelona",
+   "home_short": "Espanyol",
+   "away_short": "Barcelona",
+   "event_ticker": "KXLALIGAGAME-27JAN02ESPBAR",
+   "url": "https://kalshi.com/markets/kxlaligagame",
+   "model": {
+    "home": 0.1385,
+    "draw": 0.1766,
+    "away": 0.6849,
+    "xg_home": 0.98,
+    "xg_away": 2.39,
+    "scores": [
+     [
+      "0-2",
+      0.0978
+     ],
+     [
+      "1-2",
+      0.0963
+     ],
+     [
+      "0-1",
+      0.0819
+     ],
+     [
+      "1-1",
+      0.0806
+     ],
+     [
+      "0-3",
+      0.0779
+     ],
+     [
+      "1-3",
+      0.0767
+     ]
+    ],
+    "over": {
+     "0.5": 0.9657,
+     "1.5": 0.8501,
+     "2.5": 0.6552,
+     "3.5": 0.4359,
+     "4.5": 0.2509,
+     "5.5": 0.1261,
+     "6.5": 0.056
+    },
+    "home_by": {
+     "1": 0.1385,
+     "2": 0.0461,
+     "3": 0.0121,
+     "4": 0.0026,
+     "5": 0.0005
+    },
+    "away_by": {
+     "1": 0.6849,
+     "2": 0.4607,
+     "3": 0.2598,
+     "4": 0.1237,
+     "5": 0.0505
+    },
+    "btts": 0.5688
+   },
+   "markets": [
+    {
+     "label": "Espanyol wins",
+     "ticker": "KXLALIGAGAME-27JAN02ESPBAR-ESP",
+     "model": 0.1385,
+     "ask": 0.11,
+     "bid": 0.09,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.0069,
+     "edge": 0.0216,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXLALIGAGAME-27JAN02ESPBAR-TIE",
+     "model": 0.1766,
+     "ask": 0.14,
+     "bid": 0.12,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.0085,
+     "edge": 0.0281,
+     "rank": 1
+    },
+    {
+     "label": "Barcelona wins",
+     "ticker": "KXLALIGAGAME-27JAN02ESPBAR-BAR",
+     "model": 0.6849,
+     "ask": 0.76,
+     "bid": 0.75,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.0128,
+     "edge": -0.0879,
+     "rank": 2
+    }
+   ],
+   "best": {
+    "label": "Draw",
+    "ticker": "KXLALIGAGAME-27JAN02ESPBAR-TIE",
+    "model": 0.1766,
+    "ask": 0.14,
+    "bid": 0.12,
+    "url": "https://kalshi.com/markets/kxlaligagame",
+    "fee": 0.0085,
+    "edge": 0.0281,
+    "rank": 1
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2027-01-02T20:00:00Z",
+   "started": false
+  },
+  {
+   "date": "2027-01-02",
+   "home": "Rayo Vallecano de Madrid",
+   "away": "Club Atlético de Madrid",
+   "home_short": "Rayo",
+   "away_short": "Atlético",
+   "event_ticker": "KXLALIGAGAME-27JAN02RVCATM",
+   "url": "https://kalshi.com/markets/kxlaligagame",
+   "model": {
+    "home": 0.2505,
+    "draw": 0.2636,
+    "away": 0.4859,
+    "xg_home": 0.97,
+    "xg_away": 1.47,
+    "scores": [
+     [
+      "0-1",
+      0.1278
+     ],
+     [
+      "1-1",
+      0.1244
+     ],
+     [
+      "0-2",
+      0.0938
+     ],
+     [
+      "1-2",
+      0.0913
+     ],
+     [
+      "0-0",
+      0.0871
+     ],
+     [
+      "1-0",
+      0.0848
+     ]
+    ],
+    "over": {
+     "0.5": 0.9129,
+     "1.5": 0.7003,
+     "2.5": 0.4409,
+     "3.5": 0.2299,
+     "4.5": 0.1011,
+     "5.5": 0.0382,
+     "6.5": 0.0126
+    },
+    "home_by": {
+     "1": 0.2505,
+     "2": 0.0889,
+     "3": 0.0242,
+     "4": 0.0053,
+     "5": 0.0009
+    },
+    "away_by": {
+     "1": 0.4859,
+     "2": 0.2423,
+     "3": 0.0951,
+     "4": 0.0303,
+     "5": 0.0081
+    },
+    "btts": 0.4788
+   },
+   "markets": [
+    {
+     "label": "Rayo wins",
+     "ticker": "KXLALIGAGAME-27JAN02RVCATM-RVC",
+     "model": 0.2505,
+     "ask": 0.22,
+     "bid": 0.2,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.0121,
+     "edge": 0.0184,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXLALIGAGAME-27JAN02RVCATM-TIE",
+     "model": 0.2636,
+     "ask": 0.24,
+     "bid": 0.23,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.0128,
+     "edge": 0.0108,
+     "rank": 1
+    },
+    {
+     "label": "Atlético wins",
+     "ticker": "KXLALIGAGAME-27JAN02RVCATM-ATM",
+     "model": 0.4859,
+     "ask": 0.56,
+     "bid": 0.54,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.0173,
+     "edge": -0.0914,
+     "rank": 2
+    }
+   ],
+   "best": {
+    "label": "Rayo wins",
+    "ticker": "KXLALIGAGAME-27JAN02RVCATM-RVC",
+    "model": 0.2505,
+    "ask": 0.22,
+    "bid": 0.2,
+    "url": "https://kalshi.com/markets/kxlaligagame",
+    "fee": 0.0121,
+    "edge": 0.0184,
+    "rank": 0
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2027-01-02T13:00:00Z",
+   "started": false
+  },
+  {
+   "date": "2027-01-02",
+   "home": "Real Sociedad de Fútbol",
+   "away": "CA Osasuna",
+   "home_short": "Real Sociedad",
+   "away_short": "Osasuna",
+   "event_ticker": "KXLALIGAGAME-27JAN02RSOOSA",
+   "url": "https://kalshi.com/markets/kxlaligagame",
+   "model": {
+    "home": 0.521,
+    "draw": 0.227,
+    "away": 0.2521,
+    "xg_home": 1.86,
+    "xg_away": 1.23,
+    "scores": [
+     [
+      "1-1",
+      0.1043
+     ],
+     [
+      "2-1",
+      0.0968
+     ],
+     [
+      "1-0",
+      0.085
+     ],
+     [
+      "2-0",
+      0.0789
+     ],
+     [
+      "1-2",
+      0.064
+     ],
+     [
+      "3-1",
+      0.0599
+     ]
+    ],
+    "over": {
+     "0.5": 0.9542,
+     "1.5": 0.813,
+     "2.5": 0.5953,
+     "3.5": 0.3715,
+     "4.5": 0.199,
+     "5.5": 0.0926,
+     "6.5": 0.0379
+    },
+    "home_by": {
+     "1": 0.521,
+     "2": 0.2946,
+     "3": 0.1359,
+     "4": 0.0521,
+     "5": 0.0169
+    },
+    "away_by": {
+     "1": 0.2521,
+     "2": 0.1023,
+     "3": 0.0329,
+     "4": 0.0086,
+     "5": 0.0019
+    },
+    "btts": 0.5965
+   },
+   "markets": [
+    {
+     "label": "Real Sociedad wins",
+     "ticker": "KXLALIGAGAME-27JAN02RSOOSA-RSO",
+     "model": 0.521,
+     "ask": 0.58,
+     "bid": 0.57,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.0171,
+     "edge": -0.0761,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXLALIGAGAME-27JAN02RSOOSA-TIE",
+     "model": 0.227,
+     "ask": 0.24,
+     "bid": 0.23,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.0128,
+     "edge": -0.0258,
+     "rank": 1
+    },
+    {
+     "label": "Osasuna wins",
+     "ticker": "KXLALIGAGAME-27JAN02RSOOSA-OSA",
+     "model": 0.2521,
+     "ask": 0.2,
+     "bid": 0.18,
+     "url": "https://kalshi.com/markets/kxlaligagame",
+     "fee": 0.0112,
+     "edge": 0.0409,
+     "rank": 2
+    }
+   ],
+   "best": {
+    "label": "Osasuna wins",
+    "ticker": "KXLALIGAGAME-27JAN02RSOOSA-OSA",
+    "model": 0.2521,
+    "ask": 0.2,
+    "bid": 0.18,
+    "url": "https://kalshi.com/markets/kxlaligagame",
+    "fee": 0.0112,
+    "edge": 0.0409,
+    "rank": 2
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2027-01-02T17:30:00Z",
+   "started": false
+  }
+ ],
+ "results": [
+  {
+   "date": "2026-12-19",
+   "home": "Valencia CF",
+   "away": "RCD Espanyol de Barcelona",
+   "home_short": "Valencia",
+   "away_short": "Espanyol",
+   "hg": 0,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.442,
+    "draw": 0.279,
+    "away": 0.279
+   },
+   "xg": [
+    1.32,
+    0.98
+   ]
+  },
+  {
+   "date": "2026-12-19",
+   "home": "Sevilla FC",
+   "away": "Real Racing Club de Santander",
+   "home_short": "Sevilla",
+   "away_short": "Racing",
+   "hg": 4,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.59,
+    "draw": 0.195,
+    "away": 0.215
+   },
+   "xg": [
+    2.3,
+    1.34
+   ]
+  },
+  {
+   "date": "2026-12-19",
+   "home": "CA Osasuna",
+   "away": "Villarreal CF",
+   "home_short": "Osasuna",
+   "away_short": "Villarreal",
+   "hg": 1,
+   "ag": 3,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.281,
+    "draw": 0.238,
+    "away": 0.482
+   },
+   "xg": [
+    1.25,
+    1.71
+   ]
+  },
+  {
+   "date": "2026-12-14",
+   "home": "RCD Espanyol de Barcelona",
+   "away": "RC Celta de Vigo",
+   "home_short": "Espanyol",
+   "away_short": "Celta",
+   "hg": 1,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.384,
+    "draw": 0.277,
+    "away": 0.339
+   },
+   "xg": [
+    1.24,
+    1.15
+   ]
+  },
+  {
+   "date": "2026-12-13",
+   "home": "Real Sociedad de Fútbol",
+   "away": "Getafe CF",
+   "home_short": "Real Sociedad",
+   "away_short": "Getafe",
+   "hg": 2,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.504,
+    "draw": 0.267,
+    "away": 0.228
+   },
+   "xg": [
+    1.45,
+    0.88
+   ]
+  },
+  {
+   "date": "2026-12-13",
+   "home": "Real Madrid CF",
+   "away": "CA Osasuna",
+   "home_short": "Real Madrid",
+   "away_short": "Osasuna",
+   "hg": 5,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.767,
+    "draw": 0.148,
+    "away": 0.085
+   },
+   "xg": [
+    2.54,
+    0.72
+   ]
+  },
+  {
+   "date": "2026-12-13",
+   "home": "RC Deportivo La Coruña",
+   "away": "Athletic Club",
+   "home_short": "Deportivo",
+   "away_short": "Athletic",
+   "hg": 1,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.335,
+    "draw": 0.272,
+    "away": 0.393
+   },
+   "xg": [
+    1.17,
+    1.29
+   ]
+  },
+  {
+   "date": "2026-12-13",
+   "home": "Club Atlético de Madrid",
+   "away": "Valencia CF",
+   "home_short": "Atlético",
+   "away_short": "Valencia",
+   "hg": 2,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.659,
+    "draw": 0.204,
+    "away": 0.137
+   },
+   "xg": [
+    2.0,
+    0.78
+   ]
+  },
+  {
+   "date": "2026-12-12",
+   "home": "Villarreal CF",
+   "away": "Rayo Vallecano de Madrid",
+   "home_short": "Villarreal",
+   "away_short": "Rayo",
+   "hg": 2,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.588,
+    "draw": 0.224,
+    "away": 0.188
+   },
+   "xg": [
+    1.86,
+    0.95
+   ]
+  },
+  {
+   "date": "2026-12-12",
+   "home": "Real Betis Balompié",
+   "away": "Real Racing Club de Santander",
+   "home_short": "Betis",
+   "away_short": "Racing",
+   "hg": 1,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.697,
+    "draw": 0.16,
+    "away": 0.143
+   },
+   "xg": [
+    2.74,
+    1.2
+   ]
+  },
+  {
+   "date": "2026-12-12",
+   "home": "Málaga CF",
+   "away": "FC Barcelona",
+   "home_short": "Málaga",
+   "away_short": "Barcelona",
+   "hg": 0,
+   "ag": 6,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.05,
+    "draw": 0.087,
+    "away": 0.863
+   },
+   "xg": [
+    0.87,
+    3.61
+   ]
+  },
+  {
+   "date": "2026-12-12",
+   "home": "Levante UD",
+   "away": "Deportivo Alavés",
+   "home_short": "Levante",
+   "away_short": "Alavés",
+   "hg": 3,
+   "ag": 3,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.403,
+    "draw": 0.249,
+    "away": 0.348
+   },
+   "xg": [
+    1.49,
+    1.37
+   ]
+  },
+  {
+   "date": "2026-12-11",
+   "home": "Elche CF",
+   "away": "Sevilla FC",
+   "home_short": "Elche",
+   "away_short": "Sevilla",
+   "hg": 0,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.43,
+    "draw": 0.248,
+    "away": 0.322
+   },
+   "xg": [
+    1.55,
+    1.3
+   ]
+  },
+  {
+   "date": "2026-12-07",
+   "home": "Sevilla FC",
+   "away": "Málaga CF",
+   "home_short": "Sevilla",
+   "away_short": "Málaga",
+   "hg": 6,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.65,
+    "draw": 0.196,
+    "away": 0.154
+   },
+   "xg": [
+    2.15,
+    0.94
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "home": "Getafe CF",
+   "away": "Valencia CF",
+   "home_short": "Getafe",
+   "away_short": "Valencia",
+   "hg": 0,
+   "ag": 3,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.377,
+    "draw": 0.322,
+    "away": 0.301
+   },
+   "xg": [
+    1.0,
+    0.86
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "home": "CA Osasuna",
+   "away": "Elche CF",
+   "home_short": "Osasuna",
+   "away_short": "Elche",
+   "hg": 2,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.436,
+    "draw": 0.251,
+    "away": 0.313
+   },
+   "xg": [
+    1.53,
+    1.26
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "home": "Athletic Club",
+   "away": "Real Madrid CF",
+   "home_short": "Athletic",
+   "away_short": "Real Madrid",
+   "hg": 1,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.238,
+    "draw": 0.245,
+    "away": 0.517
+   },
+   "xg": [
+    1.04,
+    1.65
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "home": "Villarreal CF",
+   "away": "Real Sociedad de Fútbol",
+   "home_short": "Villarreal",
+   "away_short": "Real Sociedad",
+   "hg": 3,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.604,
+    "draw": 0.196,
+    "away": 0.2
+   },
+   "xg": [
+    2.26,
+    1.24
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "home": "Real Racing Club de Santander",
+   "away": "RC Deportivo La Coruña",
+   "home_short": "Racing",
+   "away_short": "Deportivo",
+   "hg": 1,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.462,
+    "draw": 0.217,
+    "away": 0.321
+   },
+   "xg": [
+    1.96,
+    1.61
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "home": "Rayo Vallecano de Madrid",
+   "away": "Levante UD",
+   "home_short": "Rayo",
+   "away_short": "Levante",
+   "hg": 2,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.488,
+    "draw": 0.248,
+    "away": 0.264
+   },
+   "xg": [
+    1.6,
+    1.11
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "home": "FC Barcelona",
+   "away": "RC Celta de Vigo",
+   "home_short": "Barcelona",
+   "away_short": "Celta",
+   "hg": 4,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.796,
+    "draw": 0.123,
+    "away": 0.081
+   },
+   "xg": [
+    3.05,
+    0.92
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "home": "Deportivo Alavés",
+   "away": "RCD Espanyol de Barcelona",
+   "home_short": "Alavés",
+   "away_short": "Espanyol",
+   "hg": 2,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.453,
+    "draw": 0.278,
+    "away": 0.27
+   },
+   "xg": [
+    1.33,
+    0.96
+   ]
+  },
+  {
+   "date": "2026-12-02",
+   "home": "Real Sociedad de Fútbol",
+   "away": "Real Madrid CF",
+   "home_short": "Real Sociedad",
+   "away_short": "Real Madrid",
+   "hg": 0,
+   "ag": 4,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.202,
+    "draw": 0.206,
+    "away": 0.592
+   },
+   "xg": [
+    1.16,
+    2.11
+   ]
+  },
+  {
+   "date": "2026-12-02",
+   "home": "FC Barcelona",
+   "away": "Club Atlético de Madrid",
+   "home_short": "Barcelona",
+   "away_short": "Atlético",
+   "hg": 2,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.631,
+    "draw": 0.186,
+    "away": 0.183
+   },
+   "xg": [
+    2.39,
+    1.23
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "home": "RCD Espanyol de Barcelona",
+   "away": "Getafe CF",
+   "home_short": "Espanyol",
+   "away_short": "Getafe",
+   "hg": 0,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.433,
+    "draw": 0.317,
+    "away": 0.25
+   },
+   "xg": [
+    1.1,
+    0.75
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "home": "Valencia CF",
+   "away": "CA Osasuna",
+   "home_short": "Valencia",
+   "away_short": "Osasuna",
+   "hg": 1,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.451,
+    "draw": 0.265,
+    "away": 0.283
+   },
+   "xg": [
+    1.42,
+    1.07
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "home": "Real Sociedad de Fútbol",
+   "away": "Sevilla FC",
+   "home_short": "Real Sociedad",
+   "away_short": "Sevilla",
+   "hg": 2,
+   "ag": 4,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.519,
+    "draw": 0.229,
+    "away": 0.252
+   },
+   "xg": [
+    1.83,
+    1.21
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "home": "RC Deportivo La Coruña",
+   "away": "FC Barcelona",
+   "home_short": "Deportivo",
+   "away_short": "Barcelona",
+   "hg": 1,
+   "ag": 5,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.145,
+    "draw": 0.175,
+    "away": 0.68
+   },
+   "xg": [
+    1.04,
+    2.44
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "home": "RC Celta de Vigo",
+   "away": "Villarreal CF",
+   "home_short": "Celta",
+   "away_short": "Villarreal",
+   "hg": 1,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.374,
+    "draw": 0.246,
+    "away": 0.38
+   },
+   "xg": [
+    1.46,
+    1.47
+   ]
+  },
+  {
+   "date": "2026-11-28",
+   "home": "Real Madrid CF",
+   "away": "Deportivo Alavés",
+   "home_short": "Real Madrid",
+   "away_short": "Alavés",
+   "hg": 1,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.754,
+    "draw": 0.158,
+    "away": 0.089
+   },
+   "xg": [
+    2.41,
+    0.7
+   ]
+  },
+  {
+   "date": "2026-11-28",
+   "home": "Real Betis Balompié",
+   "away": "Rayo Vallecano de Madrid",
+   "home_short": "Betis",
+   "away_short": "Rayo",
+   "hg": 0,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.566,
+    "draw": 0.237,
+    "away": 0.197
+   },
+   "xg": [
+    1.72,
+    0.91
+   ]
+  },
+  {
+   "date": "2026-11-28",
+   "home": "Málaga CF",
+   "away": "Athletic Club",
+   "home_short": "Málaga",
+   "away_short": "Athletic",
+   "hg": 3,
+   "ag": 4,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.212,
+    "draw": 0.263,
+    "away": 0.525
+   },
+   "xg": [
+    0.84,
+    1.49
+   ]
+  },
+  {
+   "date": "2026-11-28",
+   "home": "Elche CF",
+   "away": "Club Atlético de Madrid",
+   "home_short": "Elche",
+   "away_short": "Atlético",
+   "hg": 2,
+   "ag": 3,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.248,
+    "draw": 0.239,
+    "away": 0.514
+   },
+   "xg": [
+    1.12,
+    1.71
+   ]
+  },
+  {
+   "date": "2026-11-27",
+   "home": "Levante UD",
+   "away": "Real Racing Club de Santander",
+   "home_short": "Levante",
+   "away_short": "Racing",
+   "hg": 1,
+   "ag": 3,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.62,
+    "draw": 0.174,
+    "away": 0.206
+   },
+   "xg": [
+    2.71,
+    1.56
+   ]
+  },
+  {
+   "date": "2026-11-23",
+   "home": "Levante UD",
+   "away": "Elche CF",
+   "home_short": "Levante",
+   "away_short": "Elche",
+   "hg": 1,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.47,
+    "draw": 0.229,
+    "away": 0.301
+   },
+   "xg": [
+    1.81,
+    1.41
+   ]
+  },
+  {
+   "date": "2026-11-22",
+   "home": "Real Racing Club de Santander",
+   "away": "Real Sociedad de Fútbol",
+   "home_short": "Racing",
+   "away_short": "Real Sociedad",
+   "hg": 3,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.304,
+    "draw": 0.206,
+    "away": 0.49
+   },
+   "xg": [
+    1.69,
+    2.17
+   ]
+  },
+  {
+   "date": "2026-11-22",
+   "home": "Getafe CF",
+   "away": "Club Atlético de Madrid",
+   "home_short": "Getafe",
+   "away_short": "Atlético",
+   "hg": 0,
+   "ag": 3,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.226,
+    "draw": 0.291,
+    "away": 0.482
+   },
+   "xg": [
+    0.77,
+    1.27
+   ]
+  },
+  {
+   "date": "2026-11-22",
+   "home": "FC Barcelona",
+   "away": "Villarreal CF",
+   "home_short": "Barcelona",
+   "away_short": "Villarreal",
+   "hg": 3,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.741,
+    "draw": 0.142,
+    "away": 0.117
+   },
+   "xg": [
+    2.98,
+    1.16
+   ]
+  },
+  {
+   "date": "2026-11-22",
+   "home": "CA Osasuna",
+   "away": "Málaga CF",
+   "home_short": "Osasuna",
+   "away_short": "Málaga",
+   "hg": 1,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.626,
+    "draw": 0.212,
+    "away": 0.162
+   },
+   "xg": [
+    1.96,
+    0.88
+   ]
+  },
+  {
+   "date": "2026-11-21",
+   "home": "Sevilla FC",
+   "away": "Real Betis Balompié",
+   "home_short": "Sevilla",
+   "away_short": "Betis",
+   "hg": 1,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.344,
+    "draw": 0.251,
+    "away": 0.405
+   },
+   "xg": [
+    1.34,
+    1.48
+   ]
+  },
+  {
+   "date": "2026-11-21",
+   "home": "Real Madrid CF",
+   "away": "RC Celta de Vigo",
+   "home_short": "Real Madrid",
+   "away_short": "Celta",
+   "hg": 2,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.727,
+    "draw": 0.168,
+    "away": 0.105
+   },
+   "xg": [
+    2.36,
+    0.78
+   ]
+  },
+  {
+   "date": "2026-11-21",
+   "home": "Rayo Vallecano de Madrid",
+   "away": "Valencia CF",
+   "home_short": "Rayo",
+   "away_short": "Valencia",
+   "hg": 0,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.465,
+    "draw": 0.275,
+    "away": 0.26
+   },
+   "xg": [
+    1.37,
+    0.95
+   ]
+  },
+  {
+   "date": "2026-11-21",
+   "home": "Deportivo Alavés",
+   "away": "RC Deportivo La Coruña",
+   "home_short": "Alavés",
+   "away_short": "Deportivo",
+   "hg": 3,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.415,
+    "draw": 0.286,
+    "away": 0.299
+   },
+   "xg": [
+    1.23,
+    1.0
+   ]
+  },
+  {
+   "date": "2026-11-20",
+   "home": "Athletic Club",
+   "away": "RCD Espanyol de Barcelona",
+   "home_short": "Athletic",
+   "away_short": "Espanyol",
+   "hg": 0,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.531,
+    "draw": 0.26,
+    "away": 0.209
+   },
+   "xg": [
+    1.52,
+    0.84
+   ]
+  },
+  {
+   "date": "2026-11-08",
+   "home": "Villarreal CF",
+   "away": "Getafe CF",
+   "home_short": "Villarreal",
+   "away_short": "Getafe",
+   "hg": 2,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.591,
+    "draw": 0.242,
+    "away": 0.166
+   },
+   "xg": [
+    1.65,
+    0.74
+   ]
+  },
+  {
+   "date": "2026-11-08",
+   "home": "Real Sociedad de Fútbol",
+   "away": "Rayo Vallecano de Madrid",
+   "home_short": "Real Sociedad",
+   "away_short": "Rayo",
+   "hg": 1,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.503,
+    "draw": 0.243,
+    "away": 0.254
+   },
+   "xg": [
+    1.67,
+    1.11
+   ]
+  },
+  {
+   "date": "2026-11-08",
+   "home": "RC Celta de Vigo",
+   "away": "Levante UD",
+   "home_short": "Celta",
+   "away_short": "Levante",
+   "hg": 0,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.551,
+    "draw": 0.216,
+    "away": 0.233
+   },
+   "xg": [
+    2.01,
+    1.24
+   ]
+  },
+  {
+   "date": "2026-11-08",
+   "home": "Elche CF",
+   "away": "Real Betis Balompié",
+   "home_short": "Elche",
+   "away_short": "Betis",
+   "hg": 0,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.37,
+    "draw": 0.246,
+    "away": 0.385
+   },
+   "xg": [
+    1.46,
+    1.49
+   ]
+  },
+  {
+   "date": "2026-11-08",
+   "home": "Club Atlético de Madrid",
+   "away": "FC Barcelona",
+   "home_short": "Atlético",
+   "away_short": "Barcelona",
+   "hg": 1,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.34,
+    "draw": 0.228,
+    "away": 0.432
+   },
+   "xg": [
+    1.55,
+    1.77
+   ]
+  },
+  {
+   "date": "2026-11-07",
+   "home": "Valencia CF",
+   "away": "Real Madrid CF",
+   "home_short": "Valencia",
+   "away_short": "Real Madrid",
+   "hg": 0,
+   "ag": 3,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.179,
+    "draw": 0.225,
+    "away": 0.597
+   },
+   "xg": [
+    0.9,
+    1.84
+   ]
+  },
+  {
+   "date": "2026-11-07",
+   "home": "RCD Espanyol de Barcelona",
+   "away": "RC Deportivo La Coruña",
+   "home_short": "Espanyol",
+   "away_short": "Deportivo",
+   "hg": 0,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.426,
+    "draw": 0.275,
+    "away": 0.299
+   },
+   "xg": [
+    1.32,
+    1.06
+   ]
+  },
+  {
+   "date": "2026-11-07",
+   "home": "Málaga CF",
+   "away": "Real Racing Club de Santander",
+   "home_short": "Málaga",
+   "away_short": "Racing",
+   "hg": 1,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.457,
+    "draw": 0.221,
+    "away": 0.321
+   },
+   "xg": [
+    1.9,
+    1.57
+   ]
+  },
+  {
+   "date": "2026-11-07",
+   "home": "CA Osasuna",
+   "away": "Athletic Club",
+   "home_short": "Osasuna",
+   "away_short": "Athletic",
+   "hg": 1,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.354,
+    "draw": 0.272,
+    "away": 0.374
+   },
+   "xg": [
+    1.21,
+    1.25
+   ]
+  },
+  {
+   "date": "2026-11-06",
+   "home": "Sevilla FC",
+   "away": "Deportivo Alavés",
+   "home_short": "Sevilla",
+   "away_short": "Alavés",
+   "hg": 0,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.46,
+    "draw": 0.258,
+    "away": 0.282
+   },
+   "xg": [
+    1.49,
+    1.11
+   ]
+  },
+  {
+   "date": "2026-11-02",
+   "home": "RC Deportivo La Coruña",
+   "away": "CA Osasuna",
+   "home_short": "Deportivo",
+   "away_short": "Osasuna",
+   "hg": 2,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.478,
+    "draw": 0.257,
+    "away": 0.264
+   },
+   "xg": [
+    1.52,
+    1.06
+   ]
+  },
+  {
+   "date": "2026-11-01",
+   "home": "Real Racing Club de Santander",
+   "away": "Real Madrid CF",
+   "home_short": "Racing",
+   "away_short": "Real Madrid",
+   "hg": 0,
+   "ag": 3,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.101,
+    "draw": 0.129,
+    "away": 0.77
+   },
+   "xg": [
+    1.12,
+    3.14
+   ]
+  },
+  {
+   "date": "2026-11-01",
+   "home": "Getafe CF",
+   "away": "Sevilla FC",
+   "home_short": "Getafe",
+   "away_short": "Sevilla",
+   "hg": 3,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.384,
+    "draw": 0.308,
+    "away": 0.307
+   },
+   "xg": [
+    1.07,
+    0.92
+   ]
+  },
+  {
+   "date": "2026-11-01",
+   "home": "Elche CF",
+   "away": "Valencia CF",
+   "home_short": "Elche",
+   "away_short": "Valencia",
+   "hg": 0,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.502,
+    "draw": 0.245,
+    "away": 0.254
+   },
+   "xg": [
+    1.65,
+    1.1
+   ]
+  },
+  {
+   "date": "2026-11-01",
+   "home": "Athletic Club",
+   "away": "Real Sociedad de Fútbol",
+   "home_short": "Athletic",
+   "away_short": "Real Sociedad",
+   "hg": 2,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.494,
+    "draw": 0.245,
+    "away": 0.261
+   },
+   "xg": [
+    1.64,
+    1.12
+   ]
+  },
+  {
+   "date": "2026-10-31",
+   "home": "Real Betis Balompié",
+   "away": "Málaga CF",
+   "home_short": "Betis",
+   "away_short": "Málaga",
+   "hg": 2,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.753,
+    "draw": 0.154,
+    "away": 0.093
+   },
+   "xg": [
+    2.52,
+    0.77
+   ]
+  },
+  {
+   "date": "2026-10-31",
+   "home": "Rayo Vallecano de Madrid",
+   "away": "RC Celta de Vigo",
+   "home_short": "Rayo",
+   "away_short": "Celta",
+   "hg": 3,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.378,
+    "draw": 0.274,
+    "away": 0.347
+   },
+   "xg": [
+    1.25,
+    1.19
+   ]
+  },
+  {
+   "date": "2026-10-31",
+   "home": "Levante UD",
+   "away": "Club Atlético de Madrid",
+   "home_short": "Levante",
+   "away_short": "Atlético",
+   "hg": 0,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.263,
+    "draw": 0.221,
+    "away": 0.515
+   },
+   "xg": [
+    1.33,
+    1.93
+   ]
+  },
+  {
+   "date": "2026-10-31",
+   "home": "FC Barcelona",
+   "away": "Deportivo Alavés",
+   "home_short": "Barcelona",
+   "away_short": "Alavés",
+   "hg": 6,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.811,
+    "draw": 0.12,
+    "away": 0.069
+   },
+   "xg": [
+    2.95,
+    0.78
+   ]
+  },
+  {
+   "date": "2026-10-30",
+   "home": "Villarreal CF",
+   "away": "RCD Espanyol de Barcelona",
+   "home_short": "Villarreal",
+   "away_short": "Espanyol",
+   "hg": 0,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.641,
+    "draw": 0.199,
+    "away": 0.16
+   },
+   "xg": [
+    2.12,
+    0.95
+   ]
+  },
+  {
+   "date": "2026-10-26",
+   "home": "Sevilla FC",
+   "away": "CA Osasuna",
+   "home_short": "Sevilla",
+   "away_short": "Osasuna",
+   "hg": 2,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.473,
+    "draw": 0.248,
+    "away": 0.279
+   },
+   "xg": [
+    1.6,
+    1.17
+   ]
+  },
+  {
+   "date": "2026-10-25",
+   "home": "Real Sociedad de Fútbol",
+   "away": "Levante UD",
+   "home_short": "Real Sociedad",
+   "away_short": "Levante",
+   "hg": 2,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.561,
+    "draw": 0.202,
+    "away": 0.236
+   },
+   "xg": [
+    2.21,
+    1.39
+   ]
+  },
+  {
+   "date": "2026-10-25",
+   "home": "RC Celta de Vigo",
+   "away": "Real Betis Balompié",
+   "home_short": "Celta",
+   "away_short": "Betis",
+   "hg": 0,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.423,
+    "draw": 0.245,
+    "away": 0.332
+   },
+   "xg": [
+    1.57,
+    1.36
+   ]
+  },
+  {
+   "date": "2026-10-25",
+   "home": "FC Barcelona",
+   "away": "Real Madrid CF",
+   "home_short": "Barcelona",
+   "away_short": "Real Madrid",
+   "hg": 1,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.557,
+    "draw": 0.204,
+    "away": 0.239
+   },
+   "xg": [
+    2.18,
+    1.38
+   ]
+  },
+  {
+   "date": "2026-10-25",
+   "home": "Athletic Club",
+   "away": "Getafe CF",
+   "home_short": "Athletic",
+   "away_short": "Getafe",
+   "hg": 4,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.479,
+    "draw": 0.316,
+    "away": 0.206
+   },
+   "xg": [
+    1.14,
+    0.64
+   ]
+  },
+  {
+   "date": "2026-10-24",
+   "home": "Valencia CF",
+   "away": "Villarreal CF",
+   "home_short": "Valencia",
+   "away_short": "Villarreal",
+   "hg": 1,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.311,
+    "draw": 0.249,
+    "away": 0.441
+   },
+   "xg": [
+    1.27,
+    1.56
+   ]
+  },
+  {
+   "date": "2026-10-24",
+   "home": "Real Racing Club de Santander",
+   "away": "RCD Espanyol de Barcelona",
+   "home_short": "Racing",
+   "away_short": "Espanyol",
+   "hg": 2,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.363,
+    "draw": 0.224,
+    "away": 0.413
+   },
+   "xg": [
+    1.67,
+    1.79
+   ]
+  },
+  {
+   "date": "2026-10-24",
+   "home": "Rayo Vallecano de Madrid",
+   "away": "Elche CF",
+   "home_short": "Rayo",
+   "away_short": "Elche",
+   "hg": 0,
+   "ag": 3,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.466,
+    "draw": 0.257,
+    "away": 0.277
+   },
+   "xg": [
+    1.51,
+    1.1
+   ]
+  },
+  {
+   "date": "2026-10-24",
+   "home": "Club Atlético de Madrid",
+   "away": "RC Deportivo La Coruña",
+   "home_short": "Atlético",
+   "away_short": "Deportivo",
+   "hg": 1,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.673,
+    "draw": 0.191,
+    "away": 0.136
+   },
+   "xg": [
+    2.15,
+    0.85
+   ]
+  },
+  {
+   "date": "2026-10-23",
+   "home": "Deportivo Alavés",
+   "away": "Málaga CF",
+   "home_short": "Alavés",
+   "away_short": "Málaga",
+   "hg": 1,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.655,
+    "draw": 0.207,
+    "away": 0.138
+   },
+   "xg": [
+    1.97,
+    0.77
+   ]
+  },
+  {
+   "date": "2026-10-21",
+   "home": "Levante UD",
+   "away": "Athletic Club",
+   "home_short": "Levante",
+   "away_short": "Athletic",
+   "hg": 3,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.377,
+    "draw": 0.251,
+    "away": 0.372
+   },
+   "xg": [
+    1.42,
+    1.41
+   ]
+  },
+  {
+   "date": "2026-10-19",
+   "home": "Getafe CF",
+   "away": "Rayo Vallecano de Madrid",
+   "home_short": "Getafe",
+   "away_short": "Rayo",
+   "hg": 1,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.376,
+    "draw": 0.333,
+    "away": 0.291
+   },
+   "xg": [
+    0.95,
+    0.8
+   ]
+  },
+  {
+   "date": "2026-10-18",
+   "home": "Real Madrid CF",
+   "away": "Sevilla FC",
+   "home_short": "Real Madrid",
+   "away_short": "Sevilla",
+   "hg": 4,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.751,
+    "draw": 0.156,
+    "away": 0.093
+   },
+   "xg": [
+    2.47,
+    0.75
+   ]
+  },
+  {
+   "date": "2026-10-18",
+   "home": "RC Celta de Vigo",
+   "away": "Deportivo Alavés",
+   "home_short": "Celta",
+   "away_short": "Alavés",
+   "hg": 2,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.503,
+    "draw": 0.254,
+    "away": 0.243
+   },
+   "xg": [
+    1.55,
+    1.0
+   ]
+  },
+  {
+   "date": "2026-10-18",
+   "home": "Málaga CF",
+   "away": "Real Sociedad de Fútbol",
+   "home_short": "Málaga",
+   "away_short": "Real Sociedad",
+   "hg": 2,
+   "ag": 5,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.267,
+    "draw": 0.262,
+    "away": 0.471
+   },
+   "xg": [
+    1.04,
+    1.47
+   ]
+  },
+  {
+   "date": "2026-10-18",
+   "home": "CA Osasuna",
+   "away": "Real Racing Club de Santander",
+   "home_short": "Osasuna",
+   "away_short": "Racing",
+   "hg": 2,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.626,
+    "draw": 0.176,
+    "away": 0.198
+   },
+   "xg": [
+    2.63,
+    1.46
+   ]
+  },
+  {
+   "date": "2026-10-17",
+   "home": "Villarreal CF",
+   "away": "Elche CF",
+   "home_short": "Villarreal",
+   "away_short": "Elche",
+   "hg": 0,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.656,
+    "draw": 0.18,
+    "away": 0.164
+   },
+   "xg": [
+    2.43,
+    1.15
+   ]
+  },
+  {
+   "date": "2026-10-17",
+   "home": "Valencia CF",
+   "away": "Athletic Club",
+   "home_short": "Valencia",
+   "away_short": "Athletic",
+   "hg": 0,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.363,
+    "draw": 0.281,
+    "away": 0.356
+   },
+   "xg": [
+    1.17,
+    1.16
+   ]
+  },
+  {
+   "date": "2026-10-17",
+   "home": "Real Betis Balompié",
+   "away": "FC Barcelona",
+   "home_short": "Betis",
+   "away_short": "Barcelona",
+   "hg": 2,
+   "ag": 5,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.249,
+    "draw": 0.211,
+    "away": 0.54
+   },
+   "xg": [
+    1.37,
+    2.09
+   ]
+  },
+  {
+   "date": "2026-10-17",
+   "home": "RCD Espanyol de Barcelona",
+   "away": "Club Atlético de Madrid",
+   "home_short": "Espanyol",
+   "away_short": "Atlético",
+   "hg": 0,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.256,
+    "draw": 0.246,
+    "away": 0.498
+   },
+   "xg": [
+    1.1,
+    1.64
+   ]
+  },
+  {
+   "date": "2026-10-16",
+   "home": "RC Deportivo La Coruña",
+   "away": "Levante UD",
+   "home_short": "Deportivo",
+   "away_short": "Levante",
+   "hg": 1,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.521,
+    "draw": 0.217,
+    "away": 0.262
+   },
+   "xg": [
+    1.99,
+    1.36
+   ]
+  },
+  {
+   "date": "2026-10-12",
+   "home": "Levante UD",
+   "away": "Sevilla FC",
+   "home_short": "Levante",
+   "away_short": "Sevilla",
+   "hg": 3,
+   "ag": 3,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.46,
+    "draw": 0.236,
+    "away": 0.303
+   },
+   "xg": [
+    1.71,
+    1.35
+   ]
+  },
+  {
+   "date": "2026-10-11",
+   "home": "Real Sociedad de Fútbol",
+   "away": "RC Deportivo La Coruña",
+   "home_short": "Real Sociedad",
+   "away_short": "Deportivo",
+   "hg": 3,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.47,
+    "draw": 0.247,
+    "away": 0.283
+   },
+   "xg": [
+    1.6,
+    1.19
+   ]
+  },
+  {
+   "date": "2026-10-11",
+   "home": "Real Racing Club de Santander",
+   "away": "Valencia CF",
+   "home_short": "Racing",
+   "away_short": "Valencia",
+   "hg": 2,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.383,
+    "draw": 0.219,
+    "away": 0.397
+   },
+   "xg": [
+    1.78,
+    1.82
+   ]
+  },
+  {
+   "date": "2026-10-11",
+   "home": "Real Betis Balompié",
+   "away": "CA Osasuna",
+   "home_short": "Betis",
+   "away_short": "Osasuna",
+   "hg": 5,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.584,
+    "draw": 0.223,
+    "away": 0.193
+   },
+   "xg": [
+    1.87,
+    0.97
+   ]
+  },
+  {
+   "date": "2026-10-11",
+   "home": "Elche CF",
+   "away": "RC Celta de Vigo",
+   "home_short": "Elche",
+   "away_short": "Celta",
+   "hg": 0,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.407,
+    "draw": 0.236,
+    "away": 0.357
+   },
+   "xg": [
+    1.63,
+    1.52
+   ]
+  },
+  {
+   "date": "2026-10-10",
+   "home": "Real Madrid CF",
+   "away": "Villarreal CF",
+   "home_short": "Real Madrid",
+   "away_short": "Villarreal",
+   "hg": 1,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.652,
+    "draw": 0.182,
+    "away": 0.166
+   },
+   "xg": [
+    2.4,
+    1.14
+   ]
+  },
+  {
+   "date": "2026-10-10",
+   "home": "FC Barcelona",
+   "away": "Getafe CF",
+   "home_short": "Barcelona",
+   "away_short": "Getafe",
+   "hg": 3,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.77,
+    "draw": 0.155,
+    "away": 0.074
+   },
+   "xg": [
+    2.35,
+    0.58
+   ]
+  },
+  {
+   "date": "2026-10-10",
+   "home": "Deportivo Alavés",
+   "away": "Club Atlético de Madrid",
+   "home_short": "Alavés",
+   "away_short": "Atlético",
+   "hg": 1,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.282,
+    "draw": 0.262,
+    "away": 0.456
+   },
+   "xg": [
+    1.09,
+    1.46
+   ]
+  },
+  {
+   "date": "2026-10-09",
+   "home": "Málaga CF",
+   "away": "RCD Espanyol de Barcelona",
+   "home_short": "Málaga",
+   "away_short": "Espanyol",
+   "hg": 1,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.301,
+    "draw": 0.283,
+    "away": 0.416
+   },
+   "xg": [
+    1.02,
+    1.25
+   ]
+  },
+  {
+   "date": "2026-09-20",
+   "home": "Villarreal CF",
+   "away": "Levante UD",
+   "home_short": "Villarreal",
+   "away_short": "Levante",
+   "hg": 3,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.677,
+    "draw": 0.167,
+    "away": 0.156
+   },
+   "xg": [
+    2.66,
+    1.23
+   ]
+  },
+  {
+   "date": "2026-09-20",
+   "home": "Valencia CF",
+   "away": "Real Sociedad de Fútbol",
+   "home_short": "Valencia",
+   "away_short": "Real Sociedad",
+   "hg": 2,
+   "ag": 3,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.415,
+    "draw": 0.26,
+    "away": 0.325
+   },
+   "xg": [
+    1.42,
+    1.23
+   ]
+  },
+  {
+   "date": "2026-09-20",
+   "home": "RC Deportivo La Coruña",
+   "away": "Real Betis Balompié",
+   "home_short": "Deportivo",
+   "away_short": "Betis",
+   "hg": 1,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.449,
+    "draw": 0.239,
+    "away": 0.312
+   },
+   "xg": [
+    1.66,
+    1.35
+   ]
+  },
+  {
+   "date": "2026-09-20",
+   "home": "Getafe CF",
+   "away": "Málaga CF",
+   "home_short": "Getafe",
+   "away_short": "Málaga",
+   "hg": 1,
+   "ag": 0,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.49,
+    "draw": 0.314,
+    "away": 0.196
+   },
+   "xg": [
+    1.16,
+    0.62
+   ]
+  },
+  {
+   "date": "2026-09-20",
+   "home": "Club Atlético de Madrid",
+   "away": "Real Madrid CF",
+   "home_short": "Atlético",
+   "away_short": "Real Madrid",
+   "hg": 2,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.357,
+    "draw": 0.248,
+    "away": 0.395
+   },
+   "xg": [
+    1.4,
+    1.48
+   ]
+  },
+  {
+   "date": "2026-09-19",
+   "home": "Sevilla FC",
+   "away": "FC Barcelona",
+   "home_short": "Sevilla",
+   "away_short": "Barcelona",
+   "hg": 1,
+   "ag": 3,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.156,
+    "draw": 0.184,
+    "away": 0.659
+   },
+   "xg": [
+    1.06,
+    2.34
+   ]
+  },
+  {
+   "date": "2026-09-19",
+   "home": "RC Celta de Vigo",
+   "away": "Real Racing Club de Santander",
+   "home_short": "Celta",
+   "away_short": "Racing",
+   "hg": 5,
+   "ag": 0,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.564,
+    "draw": 0.204,
+    "away": 0.232
+   },
+   "xg": [
+    2.18,
+    1.35
+   ]
+  },
+  {
+   "date": "2026-09-19",
+   "home": "CA Osasuna",
+   "away": "Rayo Vallecano de Madrid",
+   "home_short": "Osasuna",
+   "away_short": "Rayo",
+   "hg": 1,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.449,
+    "draw": 0.268,
+    "away": 0.283
+   },
+   "xg": [
+    1.4,
+    1.05
+   ]
+  },
+  {
+   "date": "2026-09-19",
+   "home": "Athletic Club",
+   "away": "Deportivo Alavés",
+   "home_short": "Athletic",
+   "away_short": "Alavés",
+   "hg": 0,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.491,
+    "draw": 0.265,
+    "away": 0.244
+   },
+   "xg": [
+    1.46,
+    0.94
+   ]
+  },
+  {
+   "date": "2026-09-18",
+   "home": "RCD Espanyol de Barcelona",
+   "away": "Elche CF",
+   "home_short": "Espanyol",
+   "away_short": "Elche",
+   "hg": 1,
+   "ag": 3,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.487,
+    "draw": 0.241,
+    "away": 0.272
+   },
+   "xg": [
+    1.68,
+    1.19
+   ]
+  },
+  {
+   "date": "2026-09-17",
+   "home": "Real Betis Balompié",
+   "away": "Getafe CF",
+   "home_short": "Betis",
+   "away_short": "Getafe",
+   "hg": 1,
+   "ag": 0,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.526,
+    "draw": 0.275,
+    "away": 0.198
+   },
+   "xg": [
+    1.4,
+    0.74
+   ]
+  },
+  {
+   "date": "2026-09-17",
+   "home": "Málaga CF",
+   "away": "Villarreal CF",
+   "home_short": "Málaga",
+   "away_short": "Villarreal",
+   "hg": 1,
+   "ag": 3,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.219,
+    "draw": 0.236,
+    "away": 0.545
+   },
+   "xg": [
+    1.02,
+    1.75
+   ]
+  },
+  {
+   "date": "2026-09-16",
+   "home": "RC Deportivo La Coruña",
+   "away": "Sevilla FC",
+   "home_short": "Deportivo",
+   "away_short": "Sevilla",
+   "hg": 0,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.556,
+    "draw": 0.225,
+    "away": 0.219
+   },
+   "xg": [
+    1.87,
+    1.09
+   ]
+  },
+  {
+   "date": "2026-09-16",
+   "home": "FC Barcelona",
+   "away": "Real Racing Club de Santander",
+   "home_short": "Barcelona",
+   "away_short": "Racing",
+   "hg": 7,
+   "ag": 2,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.876,
+    "draw": 0.077,
+    "away": 0.047
+   },
+   "xg": [
+    3.96,
+    0.98
+   ]
+  },
+  {
+   "date": "2026-09-16",
+   "home": "Club Atlético de Madrid",
+   "away": "CA Osasuna",
+   "home_short": "Atlético",
+   "away_short": "Osasuna",
+   "hg": 4,
+   "ag": 0,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.646,
+    "draw": 0.201,
+    "away": 0.153
+   },
+   "xg": [
+    2.08,
+    0.9
+   ]
+  },
+  {
+   "date": "2026-09-15",
+   "home": "Rayo Vallecano de Madrid",
+   "away": "RCD Espanyol de Barcelona",
+   "home_short": "Rayo",
+   "away_short": "Espanyol",
+   "hg": 2,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.45,
+    "draw": 0.272,
+    "away": 0.277
+   },
+   "xg": [
+    1.37,
+    1.01
+   ]
+  },
+  {
+   "date": "2026-09-15",
+   "home": "Elche CF",
+   "away": "Real Madrid CF",
+   "home_short": "Elche",
+   "away_short": "Real Madrid",
+   "hg": 2,
+   "ag": 3,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.18,
+    "draw": 0.199,
+    "away": 0.621
+   },
+   "xg": [
+    1.09,
+    2.17
+   ]
+  },
+  {
+   "date": "2026-09-15",
+   "home": "Deportivo Alavés",
+   "away": "Valencia CF",
+   "home_short": "Alavés",
+   "away_short": "Valencia",
+   "hg": 0,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.488,
+    "draw": 0.263,
+    "away": 0.249
+   },
+   "xg": [
+    1.48,
+    0.97
+   ]
+  },
+  {
+   "date": "2026-09-14",
+   "home": "Villarreal CF",
+   "away": "Real Betis Balompié",
+   "home_short": "Villarreal",
+   "away_short": "Betis",
+   "hg": 1,
+   "ag": 2,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.529,
+    "draw": 0.219,
+    "away": 0.253
+   },
+   "xg": [
+    1.97,
+    1.31
+   ]
+  },
+  {
+   "date": "2026-09-13",
+   "home": "Real Sociedad de Fútbol",
+   "away": "Club Atlético de Madrid",
+   "home_short": "Real Sociedad",
+   "away_short": "Atlético",
+   "hg": 0,
+   "ag": 3,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.329,
+    "draw": 0.25,
+    "away": 0.421
+   },
+   "xg": [
+    1.31,
+    1.52
+   ]
+  },
+  {
+   "date": "2026-09-13",
+   "home": "RC Celta de Vigo",
+   "away": "Málaga CF",
+   "home_short": "Celta",
+   "away_short": "Málaga",
+   "hg": 1,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.663,
+    "draw": 0.204,
+    "away": 0.133
+   },
+   "xg": [
+    1.99,
+    0.76
+   ]
+  },
+  {
+   "date": "2026-09-13",
+   "home": "Levante UD",
+   "away": "FC Barcelona",
+   "home_short": "Levante",
+   "away_short": "Barcelona",
+   "hg": 2,
+   "ag": 4,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.146,
+    "draw": 0.163,
+    "away": 0.691
+   },
+   "xg": [
+    1.19,
+    2.69
+   ]
+  },
+  {
+   "date": "2026-09-13",
+   "home": "Getafe CF",
+   "away": "RC Deportivo La Coruña",
+   "home_short": "Getafe",
+   "away_short": "Deportivo",
+   "hg": 1,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.361,
+    "draw": 0.296,
+    "away": 0.342
+   },
+   "xg": [
+    1.09,
+    1.05
+   ]
+  },
+  {
+   "date": "2026-09-12",
+   "home": "Real Racing Club de Santander",
+   "away": "Deportivo Alavés",
+   "home_short": "Racing",
+   "away_short": "Alavés",
+   "hg": 2,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.413,
+    "draw": 0.235,
+    "away": 0.352
+   },
+   "xg": [
+    1.66,
+    1.51
+   ]
+  },
+  {
+   "date": "2026-09-12",
+   "home": "Real Madrid CF",
+   "away": "Rayo Vallecano de Madrid",
+   "home_short": "Real Madrid",
+   "away_short": "Rayo",
+   "hg": 4,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.723,
+    "draw": 0.176,
+    "away": 0.101
+   },
+   "xg": [
+    2.22,
+    0.69
+   ]
+  },
+  {
+   "date": "2026-09-12",
+   "home": "CA Osasuna",
+   "away": "RCD Espanyol de Barcelona",
+   "home_short": "Osasuna",
+   "away_short": "Espanyol",
+   "hg": 0,
+   "ag": 2,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.492,
+    "draw": 0.252,
+    "away": 0.256
+   },
+   "xg": [
+    1.57,
+    1.06
+   ]
+  },
+  {
+   "date": "2026-09-12",
+   "home": "Athletic Club",
+   "away": "Elche CF",
+   "home_short": "Athletic",
+   "away_short": "Elche",
+   "hg": 1,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.562,
+    "draw": 0.229,
+    "away": 0.209
+   },
+   "xg": [
+    1.82,
+    1.01
+   ]
+  },
+  {
+   "date": "2026-09-11",
+   "home": "Sevilla FC",
+   "away": "Valencia CF",
+   "home_short": "Sevilla",
+   "away_short": "Valencia",
+   "hg": 1,
+   "ag": 0,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.468,
+    "draw": 0.257,
+    "away": 0.275
+   },
+   "xg": [
+    1.51,
+    1.09
+   ]
+  },
+  {
+   "date": "2026-09-07",
+   "home": "Getafe CF",
+   "away": "RC Celta de Vigo",
+   "home_short": "Getafe",
+   "away_short": "Celta",
+   "hg": 1,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.374,
+    "draw": 0.303,
+    "away": 0.323
+   },
+   "xg": [
+    1.08,
+    0.98
+   ]
+  },
+  {
+   "date": "2026-09-07",
+   "home": "Elche CF",
+   "away": "Real Sociedad de Fútbol",
+   "home_short": "Elche",
+   "away_short": "Real Sociedad",
+   "hg": 2,
+   "ag": 3,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.426,
+    "draw": 0.242,
+    "away": 0.332
+   },
+   "xg": [
+    1.6,
+    1.39
+   ]
+  },
+  {
+   "date": "2026-09-06",
+   "home": "Valencia CF",
+   "away": "FC Barcelona",
+   "home_short": "Valencia",
+   "away_short": "Barcelona",
+   "hg": 0,
+   "ag": 5,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.17,
+    "draw": 0.2,
+    "away": 0.63
+   },
+   "xg": [
+    1.01,
+    2.13
+   ]
+  },
+  {
+   "date": "2026-09-06",
+   "home": "RCD Espanyol de Barcelona",
+   "away": "Sevilla FC",
+   "home_short": "Espanyol",
+   "away_short": "Sevilla",
+   "hg": 1,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.459,
+    "draw": 0.255,
+    "away": 0.286
+   },
+   "xg": [
+    1.51,
+    1.14
+   ]
+  },
+  {
+   "date": "2026-09-06",
+   "home": "Deportivo Alavés",
+   "away": "CA Osasuna",
+   "home_short": "Alavés",
+   "away_short": "Osasuna",
+   "hg": 5,
+   "ag": 2,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.435,
+    "draw": 0.273,
+    "away": 0.292
+   },
+   "xg": [
+    1.35,
+    1.05
+   ]
+  },
+  {
+   "date": "2026-09-05",
+   "home": "Villarreal CF",
+   "away": "RC Deportivo La Coruña",
+   "home_short": "Villarreal",
+   "away_short": "Deportivo",
+   "hg": 2,
+   "ag": 3,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.64,
+    "draw": 0.193,
+    "away": 0.168
+   },
+   "xg": [
+    2.24,
+    1.06
+   ]
+  },
+  {
+   "date": "2026-09-05",
+   "home": "Rayo Vallecano de Madrid",
+   "away": "Real Racing Club de Santander",
+   "home_short": "Rayo",
+   "away_short": "Racing",
+   "hg": 3,
+   "ag": 2,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.498,
+    "draw": 0.252,
+    "away": 0.249
+   },
+   "xg": [
+    1.57,
+    1.03
+   ]
+  },
+  {
+   "date": "2026-09-05",
+   "home": "Athletic Club",
+   "away": "Club Atlético de Madrid",
+   "home_short": "Athletic",
+   "away_short": "Atlético",
+   "hg": 3,
+   "ag": 0,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.337,
+    "draw": 0.265,
+    "away": 0.398
+   },
+   "xg": [
+    1.22,
+    1.35
+   ]
+  },
+  {
+   "date": "2026-09-04",
+   "home": "Real Betis Balompié",
+   "away": "Real Madrid CF",
+   "home_short": "Betis",
+   "away_short": "Real Madrid",
+   "hg": 1,
+   "ag": 0,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.275,
+    "draw": 0.235,
+    "away": 0.489
+   },
+   "xg": [
+    1.25,
+    1.74
+   ]
+  },
+  {
+   "date": "2026-08-31",
+   "home": "FC Barcelona",
+   "away": "Rayo Vallecano de Madrid",
+   "home_short": "Barcelona",
+   "away_short": "Rayo",
+   "hg": 5,
+   "ag": 2,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.769,
+    "draw": 0.149,
+    "away": 0.082
+   },
+   "xg": [
+    2.51,
+    0.69
+   ]
+  },
+  {
+   "date": "2026-08-31",
+   "home": "CA Osasuna",
+   "away": "Getafe CF",
+   "home_short": "Osasuna",
+   "away_short": "Getafe",
+   "hg": 1,
+   "ag": 0,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.45,
+    "draw": 0.302,
+    "away": 0.248
+   },
+   "xg": [
+    1.19,
+    0.8
+   ]
+  },
+  {
+   "date": "2026-08-30",
+   "home": "Real Madrid CF",
+   "away": "Málaga CF",
+   "home_short": "Real Madrid",
+   "away_short": "Málaga",
+   "hg": 4,
+   "ag": 0,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.805,
+    "draw": 0.133,
+    "away": 0.062
+   },
+   "xg": [
+    2.59,
+    0.58
+   ]
+  },
+  {
+   "date": "2026-08-30",
+   "home": "RC Deportivo La Coruña",
+   "away": "Valencia CF",
+   "home_short": "Deportivo",
+   "away_short": "Valencia",
+   "hg": 3,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.363,
+    "draw": 0.281,
+    "away": 0.356
+   },
+   "xg": [
+    1.17,
+    1.16
+   ]
+  },
+  {
+   "date": "2026-08-30",
+   "home": "RC Celta de Vigo",
+   "away": "Athletic Club",
+   "home_short": "Celta",
+   "away_short": "Athletic",
+   "hg": 0,
+   "ag": 2,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.483,
+    "draw": 0.249,
+    "away": 0.268
+   },
+   "xg": [
+    1.59,
+    1.12
+   ]
+  },
+  {
+   "date": "2026-08-29",
+   "home": "Sevilla FC",
+   "away": "Club Atlético de Madrid",
+   "home_short": "Sevilla",
+   "away_short": "Atlético",
+   "hg": 1,
+   "ag": 3,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.286,
+    "draw": 0.25,
+    "away": 0.463
+   },
+   "xg": [
+    1.18,
+    1.57
+   ]
+  },
+  {
+   "date": "2026-08-29",
+   "home": "Real Sociedad de Fútbol",
+   "away": "RCD Espanyol de Barcelona",
+   "home_short": "Real Sociedad",
+   "away_short": "Espanyol",
+   "hg": 2,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.506,
+    "draw": 0.246,
+    "away": 0.248
+   },
+   "xg": [
+    1.64,
+    1.07
+   ]
+  },
+  {
+   "date": "2026-08-29",
+   "home": "Levante UD",
+   "away": "Real Betis Balompié",
+   "home_short": "Levante",
+   "away_short": "Betis",
+   "hg": 5,
+   "ag": 2,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.326,
+    "draw": 0.24,
+    "away": 0.434
+   },
+   "xg": [
+    1.39,
+    1.63
+   ]
+  },
+  {
+   "date": "2026-08-28",
+   "home": "Real Racing Club de Santander",
+   "away": "Elche CF",
+   "home_short": "Racing",
+   "away_short": "Elche",
+   "hg": 3,
+   "ag": 2,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.425,
+    "draw": 0.251,
+    "away": 0.324
+   },
+   "xg": [
+    1.52,
+    1.29
+   ]
+  },
+  {
+   "date": "2026-08-28",
+   "home": "Deportivo Alavés",
+   "away": "Villarreal CF",
+   "home_short": "Alavés",
+   "away_short": "Villarreal",
+   "hg": 1,
+   "ag": 0,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.324,
+    "draw": 0.244,
+    "away": 0.432
+   },
+   "xg": [
+    1.34,
+    1.59
+   ]
+  },
+  {
+   "date": "2026-08-27",
+   "home": "RC Celta de Vigo",
+   "away": "CA Osasuna",
+   "home_short": "Celta",
+   "away_short": "Osasuna",
+   "hg": 1,
+   "ag": 2,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.517,
+    "draw": 0.24,
+    "away": 0.243
+   },
+   "xg": [
+    1.71,
+    1.09
+   ]
+  },
+  {
+   "date": "2026-08-27",
+   "home": "FC Barcelona",
+   "away": "Athletic Club",
+   "home_short": "Barcelona",
+   "away_short": "Athletic",
+   "hg": 2,
+   "ag": 0,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.76,
+    "draw": 0.147,
+    "away": 0.094
+   },
+   "xg": [
+    2.65,
+    0.83
+   ]
+  },
+  {
+   "date": "2026-08-26",
+   "home": "Real Madrid CF",
+   "away": "Real Sociedad de Fútbol",
+   "home_short": "Real Madrid",
+   "away_short": "Real Sociedad",
+   "hg": 4,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.722,
+    "draw": 0.168,
+    "away": 0.111
+   },
+   "xg": [
+    2.4,
+    0.83
+   ]
+  },
+  {
+   "date": "2026-08-25",
+   "home": "Valencia CF",
+   "away": "Real Betis Balompié",
+   "home_short": "Valencia",
+   "away_short": "Betis",
+   "hg": 0,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.371,
+    "draw": 0.26,
+    "away": 0.369
+   },
+   "xg": [
+    1.33,
+    1.33
+   ]
+  },
+  {
+   "date": "2026-08-24",
+   "home": "Málaga CF",
+   "away": "RC Deportivo La Coruña",
+   "home_short": "Málaga",
+   "away_short": "Deportivo",
+   "hg": 1,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.408,
+    "draw": 0.293,
+    "away": 0.299
+   },
+   "xg": [
+    1.19,
+    0.97
+   ]
+  },
+  {
+   "date": "2026-08-23",
+   "home": "Getafe CF",
+   "away": "Real Racing Club de Santander",
+   "home_short": "Getafe",
+   "away_short": "Racing",
+   "hg": 1,
+   "ag": 0,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.451,
+    "draw": 0.284,
+    "away": 0.264
+   },
+   "xg": [
+    1.29,
+    0.91
+   ]
+  },
+  {
+   "date": "2026-08-23",
+   "home": "Elche CF",
+   "away": "FC Barcelona",
+   "home_short": "Elche",
+   "away_short": "Barcelona",
+   "hg": 0,
+   "ag": 5,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.185,
+    "draw": 0.19,
+    "away": 0.625
+   },
+   "xg": [
+    1.2,
+    2.33
+   ]
+  },
+  {
+   "date": "2026-08-23",
+   "home": "Club Atlético de Madrid",
+   "away": "Villarreal CF",
+   "home_short": "Atlético",
+   "away_short": "Villarreal",
+   "hg": 2,
+   "ag": 2,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.521,
+    "draw": 0.221,
+    "away": 0.258
+   },
+   "xg": [
+    1.94,
+    1.3
+   ]
+  },
+  {
+   "date": "2026-08-22",
+   "home": "RCD Espanyol de Barcelona",
+   "away": "Real Madrid CF",
+   "home_short": "Espanyol",
+   "away_short": "Real Madrid",
+   "hg": 1,
+   "ag": 2,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.202,
+    "draw": 0.227,
+    "away": 0.571
+   },
+   "xg": [
+    1.0,
+    1.84
+   ]
+  },
+  {
+   "date": "2026-08-22",
+   "home": "Athletic Club",
+   "away": "Sevilla FC",
+   "home_short": "Athletic",
+   "away_short": "Sevilla",
+   "hg": 1,
+   "ag": 3,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.532,
+    "draw": 0.248,
+    "away": 0.22
+   },
+   "xg": [
+    1.62,
+    0.95
+   ]
+  },
+  {
+   "date": "2026-08-21",
+   "home": "Real Betis Balompié",
+   "away": "Real Sociedad de Fútbol",
+   "home_short": "Betis",
+   "away_short": "Real Sociedad",
+   "hg": 1,
+   "ag": 0,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.547,
+    "draw": 0.225,
+    "away": 0.227
+   },
+   "xg": [
+    1.87,
+    1.13
+   ]
+  },
+  {
+   "date": "2026-08-20",
+   "home": "Rayo Vallecano de Madrid",
+   "away": "Deportivo Alavés",
+   "home_short": "Rayo",
+   "away_short": "Alavés",
+   "hg": 1,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.445,
+    "draw": 0.288,
+    "away": 0.267
+   },
+   "xg": [
+    1.26,
+    0.91
+   ]
+  },
+  {
+   "date": "2026-08-19",
+   "home": "Club Atlético de Madrid",
+   "away": "Málaga CF",
+   "home_short": "Atlético",
+   "away_short": "Málaga",
+   "hg": 2,
+   "ag": 0,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.707,
+    "draw": 0.177,
+    "away": 0.116
+   },
+   "xg": [
+    2.27,
+    0.8
+   ]
+  },
+  {
+   "date": "2026-08-17",
+   "home": "RC Deportivo La Coruña",
+   "away": "Elche CF",
+   "home_short": "Deportivo",
+   "away_short": "Elche",
+   "hg": 1,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.405,
+    "draw": 0.25,
+    "away": 0.345
+   },
+   "xg": [
+    1.49,
+    1.36
+   ]
+  },
+  {
+   "date": "2026-08-16",
+   "home": "Real Racing Club de Santander",
+   "away": "Villarreal CF",
+   "home_short": "Racing",
+   "away_short": "Villarreal",
+   "hg": 2,
+   "ag": 2,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.263,
+    "draw": 0.228,
+    "away": 0.51
+   },
+   "xg": [
+    1.27,
+    1.84
+   ]
+  },
+  {
+   "date": "2026-08-16",
+   "home": "RCD Espanyol de Barcelona",
+   "away": "Levante UD",
+   "home_short": "Espanyol",
+   "away_short": "Levante",
+   "hg": 3,
+   "ag": 0,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.465,
+    "draw": 0.244,
+    "away": 0.291
+   },
+   "xg": [
+    1.63,
+    1.24
+   ]
+  },
+  {
+   "date": "2026-08-15",
+   "home": "Sevilla FC",
+   "away": "Rayo Vallecano de Madrid",
+   "home_short": "Sevilla",
+   "away_short": "Rayo",
+   "hg": 2,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.404,
+    "draw": 0.286,
+    "away": 0.31
+   },
+   "xg": [
+    1.22,
+    1.03
+   ]
+  },
+  {
+   "date": "2026-08-15",
+   "home": "Deportivo Alavés",
+   "away": "Getafe CF",
+   "home_short": "Alavés",
+   "away_short": "Getafe",
+   "hg": 3,
+   "ag": 0,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.4,
+    "draw": 0.319,
+    "away": 0.281
+   },
+   "xg": [
+    1.05,
+    0.82
+   ]
+  }
+ ],
+ "evaluation": {
+  "from": "2025-07-01",
+  "all": {
+   "n": 524,
+   "logloss": 0.9603,
+   "brier": 0.5676,
+   "accuracy": 0.5458,
+   "base_logloss": 1.0501,
+   "draw_rate": 0.2233,
+   "draw_pred": 0.2402,
+   "calibration": [
+    {
+     "bin": "0-10%",
+     "n": 41,
+     "predicted": 0.0781,
+     "actual": 0.0488
+    },
+    {
+     "bin": "10-20%",
+     "n": 212,
+     "predicted": 0.1616,
+     "actual": 0.1179
+    },
+    {
+     "bin": "20-30%",
+     "n": 608,
+     "predicted": 0.253,
+     "actual": 0.2632
+    },
+    {
+     "bin": "30-40%",
+     "n": 269,
+     "predicted": 0.3444,
+     "actual": 0.3048
+    },
+    {
+     "bin": "40-50%",
+     "n": 201,
+     "predicted": 0.4458,
+     "actual": 0.4328
+    },
+    {
+     "bin": "50-60%",
+     "n": 113,
+     "predicted": 0.5459,
+     "actual": 0.6283
+    },
+    {
+     "bin": "60-70%",
+     "n": 76,
+     "predicted": 0.6419,
+     "actual": 0.6579
+    },
+    {
+     "bin": "70-80%",
+     "n": 40,
+     "predicted": 0.7493,
+     "actual": 0.875
+    },
+    {
+     "bin": "80-90%",
+     "n": 11,
+     "predicted": 0.829,
+     "actual": 1.0
+    },
+    {
+     "bin": "90-100%",
+     "n": 1,
+     "predicted": 0.9074,
+     "actual": 1.0
+    }
+   ]
+  },
+  "season": {
+   "n": 159,
+   "logloss": 0.9477,
+   "brier": 0.5596,
+   "accuracy": 0.5472,
+   "base_logloss": 1.0795,
+   "draw_rate": 0.2453,
+   "draw_pred": 0.2311,
+   "calibration": [
+    {
+     "bin": "0-10%",
+     "n": 14,
+     "predicted": 0.0772,
+     "actual": 0.0714
+    },
+    {
+     "bin": "10-20%",
+     "n": 69,
+     "predicted": 0.1625,
+     "actual": 0.0725
+    },
+    {
+     "bin": "20-30%",
+     "n": 184,
+     "predicted": 0.2495,
+     "actual": 0.2772
+    },
+    {
+     "bin": "30-40%",
+     "n": 69,
+     "predicted": 0.3441,
+     "actual": 0.3043
+    },
+    {
+     "bin": "40-50%",
+     "n": 65,
+     "predicted": 0.451,
+     "actual": 0.4462
+    },
+    {
+     "bin": "50-60%",
+     "n": 35,
+     "predicted": 0.5416,
+     "actual": 0.5714
+    },
+    {
+     "bin": "60-70%",
+     "n": 23,
+     "predicted": 0.6488,
+     "actual": 0.6522
+    },
+    {
+     "bin": "70-80%",
+     "n": 14,
+     "predicted": 0.7507,
+     "actual": 0.9286
+    },
+    {
+     "bin": "80-90%",
+     "n": 4,
+     "predicted": 0.8387,
+     "actual": 1.0
+    }
+   ]
+  },
+  "sweep": [
+   {
+    "half_life": 180,
+    "ridge": 4.0,
+    "rho": -0.05,
+    "promoted_att": -0.15,
+    "promoted_def": 0.15,
+    "n": 524,
+    "logloss": 0.9639,
+    "brier": 0.5701,
+    "accuracy": 0.5477
+   },
+   {
+    "half_life": 270,
+    "ridge": 4.0,
+    "rho": -0.05,
+    "promoted_att": -0.15,
+    "promoted_def": 0.15,
+    "n": 524,
+    "logloss": 0.9619,
+    "brier": 0.5686,
+    "accuracy": 0.5534
+   },
+   {
+    "half_life": 365,
+    "ridge": 4.0,
+    "rho": -0.05,
+    "promoted_att": -0.15,
+    "promoted_def": 0.15,
+    "n": 524,
+    "logloss": 0.9613,
+    "brier": 0.5681,
+    "accuracy": 0.5458
+   },
+   {
+    "half_life": 540,
+    "ridge": 4.0,
+    "rho": -0.05,
+    "promoted_att": -0.15,
+    "promoted_def": 0.15,
+    "n": 524,
+    "logloss": 0.9613,
+    "brier": 0.568,
+    "accuracy": 0.5458
+   },
+   {
+    "half_life": 365,
+    "ridge": 4.0,
+    "rho": -0.05,
+    "promoted_att": 0.0,
+    "promoted_def": 0.0,
+    "n": 524,
+    "logloss": 0.963,
+    "brier": 0.5691,
+    "accuracy": 0.5439
+   },
+   {
+    "half_life": 365,
+    "ridge": 4.0,
+    "rho": 0.0,
+    "promoted_att": -0.15,
+    "promoted_def": 0.15,
+    "n": 524,
+    "logloss": 0.9603,
+    "brier": 0.5676,
+    "accuracy": 0.5458
+   },
+   {
+    "half_life": 365,
+    "ridge": 4.0,
+    "rho": -0.1,
+    "promoted_att": -0.15,
+    "promoted_def": 0.15,
+    "n": 524,
+    "logloss": 0.963,
+    "brier": 0.569,
+    "accuracy": 0.542
+   },
+   {
+    "half_life": 365,
+    "ridge": 8.0,
+    "rho": -0.05,
+    "promoted_att": -0.15,
+    "promoted_def": 0.15,
+    "n": 524,
+    "logloss": 0.9614,
+    "brier": 0.5681,
+    "accuracy": 0.5458
+   }
+  ],
+  "method": "Walk-forward: refit every Monday on matches before it, forecast that week."
+ },
+ "sources": [
+  {
+   "name": "openfootball/football.json",
+   "url": "https://github.com/openfootball/football.json",
+   "use": "Results 3 past seasons + this season's fixtures",
+   "license": "Public domain (CC0)"
+  },
+  {
+   "name": "Kalshi",
+   "url": "https://kalshi.com",
+   "use": "This season's scores (settled correct-score markets) and live prices"
+  }
+ ],
+ "src_counts": {
+  "openfootball": 64,
+  "kalshi": 95
+ },
+ "errors": [
+  "2 settled Kalshi matches have no final score on Kalshi yet (rate limit, postponement or an unusual result); each is retried once a day"
+ ]
+}

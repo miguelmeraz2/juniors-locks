@@ -35,15 +35,21 @@
       ["results", "Results", "cdl.html#results"],
       ["validation", "Validation", "cdl.html#validation"],
     ] },
+    { id: "laliga", label: "La Liga", key: "LALIGA", sections: [ // v0.21.16
+      ["picks", "Matches", "laliga.html#matches"],
+      ["ratings", "Power ratings", "laliga.html#ratings"],
+      ["results", "Results", "laliga.html#results"],
+      ["validation", "Validation", "laliga.html#validation"],
+    ] },
   ];
   const UTIL = [
     ["data", "Data status", "overview.html"],
     ["references", "Reference data", "references.html"],
     ["tracker", "Pick tracker", "tracker.html"], // v0.21.10
   ];
-  const VERSION = "0.21.15"; // also added to frame URLs so an upgrade never shows cached pages
+  const VERSION = "0.21.16"; // also added to frame URLs so an upgrade never shows cached pages
   const MAX_FRAMES = 12;
-  const STORE = "jl-shell-v0215:sport";
+  const STORE = "jl-shell-v0216:sport";
   const byId = Object.fromEntries(SPORTS.map((s) => [s.id, s]));
   const byKey = Object.fromEntries(SPORTS.map((s) => [s.key, s]));
   const $ = (id) => document.getElementById(id);
@@ -157,7 +163,7 @@
     q.delete("sport");
     q.delete("v");
     const query = q.toString();
-    const here = current && current.sport && current.sport !== "cdl" ? current.sport : "nfl";
+    const here = current && current.sport && current.sport !== "cdl" && current.sport !== "laliga" ? current.sport : "nfl";
     switch (file) {
       case "index.html":
         return parse(u.hash) || { sport: sp ? sp.id : here, section: "picks", query: "" };
@@ -166,6 +172,10 @@
       case "cdl.html": {
         const v = u.hash.slice(1);
         return { sport: "cdl", section: v === "upcoming" || !byId.cdl.sections.some((s) => s[0] === v) ? "picks" : v, query: "" };
+      }
+      case "laliga.html": {
+        const v = u.hash.slice(1);
+        return { sport: "laliga", section: v === "matches" || !byId.laliga.sections.some((s) => s[0] === v) ? "picks" : v, query: "" };
       }
       case "player_forecast.html": {
         const s = sp && sp.id !== "cfb" ? sp.id : "nba";
