@@ -1,0 +1,731 @@
+{
+  "protocol": "v0.7-fixed-equal-weights-train-2021-24-calibrate-2025",
+  "entries": {
+    "2026_15_SF_LAC": {
+      "game_id": "2026_15_SF_LAC",
+      "date": "2026-12-17",
+      "home": "LAC",
+      "away": "SF",
+      "home_margin": -8.455186886105347,
+      "total": 47.35346143994945,
+      "home_win_probability": 0.23722627737226276,
+      "margin_interval_80": [
+        -23.91064582469942,
+        9.277388200412881
+      ],
+      "margin_disagreement": 3.051424977654741,
+      "total_disagreement": 1.1688085001582422,
+      "members": [
+        {
+          "model": "Ridge 10",
+          "margin": -9.45310154763433,
+          "total": 48.03095068708091
+        },
+        {
+          "model": "Ridge 100",
+          "margin": -9.481942044168225,
+          "total": 46.86214218692267
+        },
+        {
+          "model": "Random forest",
+          "margin": -6.430517066513484,
+          "total": 47.16729144584477
+        }
+      ],
+      "recorded_at": "2026-12-15T00:08:02.584523+00:00"
+    },
+    "2026_15_SEA_PHI": {
+      "game_id": "2026_15_SEA_PHI",
+      "date": "2026-12-19",
+      "home": "PHI",
+      "away": "SEA",
+      "home_margin": -7.452154363943305,
+      "total": 42.661440224333354,
+      "home_win_probability": 0.2591240875912409,
+      "margin_interval_80": [
+        -22.907613302537378,
+        10.280420722574924
+      ],
+      "margin_disagreement": 1.1196440165880395,
+      "total_disagreement": 3.8610926765011655,
+      "members": [
+        {
+          "model": "Ridge 10",
+          "margin": -8.134599479898073,
+          "total": 40.99094453358875
+        },
+        {
+          "model": "Ridge 100",
+          "margin": -7.20690814862181,
+          "total": 42.14133892932141
+        },
+        {
+          "model": "Random forest",
+          "margin": -7.0149554633100335,
+          "total": 44.85203721008992
+        }
+      ],
+      "recorded_at": "2026-12-15T00:08:02.584523+00:00"
+    },
+    "2026_15_CHI_BUF": {
+      "game_id": "2026_15_CHI_BUF",
+      "date": "2026-12-19",
+      "home": "BUF",
+      "away": "CHI",
+      "home_margin": 4.528309505182988,
+      "total": 47.29590428214747,
+      "home_win_probability": 0.6459854014598541,
+      "margin_interval_80": [
+        -10.927149433411085,
+        22.260884591701217
+      ],
+      "margin_disagreement": 0.6233277569709657,
+      "total_disagreement": 3.677189330642534,
+      "members": [
+        {
+          "model": "Ridge 10",
+          "margin": 4.80482374930836,
+          "total": 45.608963566982084
+        },
+        {
+          "model": "Ridge 100",
+          "margin": 4.59860877390321,
+          "total": 46.992596381835725
+        },
+        {
+          "model": "Random forest",
+          "margin": 4.181495992337394,
+          "total": 49.28615289762462
+        }
+      ],
+      "recorded_at": "2026-12-15T00:08:02.584523+00:00"
+    },
+    "2026_15_CIN_CAR": {
+      "game_id": "2026_15_CIN_CAR",
+      "date": "2026-12-20",
+      "home": "CAR",
+      "away": "CIN",
+      "home_margin": -0.22297233714795514,
+      "total": 48.77634359818533,
+      "home_win_probability": 0.4744525547445255,
+      "margin_interval_80": [
+        -15.678431275742026,
+        17.509602749370274
+      ],
+      "margin_disagreement": 2.0505090210883314,
+      "total_disagreement": 2.445295485155853,
+      "members": [
+        {
+          "model": "Ridge 10",
+          "margin": 0.8784204311448054,
+          "total": 47.61473438225013
+        },
+        {
+          "model": "Ridge 100",
+          "margin": -0.37524885264514474,
+          "total": 48.65426654489988
+        },
+        {
+          "model": "Random forest",
+          "margin": -1.172088589943526,
+          "total": 50.06002986740598
+        }
+      ],
+      "recorded_at": "2026-12-15T00:08:02.584523+00:00"
+    },
+    "2026_15_MIA_GB": {
+      "game_id": "2026_15_MIA_GB",
+      "date": "2026-12-20",
+      "home": "GB",
+      "away": "MIA",
+      "home_margin": 8.44396333169327,
+      "total": 45.333455929457465,
+      "home_win_probability": 0.7591240875912408,
+      "margin_interval_80": [
+        -7.011495606900802,
+        26.1765384182115
+      ],
+      "margin_disagreement": 0.815307801310464,
+      "total_disagreement": 2.2299657640316255,
+      "members": [
+        {
+          "model": "Ridge 10",
+          "margin": 8.32744028385934,
+          "total": 45.26126889507075
+        },
+        {
+          "model": "Ridge 100",
+          "margin": 8.094570954955005,
+          "total": 44.254566564635006
+        },
+        {
+          "model": "Random forest",
+          "margin": 8.909878756265469,
+          "total": 46.48453232866663
+        }
+      ],
+      "recorded_at": "2026-12-15T00:08:02.584523+00:00"
+    },
+    "2026_15_JAX_HOU": {
+      "game_id": "2026_15_JAX_HOU",
+      "date": "2026-12-20",
+      "home": "HOU",
+      "away": "JAX",
+      "home_margin": -3.5780607299648746,
+      "total": 47.15661483314841,
+      "home_win_probability": 0.3722627737226277,
+      "margin_interval_80": [
+        -19.033519668558945,
+        14.154514356553353
+      ],
+      "margin_disagreement": 4.905346739886214,
+      "total_disagreement": 1.3710380700098312,
+      "members": [
+        {
+          "model": "Ridge 10",
+          "margin": -2.824556388300595,
+          "total": 46.68851326401544
+        },
+        {
+          "model": "Ridge 100",
+          "margin": -1.5021395308539067,
+          "total": 46.72177990140453
+        },
+        {
+          "model": "Random forest",
+          "margin": -6.4074862707401214,
+          "total": 48.05955133402527
+        }
+      ],
+      "recorded_at": "2026-12-15T00:08:02.584523+00:00"
+    },
+    "2026_15_CLE_NYG": {
+      "game_id": "2026_15_CLE_NYG",
+      "date": "2026-12-20",
+      "home": "NYG",
+      "away": "CLE",
+      "home_margin": 0.8410130977807864,
+      "total": 42.9026825411479,
+      "home_win_probability": 0.5109489051094891,
+      "margin_interval_80": [
+        -14.614445840813286,
+        18.573588184299012
+      ],
+      "margin_disagreement": 3.9971914529467822,
+      "total_disagreement": 2.4646502589329273,
+      "members": [
+        {
+          "model": "Ridge 10",
+          "margin": -0.5305834674609016,
+          "total": 41.83332466202437
+        },
+        {
+          "model": "Ridge 100",
+          "margin": -0.41298522468262,
+          "total": 42.57674804046202
+        },
+        {
+          "model": "Random forest",
+          "margin": 3.4666079854858807,
+          "total": 44.297974920957294
+        }
+      ],
+      "recorded_at": "2026-12-15T00:08:02.584523+00:00"
+    },
+    "2026_15_BAL_PIT": {
+      "game_id": "2026_15_BAL_PIT",
+      "date": "2026-12-20",
+      "home": "PIT",
+      "away": "BAL",
+      "home_margin": 7.598411461077294,
+      "total": 45.78243375061161,
+      "home_win_probability": 0.7335766423357665,
+      "margin_interval_80": [
+        -7.857047477516778,
+        25.330986547595522
+      ],
+      "margin_disagreement": 1.9943929696508658,
+      "total_disagreement": 4.755688625477639,
+      "members": [
+        {
+          "model": "Ridge 10",
+          "margin": 8.477040269442194,
+          "total": 44.72260189989549
+        },
+        {
+          "model": "Ridge 100",
+          "margin": 7.835546813998359,
+          "total": 43.93450536323086
+        },
+        {
+          "model": "Random forest",
+          "margin": 6.482647299791328,
+          "total": 48.6901939887085
+        }
+      ],
+      "recorded_at": "2026-12-15T00:08:02.584523+00:00"
+    },
+    "2026_15_NO_TB": {
+      "game_id": "2026_15_NO_TB",
+      "date": "2026-12-20",
+      "home": "TB",
+      "away": "NO",
+      "home_margin": 7.436125978014623,
+      "total": 44.83270402799736,
+      "home_win_probability": 0.7335766423357665,
+      "margin_interval_80": [
+        -8.01933296057945,
+        25.16870106453285
+      ],
+      "margin_disagreement": 1.1453273065438996,
+      "total_disagreement": 5.715795701107027,
+      "members": [
+        {
+          "model": "Ridge 10",
+          "margin": 7.473580424546537,
+          "total": 42.60421567586964
+        },
+        {
+          "model": "Ridge 100",
+          "margin": 6.844735101476717,
+          "total": 43.57388503114578
+        },
+        {
+          "model": "Random forest",
+          "margin": 7.990062408020616,
+          "total": 48.320011376976666
+        }
+      ],
+      "recorded_at": "2026-12-15T00:08:02.584523+00:00"
+    },
+    "2026_15_IND_TEN": {
+      "game_id": "2026_15_IND_TEN",
+      "date": "2026-12-20",
+      "home": "TEN",
+      "away": "IND",
+      "home_margin": 3.9855814082637457,
+      "total": 48.13225879018063,
+      "home_win_probability": 0.6313868613138686,
+      "margin_interval_80": [
+        -11.469877530330326,
+        21.718156494781972
+      ],
+      "margin_disagreement": 6.073389562045067,
+      "total_disagreement": 0.7836355926142957,
+      "members": [
+        {
+          "model": "Ridge 10",
+          "margin": 1.6811085343883492,
+          "total": 48.5497272526067
+        },
+        {
+          "model": "Ridge 100",
+          "margin": 2.521137593969472,
+          "total": 48.080957457942766
+        },
+        {
+          "model": "Random forest",
+          "margin": 7.754498096433416,
+          "total": 47.766091659992405
+        }
+      ],
+      "recorded_at": "2026-12-15T00:08:02.584523+00:00"
+    },
+    "2026_15_ATL_WAS": {
+      "game_id": "2026_15_ATL_WAS",
+      "date": "2026-12-20",
+      "home": "WAS",
+      "away": "ATL",
+      "home_margin": 8.416992712414928,
+      "total": 44.87285698236096,
+      "home_win_probability": 0.7591240875912408,
+      "margin_interval_80": [
+        -7.038466226179144,
+        26.149567798933155
+      ],
+      "margin_disagreement": 0.9177936625930556,
+      "total_disagreement": 0.636154500051191,
+      "members": [
+        {
+          "model": "Ridge 10",
+          "margin": 8.073504566857896,
+          "total": 44.9913326277318
+        },
+        {
+          "model": "Ridge 100",
+          "margin": 8.186175340935938,
+          "total": 44.495541909649944
+        },
+        {
+          "model": "Random forest",
+          "margin": 8.991298229450951,
+          "total": 45.131696409701135
+        }
+      ],
+      "recorded_at": "2026-12-15T00:08:02.584523+00:00"
+    },
+    "2026_15_NYJ_ARI": {
+      "game_id": "2026_15_NYJ_ARI",
+      "date": "2026-12-20",
+      "home": "ARI",
+      "away": "NYJ",
+      "home_margin": -2.0049182589953776,
+      "total": 42.232781759678836,
+      "home_win_probability": 0.4343065693430657,
+      "margin_interval_80": [
+        -17.460377197589448,
+        15.72765682752285
+      ],
+      "margin_disagreement": 4.006724215527729,
+      "total_disagreement": 0.6264714832738107,
+      "members": [
+        {
+          "model": "Ridge 10",
+          "margin": -0.407132814413401,
+          "total": 42.537127754245915
+        },
+        {
+          "model": "Ridge 100",
+          "margin": -1.1937649326316015,
+          "total": 42.2505612538185
+        },
+        {
+          "model": "Random forest",
+          "margin": -4.41385702994113,
+          "total": 41.910656270972105
+        }
+      ],
+      "recorded_at": "2026-12-15T00:08:02.584523+00:00"
+    },
+    "2026_15_DAL_LA": {
+      "game_id": "2026_15_DAL_LA",
+      "date": "2026-12-20",
+      "home": "LA",
+      "away": "DAL",
+      "home_margin": 2.629408106694657,
+      "total": 46.53727002201084,
+      "home_win_probability": 0.5766423357664233,
+      "margin_interval_80": [
+        -12.826050831899416,
+        20.361983193212886
+      ],
+      "margin_disagreement": 1.0201436397231705,
+      "total_disagreement": 1.2454436940788725,
+      "members": [
+        {
+          "model": "Ridge 10",
+          "margin": 2.203746809520089,
+          "total": 46.977200658124296
+        },
+        {
+          "model": "Ridge 100",
+          "margin": 2.4605870613206218,
+          "total": 46.902852443862805
+        },
+        {
+          "model": "Random forest",
+          "margin": 3.2238904492432594,
+          "total": 45.731756964045424
+        }
+      ],
+      "recorded_at": "2026-12-15T00:08:02.584523+00:00"
+    },
+    "2026_15_DEN_LV": {
+      "game_id": "2026_15_DEN_LV",
+      "date": "2026-12-20",
+      "home": "LV",
+      "away": "DEN",
+      "home_margin": -5.4024320987568855,
+      "total": 45.21227292709753,
+      "home_win_probability": 0.3175182481751825,
+      "margin_interval_80": [
+        -20.857891037350957,
+        12.330142987761342
+      ],
+      "margin_disagreement": 3.951139130185677,
+      "total_disagreement": 2.2756869488804625,
+      "members": [
+        {
+          "model": "Ridge 10",
+          "margin": -6.792387514889301,
+          "total": 46.02901843404377
+        },
+        {
+          "model": "Ridge 100",
+          "margin": -6.573660396677733,
+          "total": 45.85446886208552
+        },
+        {
+          "model": "Random forest",
+          "margin": -2.841248384703624,
+          "total": 43.75333148516331
+        }
+      ],
+      "recorded_at": "2026-12-15T00:08:02.584523+00:00"
+    },
+    "2026_15_DET_MIN": {
+      "game_id": "2026_15_DET_MIN",
+      "date": "2026-12-20",
+      "home": "MIN",
+      "away": "DET",
+      "home_margin": -2.9712616780815986,
+      "total": 41.064737336526186,
+      "home_win_probability": 0.41605839416058393,
+      "margin_interval_80": [
+        -18.42672061667567,
+        14.76131340843663
+      ],
+      "margin_disagreement": 4.33863676620215,
+      "total_disagreement": 4.752473081716815,
+      "members": [
+        {
+          "model": "Ridge 10",
+          "margin": -4.774165749680144,
+          "total": 42.791137172764294
+        },
+        {
+          "model": "Ridge 100",
+          "margin": -3.704090301086659,
+          "total": 42.364410745766776
+        },
+        {
+          "model": "Random forest",
+          "margin": -0.4355289834779943,
+          "total": 38.03866409104748
+        }
+      ],
+      "recorded_at": "2026-12-15T00:08:02.584523+00:00"
+    },
+    "2026_15_NE_KC": {
+      "game_id": "2026_15_NE_KC",
+      "date": "2026-12-21",
+      "home": "KC",
+      "away": "NE",
+      "home_margin": 5.232950263921044,
+      "total": 45.54921672771942,
+      "home_win_probability": 0.6605839416058394,
+      "margin_interval_80": [
+        -10.222508674673028,
+        22.965525350439272
+      ],
+      "margin_disagreement": 2.2865672975830567,
+      "total_disagreement": 0.8873490864160516,
+      "members": [
+        {
+          "model": "Ridge 10",
+          "margin": 4.405219665454878,
+          "total": 45.14738516007518
+        },
+        {
+          "model": "Ridge 100",
+          "margin": 4.601844163270321,
+          "total": 45.465530776591834
+        },
+        {
+          "model": "Random forest",
+          "margin": 6.691786963037934,
+          "total": 46.03473424649123
+        }
+      ],
+      "recorded_at": "2026-12-15T00:08:02.584523+00:00"
+    },
+    "2026_16_HOU_PHI": {
+      "game_id": "2026_16_HOU_PHI",
+      "date": "2026-12-24",
+      "home": "PHI",
+      "away": "HOU",
+      "home_margin": -3.249987019404069,
+      "total": 43.64853377312252,
+      "home_win_probability": 0.3905109489051095,
+      "margin_interval_80": [
+        -18.705445957998137,
+        14.48258806711416
+      ],
+      "margin_disagreement": 2.163700256976039,
+      "total_disagreement": 2.6753885242181923,
+      "members": [
+        {
+          "model": "Ridge 10",
+          "margin": -4.095709762637812,
+          "total": 42.6424333279648
+        },
+        {
+          "model": "Ridge 100",
+          "margin": -3.7222417899126232,
+          "total": 42.98534613921977
+        },
+        {
+          "model": "Random forest",
+          "margin": -1.9320095056617725,
+          "total": 45.317821852182995
+        }
+      ],
+      "recorded_at": "2026-12-17T18:20:24.670267+00:00"
+    },
+    "2026_16_GB_CHI": {
+      "game_id": "2026_16_GB_CHI",
+      "date": "2026-12-25",
+      "home": "CHI",
+      "away": "GB",
+      "home_margin": 2.699817425917461,
+      "total": 47.598413750777894,
+      "home_win_probability": 0.5766423357664233,
+      "margin_interval_80": [
+        -12.755641512676608,
+        20.43239251243569
+      ],
+      "margin_disagreement": 1.8375143805758773,
+      "total_disagreement": 2.1472024981500226,
+      "members": [
+        {
+          "model": "Ridge 10",
+          "margin": 1.7615965702036551,
+          "total": 48.39436405143752
+        },
+        {
+          "model": "Ridge 100",
+          "margin": 2.738744756769197,
+          "total": 48.153715647608664
+        },
+        {
+          "model": "Random forest",
+          "margin": 3.5991109507795325,
+          "total": 46.2471615532875
+        }
+      ],
+      "recorded_at": "2026-12-18T16:51:41.741107+00:00"
+    },
+    "2026_16_BUF_DEN": {
+      "game_id": "2026_16_BUF_DEN",
+      "date": "2026-12-25",
+      "home": "DEN",
+      "away": "BUF",
+      "home_margin": -3.5376624321596215,
+      "total": 45.76444999887523,
+      "home_win_probability": 0.3759124087591241,
+      "margin_interval_80": [
+        -18.99312137075369,
+        14.194912654358607
+      ],
+      "margin_disagreement": 2.388946858683799,
+      "total_disagreement": 1.2221835336085434,
+      "members": [
+        {
+          "model": "Ridge 10",
+          "margin": -4.740867679560095,
+          "total": 46.491241817044425
+        },
+        {
+          "model": "Ridge 100",
+          "margin": -3.520198796042474,
+          "total": 45.53304989614539
+        },
+        {
+          "model": "Random forest",
+          "margin": -2.351920820876296,
+          "total": 45.26905828343588
+        }
+      ],
+      "recorded_at": "2026-12-18T16:51:41.741107+00:00"
+    },
+    "2026_16_LA_SEA": {
+      "game_id": "2026_16_LA_SEA",
+      "date": "2026-12-25",
+      "home": "SEA",
+      "away": "LA",
+      "home_margin": 1.9464802357908335,
+      "total": 43.02059504120069,
+      "home_win_probability": 0.5474452554744526,
+      "margin_interval_80": [
+        -13.508978702803235,
+        19.67905532230906
+      ],
+      "margin_disagreement": 2.005356552376016,
+      "total_disagreement": 0.6746502769049698,
+      "members": [
+        {
+          "model": "Ridge 10",
+          "margin": 1.6257517692305519,
+          "total": 43.3515800414784
+        },
+        {
+          "model": "Ridge 100",
+          "margin": 3.1095227452589826,
+          "total": 43.03327531755026
+        },
+        {
+          "model": "Random forest",
+          "margin": 1.104166192882967,
+          "total": 42.67692976457343
+        }
+      ],
+      "recorded_at": "2026-12-18T16:51:41.741107+00:00"
+    },
+    "2026_16_CIN_IND": {
+      "game_id": "2026_16_CIN_IND",
+      "date": "2026-12-26",
+      "home": "IND",
+      "away": "CIN",
+      "home_margin": -5.132221470558522,
+      "total": 42.59524329047342,
+      "home_win_probability": 0.32116788321167883,
+      "margin_interval_80": [
+        -20.58768040915259,
+        12.600353615959712
+      ],
+      "margin_disagreement": 1.0278279683479887,
+      "total_disagreement": 3.85648817272957,
+      "members": [
+        {
+          "model": "Ridge 10",
+          "margin": -4.751174914948177,
+          "total": 40.7574111644404
+        },
+        {
+          "model": "Ridge 100",
+          "margin": -4.866486613431226,
+          "total": 42.414419369809885
+        },
+        {
+          "model": "Random forest",
+          "margin": -5.779002883296165,
+          "total": 44.61389933716997
+        }
+      ],
+      "recorded_at": "2026-12-19T13:06:43.775914+00:00"
+    },
+    "2026_16_WAS_MIN": {
+      "game_id": "2026_16_WAS_MIN",
+      "date": "2026-12-26",
+      "home": "MIN",
+      "away": "WAS",
+      "home_margin": 2.678683359013972,
+      "total": 39.07579895295952,
+      "home_win_probability": 0.5766423357664233,
+      "margin_interval_80": [
+        -12.776775579580097,
+        20.411258445532205
+      ],
+      "margin_disagreement": 1.1749292445983746,
+      "total_disagreement": 2.1664792814193277,
+      "members": [
+        {
+          "model": "Ridge 10",
+          "margin": 2.689034283656125,
+          "total": 39.617918169316056
+        },
+        {
+          "model": "Ridge 100",
+          "margin": 3.2609725189920824,
+          "total": 39.88797898549092
+        },
+        {
+          "model": "Random forest",
+          "margin": 2.086043274393708,
+          "total": 37.72149970407159
+        }
+      ],
+      "recorded_at": "2026-12-19T13:06:43.775914+00:00"
+    }
+  }
+}

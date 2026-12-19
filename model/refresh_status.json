@@ -1,0 +1,297 @@
+{
+  "jobs": {
+    "nfl-team": {
+      "state": "completed",
+      "attempted_at": "2026-12-19T17:33:23.846372+00:00",
+      "last_success": "2026-12-19T17:33:35.451767+00:00",
+      "summary": {
+        "data_through": "2026-12-17",
+        "games": null,
+        "historical_test_games": 272
+      },
+      "error": null
+    },
+    "nfl-players": {
+      "state": "completed",
+      "attempted_at": "2026-12-19T17:33:35.452639+00:00",
+      "last_success": "2026-12-19T17:33:37.743830+00:00",
+      "summary": {
+        "records": 22712,
+        "profiles": 981,
+        "coverage": [
+          {
+            "season": 2023,
+            "records": 5906,
+            "latest_week": 18
+          },
+          {
+            "season": 2024,
+            "records": 5947,
+            "latest_week": 18
+          },
+          {
+            "season": 2025,
+            "records": 6112,
+            "latest_week": 18
+          },
+          {
+            "season": 2026,
+            "records": 4747,
+            "latest_week": 15
+          }
+        ],
+        "previous_team_records_excluded": 0,
+        "added_records": 0,
+        "missing_records": 0,
+        "coverage_check": "individual identifiers"
+      },
+      "error": null
+    },
+    "nfl-player-forecast": {
+      "state": "completed",
+      "attempted_at": "2026-12-19T17:33:37.745001+00:00",
+      "last_success": "2026-12-19T17:33:39.985157+00:00",
+      "summary": {
+        "profiles": 1736,
+        "metrics": [
+          "passing_yards",
+          "rushing_yards",
+          "receiving_yards",
+          "receptions"
+        ]
+      },
+      "error": null
+    },
+    "nba-team": {
+      "state": "completed",
+      "attempted_at": "2026-12-19T17:33:39.986217+00:00",
+      "last_success": "2026-12-19T17:34:01.052158+00:00",
+      "summary": {
+        "data_through": "2026-12-17",
+        "games": 4088,
+        "historical_test_games": null
+      },
+      "error": null
+    },
+    "nba-players": {
+      "state": "completed",
+      "attempted_at": "2026-12-19T17:34:01.052899+00:00",
+      "last_success": "2026-12-19T17:34:05.355639+00:00",
+      "summary": {
+        "records": 88156,
+        "profiles": 868,
+        "coverage": [
+          {
+            "season": 2024,
+            "records": 26401,
+            "games": 1230,
+            "latest_date": "2024-04-14"
+          },
+          {
+            "season": 2025,
+            "records": 26306,
+            "games": 1230,
+            "latest_date": "2025-04-13"
+          },
+          {
+            "season": 2026,
+            "records": 26651,
+            "games": 1230,
+            "latest_date": "2026-04-12"
+          },
+          {
+            "season": 2027,
+            "records": 8798,
+            "games": 398,
+            "latest_date": "2026-12-17"
+          }
+        ],
+        "previous_team_records_excluded": 0,
+        "added_records": 0,
+        "missing_records": 0,
+        "coverage_check": "individual identifiers"
+      },
+      "error": null
+    },
+    "nba-player-forecast": {
+      "state": "completed",
+      "attempted_at": "2026-12-19T17:34:05.357501+00:00",
+      "last_success": "2026-12-19T17:34:45.401466+00:00",
+      "summary": {
+        "data_through": "2026-12-17",
+        "active_players": 453,
+        "models": {
+          "pts": "Ridge",
+          "reb": "Ridge",
+          "ast": "Ridge",
+          "fg3m": "EWMA",
+          "stl": "Ridge",
+          "blk": "Minutes x rate x opponent",
+          "min": "Ridge"
+        }
+      },
+      "error": null
+    },
+    "cfb-team": {
+      "state": "completed",
+      "attempted_at": "2026-12-19T17:34:45.789956+00:00",
+      "error": null,
+      "last_success": "2026-12-19T17:34:52.675475+00:00",
+      "summary": {
+        "data_through": "2026-12-12",
+        "games": 3773,
+        "historical_test_games": null
+      }
+    },
+    "cfb-players": {
+      "state": "completed",
+      "attempted_at": "2026-12-19T17:34:52.676253+00:00",
+      "error": null,
+      "last_success": "2026-12-19T17:35:32.183985+00:00",
+      "summary": {
+        "records": 62701,
+        "profiles": 6058,
+        "coverage": [
+          {
+            "season": 2023,
+            "latest_date": "2023-12-09",
+            "records": 15361,
+            "expected_games": 750,
+            "matched_games": 750,
+            "games_with_offensive_stats": 750
+          },
+          {
+            "season": 2024,
+            "latest_date": "2024-12-14",
+            "records": 15411,
+            "expected_games": 752,
+            "matched_games": 752,
+            "games_with_offensive_stats": 752
+          },
+          {
+            "season": 2025,
+            "latest_date": "2025-12-13",
+            "records": 15889,
+            "expected_games": 762,
+            "matched_games": 762,
+            "games_with_offensive_stats": 762
+          },
+          {
+            "season": 2026,
+            "latest_date": "2026-12-12",
+            "records": 16040,
+            "expected_games": 775,
+            "matched_games": 775,
+            "games_with_offensive_stats": 775
+          }
+        ],
+        "previous_team_records_excluded": 0,
+        "added_records": 0,
+        "missing_records": 0,
+        "coverage_check": "individual identifiers"
+      }
+    },
+    "cdl-team": {
+      "state": "failed",
+      "attempted_at": "2026-12-19T17:35:32.186372+00:00",
+      "error": "CalledProcessError",
+      "last_success": "2026-12-19T13:08:51.104648+00:00",
+      "summary": {
+        "data_through": "2026-12-13T23:30:00Z",
+        "matches": 1417,
+        "maps": 5649,
+        "model": "Mode Elo + margin",
+        "upcoming": 42
+      }
+    },
+    "picks-daily": {
+      "state": "completed",
+      "attempted_at": "2026-12-19T20:18:32.529569+00:00",
+      "last_success": "2026-12-19T20:18:40.570870+00:00",
+      "summary": {
+        "date": "2026-12-19",
+        "markets_seen": 668,
+        "picks": 40,
+        "parlay_legs": 0
+      },
+      "error": null
+    },
+    "picks-cfb": {
+      "state": "completed",
+      "attempted_at": "2026-12-19T20:18:40.613161+00:00",
+      "last_success": "2026-12-19T20:18:47.052074+00:00",
+      "summary": {
+        "date": "2026-12-19",
+        "markets_seen": 868,
+        "picks": 40,
+        "parlay_legs": 2
+      },
+      "error": null
+    },
+    "picks-nba": {
+      "state": "completed",
+      "attempted_at": "2026-12-19T20:18:47.093366+00:00",
+      "last_success": "2026-12-19T20:18:56.839019+00:00",
+      "summary": {
+        "date": "2026-12-19",
+        "markets_seen": 256,
+        "picks": 30,
+        "parlay_legs": 0
+      },
+      "error": null
+    },
+    "picks-tracker": {
+      "state": "completed",
+      "attempted_at": "2026-12-19T20:18:57.169367+00:00",
+      "last_success": "2026-12-19T20:19:28.555360+00:00",
+      "summary": {
+        "picks": 179,
+        "new": 0,
+        "settled": 55,
+        "won": 24,
+        "lost": 31,
+        "open_moves": 56
+      },
+      "error": null
+    },
+    "picks-results": {
+      "state": "completed",
+      "attempted_at": "2026-12-19T20:18:56.879450+00:00",
+      "last_success": "2026-12-19T20:18:57.125963+00:00",
+      "summary": {
+        "games": 74,
+        "new": 0,
+        "hit": 82,
+        "miss": 64,
+        "push": 1,
+        "pending": 69,
+        "errors": 0
+      },
+      "error": null
+    },
+    "nba-injuries": {
+      "state": "completed",
+      "attempted_at": "2026-12-19T20:18:32.098663+00:00",
+      "last_success": "2026-12-19T20:18:32.488327+00:00",
+      "summary": {
+        "teams": 30,
+        "players": 119
+      },
+      "error": null
+    },
+    "cdl-paper": {
+      "state": "completed",
+      "attempted_at": "2026-12-19T17:35:37.766046+00:00",
+      "last_success": "2026-12-19T17:35:40.228772+00:00",
+      "summary": {
+        "scored": 2,
+        "skipped": 2,
+        "verdict": "waiting",
+        "bets": 3
+      },
+      "error": null
+    }
+  },
+  "started_at": "2026-12-19T20:18:57.168658+00:00",
+  "finished_at": "2026-12-19T20:19:28.556918+00:00"
+}

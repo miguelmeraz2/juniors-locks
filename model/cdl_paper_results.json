@@ -1,0 +1,188 @@
+{
+ "schema_version": 1,
+ "generated_at": "2026-12-19T17:35:40.162020+00:00",
+ "freeze": "2026-12-13T08:00:00Z",
+ "since": "2026-12-13T08:00:00Z",
+ "liquipedia_through": "2026-12-13T23:30:00Z",
+ "kalshi_settled_markets": 130,
+ "added": 0,
+ "note": "Paper trade only: no money is placed. Rules were frozen on 13 Dec 2026, before any forward match.",
+ "rules": {
+  "models": {
+   "v0.21.4": {
+    "k": 12,
+    "km": 8,
+    "regress": 0.5,
+    "scale": 0.7,
+    "margin": 1
+   },
+   "early-boost": {
+    "k": 12,
+    "km": 4,
+    "boost": 2,
+    "nboost": 5,
+    "regress": 0.25,
+    "scale": 0.55,
+    "margin": 0
+   }
+  },
+  "strategies": [
+   {
+    "name": "S1 v0.21.4 any edge",
+    "model": "v0.21.4",
+    "min_edge": 0.0
+   },
+   {
+    "name": "S2 early-boost edge>3",
+    "model": "early-boost",
+    "min_edge": 0.03
+   }
+  ],
+  "price": "Kalshi bid/ask midpoint, last 1-minute candle at least 5 minutes before the start; quote at most 2 hours old, spread at most 10 cents",
+  "cost": "best ask plus Kalshi's taker fee 0.07*p*(1-p); $1 flat per bet",
+  "pass_mark": "After at least 50 scored matches: a model beats Kalshi on log loss, and a strategy has positive ROI with a bootstrap 95% CI above 0."
+ },
+ "matches": [
+  {
+   "kalshi_event": "KXCODGAME-26DEC131530TEXPAR",
+   "start_utc": "2026-12-13T20:30:00+00:00",
+   "event": "CDL 2027: Kickoff Classic",
+   "team1": "OpTic Texas",
+   "team2": "Paris Gentle Mates",
+   "score": [
+    1,
+    3
+   ],
+   "market_p1": 0.535,
+   "ask1": 0.54,
+   "ask2": 0.47,
+   "prematch_volume": 49843,
+   "team1_won": 0,
+   "model_v0.21.4": 0.5604,
+   "model_early-boost": 0.5859
+  },
+  {
+   "kalshi_event": "KXCODGAME-26DEC131530TORFAZ",
+   "start_utc": "2026-12-13T20:30:00+00:00",
+   "event": "CDL 2027: Kickoff Classic",
+   "team1": "FaZe Vegas",
+   "team2": "Toronto Ultra",
+   "score": [
+    3,
+    1
+   ],
+   "market_p1": 0.455,
+   "ask1": 0.46,
+   "ask2": 0.55,
+   "prematch_volume": 48694,
+   "team1_won": 1,
+   "model_v0.21.4": 0.3709,
+   "model_early-boost": 0.3651
+  }
+ ],
+ "bets": [
+  {
+   "strategy": "S1 v0.21.4 any edge",
+   "kalshi_event": "KXCODGAME-26DEC131530TEXPAR",
+   "start_utc": "2026-12-13T20:30:00+00:00",
+   "pick": "OpTic Texas",
+   "model_p": 0.5604,
+   "cost": 0.5574,
+   "edge": 0.003,
+   "won": 0,
+   "profit_per_1": -1
+  },
+  {
+   "strategy": "S1 v0.21.4 any edge",
+   "kalshi_event": "KXCODGAME-26DEC131530TORFAZ",
+   "start_utc": "2026-12-13T20:30:00+00:00",
+   "pick": "Toronto Ultra",
+   "model_p": 0.6291,
+   "cost": 0.5673,
+   "edge": 0.0618,
+   "won": 0,
+   "profit_per_1": -1
+  },
+  {
+   "strategy": "S2 early-boost edge>3",
+   "kalshi_event": "KXCODGAME-26DEC131530TORFAZ",
+   "start_utc": "2026-12-13T20:30:00+00:00",
+   "pick": "Toronto Ultra",
+   "model_p": 0.6349,
+   "cost": 0.5673,
+   "edge": 0.0676,
+   "won": 0,
+   "profit_per_1": -1
+  }
+ ],
+ "skipped": [
+  {
+   "kalshi_event": "KXCODGAME-26DEC131700TORPAR",
+   "reason": "no usable pre-match quote"
+  },
+  {
+   "kalshi_event": "KXCODGAME-26DEC131830FAZPAR",
+   "reason": "no usable pre-match quote"
+  }
+ ],
+ "summary": {
+  "scored": 2,
+  "needed": 50,
+  "ready": false,
+  "forecasts": {
+   "kalshi": {
+    "log_loss": 0.7766,
+    "brier": 0.2916,
+    "fav_hits": 0
+   },
+   "v0.21.4": {
+    "log_loss": 0.9069,
+    "brier": 0.3549,
+    "fav_hits": 0
+   },
+   "early-boost": {
+    "log_loss": 0.9446,
+    "brier": 0.3732,
+    "fav_hits": 0
+   }
+  },
+  "strategies": [
+   {
+    "name": "S1 v0.21.4 any edge",
+    "model": "v0.21.4",
+    "min_edge": 0.0,
+    "bets": 2,
+    "won": 0,
+    "units": -2,
+    "roi": -1.0,
+    "roi_ci95": [
+     -1.0,
+     -1.0
+    ],
+    "passes": false
+   },
+   {
+    "name": "S2 early-boost edge>3",
+    "model": "early-boost",
+    "min_edge": 0.03,
+    "bets": 1,
+    "won": 0,
+    "units": -1,
+    "roi": -1.0,
+    "roi_ci95": null,
+    "passes": false
+   }
+  ],
+  "models": {
+   "v0.21.4": {
+    "beats_kalshi": false,
+    "passes": false
+   },
+   "early-boost": {
+    "beats_kalshi": false,
+    "passes": false
+   }
+  },
+  "verdict": "waiting"
+ }
+}
