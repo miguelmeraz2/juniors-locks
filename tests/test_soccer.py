@@ -1,4 +1,4 @@
-"""v0.21.16 La Liga model tests (synthetic data; no network)."""
+"""v0.21.16 La Liga / v0.21.17 Premier League model tests (synthetic data; no network)."""
 import datetime as dt
 import json
 import math
@@ -11,9 +11,16 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'model'))
-import laliga as L  # noqa: E402
+import soccer as L  # noqa: E402
 import refresh_all  # noqa: E402
 import cloud  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _laliga():
+    L.configure('laliga')
+    yield
+    L.configure('laliga')
 
 TEAMS = ['FC Barcelona', 'Real Madrid CF', 'Club Atlético de Madrid', 'Villarreal CF', 'Real Betis Balompié', 'Athletic Club',
          'Real Sociedad de Fútbol', 'Sevilla FC', 'Valencia CF', 'Getafe CF']
@@ -166,16 +173,41 @@ def test_build_offline_and_refresh_validation(tmp_path, monkeypatch):
         refresh_all.validate(d, 'laliga-team', old)
 
 
-def test_refresh_job_is_registered_and_runs_in_quick_mode():
-    assert refresh_all.JOBS['laliga-team'] == ('laliga.py', 'laliga_results.json')
-    assert 'laliga-team' in cloud.jobs()
-    assert 'laliga-team' in cloud.plan('quick')
-    assert (ROOT / 'refresh_laliga.command').exists()
+@pytest.mark.parametrize('lg', ['laliga', 'epl'])
+def test_refresh_job_is_registered_and_runs_in_quick_mode(lg):
+    assert refresh_all.JOBS[f'{lg}-team'] == (f'{lg}.py', f'{lg}_results.json')
+    assert f'{lg}-team' in cloud.jobs()
+    assert f'{lg}-team' in cloud.plan('quick')
+    assert (ROOT / f'refresh_{lg}.command').exists() and (ROOT / 'model' / f'{lg}.py').exists()
 
 
-def test_page_reads_the_results_file():
-    js = (ROOT / 'laliga.js').read_text(encoding='utf-8')
-    assert 'model/laliga_results.json' in js
-    html = (ROOT / 'laliga.html').read_text(encoding='utf-8')
+@pytest.mark.parametrize('lg,name', [('laliga', 'La Liga'), ('epl', 'Premier League')])
+def test_page_reads_its_league_file(lg, name):
+    js = (ROOT / 'soccer.js').read_text(encoding='utf-8')
+    assert '"model/" + LEAGUE + "_results.json"' in js
+    html = (ROOT / f'{lg}.html').read_text(encoding='utf-8')
+    assert f'data-league="{lg}" data-name="{name}"' in html and 'soccer.js?v=' in html
     for view in ('matches', 'ratings', 'results', 'validation'):
         assert f'id="{view}"' in html and f'data-view="{view}"' in html
+
+
+def test_configure_switches_league():
+    L.configure('epl')
+    assert L.SERIES == 'KXEPL' and L.CODE == 'en.1' and L.OUT.name == 'epl_results.json' and L.CACHE.name == 'epl'
+    L.configure('laliga')
+    assert L.SERIES == 'KXLALIGA' and L.OUT.name == 'laliga_results.json'
+
+
+def test_premier_league_names_and_codes():
+    known = {'Brighton & Hove Albion FC', 'Ipswich Town FC', 'Manchester United FC', 'Manchester City FC', 'Tottenham Hotspur FC',
+             'Hull City AFC', 'Liverpool FC', 'Nottingham Forest FC', 'AFC Bournemouth', 'Newcastle United FC'}
+    assert L.canon('Brighton', known) == 'Brighton & Hove Albion FC'
+    assert L.canon('Manchester United', known) == 'Manchester United FC'
+    assert L.canon('Manchester City', known) == 'Manchester City FC'
+    assert L.canon('Manchester', known) == 'Manchester'  # ambiguous: left alone
+    assert L.canon('Tottenham', known) == 'Tottenham Hotspur FC'
+    assert L.canon('Bournemouth', known) == 'AFC Bournemouth'
+    assert L.short('Manchester City FC') == 'Man City' and L.short('Liverpool FC') == 'Liverpool'
+    ev = {'markets': [{'ticker': 'KXEPLGAME-26DEC26HULLFC-HUL'}, {'ticker': 'KXEPLGAME-26DEC26HULLFC-LFC'}, {'ticker': 'KXEPLGAME-26DEC26HULLFC-TIE'}]}
+    assert L.side_codes('HULLFC', ev) == ('HUL', 'LFC')
+    assert L.side_codes('BARRSO', {}) == ('BAR', 'RSO')

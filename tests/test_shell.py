@@ -27,7 +27,7 @@ def test_shell_routes_point_to_existing_pages():
 def test_shell_has_no_invented_sports():
     js = (ROOT / 'shell.js').read_text(encoding='utf-8')
     ids = re.findall(r'\{ id: "([a-z]+)", label:', js)
-    assert ids == ['nfl', 'nba', 'cfb', 'cdl', 'laliga']
+    assert ids == ['nfl', 'nba', 'cfb', 'cdl', 'laliga', 'epl']
 
 
 def test_stylesheets_use_theme_variables():
