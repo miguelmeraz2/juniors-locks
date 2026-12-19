@@ -41,15 +41,21 @@
       ["results", "Results", "laliga.html#results"],
       ["validation", "Validation", "laliga.html#validation"],
     ] },
+    { id: "epl", label: "EPL", key: "EPL", sections: [ // v0.21.17
+      ["picks", "Matches", "epl.html#matches"],
+      ["ratings", "Power ratings", "epl.html#ratings"],
+      ["results", "Results", "epl.html#results"],
+      ["validation", "Validation", "epl.html#validation"],
+    ] },
   ];
   const UTIL = [
     ["data", "Data status", "overview.html"],
     ["references", "Reference data", "references.html"],
     ["tracker", "Pick tracker", "tracker.html"], // v0.21.10
   ];
-  const VERSION = "0.21.16"; // also added to frame URLs so an upgrade never shows cached pages
+  const VERSION = "0.21.17"; // also added to frame URLs so an upgrade never shows cached pages
   const MAX_FRAMES = 12;
-  const STORE = "jl-shell-v0216:sport";
+  const STORE = "jl-shell-v0217:sport";
   const byId = Object.fromEntries(SPORTS.map((s) => [s.id, s]));
   const byKey = Object.fromEntries(SPORTS.map((s) => [s.key, s]));
   const $ = (id) => document.getElementById(id);
@@ -163,7 +169,7 @@
     q.delete("sport");
     q.delete("v");
     const query = q.toString();
-    const here = current && current.sport && current.sport !== "cdl" && current.sport !== "laliga" ? current.sport : "nfl";
+    const here = current && current.sport && !["cdl", "laliga", "epl"].includes(current.sport) ? current.sport : "nfl";
     switch (file) {
       case "index.html":
         return parse(u.hash) || { sport: sp ? sp.id : here, section: "picks", query: "" };
@@ -173,9 +179,11 @@
         const v = u.hash.slice(1);
         return { sport: "cdl", section: v === "upcoming" || !byId.cdl.sections.some((s) => s[0] === v) ? "picks" : v, query: "" };
       }
-      case "laliga.html": {
+      case "laliga.html":
+      case "epl.html": {
+        const lg = file === "epl.html" ? "epl" : "laliga";
         const v = u.hash.slice(1);
-        return { sport: "laliga", section: v === "matches" || !byId.laliga.sections.some((s) => s[0] === v) ? "picks" : v, query: "" };
+        return { sport: lg, section: v === "matches" || !byId[lg].sections.some((s) => s[0] === v) ? "picks" : v, query: "" };
       }
       case "player_forecast.html": {
         const s = sp && sp.id !== "cfb" ? sp.id : "nba";

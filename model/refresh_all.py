@@ -2,7 +2,7 @@
 import argparse, datetime as dt, fcntl, json, os, pathlib, shutil, subprocess, sys, tempfile
 ROOT=pathlib.Path(__file__).resolve().parent
 STATE=pathlib.Path.home()/ 'Library'/'Application Support'/'Edge Analytics'/ 'v18'
-JOBS={'nfl-team':('ensemble.py','nfl_results.json'), 'nfl-players':('nfl_players.py','nfl_players_results.json'), 'nfl-player-forecast':('nfl_player_forecast.py','nfl_player_forecast_results.json'), 'nba-team':('nba.py','nba_results.json'), 'nba-players':('nba_players.py','nba_players_results.json'), 'nba-player-forecast':('nba_player_forecast.py','nba_player_forecast_results.json'), 'nba-injuries':('nba_injuries.py','nba_injuries_results.json'), 'cfb-team':('cfb.py','cfb_results.json'), 'cfb-players':('cfb_players.py','cfb_players_results.json'), 'cdl-team':('cdl.py','cdl_results.json'), 'cdl-paper':('cdl_paper_trade.py','cdl_paper_results.json'), 'laliga-team':('laliga.py','laliga_results.json'), 'picks-daily':('daily_picks.py','daily_picks_results.json'), 'picks-cfb':('cfb_picks.py','cfb_picks_results.json'), 'picks-nba':('nba_picks.py','nba_picks_results.json'), 'picks-results':('game_results.py','game_results.json'), 'picks-tracker':('tracker.py','tracker_results.json')}
+JOBS={'nfl-team':('ensemble.py','nfl_results.json'), 'nfl-players':('nfl_players.py','nfl_players_results.json'), 'nfl-player-forecast':('nfl_player_forecast.py','nfl_player_forecast_results.json'), 'nba-team':('nba.py','nba_results.json'), 'nba-players':('nba_players.py','nba_players_results.json'), 'nba-player-forecast':('nba_player_forecast.py','nba_player_forecast_results.json'), 'nba-injuries':('nba_injuries.py','nba_injuries_results.json'), 'cfb-team':('cfb.py','cfb_results.json'), 'cfb-players':('cfb_players.py','cfb_players_results.json'), 'cdl-team':('cdl.py','cdl_results.json'), 'cdl-paper':('cdl_paper_trade.py','cdl_paper_results.json'), 'laliga-team':('laliga.py','laliga_results.json'), 'epl-team':('epl.py','epl_results.json'), 'picks-daily':('daily_picks.py','daily_picks_results.json'), 'picks-cfb':('cfb_picks.py','cfb_picks_results.json'), 'picks-nba':('nba_picks.py','nba_picks_results.json'), 'picks-results':('game_results.py','game_results.json'), 'picks-tracker':('tracker.py','tracker_results.json')}
 # Forecast jobs read the published player history of the same sport; they run after it in JOBS order.
 FORECAST_JOBS={'nfl-player-forecast','nba-player-forecast'}
 def now(): return dt.datetime.now(dt.timezone.utc).isoformat()
@@ -78,9 +78,9 @@ def validate(d,job,old=None):
         return nba_injuries.validate(d)
     if job in ('picks-daily','picks-nba','picks-cfb'): return validate_picks(d)
     if job=='cdl-team': return validate_cdl(d,old)
-    if job=='laliga-team':
-        import laliga  # v0.21.16: La Liga goals model + Kalshi prices
-        return laliga.validate(d,old)
+    if job in ('laliga-team','epl-team'):
+        import soccer  # v0.21.16/17: La Liga and Premier League goals model + Kalshi prices
+        return soccer.validate(d,old)
     if job=='cdl-paper':
         import cdl_paper_trade  # v0.21.13: frozen CDL paper trade vs Kalshi; scored matches are append-only
         return cdl_paper_trade.validate(d,old)
@@ -123,7 +123,7 @@ def audit_cfb(d):
     return info
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--sport',choices=['nfl','nba','cfb','cdl','laliga','all'],default='all');p.add_argument('--only',choices=list(JOBS));p.add_argument('--offline',action='store_true');p.add_argument('--dry-run',action='store_true');p.add_argument('--audit',action='store_true');a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--sport',choices=['nfl','nba','cfb','cdl','laliga','epl','all'],default='all');p.add_argument('--only',choices=list(JOBS));p.add_argument('--offline',action='store_true');p.add_argument('--dry-run',action='store_true');p.add_argument('--audit',action='store_true');a=p.parse_args()
     jobs=[j for j in JOBS if (a.sport=='all' or j.startswith(a.sport+'-') or (j=='picks-cfb' and a.sport=='cfb') or (j=='picks-daily' and a.sport in ('nfl','cdl')) or (j=='picks-nba' and a.sport=='nba') or j in ('picks-results','picks-tracker')) and (not a.only or j==a.only)]
     # v0.21.10: any picks refresh also updates the Pick tracker, so every published pick gets recorded.
     # (The cloud quick run already lists picks-tracker as its own job, so it is not added twice there.)
