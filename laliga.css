@@ -1,0 +1,21 @@
+/* v0.21.16 La Liga page; colours come from theme.css */
+.ll-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;margin-top:14px}
+.ll-card .team .score{font-size:20px}
+.ll-card .team .score.fav{color:var(--mint)}
+.ll-draw{display:flex;align-items:center;gap:12px;padding:2px 16px 6px;color:var(--muted);font-size:13px}
+.ll-draw b{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--text)}
+.ll-xg{font-size:12px;color:var(--muted);font-weight:400;display:block}
+.probbar span.ll-mid{background:var(--jl-muted);opacity:.45}
+.ll-pick{font-size:17px;font-weight:750;color:var(--mint);margin:10px 0 2px}
+.ll-mk{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px;font-variant-numeric:tabular-nums}
+.ll-mk th{font-size:11px;color:var(--muted);letter-spacing:.05em;text-align:right;padding:5px 4px;border-bottom:1px solid var(--line);font-weight:650}
+.ll-mk td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}
+.ll-mk th:first-child,.ll-mk td:first-child{text-align:left}
+.ll-mk td.pos{color:var(--mint);font-weight:700}
+.ll-mk td.neg{color:var(--muted)}
+.ll-tag{font-size:11px;border-radius:5px;padding:2px 6px;border:1px solid var(--line);white-space:nowrap}
+.ll-tag.lean{border-color:var(--mint);color:var(--mint)}
+.ll-hit{color:var(--mint);font-weight:650}
+.ll-miss{color:var(--jl-warn)}
+@media(max-width:720px){.ll-grid{grid-template-columns:1fr}#ratings .pf-table th:nth-child(4),#ratings .pf-table td:nth-child(4),#ratings .pf-table th:nth-child(5),#ratings .pf-table td:nth-child(5),#ratings .pf-table th:nth-child(9),#ratings .pf-table td:nth-child(9){display:none}}
+@media(max-width:520px){#ll-best .picks-table{font-size:13px}#ll-best .picks-table th,#ll-best .picks-table td{padding:8px 6px}#ll-best .picks-table th{letter-spacing:.02em}}
