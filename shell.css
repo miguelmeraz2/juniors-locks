@@ -34,3 +34,4 @@ a:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 .shell-util a{white-space:nowrap}
 @media(min-width:721px){.shell-tabs a{padding:17px 10px 14px}.shell-util{gap:12px}.shell-right{gap:12px}}
 @media(max-width:1200px) and (min-width:721px){.shell-tabs{order:3;flex-basis:100%;margin-top:-6px}.shell-tabs a{padding:8px 12px 10px}.shell-right{margin-left:auto}}
+@media(max-width:720px){.shell-right{flex-basis:100%;min-width:0;margin-left:0}.shell-util{flex:1;min-width:0;flex-wrap:wrap;gap:2px 14px}.theme-toggle{white-space:nowrap}}
