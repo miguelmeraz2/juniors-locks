@@ -230,3 +230,49 @@ def model_leans(legs: list[dict], band: tuple[float, float], n: int = 4) -> list
         if len(out) == n:
             break
     return out
+
+
+# v0.21.16: the pool of legs the parlay builder (parlay_engine.js) chooses from.
+# Evidence (model-tuning-2026-12-14): Kalshi's price beat every model on NFL, NBA and CFB
+# props and game markets, so a leg's chance is the site's blend (Kalshi plus a small
+# model weight; 0 for NBA). Kalshi's longshots (YES under ~10c) hit less often than
+# priced (props 5-10c: 6.0% vs 7.5%), and the spread is a large share of a cheap
+# contract, so legs priced under POOL_PRICE[0] are left out. Near-certain legs ran slightly
+# rich (game markets 80-90c won 81.6% vs 84.8% priced) and add little payout: capped at 90c.
+# A book wider than 6c, or than a quarter of a cheap leg's ask, is left out.
+POOL_PRICE = (0.12, 0.90)
+POOL_MAX_SPREAD = 0.06
+POOL_BAND = 0.05        # price bands per game, so the pool covers cheap and expensive legs alike
+POOL_PER_BAND = 2       # legs kept per game and price band
+POOL_KEYS = ('ticker', 'url', 'side', 'label', 'kind', 'stat', 'sport', 'game', 'game_key', 'player', 'team', 'strike',
+             'starts', 'occurs', 'ask', 'bid', 'fee', 'cost', 'market_prob', 'model_prob', 'open_interest')
+
+
+def parlay_pool(legs: list[dict], min_open_interest: int = 0, price: tuple[float, float] = POOL_PRICE,
+                max_spread: float = POOL_MAX_SPREAD, per_band: int = POOL_PER_BAND) -> list[dict]:
+    """Clean legs for the parlay builder: no flags, priced inside `price`, a book no wider than
+    `max_spread`, enough contracts open, and one side per contract (the side whose chance is
+    highest per cent of price). Per game and 5c price band, the `per_band` legs with the most
+    chance per cent of price are kept (any +100 to +1000 parlay needs some band of prices, and
+    within a band the builder always prefers those). Only the fields the builder reads are kept."""
+    best = {}
+    for lg in legs:
+        if lg.get('flags') or lg.get('ask') is None or lg.get('model_prob') is None:
+            continue
+        ask, bid = lg['ask'], lg.get('bid')
+        if not price[0] <= ask <= price[1]:
+            continue
+        if bid is None or bid <= 0 or ask - bid > min(max_spread, max(0.02, 0.25 * ask)) + 1e-9:
+            continue
+        if (lg.get('open_interest') or 0) < min_open_interest:
+            continue
+        value = lg['model_prob'] / lg.get('cost', ask)
+        cur = best.get(lg['ticker'])
+        if cur is None or value > cur[0]:
+            best[lg['ticker']] = (value, lg)
+    bands = {}
+    for value, lg in best.values():
+        bands.setdefault((lg.get('game_key') or lg.get('game'), int(lg['ask'] / POOL_BAND)), []).append((value, lg))
+    keep = [x for v in bands.values() for x in sorted(v, key=lambda x: -x[0])[:per_band]]
+    keep.sort(key=lambda x: -x[0])
+    return [{k: lg.get(k) for k in POOL_KEYS if lg.get(k) is not None} for _, lg in keep]

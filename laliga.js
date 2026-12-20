@@ -282,7 +282,7 @@ function renderParlay() {
     sport: "La Liga",
     legs: () => PB.fromLaLiga(R),
     empty: "No upcoming La Liga matches with Kalshi prices. Run bash refresh_laliga.command.",
-    note: "Each leg’s chance is the goals model’s; Kalshi’s chance is shown next to it so you can see where they disagree.",
+    note: "Each leg’s chance is Kalshi’s price nudged 10% toward the goals model, because Kalshi beat every model we backtested. Both sides of each market are used (for example Under 2.5 goals).",
   });
 }
 

@@ -489,7 +489,7 @@ def build(snap: dict, target: str, sched: list, cur_lines: dict, results: dict |
                 data=data_info,
                 calibration=None if not cal else dict(games=cal['games'], seasons=cal['seasons'], weights={k: r4(v) for k, v in cal['weights'].items()},
                                                       folds=cal['folds'], resid_sd=cal['resid_sd']),
-                games=games, picks=picks[:40], top_picks=top, leans=kalshi.model_leans(clean, TOP_PRICE), parlay=parlay, parlay_alt=alt, parlay_note=parlay_note, notes=notes,
+                games=games, picks=picks[:40], parlay_pool=kalshi.parlay_pool([lg for lg in clean if lg['date'] == target], LEG_MIN_OI), top_picks=top, leans=kalshi.model_leans(clean, TOP_PRICE), parlay=parlay, parlay_alt=alt, parlay_note=parlay_note, notes=notes,
                 data_through=(results or {}).get('latest_completed_game'), model=(state or {}).get('model'),
                 settings=dict(pick_price=TOP_PRICE, top_price=TOP_PRICE, parlay_band=PARLAY_BAND, alt_band=ALT_BAND, leg_price=LEG_PRICE, leg_min_oi=LEG_MIN_OI, max_legs=MAX_LEGS),
                 disclaimer='Model estimates, not guarantees. Edges of a few cents are small, and a parlay that pays 2x loses about half the time.')

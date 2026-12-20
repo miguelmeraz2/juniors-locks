@@ -128,6 +128,10 @@ def test_build_prices_rank_and_parlay(tmp_path, monkeypatch):
     # sorted by edge, one side per contract
     edges = [p['edge'] for p in out['picks']]
     assert edges == sorted(edges, reverse=True)
+    # v0.21.18: the parlay builder's pool, one side per contract, no flags, 12-90c.
+    pool = out['parlay_pool']
+    assert pool and len({lg['ticker'] for lg in pool}) == len(pool)
+    assert all(0.12 <= lg['ask'] <= 0.90 and 'flags' not in lg and 'why' not in lg for lg in pool)
     assert len({p['ticker'] for p in out['picks']}) == len(out['picks'])
     # thin market (10 open) never appears
     assert not any(p['open_interest'] == 10 for p in out['picks'])

@@ -453,7 +453,7 @@ def build(target: str, snap: dict, p: pd.DataFrame, backtest: dict | None) -> di
                 markets_seen=len(markets), legs_priced=len(legs), legs_flagged=len(legs) - len(clean),
                 model=dict(name='NBA Ridge 100 (site model)', train_games=m['train_games'], calibration_games=m['calibration_games'],
                            calibration_start=m['calibration_start'], sd_margin=r4(m['sd_margin']), sd_total=r4(m['sd_total']), w=w),
-                backtest=backtest, top_picks=top, leans=kalshi.model_leans(clean, PICK_PRICE, TOP_PICKS), picks=sorted(clean, key=lambda z: -z['edge'])[:30], parlay=parlay,
+                backtest=backtest, top_picks=top, leans=kalshi.model_leans(clean, PICK_PRICE, TOP_PICKS), picks=sorted(clean, key=lambda z: -z['edge'])[:30], parlay_pool=kalshi.parlay_pool(clean, MIN_OPEN_INTEREST), parlay=parlay,
                 games=sorted(games.values(), key=lambda g: (g.get('start') or '', g['home'])), notes=notes,
                 settings=dict(pick_price=PICK_PRICE, top_picks=TOP_PICKS, parlay_target=PARLAY_TARGET, parlay_leg_price=PARLAY_LEG_PRICE,
                               parlay_max_legs=PARLAY_MAX_LEGS, min_open_interest=MIN_OPEN_INTEREST, max_book_gap=MAX_SPREAD),
