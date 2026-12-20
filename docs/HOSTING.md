@@ -1,6 +1,9 @@
 # Junior's Locks on the web (v0.21.10)
 
-The site runs on **GitHub Pages** at `https://<your-github-name>.github.io/juniors-locks/`.
+The site runs on **GitHub Pages** at **https://juniorslocks.com** (and `www.juniorslocks.com`).
+The custom domain is set in the repo under **Settings → Pages → Custom domain**, with **Enforce HTTPS** on.
+Because the site is published by a GitHub Actions workflow, no `CNAME` file is needed; the setting lives on GitHub.
+The old `github.io` address redirects to the new domain.
 A GitHub Actions workflow (`.github/workflows/site.yml`) refreshes the data and republishes the site, so your Mac doesn't need to be on.
 
 | When (Pacific) | What refreshes | Time |
