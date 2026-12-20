@@ -22,3 +22,8 @@
 .ll-tag.big{border-color:var(--jl-warn);color:var(--jl-warn)}
 @media(max-width:520px){#ll-best .picks-table th:nth-child(3),#ll-best .picks-table td:nth-child(3){display:none}}
 @media(max-width:520px){#ll-best .picks-table th{white-space:normal}#ll-best .picks-table td:first-child{min-width:0}}
+/* v0.21.19 team crests (ESPN logo CDN, letter-badge fallback) */
+.ll-card img.logo{object-fit:contain;background:transparent}
+.ll-teamcell{display:inline-flex;align-items:center;gap:8px}
+.ll-logo-sm{width:22px;height:22px;flex-shrink:0;object-fit:contain}
+div.ll-logo-sm.fallback{display:grid;place-items:center;border-radius:5px;font-size:9px;font-weight:800;background:var(--jl-raised);color:var(--muted)}

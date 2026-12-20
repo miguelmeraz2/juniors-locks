@@ -27,6 +27,38 @@ const abbr = (name) => {
   return (w.length > 1 ? w.slice(0, 3).map((x) => x[0]).join("") : (w[0] || "").slice(0, 3)).toUpperCase();
 };
 
+// v0.21.19 team crests from ESPN's logo CDN (the same source as the NFL, NBA and college football cards),
+// keyed by the club names model/soccer.py uses. Every id was checked against the image it serves.
+// A club that isn't listed, or an image that fails to load, falls back to the letter badge.
+const ESPN_IDS = {
+  // La Liga
+  "FC Barcelona": 83, "Real Madrid CF": 86, "Club Atlético de Madrid": 1068, "Villarreal CF": 102,
+  "Real Betis Balompié": 244, "Athletic Club": 93, "RC Celta de Vigo": 85, "Sevilla FC": 243,
+  "Real Sociedad de Fútbol": 89, "Deportivo Alavés": 96, "Rayo Vallecano de Madrid": 101,
+  "RCD Espanyol de Barcelona": 88, "Valencia CF": 94, "Elche CF": 3751, "Levante UD": 1538,
+  "CA Osasuna": 97, "RC Deportivo La Coruña": 90, "Getafe CF": 2922, "Real Racing Club de Santander": 87,
+  "Málaga CF": 99, "Girona FC": 9812, "RCD Mallorca": 84, "Real Valladolid CF": 95, "UD Las Palmas": 98,
+  "CD Leganés": 17534, "Real Oviedo": 92, "Cádiz CF": 3842, "UD Almería": 6832, "Granada CF": 3747,
+  // Premier League
+  "Arsenal FC": 359, "Aston Villa FC": 362, "AFC Bournemouth": 349, "Brentford FC": 337,
+  "Brighton & Hove Albion FC": 331, "Chelsea FC": 363, "Coventry City FC": 388, "Crystal Palace FC": 384,
+  "Everton FC": 368, "Fulham FC": 370, "Hull City AFC": 306, "Ipswich Town FC": 373, "Leeds United FC": 357,
+  "Liverpool FC": 364, "Manchester City FC": 382, "Manchester United FC": 360, "Newcastle United FC": 361,
+  "Nottingham Forest FC": 393, "Sunderland AFC": 366, "Tottenham Hotspur FC": 367, "West Ham United FC": 371,
+  "Wolverhampton Wanderers FC": 380, "Burnley FC": 379, "Leicester City FC": 375, "Southampton FC": 376,
+  "Sheffield United FC": 398, "Luton Town FC": 301,
+};
+const logoUrl = (full) => (ESPN_IDS[full] ? "https://a.espncdn.com/i/teamlogos/soccer/500/" + ESPN_IDS[full] + ".png" : null);
+function teamLogo(full, short, parent, cls) {
+  const badge = () => { const b = document.createElement("div"); b.className = cls + " fallback"; b.textContent = abbr(short); return b; };
+  const url = logoUrl(full);
+  if (!url) { parent.append(badge()); return; }
+  const i = el("img", null, parent, cls + " ll-logo");
+  i.alt = ""; i.loading = "lazy"; i.decoding = "async";
+  i.onerror = () => i.replaceWith(badge());
+  i.src = url;
+}
+
 function pickLine(u) {
   const m = u.model;
   const opts = [[u.home_short, m.home], ["Draw", m.draw], [u.away_short, m.away]].sort((a, b) => b[1] - a[1]);
@@ -45,17 +77,17 @@ function card(parent, u) {
   } else el("span", "Not listed on Kalshi yet", meta);
   const m = u.model;
   const fav = Math.max(m.home, m.draw, m.away);
-  const row = (name, p, xg, tag) => {
+  const row = (full, name, p, xg, tag) => {
     const r = el("div", null, c, "team");
-    el("div", abbr(name), r, "logo fallback");
+    teamLogo(full, name, r, "logo");
     const n = el("div", name, r, "teamname");
     el("span", tag + " · expected goals " + xg.toFixed(2), n, "ll-xg");
     el("div", pct(p), r, "score" + (p === fav ? " fav" : ""));
   };
-  row(u.home_short, m.home, m.xg_home, "Home");
+  row(u.home, u.home_short, m.home, m.xg_home, "Home");
   const dr = el("div", null, c, "ll-draw");
   el("span", "Draw", dr); el("b", pct(m.draw), dr);
-  row(u.away_short, m.away, m.xg_away, "Away");
+  row(u.away, u.away_short, m.away, m.xg_away, "Away");
   const body = el("div", null, c, "cdl-body");
   const bar = el("div", null, body, "probbar");
   el("span", null, bar).style.width = pct(m.home, 2);
@@ -167,7 +199,7 @@ function renderRatings() {
   for (const t of R.teams) {
     const tr = el("tr", null, tb);
     el("td", t.rank, tr, "muted");
-    el("td", t.short, tr, "pf-name");
+    { const td = el("td", null, tr, "pf-name"); const w = el("span", null, td, "ll-teamcell"); teamLogo(t.team, t.short, w, "ll-logo-sm"); el("span", t.short, w); }
     el("td", (t.rating >= 0 ? "+" : "−") + Math.abs(t.rating).toFixed(2), tr, "num strong");
     el("td", t.xgf.toFixed(2), tr, "num");
     el("td", t.xga.toFixed(2), tr, "num");

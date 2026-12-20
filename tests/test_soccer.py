@@ -211,3 +211,21 @@ def test_premier_league_names_and_codes():
     ev = {'markets': [{'ticker': 'KXEPLGAME-26DEC26HULLFC-HUL'}, {'ticker': 'KXEPLGAME-26DEC26HULLFC-LFC'}, {'ticker': 'KXEPLGAME-26DEC26HULLFC-TIE'}]}
     assert L.side_codes('HULLFC', ev) == ('HUL', 'LFC')
     assert L.side_codes('BARRSO', {}) == ('BAR', 'RSO')
+
+
+def test_every_club_has_a_crest():
+    """soccer.js maps each club name model/soccer.py can produce to an ESPN crest id (else the page shows a letter badge)."""
+    import re
+    js = (ROOT / 'soccer.js').read_text(encoding='utf-8')
+    block = re.search(r'const ESPN_IDS = \{(.*?)\};', js, re.S).group(1)
+    ids = dict((k, int(v)) for k, v in re.findall(r'"([^"]+)":\s*(\d+)', block))
+    names = set(L.SHORT) | set(L.ALIASES.values())
+    for league in ('laliga', 'epl'):
+        data = ROOT / 'model' / f'{league}_results.json'
+        if data.exists():
+            d = json.loads(data.read_text(encoding='utf-8'))
+            names |= {t['team'] for t in d.get('teams', [])}
+            names |= {u[s] for u in d.get('upcoming', []) for s in ('home', 'away')}
+    missing = sorted(n for n in names if n not in ids)
+    assert not missing, missing
+    assert len(set(ids.values())) == len(ids), 'two clubs share a crest id'
