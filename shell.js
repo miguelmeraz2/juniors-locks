@@ -34,6 +34,13 @@
       ["parlay", "Parlay builder", "laliga.html#parlay"], // v0.21.18
       ["validation", "Validation", "laliga.html#validation"],
     ] },
+    { id: "epl", label: "EPL", key: "EPL", sections: [ // v0.21.17
+      ["picks", "Matches", "epl.html#matches"],
+      ["ratings", "Power ratings", "epl.html#ratings"],
+      ["results", "Results", "epl.html#results"],
+      ["parlay", "Parlay builder", "epl.html#parlay"], // v0.21.18
+      ["validation", "Validation", "epl.html#validation"],
+    ] },
   ];
   // Site-wide tools in the top bar. A tool with sections gets its own row of sub-tabs.
   // v0.21.18: model performance, model research and player history moved here from the
@@ -51,7 +58,7 @@
   const LEGACY = { performance: "performance", models: "research", players: "players" }; // old sport sections -> models tool
   const VERSION = "0.21.18"; // also added to frame URLs so an upgrade never shows cached pages
   const MAX_FRAMES = 12;
-  const STORE = "jl-shell-v0216:sport";
+  const STORE = "jl-shell-v0217:sport";
   const byId = Object.fromEntries(SPORTS.map((s) => [s.id, s]));
   const byKey = Object.fromEntries(SPORTS.map((s) => [s.key, s]));
   const $ = (id) => document.getElementById(id);
@@ -80,7 +87,7 @@
     const sport = byId[parts[0]];
     if (!sport) return null;
     // Old bookmarks such as #/nba/performance open the same page under Model performance.
-    if (LEGACY[parts[1]] && !sport.sections.some((s) => s[0] === parts[1]) && sport.id !== "cdl" && sport.id !== "laliga")
+    if (LEGACY[parts[1]] && !sport.sections.some((s) => s[0] === parts[1]) && !["cdl", "laliga", "epl"].includes(sport.id))
       return { util: "models", section: LEGACY[parts[1]], query: "sport=" + sport.key + (query ? "&" + query : "") };
     const section = sport.sections.find((s) => s[0] === parts[1]) ? parts[1] : "picks";
     return { sport: sport.id, section, query };
@@ -186,7 +193,7 @@
     q.delete("sport");
     q.delete("v");
     const query = q.toString();
-    const here = current && current.sport && current.sport !== "cdl" && current.sport !== "laliga" ? current.sport : "nfl";
+    const here = current && current.sport && !["cdl", "laliga", "epl"].includes(current.sport) ? current.sport : "nfl";
     switch (file) {
       case "index.html":
         return parse(u.hash) || { sport: sp ? sp.id : here, section: "picks", query: "" };
@@ -196,9 +203,11 @@
         const v = u.hash.slice(1);
         return { sport: "cdl", section: v === "upcoming" || !byId.cdl.sections.some((s) => s[0] === v) ? "picks" : v, query: "" };
       }
-      case "laliga.html": {
+      case "laliga.html":
+      case "epl.html": {
+        const lg = file === "epl.html" ? "epl" : "laliga";
         const v = u.hash.slice(1);
-        return { sport: "laliga", section: v === "matches" || !byId.laliga.sections.some((s) => s[0] === v) ? "picks" : v, query: "" };
+        return { sport: lg, section: v === "matches" || !byId[lg].sections.some((s) => s[0] === v) ? "picks" : v, query: "" };
       }
       case "player_forecast.html": {
         const s = sp && sp.id !== "cfb" ? sp.id : "nba";
@@ -207,7 +216,7 @@
       case "explorer.html":
       case "research.html":
       case "performance.html": {
-        const k = sp && sp.id !== "cdl" && sp.id !== "laliga" ? sp.key : null;
+        const k = sp && !["cdl", "laliga", "epl"].includes(sp.id) ? sp.key : null;
         const section = { "explorer.html": "players", "research.html": "research", "performance.html": "performance" }[file];
         return { util: "models", section, query: (k ? "sport=" + k : "") + (k && query ? "&" : "") + query };
       }

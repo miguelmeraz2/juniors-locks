@@ -1,9 +1,13 @@
 "use strict";
-/* v0.21.16 La Liga page. Reads model/laliga_results.json (model/laliga.py). Display only:
-   every probability shown here is computed in Python; this file formats it. */
+/* v0.21.16 La Liga page, v0.21.17 shared by every soccer league page. The page's <body> names the
+   league (data-league, data-name); this reads model/<league>_results.json (model/soccer.py).
+   Display only: every probability shown here is computed in Python; this file formats it. */
 const $ = (id) => document.getElementById(id);
 let R = null;
+const LEAGUE = document.body.dataset.league || "laliga";
+const LEAGUE_NAME = document.body.dataset.name || "La Liga";
 const LEAN = 0.03; // a market is a "lean" when the model beats the Kalshi ask by 3¢+ after the fee
+const BIG = 0.10; // v0.21.17: a gap this big usually means the model is missing news (injuries, form), so it is not a play
 function el(tag, txt, parent, cls) {
   const e = document.createElement(tag);
   if (txt !== null && txt !== undefined) e.textContent = txt;
@@ -17,7 +21,11 @@ const edgeTxt = (x) => (Number.isFinite(x) ? (x >= 0 ? "+" : "−") + Math.abs(x
 const day = (iso) => new Date(iso + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
 const shortDay = (iso) => new Date(iso + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
 const kickoffTxt = (iso) => new Date(iso).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-const abbr = (name) => String(name).replace(/[^A-Za-zÀ-ÿ]/g, "").slice(0, 3).toUpperCase();
+// "Man United" -> "MU", "Barcelona" -> "BAR" (so Man United and Man City don't both read "MAN")
+const abbr = (name) => {
+  const w = String(name).split(/\s+/).map((x) => x.replace(/[^A-Za-zÀ-ÿ]/g, "")).filter(Boolean);
+  return (w.length > 1 ? w.slice(0, 3).map((x) => x[0]).join("") : (w[0] || "").slice(0, 3)).toUpperCase();
+};
 
 function pickLine(u) {
   const m = u.model;
@@ -76,7 +84,10 @@ function card(parent, u) {
       el("td", cents(r.ask), tr);
       el("td", u.started ? "in play" : edgeTxt(r.edge), tr, Number.isFinite(r.edge) ? (r.edge >= LEAN ? "pos" : "neg") : "neg");
       const td = el("td", null, tr);
-      if (Number.isFinite(r.edge)) el("span", r.edge >= LEAN ? "Lean" : "Pass", td, "ll-tag" + (r.edge >= LEAN ? " lean" : ""));
+      if (Number.isFinite(r.edge)) {
+        const tag = r.edge >= BIG ? ["Check news", " big"] : r.edge >= LEAN ? ["Lean", " lean"] : ["Pass", ""];
+        el("span", tag[0], td, "ll-tag" + tag[1]);
+      }
     }
   } else el("p", "No Kalshi prices for this match yet. Spread, total and both-teams-score prices load for matches in the next 3 days.", body, "pf-hint");
   const notes = [];
@@ -92,15 +103,22 @@ function renderBest(list) {
   const head = el("div", null, box, "picks-head");
   el("h2", "Best plays", head);
   el("span", "Model beats the Kalshi ask by " + Math.round(LEAN * 100) + "¢+ after the fee", head);
-  const rows = [];
+  const rows = [], big = [];
   // One play per match (its biggest edge), like the other sports' Best plays boxes.
   for (const u of list) {
-    const top = (u.markets || []).filter((r) => Number.isFinite(r.edge) && r.edge >= LEAN).sort((a, b) => b.edge - a.edge)[0];
+    const ok = (u.markets || []).filter((r) => Number.isFinite(r.edge) && r.edge >= LEAN);
+    const top = ok.filter((r) => r.edge < BIG).sort((a, b) => b.edge - a.edge)[0];
     if (top) rows.push({ u, r: top });
+    if (ok.some((r) => r.edge >= BIG)) big.push(u);
   }
   rows.sort((a, b) => b.r.edge - a.r.edge);
+  const bigNote = () => {
+    if (big.length) el("p", "Not listed as plays: " + big.map((u) => u.home_short + " vs " + u.away_short).join(", ") +
+      ". The model and Kalshi differ by 10¢ or more there. A gap that big usually means the model is missing something it can’t see, like injuries or a team riding luck, so check the news before trusting it.", box, "pf-warn");
+  };
   if (!rows.length) {
-    el("p", "No plays right now. The model and Kalshi agree within 3¢ on every priced market, so there is no edge to bet.", box, "empty");
+    el("p", big.length ? "No plays right now apart from the large gaps below." : "No plays right now. The model and Kalshi agree within 3¢ on every priced market, so there is no edge to bet.", box, "empty");
+    bigNote();
     return;
   }
   const wrap = el("div", null, box, "picks-wrap");
@@ -120,6 +138,7 @@ function renderBest(list) {
     el("td", edgeTxt(r.edge), tr, "num");
   }
   el("p", "One play per match. The model hasn’t been tested against Kalshi prices yet, and it knows nothing about team news, so treat these as leans and size them small.", box, "picks-note");
+  bigNote();
 }
 
 function renderMatches() {
@@ -129,7 +148,7 @@ function renderMatches() {
   const box = $("ll-list");
   box.replaceChildren();
   $("ll-count").textContent = list.length + " match" + (list.length === 1 ? "" : "es") + " in the next 14 days";
-  if (!list.length) { el("p", "No La Liga matches in the next 14 days.", box, "empty"); return; }
+  if (!list.length) { el("p", "No " + LEAGUE_NAME + " matches in the next 14 days.", box, "empty"); return; }
   let cur = null, grid = null;
   for (const u of list) {
     if (u.date !== cur) {
@@ -237,7 +256,7 @@ function renderValidation() {
   for (const li of [
     "Each team has an attack and a defence rating. Expected goals = league average × attack × the opponent’s defence, with a home boost of " + pct(Math.exp(R.params.home) - 1) + ".",
     "Goals are Poisson" + (R.params.rho ? ", with the Dixon-Coles fix for 0-0, 1-0, 0-1 and 1-1 scores" : " (the Dixon-Coles low-score fix was tested and didn’t help, so it’s off)") + ". Older matches count less (half-life " + R.params.half_life + " days).",
-    "Ratings are pulled toward average, and teams new to La Liga start below average, so a few results don’t swing them too far.",
+    "Ratings are pulled toward average, and teams new to the " + LEAGUE_NAME + " start below average, so a few results don’t swing them too far.",
     "Edges compare the model with Kalshi’s ask price after Kalshi’s taker fee. It knows nothing about lineups, injuries or rotation.",
     "This season: " + (R.src_counts.openfootball || 0) + " scores from openfootball and " + (R.src_counts.kalshi || 0) + " from Kalshi’s settled correct-score markets.",
   ]) el("li", li, ul);
@@ -256,10 +275,10 @@ function show(view) {
 
 async function load() {
   try {
-    const r = await fetch("model/laliga_results.json", { cache: "no-store" });
-    if (!r.ok) throw Error("No La Liga results yet. Run bash refresh_laliga.command, then reload.");
+    const r = await fetch("model/" + LEAGUE + "_results.json", { cache: "no-store" });
+    if (!r.ok) throw Error("No " + LEAGUE_NAME + " results yet. Run bash refresh_" + LEAGUE + ".command, then reload.");
     const d = await r.json();
-    if (d.schema_version !== 1 || !Array.isArray(d.teams) || !Array.isArray(d.upcoming) || !d.evaluation) throw Error("Invalid La Liga results file.");
+    if (d.schema_version !== 1 || !Array.isArray(d.teams) || !Array.isArray(d.upcoming) || !d.evaluation) throw Error("Invalid " + LEAGUE_NAME + " results file.");
     R = d;
   } catch (e) {
     $("status").textContent = e.message;
@@ -272,16 +291,16 @@ async function load() {
 }
 
 // v0.21.18: parlay builder over every Kalshi market listed for upcoming matches (result,
-// winning margin, total goals, both teams to score), using the goals model's chance for each.
+// winning margin, total goals, both teams to score), both sides of each.
 function renderParlay() {
   const root = $("pb-root");
   if (!root || !window.JLParlayBuilder) return;
   root.replaceChildren();
   const PB = window.JLParlayBuilder;
   PB.mount(root, {
-    sport: "La Liga",
-    legs: () => PB.fromLaLiga(R),
-    empty: "No upcoming La Liga matches with Kalshi prices. Run bash refresh_laliga.command.",
+    sport: LEAGUE_NAME,
+    legs: () => PB.fromSoccer(R),
+    empty: "No upcoming " + LEAGUE_NAME + " matches with Kalshi prices. Run bash refresh_" + LEAGUE + ".command.",
     note: "Each leg’s chance is Kalshi’s price nudged 10% toward the goals model, because Kalshi beat every model we backtested. Both sides of each market are used (for example Under 2.5 goals).",
   });
 }

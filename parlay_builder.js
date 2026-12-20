@@ -6,7 +6,7 @@
    window.JLParlayBuilder
      .build(legs, {target, n, kinds})  pure search, returns {legs, prob, market, decimal, american} or {error}
      .fromPicksFile(data)              legs from a Kalshi picks file (NFL, NBA, college football)
-     .fromLaLiga(data)                 legs from model/laliga_results.json
+     .fromSoccer(data)                 legs from a soccer league file (model/laliga_results.json, model/epl_results.json); fromLaLiga is the same
      .fromCDL(R, forecast)             legs from model/cdl_results.json (model only, no prices)
      .mount(root, {sport, legs, note}) the builder card
 
@@ -351,6 +351,6 @@
     return { run, box };
   }
 
-  window.JLParlayBuilder = { build, fromPicksFile, fromLaLiga, fromCDL, mount, TARGETS, amOf, decOf };
+  window.JLParlayBuilder = { build, fromPicksFile, fromLaLiga, fromSoccer: fromLaLiga, fromCDL, mount, TARGETS, amOf, decOf };
   if (typeof module !== "undefined") module.exports = window.JLParlayBuilder;
 })();

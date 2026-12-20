@@ -27,7 +27,7 @@ def test_shell_routes_point_to_existing_pages():
 def test_shell_has_no_invented_sports():
     js = (ROOT / 'shell.js').read_text(encoding='utf-8')
     ids = re.findall(r'\{ id: "([a-z]+)", label:', js)
-    assert ids == ['nfl', 'nba', 'cfb', 'cdl', 'laliga']
+    assert ids == ['nfl', 'nba', 'cfb', 'cdl', 'laliga', 'epl']
 
 
 def test_stylesheets_use_theme_variables():
@@ -86,8 +86,8 @@ def test_model_pages_live_in_the_top_bar_not_sport_tabs():
 
 def test_every_sport_has_a_parlay_builder():
     js = (ROOT / 'shell.js').read_text(encoding='utf-8')
-    for target in ('kalshi_picks.html', 'nba_kalshi.html', 'cfb_picks.html', 'cdl.html#parlay', 'laliga.html#parlay'):
+    for target in ('kalshi_picks.html', 'nba_kalshi.html', 'cfb_picks.html', 'cdl.html#parlay', 'laliga.html#parlay', 'epl.html#parlay'):
         assert '"' + target + '"' in js, target
-    for page in ('kalshi_picks.html', 'nba_kalshi.html', 'cfb_picks.html', 'cdl.html', 'laliga.html'):
+    for page in ('kalshi_picks.html', 'nba_kalshi.html', 'cfb_picks.html', 'cdl.html', 'laliga.html', 'epl.html'):
         s = (ROOT / page).read_text(encoding='utf-8')
         assert 'src="parlay_builder.js?v=' in s and 'href="parlay_builder.css?v=' in s, page
