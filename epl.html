@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="theme.js?v=0.21.17"></script><script src="embed.js?v=0.21.17"></script><link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Junior’s Locks | Premier League</title>
+<link rel="stylesheet" href="slate.css?v=0.21.17"><link rel="stylesheet" href="cdl.css?v=0.21.17"><link rel="stylesheet" href="soccer.css?v=0.21.17">
+<script src="soccer.js?v=0.21.17" defer></script>
+<link rel="stylesheet" href="theme.css?v=0.21.17"></head>
+<body data-league="epl" data-name="Premier League">
+<header><a class="brand" href="index.html"><span class="mark">J</span> JUNIOR’S <span class="accent">LOCKS</span></a>
+<nav aria-label="Site"><a href="index.html">Games</a><a href="epl.html" aria-current="page">Premier League</a><a href="performance.html">Performance</a><a href="overview.html">Data status</a></nav></header>
+<div class="sportbar"><div class="wrap tabs" role="group" aria-label="Choose view">
+<button data-view="matches">Matches</button><button data-view="ratings">Power ratings</button><button data-view="results">Results</button><button data-view="validation">Validation</button>
+</div></div>
+<main class="wrap">
+<div class="hero"><div><div class="eyebrow">JUNIOR’S LOCKS / PREMIER LEAGUE</div><h1>Premier League</h1><p id="subtitle">Match forecasts from a goals model (team attack and defence ratings), compared with Kalshi prices.</p></div><span class="edition">LOCAL EDITION · 0.21.17</span></div>
+<p id="status" role="status" class="status">Loading model/epl_results.json…</p>
+
+<section id="matches" data-panel hidden>
+  <section id="ll-best" class="picks" aria-label="Best plays"></section>
+  <div class="toolbar"><div class="dates"><input id="ll-search" type="search" placeholder="Search teams…" aria-label="Search teams"></div><span class="pf-hint" id="ll-count"></span></div>
+  <div id="ll-list"></div>
+</section>
+
+<section id="ratings" data-panel hidden>
+  <div class="pf-tablewrap"><table class="pf-table"><thead><tr><th>#</th><th>Team</th><th class="num">Rating</th><th class="num">Goals for / 90</th><th class="num">Goals against / 90</th><th class="num">Win vs average</th><th class="num">P</th><th class="num">W-D-L</th><th class="num">GF:GA</th><th class="num">Pts</th></tr></thead><tbody id="rt-rows"></tbody></table></div>
+  <p class="pf-hint" id="rt-note"></p>
+</section>
+
+<section id="results" data-panel hidden>
+  <div class="pf-tablewrap"><table class="pf-table"><thead><tr><th>Date</th><th>Match</th><th class="num">Score</th><th class="num">Pregame home / draw / away</th><th>Model’s call</th></tr></thead><tbody id="rs-rows"></tbody></table></div>
+  <p class="pf-hint" id="rs-note"></p>
+</section>
+
+<section id="validation" data-panel hidden>
+  <div id="val-body"></div>
+</section>
+
+<footer>Results: <a href="https://github.com/openfootball/football.json" rel="noopener">openfootball/football.json</a> (public domain) for past seasons, and Kalshi’s settled correct-score markets for this season’s scores. Prices: <a href="https://kalshi.com" rel="noopener">Kalshi</a>. Forecasts are statistical estimates from past scores only. Lineups, injuries, rotation, red cards and weather are not modelled, so check team news before kickoff. Not wagering advice.</footer>
+</main>
+</body>
+</html>
