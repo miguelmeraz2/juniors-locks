@@ -9,45 +9,47 @@
       ["picks", "Games & picks", "slate.html?sport=NFL"],
       ["kalshi", "Kalshi picks & parlay", "kalshi_picks.html"],
       ["projections", "Player projections", "player_forecast.html?sport=NFL"],
-      ["players", "Player history", "explorer.html?sport=NFL"],
-      ["models", "Models", "research.html?sport=NFL"],
-      ["performance", "Performance", "performance.html?sport=NFL"],
     ] },
     { id: "nba", label: "NBA", key: "NBA", sections: [
       ["picks", "Games & picks", "slate.html?sport=NBA"],
       ["kalshi", "Kalshi picks & parlay", "nba_kalshi.html"],
       ["projections", "Player projections", "player_forecast.html?sport=NBA"],
-      ["players", "Player history", "explorer.html?sport=NBA"],
-      ["models", "Models", "research.html?sport=NBA"],
-      ["performance", "Performance", "performance.html?sport=NBA"],
     ] },
     { id: "cfb", label: "College football", key: "NCAAF", sections: [
       ["picks", "Games & picks", "slate.html?sport=NCAAF"],
       ["kalshi", "Kalshi picks & parlay", "cfb_picks.html"],
-      ["players", "Player history", "explorer.html?sport=NCAAF"],
-      ["models", "Models", "research.html?sport=NCAAF"],
-      ["performance", "Performance", "performance.html?sport=NCAAF"],
     ] },
     { id: "cdl", label: "CDL", key: "CDL", sections: [
       ["picks", "Matches", "cdl.html#upcoming"],
       ["matchup", "Matchup", "cdl.html#matchup"],
       ["ratings", "Power ratings", "cdl.html#ratings"],
       ["results", "Results", "cdl.html#results"],
+      ["parlay", "Parlay builder", "cdl.html#parlay"], // v0.21.18
       ["validation", "Validation", "cdl.html#validation"],
     ] },
     { id: "laliga", label: "La Liga", key: "LALIGA", sections: [ // v0.21.16
       ["picks", "Matches", "laliga.html#matches"],
       ["ratings", "Power ratings", "laliga.html#ratings"],
       ["results", "Results", "laliga.html#results"],
+      ["parlay", "Parlay builder", "laliga.html#parlay"], // v0.21.18
       ["validation", "Validation", "laliga.html#validation"],
     ] },
   ];
+  // Site-wide tools in the top bar. A tool with sections gets its own row of sub-tabs.
+  // v0.21.18: model performance, model research and player history moved here from the
+  // NFL, NBA and college football tabs; each page has its own sport picker.
   const UTIL = [
     ["data", "Data status", "overview.html"],
     ["references", "Reference data", "references.html"],
     ["tracker", "Pick tracker", "tracker.html"], // v0.21.10
+    ["models", "Model performance", "performance.html", [
+      ["performance", "Performance", "performance.html"],
+      ["research", "Models", "research.html"],
+      ["players", "Player history", "explorer.html"],
+    ]],
   ];
-  const VERSION = "0.21.16"; // also added to frame URLs so an upgrade never shows cached pages
+  const LEGACY = { performance: "performance", models: "research", players: "players" }; // old sport sections -> models tool
+  const VERSION = "0.21.18"; // also added to frame URLs so an upgrade never shows cached pages
   const MAX_FRAMES = 12;
   const STORE = "jl-shell-v0216:sport";
   const byId = Object.fromEntries(SPORTS.map((s) => [s.id, s]));
@@ -71,24 +73,43 @@
     const parts = path.split("/").filter(Boolean).map(decodeURIComponent);
     if (!parts.length) return null;
     const util = UTIL.find((u) => u[0] === parts[0]);
-    if (util) return { util: util[0], query };
+    if (util) {
+      const subs = util[3];
+      return { util: util[0], section: subs ? (subs.some((s) => s[0] === parts[1]) ? parts[1] : subs[0][0]) : null, query };
+    }
     const sport = byId[parts[0]];
     if (!sport) return null;
+    // Old bookmarks such as #/nba/performance open the same page under Model performance.
+    if (LEGACY[parts[1]] && !sport.sections.some((s) => s[0] === parts[1]) && sport.id !== "cdl" && sport.id !== "laliga")
+      return { util: "models", section: LEGACY[parts[1]], query: "sport=" + sport.key + (query ? "&" + query : "") };
     const section = sport.sections.find((s) => s[0] === parts[1]) ? parts[1] : "picks";
     return { sport: sport.id, section, query };
   }
 
   function hashFor(r) {
-    const base = r.util ? "#/" + r.util : "#/" + r.sport + (r.section && r.section !== "picks" ? "/" + r.section : "");
+    const subs = r.util && utilOf(r.util)[3];
+    const base = r.util
+      ? "#/" + r.util + (subs && r.section && r.section !== subs[0][0] ? "/" + r.section : "")
+      : "#/" + r.sport + (r.section && r.section !== "picks" ? "/" + r.section : "");
     return base + (r.query ? "?" + r.query : "");
   }
 
+  const utilOf = (id) => UTIL.find((u) => u[0] === id);
+  function utilPage(r) {
+    const u = utilOf(r.util);
+    return u[3] ? (u[3].find((s) => s[0] === r.section) || u[3][0])[2] : u[2];
+  }
+  function label(r) {
+    if (!r.util) return byId[r.sport].label + " · " + byId[r.sport].sections.find((s) => s[0] === r.section)[1];
+    const u = utilOf(r.util);
+    return u[1] + (u[3] ? " · " + (u[3].find((s) => s[0] === r.section) || u[3][0])[1] : "");
+  }
+
   function frameUrl(r) {
-    const base = r.util
-      ? UTIL.find((u) => u[0] === r.util)[2]
-      : byId[r.sport].sections.find((s) => s[0] === r.section)[2];
+    const base = r.util ? utilPage(r) : byId[r.sport].sections.find((s) => s[0] === r.section)[2];
     const u = new URL(base, location.href);
-    for (const [k, v] of new URLSearchParams(r.query)) if (k !== "sport" && k !== "v") u.searchParams.set(k, v);
+    // A sport tab fixes the sport; a site tool (Model performance) may preselect one.
+    for (const [k, v] of new URLSearchParams(r.query)) if ((k !== "sport" || r.util) && k !== "v") u.searchParams.set(k, v);
     u.searchParams.set("v", VERSION);
     return u.pathname.split("/").pop() + u.search + u.hash;
   }
@@ -112,6 +133,10 @@
     if (r.sport)
       for (const [id, label] of byId[r.sport].sections)
         link(sub, hashFor({ sport: r.sport, section: id }), label, r.section === id).dataset.section = id;
+    const subs = r.util && utilOf(r.util)[3];
+    if (subs)
+      for (const [id, label] of subs)
+        link(sub, hashFor({ util: r.util, section: id }), label, r.section === id).dataset.section = id;
   }
 
   function show(r) {
@@ -144,12 +169,10 @@
     }
     current = r;
     if (r.sport) try { localStorage.setItem(STORE, r.sport); } catch {}
-    const label = r.util
-      ? UTIL.find((u) => u[0] === r.util)[1]
-      : byId[r.sport].label + " · " + byId[r.sport].sections.find((s) => s[0] === r.section)[1];
-    document.title = "Junior’s Locks | " + label;
+    const name = label(r);
+    document.title = "Junior’s Locks | " + name;
     drawNav(r);
-    show(r).title = label;
+    show(r).title = name;
   }
 
   // Map a link clicked inside a section page to a shell route.
@@ -182,11 +205,12 @@
         return { sport: s, section: "projections", query };
       }
       case "explorer.html":
-        return { sport: sp ? sp.id : here, section: "players", query };
       case "research.html":
-        return { sport: sp ? sp.id : here, section: "models", query };
-      case "performance.html":
-        return { sport: sp ? sp.id : here, section: "performance", query };
+      case "performance.html": {
+        const k = sp && sp.id !== "cdl" && sp.id !== "laliga" ? sp.key : null;
+        const section = { "explorer.html": "players", "research.html": "research", "performance.html": "performance" }[file];
+        return { util: "models", section, query: (k ? "sport=" + k : "") + (k && query ? "&" : "") + query };
+      }
       case "kalshi_picks.html":
       case "cfb_picks.html":
         return { sport: "cfb", section: "kalshi", query: "" };

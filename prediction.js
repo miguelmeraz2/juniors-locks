@@ -234,16 +234,8 @@
     if (p.total != null) sub.push("Total " + num(p.total));
     if (p.market) sub.push(p.market);
     if (sub.length) el("div", sub.join(" · "), box, "jl-pred-sub");
-    if (p.basis) el("div", p.basis, box, "jl-pred-basis");
-    if (p.raw) {
-      const r = el("div", null, box, "jl-pred-raw" + (p.rawDisagrees ? " jl-pred-warn" : ""));
-      r.textContent =
-        "Team model alone (" + (p.raw.weight != null ? Math.round(p.raw.weight * 100) + "% of our pick" : "secondary") + "): " + p.raw.text +
-        (p.raw.prob != null ? ", " + pct(p.raw.prob) + " " + p.raw.fav : "") +
-        (p.raw.total != null ? ", total " + num(p.raw.total) : "") +
-        (p.rawDisagrees ? ". It picks a different winner, so it is not our pick. Go by our pick above, not this number." : ". Not our pick on its own.");
-    }
-    if (p.best) el("div", p.best, box, "jl-pred-raw");
+    // v0.21.18: the box is just the pick, total and market line. The small print about how the
+    // pick is blended (and the team model alone) was removed to keep the box compact.
     return box;
   }
 

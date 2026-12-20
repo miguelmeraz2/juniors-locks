@@ -1,20 +1,20 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><script src="theme.js?v=0.21.16"></script><script src="embed.js?v=0.21.16"></script><link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta charset="utf-8"><script src="theme.js?v=0.21.18"></script><script src="embed.js?v=0.21.18"></script><link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Junior’s Locks | La Liga</title>
-<link rel="stylesheet" href="slate.css?v=0.21.16"><link rel="stylesheet" href="cdl.css?v=0.21.16"><link rel="stylesheet" href="laliga.css?v=0.21.16">
-<script src="laliga.js?v=0.21.16" defer></script>
-<link rel="stylesheet" href="theme.css?v=0.21.16"></head>
+<link rel="stylesheet" href="slate.css?v=0.21.18"><link rel="stylesheet" href="cdl.css?v=0.21.18"><link rel="stylesheet" href="laliga.css?v=0.21.18"><link rel="stylesheet" href="daily_picks.css?v=0.21.18"><link rel="stylesheet" href="parlay_builder.css?v=0.21.18">
+<script src="parlay_builder.js?v=0.21.18" defer></script><script src="laliga.js?v=0.21.18" defer></script>
+<link rel="stylesheet" href="theme.css?v=0.21.18"></head>
 <body>
 <header><a class="brand" href="index.html"><span class="mark">J</span> JUNIOR’S <span class="accent">LOCKS</span></a>
 <nav aria-label="Site"><a href="index.html">Games</a><a href="laliga.html" aria-current="page">La Liga</a><a href="performance.html">Performance</a><a href="overview.html">Data status</a></nav></header>
 <div class="sportbar"><div class="wrap tabs" role="group" aria-label="Choose view">
-<button data-view="matches">Matches</button><button data-view="ratings">Power ratings</button><button data-view="results">Results</button><button data-view="validation">Validation</button>
+<button data-view="matches">Matches</button><button data-view="ratings">Power ratings</button><button data-view="results">Results</button><button data-view="parlay">Parlay builder</button><button data-view="validation">Validation</button>
 </div></div>
 <main class="wrap">
-<div class="hero"><div><div class="eyebrow">JUNIOR’S LOCKS / LA LIGA</div><h1>La Liga</h1><p id="subtitle">Match forecasts from a goals model (team attack and defence ratings), compared with Kalshi prices.</p></div><span class="edition">LOCAL EDITION · 0.21.16</span></div>
+<div class="hero"><div><div class="eyebrow">JUNIOR’S LOCKS / LA LIGA</div><h1>La Liga</h1><p id="subtitle">Match forecasts from a goals model (team attack and defence ratings), compared with Kalshi prices.</p></div><span class="edition">LOCAL EDITION · 0.21.18</span></div>
 <p id="status" role="status" class="status">Loading model/laliga_results.json…</p>
 
 <section id="matches" data-panel hidden>
@@ -32,6 +32,8 @@
   <div class="pf-tablewrap"><table class="pf-table"><thead><tr><th>Date</th><th>Match</th><th class="num">Score</th><th class="num">Pregame home / draw / away</th><th>Model’s call</th></tr></thead><tbody id="rs-rows"></tbody></table></div>
   <p class="pf-hint" id="rs-note"></p>
 </section>
+
+<section id="parlay" data-panel hidden><div id="pb-root" class="dp"></div></section>
 
 <section id="validation" data-panel hidden>
   <div id="val-body"></div>

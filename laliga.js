@@ -268,9 +268,24 @@ async function load() {
   const ev = R.evaluation.all;
   $("status").textContent = `${R.games.toLocaleString()} matches · results through ${shortDay(R.data_through)} · walk-forward log loss ${ev.logloss.toFixed(3)} (no model ${ev.base_logloss.toFixed(3)}) · built ${new Date(R.generated_at).toLocaleString()}`;
   $("ll-search").oninput = renderMatches;
-  renderMatches(); renderRatings(); renderResults(); renderValidation();
+  renderMatches(); renderRatings(); renderResults(); renderValidation(); renderParlay();
+}
+
+// v0.21.18: parlay builder over every Kalshi market listed for upcoming matches (result,
+// winning margin, total goals, both teams to score), using the goals model's chance for each.
+function renderParlay() {
+  const root = $("pb-root");
+  if (!root || !window.JLParlayBuilder) return;
+  root.replaceChildren();
+  const PB = window.JLParlayBuilder;
+  PB.mount(root, {
+    sport: "La Liga",
+    legs: () => PB.fromLaLiga(R),
+    empty: "No upcoming La Liga matches with Kalshi prices. Run bash refresh_laliga.command.",
+    note: "Each leg’s chance is the goals model’s; Kalshi’s chance is shown next to it so you can see where they disagree.",
+  });
 }
 
 for (const b of document.querySelectorAll("[data-view]")) b.onclick = () => show(b.dataset.view);
-show(["matches", "ratings", "results", "validation"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "matches");
+show(["matches", "ratings", "results", "parlay", "validation"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "matches");
 load();
