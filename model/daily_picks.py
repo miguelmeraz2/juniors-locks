@@ -597,7 +597,7 @@ def build(target_date: str, snap: dict, games_csv, cache: Path, players_path: Pa
     out = dict(schema_version=1, generated_at=now_utc().isoformat(timespec='seconds'), date=target_date,
                kalshi_retrieved_at=snap['retrieved_at'], kalshi_errors=snap['errors'], fee_note=snap['fee_note'],
                markets_seen=len(markets), legs_priced=len(legs), legs_flagged=len(legs) - len(clean),
-               picks=top[:40], leans=kalshi.model_leans(clean, PICK_PRICE), best_plays=best_plays, parlay=parlay, parlay_alt=alt, parlay_note=parlay_note, cdl_compare=cdl_compare, games=list(games.values()), calibration=calibration, notes=notes,
+               picks=top[:40], parlay_pool=kalshi.parlay_pool(clean, MIN_OPEN_INTEREST), leans=kalshi.model_leans(clean, PICK_PRICE), best_plays=best_plays, parlay=parlay, parlay_alt=alt, parlay_note=parlay_note, cdl_compare=cdl_compare, games=list(games.values()), calibration=calibration, notes=notes,
                settings=dict(pick_price=PICK_PRICE, prop_weight=PROP_WEIGHT, team_weight=TEAM_WEIGHT, edge_floor=EDGE_FLOOR, max_leg_price=MAX_LEG_PRICE,
                              min_open_interest=MIN_OPEN_INTEREST, legs=PARLAY_LEGS, parlay_target=PARLAY_TARGET, alt_target=ALT_TARGET),
                disclaimer='Model estimates, not guarantees. Most single picks are close to the market price; a 5-leg parlay usually loses.')

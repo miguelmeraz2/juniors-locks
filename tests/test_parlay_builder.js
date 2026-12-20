@@ -45,6 +45,7 @@ let seed = 7;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 function brute(legs, target, n, hi) {
   const lo = PB.decOf(target);
+  legs = legs.filter((l) => l.ask >= 0.12 && l.ask <= 0.9); // the builder's price range
   const games = [...new Set(legs.map((l) => l.group))];
   let best = null;
   const rec = (gi, chosen) => {
@@ -111,10 +112,53 @@ const ll = PB.fromLaLiga({
     { home_short: "A", away_short: "B", date: "2026-12-19", event_ticker: "E0", started: true, markets: [{ label: "A wins", ticker: "E0-A", model: 0.5, ask: 0.5, bid: 0.49, fee: 0.0175 }] },
   ],
 });
-assert.equal(ll.length, 1);
+assert.equal(ll.length, 2, "YES and NO side of the one open match");
 assert.ok(Math.abs(ll[0].price - 0.2838) < 1e-9);
 assert.equal(ll[0].market, 0.265);
 assert.equal(ll[0].game, "Alavés vs Elche");
+// Chance = Kalshi mid + 10% of the model's gap (Kalshi beat every model in the backtests).
+assert.ok(Math.abs(ll[0].prob - (0.265 + 0.1 * (0.25 - 0.265))) < 1e-9);
+// NO side: costs 1 − bid plus fee, label reads naturally.
+assert.equal(ll[1].label, "No draw");
+assert.equal(ll[1].ask, 0.74);
+assert.ok(Math.abs(ll[1].price - (0.74 + 0.0135)) < 1e-9, "fee at 74¢ is 1.35¢: " + ll[1].price);
+assert.ok(Math.abs(ll[1].prob + ll[0].prob - 1) < 1e-9);
+const ll2 = PB.fromLaLiga({ upcoming: [{ home_short: "A", away_short: "B", event_ticker: "E", markets: [
+  { label: "Over 2.5 goals", ticker: "o", model: 0.5, ask: 0.5, bid: 0.49 },
+  { label: "A wins by 2+", ticker: "s", model: 0.3, ask: 0.3, bid: 0.29 },
+  { label: "B wins", ticker: "w", model: 0.3, ask: 0.3, bid: 0.29 },
+  { label: "Both teams score", ticker: "b", model: 0.5, ask: 0.5, bid: 0.49 },
+] }] }).map((l) => l.label);
+assert.deepEqual(ll2.filter((x, i) => i % 2), ["Under 2.5 goals", "A does not win by 2+", "B does not win", "Not both teams score"]);
+
+// Best-props rules: no long shots under 12¢ (Kalshi's cheap contracts hit less often than priced),
+// and no books wider than 6¢. Here the 10¢ and wide-book legs would make the most likely +400.
+legs = [
+  leg("cheap", "G1", 0.1, 0.1, { ask: 0.1, bid: 0.09 }),
+  leg("wide", "G2", 0.45, 0.47, { ask: 0.45, bid: 0.35 }),
+  leg("ok1", "G3", 0.45, 0.45, { ask: 0.45, bid: 0.44 }),
+  leg("ok2", "G4", 0.45, 0.45, { ask: 0.45, bid: 0.44 }),
+];
+r = PB.build(legs, { target: 300, n: 2, now: NOW });
+assert.deepEqual(r.legs.map((l) => l.id).sort(), ["ok1", "ok2"]);
+// A cheap leg's book may be at most a quarter of its ask wide (15¢ ask, 9¢ bid is out; 15/13 is in),
+// and legs over 90¢ are left out.
+legs = [
+  leg("w15", "G1", 0.15, 0.15, { ask: 0.15, bid: 0.09 }),
+  leg("t15", "G2", 0.15, 0.14, { ask: 0.15, bid: 0.13 }),
+  leg("sure", "G3", 0.94, 0.95, { ask: 0.94, bid: 0.93 }),
+  leg("m", "G4", 0.6, 0.6, { ask: 0.6, bid: 0.59 }),
+];
+r = PB.build(legs, { target: 900, n: 2, now: NOW });
+assert.deepEqual(r.legs.map((l) => l.id).sort(), ["m", "t15"]);
+
+// The picks file's parlay_pool (every clean priced leg) is read, with its bid for the gap rule.
+const pool = PB.fromPicksFile({ parlay_pool: [
+  { ticker: "P1", side: "no", label: "Under 4.5 receptions", game: "A @ B", game_key: "g1", kind: "prop", ask: 0.85, bid: 0.84, cost: 0.86, model_prob: 0.86, market_prob: 0.845, starts: "2026-12-21T18:00:00Z" },
+] });
+assert.equal(pool.length, 1);
+assert.equal(pool[0].bid, 0.84);
+assert.equal(pool[0].kind, "prop");
 
 // CDL adapter: model fair odds; −1.5 and +1.5 maps are complements across teams.
 const R = { data_through: "2026-12-14T00:00:00Z", upcoming: [{ match_id: "M1", date: "2099-01-15T19:00:00Z", team1: "A", team2: "B", best_of: 5 }] };

@@ -16,8 +16,18 @@
    One leg per game, so the legs do not depend on each other and their chances multiply. */
 (function () {
   const TARGETS = [100, 150, 200, 250, 300, 400, 500, 600, 700, 800, 900, 1000];
-  const MIN_PRICE = 0.04; // ignore long shots under 4¢
-  const MAX_PRICE = 0.95; // and near-certain legs that add fees but almost no payout
+  // v0.21.18 leg rules from the 2026 Kalshi backtests (model-tuning-2026-12-14, 16,530 settled
+  // NFL markets): Kalshi's cheap contracts hit less often than priced (props 5-10¢ won 6.0% vs
+  // 7.5% priced; 0-5¢ won 2.9% vs 3.5%; game markets 10-20¢ won 14.3% vs 16.1%), and on a cheap
+  // contract the bid-ask gap is a big share of the price. Near-certain legs ran a little rich too
+  // (game markets 80-90¢ won 81.6% vs 84.8% priced; props 90-95¢ won 89.8% vs 91.7%) and add
+  // almost no payout. Legs priced 12-90¢ were priced fairly, so the builder works in that range.
+  const MIN_PRICE = 0.12; // Kalshi ask: long shots under 12¢ are overpriced
+  const MAX_PRICE = 0.9; // near-certain legs: slightly overpriced, and they add fees but little payout
+  // Skip wide books: the bid-ask gap is a hidden cost. At most 6¢, and at most a quarter of the
+  // ask on cheap legs (a 9-15¢ book costs 40% of the price), with 2¢ always allowed.
+  const maxGap = (ask) => Math.min(0.06, Math.max(0.02, 0.25 * ask));
+  const LALIGA_MODEL_WEIGHT = 0.1; // La Liga leg chance = Kalshi + 10% of the model's gap (as NFL)
   const BAND = 1.4; // prefer payouts within 1.4x of the target, so +200 does not return +450
   const STEP = 0.004; // payout grid for the search (log scale, 0.4%)
 
@@ -54,6 +64,8 @@
     return best;
   }
 
+  const inRange = (p) => p >= MIN_PRICE - 1e-9 && p <= MAX_PRICE + 1e-9;
+
   function build(all, opt) {
     const target = Math.min(1000, Math.max(100, +opt.target || 100));
     const n = Math.min(5, Math.max(2, Math.round(+opt.n || 2)));
@@ -62,7 +74,9 @@
     const lo = decOf(target);
     const legs = (all || []).filter(
       (l) =>
-        l && Number.isFinite(l.prob) && l.prob > 0 && l.prob < 1 && Number.isFinite(l.price) && l.price >= MIN_PRICE && l.price <= MAX_PRICE &&
+        l && Number.isFinite(l.prob) && l.prob > 0 && l.prob < 1 && Number.isFinite(l.price) &&
+        inRange(Number.isFinite(l.ask) && l.ask > 0 ? l.ask : l.price) &&
+        !(Number.isFinite(l.ask) && Number.isFinite(l.bid) && l.bid > 0 && l.ask - l.bid > maxGap(l.ask) + 1e-9) &&
         (kinds === "all" || l.kind === kinds) && !(l.start && l.start < now),
     );
     const byGroup = new Map();
@@ -109,13 +123,17 @@
         start: startOf(l),
         price: l.cost != null ? +l.cost : +l.ask + (+l.fee || 0),
         ask: +l.ask,
+        bid: l.bid != null ? +l.bid : null,
         prob: +l.model_prob,
         market: l.market_prob != null ? +l.market_prob : null,
         url: l.url || null,
         priced: true,
       });
     };
-    for (const k of ["parlay_pool", "picks", "leans", "top_picks", "best_plays"]) for (const l of d[k] || []) add(l);
+    // v0.21.18: parlay_pool is every clean leg the picks script priced (model.kalshi.parlay_pool):
+    // prices from 12¢ to 97¢, so low payouts with many legs can land near the target.
+    for (const l of d.parlay_pool || []) add(l);
+    for (const k of ["picks", "leans", "top_picks", "best_plays"]) for (const l of d[k] || []) add(l);
     for (const k of ["parlay", "parlay_alt"]) for (const l of (d[k] && d[k].legs) || []) add(l);
     for (const g of games) {
       for (const l of g.legs || []) add(l);
@@ -134,23 +152,37 @@
       const start = u.kickoff ? Date.parse(u.kickoff) : null;
       for (const m of u.markets || []) {
         if (m.ask == null || m.model == null) continue;
-        out.push({
-          id: m.ticker,
-          label: m.label,
-          game,
-          group: u.event_ticker || game + u.date,
-          kind: "game",
-          start,
-          price: +m.ask + (+m.fee || 0),
-          ask: +m.ask,
-          prob: +m.model,
-          market: m.bid != null ? (+m.ask + +m.bid) / 2 : +m.ask,
-          url: m.url || u.url || null,
-          priced: true,
-        });
+        const ask = +m.ask,
+          bid = m.bid != null ? +m.bid : null;
+        const mid = bid != null ? (ask + bid) / 2 : ask;
+        // Kalshi beat every model we backtested, so the chance leans on Kalshi's price.
+        const blend = (mkt, mod) => mkt + LALIGA_MODEL_WEIGHT * (mod - mkt);
+        const base = { game, group: u.event_ticker || game + u.date, kind: "game", start, url: m.url || u.url || null, priced: true };
+        out.push(Object.assign({}, base, { id: m.ticker, label: m.label, price: ask + (m.fee != null ? +m.fee : fee(ask)), ask, bid, prob: blend(mid, +m.model), market: mid }));
+        // The NO side costs 1 − bid (e.g. "Under 2.5 goals"); it is often the likely leg a low payout needs.
+        if (bid != null && bid > 0) {
+          const nAsk = +(1 - bid).toFixed(4);
+          out.push(
+            Object.assign({}, base, { id: m.ticker + "|no", label: noLabel(m.label), price: nAsk + fee(nAsk), ask: nAsk, bid: +(1 - ask).toFixed(4), prob: blend(1 - mid, 1 - m.model), market: 1 - mid }),
+          );
+        }
       }
     }
     return out;
+  }
+
+  // Kalshi taker fee per contract on a 100-contract order (as model/kalshi.fee_per_contract).
+  function fee(p) {
+    return p > 0 && p < 1 ? Math.ceil(Math.round(0.07 * 100 * p * (1 - p) * 100 * 1e6) / 1e6) / 100 / 100 : 0;
+  }
+  function noLabel(lab) {
+    let m;
+    if ((m = /^Over (.+)$/.exec(lab))) return "Under " + m[1];
+    if ((m = /^(.+) wins$/.exec(lab))) return m[1] + " does not win";
+    if ((m = /^(.+) wins by (.+)$/.exec(lab))) return m[1] + " does not win by " + m[2];
+    if (lab === "Draw") return "No draw";
+    if ((m = /^Both teams score$/i.exec(lab))) return "Not both teams score";
+    return "No: " + lab;
   }
 
   // CDL has no Kalshi prices for every bet type, so each leg is priced at the model's fair odds.
