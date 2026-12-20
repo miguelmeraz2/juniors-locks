@@ -93,6 +93,7 @@ def test_no_weight_means_no_edges_and_no_parlay(logs, frozen):
     assert len(out['games']) == 3
     assert out['top_picks'] == [] and out['parlay'] is None
     assert all(lg['model_prob'] == lg['market_prob'] for lg in out['picks'])
+    assert all(lg['model_prob'] == lg['market_prob'] for lg in out['parlay_pool'])
     g = out['games'][0]
     assert {'model', 'kalshi_home_win', 'kalshi_total'} <= set(g)
     # Back-to-back from Kalshi's schedule even when the game logs miss it.

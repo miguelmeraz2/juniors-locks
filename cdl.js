@@ -415,6 +415,22 @@ async function loadPaper() {
   }
 }
 
+// v0.21.18: parlay builder. CDL has no Kalshi price for every bet type, so legs use the
+// model's fair odds (the same CDLModel.forecast() numbers as the match cards).
+function renderParlay() {
+  const root = $("pb-root");
+  if (!root || !window.JLParlayBuilder) return;
+  root.replaceChildren();
+  const PB = window.JLParlayBuilder;
+  PB.mount(root, {
+    sport: "CDL",
+    priced: false,
+    legs: () => PB.fromCDL(R, (m) => CDLModel.forecast(R, m.team1, m.team2, m.season, m.best_of)),
+    empty: "No scheduled CDL matches in the data yet, so there is nothing to build from. Liquipedia lists matches once the schedule is published.",
+    note: "A backtest found Kalshi more accurate than this CDL model, so treat these as the model’s view, not an edge.",
+  });
+}
+
 function show(view) {
   for (const b of document.querySelectorAll("[data-view]")) b.setAttribute("aria-pressed", String(b.dataset.view === view));
   for (const p of document.querySelectorAll("[data-panel]")) p.hidden = p.id !== view;
@@ -444,9 +460,9 @@ async function load() {
   for (const id of ["mu-a", "mu-b"]) $(id).onchange = renderMatchup;
   $("mu-bo").onchange = modeInputs;
   $("mu-season").onchange = modeInputs;
-  renderUpcoming(); fillMatchup(); renderRatings(); renderResults(); renderValidation(); loadPaper();
+  renderUpcoming(); fillMatchup(); renderRatings(); renderResults(); renderValidation(); loadPaper(); renderParlay();
 }
 
 for (const b of document.querySelectorAll("[data-view]")) b.onclick = () => show(b.dataset.view);
-show(["upcoming", "matchup", "ratings", "results", "validation", "papertrade"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "upcoming");
+show(["upcoming", "matchup", "ratings", "results", "parlay", "validation", "papertrade"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "upcoming");
 load();

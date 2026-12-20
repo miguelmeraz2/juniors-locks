@@ -69,3 +69,25 @@ def test_server_disables_stale_cache():
     s = (ROOT / 'model' / 'serve_site.py').read_text(encoding='utf-8')
     assert "'Cache-Control', 'no-cache'" in s and "'127.0.0.1'" in s
     assert 'model/serve_site.py' in (ROOT / 'serve.command').read_text(encoding='utf-8')
+
+
+def test_model_pages_live_in_the_top_bar_not_sport_tabs():
+    # v0.21.18: Performance, Models and Player history moved out of the NFL, NBA and college
+    # football tabs into one "Model performance" tool next to Data status and Pick tracker.
+    js = (ROOT / 'shell.js').read_text(encoding='utf-8')
+    sports = js[js.index('const SPORTS'):js.index('const UTIL')]
+    for page in ('performance.html', 'research.html', 'explorer.html'):
+        assert page not in sports, page
+    util = js[js.index('const UTIL'):js.index('const LEGACY')]
+    assert '"Model performance"' in util
+    for page in ('performance.html', 'research.html', 'explorer.html'):
+        assert page in util, page
+
+
+def test_every_sport_has_a_parlay_builder():
+    js = (ROOT / 'shell.js').read_text(encoding='utf-8')
+    for target in ('kalshi_picks.html', 'nba_kalshi.html', 'cfb_picks.html', 'cdl.html#parlay', 'laliga.html#parlay', 'epl.html#parlay'):
+        assert '"' + target + '"' in js, target
+    for page in ('kalshi_picks.html', 'nba_kalshi.html', 'cfb_picks.html', 'cdl.html', 'laliga.html', 'epl.html'):
+        s = (ROOT / page).read_text(encoding='utf-8')
+        assert 'src="parlay_builder.js?v=' in s and 'href="parlay_builder.css?v=' in s, page

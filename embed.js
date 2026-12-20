@@ -24,18 +24,24 @@
   (document.head || root).append(css);
 
   document.addEventListener("DOMContentLoaded", () => {
+    // v0.21.18: under a sport tab the shell fixes the sport; under a site tool (Model
+    // performance) the page keeps its own sport picker.
+    let route = null;
+    try { route = shell.route && shell.route(); } catch {}
+    const ownSport = !!(route && route.util);
     const side = document.querySelector("aside.sidebar");
     if (side) {
       const pages = side.querySelector("#pages");
       if (!pages) root.classList.add("jl-nosidebar");
       else {
         // research.html: keep its section list, drop links and sport buttons the shell already shows.
-        for (const x of side.children) if (x !== pages && !(x.classList.contains("navlabel") && x.nextElementSibling === pages)) x.dataset.jlHide = "";
+        const keep = (n) => n && (n === pages || (ownSport && n.id === "sports"));
+        for (const x of side.children) if (!keep(x) && !(x.classList.contains("navlabel") && keep(x.nextElementSibling))) x.dataset.jlHide = "";
         root.classList.remove("jl-nosidebar");
       }
     }
     // The shell picks the sport; hide in-page sport pickers that would contradict it.
-    if (new URLSearchParams(location.search).get("sport")) {
+    if (!ownSport && new URLSearchParams(location.search).get("sport")) {
       const pick = document.querySelector("select#sport");
       if (pick) (pick.closest("label") || pick).dataset.jlHide = "";
     }

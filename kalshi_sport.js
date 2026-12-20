@@ -165,7 +165,7 @@
           ),
         );
         if (o.details) {
-          const a = el("a", "Every game, all bets and the backtest →", foot, "dp-link");
+          const a = el("a", "Best plays and parlay builder →", foot, "dp-link");
           a.href = o.details;
         }
       });
@@ -264,53 +264,6 @@
       if (notes.length) el("div", notes.join(" "), div, "smallnote dp-warn");
       return div;
     }
-    function legsTable(parent, legs) {
-      const wrap = el("div", null, parent, "picks-wrap");
-      const t = el("table", null, wrap, "picks-table dp-table");
-      const hr = el("tr", null, el("thead", null, t));
-      for (const [x, c] of [["Bet on Kalshi", ""], ["Game", ""], ["Price", "num"], ["Model", "num"], ["Model alone", "num"], ["Edge", "num"]]) el("th", x, hr, c);
-      const tb = el("tbody", null, t);
-      for (const l of legs) {
-        const tr = el("tr", null, tb);
-        const td = el("td", null, tr);
-        link(td, l.url, l.label) || (td.textContent = l.label);
-        el("td", l.game, tr);
-        el("td", cents(l.ask) + " " + american(l.ask), tr, "num dp-nowrap");
-        el("td", pct(l.model_prob), tr, "num");
-        el("td", pct(l.model_raw), tr, "num");
-        el("td", signed(l.edge), tr, "num " + (l.edge > 0 ? "dp-pos" : "dp-neg"));
-      }
-    }
-    function backtest(parent) {
-      const b = data.backtest;
-      const h = el("div", null, parent, "picks-head");
-      el("h2", "Track record: model vs Kalshi", h);
-      if (!b || !b.games) {
-        el("p", "No backtest file yet. Until there is one, the model gets no weight and no edge is claimed.", parent, "picks-note");
-        return;
-      }
-      el("span", b.games + " games, " + (b.first || "") + " to " + (b.last || ""), h);
-      const t = el("table", null, el("div", null, parent, "picks-wrap"), "picks-table");
-      const hr = el("tr", null, el("thead", null, t));
-      for (const x of ["", "Brier (lower is better)", "Log loss", "Favourite won"]) el("th", x, hr);
-      const tb = el("tbody", null, t);
-      for (const [n, s] of [["Model alone", b.model], ["Kalshi 11 AM ET price", b.kalshi], ["Blend used for picks", b.blend]]) {
-        if (!s) continue;
-        const tr = el("tr", null, tb);
-        el("td", n, tr);
-        el("td", (+s.brier).toFixed(4), tr, "num");
-        el("td", (+s.log_loss).toFixed(4), tr, "num");
-        el("td", pct(s.hit_rate, 1), tr, "num");
-      }
-      el(
-        "p",
-        "Model weight in the blend: " + b.w + " (fitted " + b.w_fitted + " ± " + b.w_se + "; the weight is used only when it is more than 2 standard errors above 0). " +
-          (b.flat_bets && b.flat_bets.bets ? "Flat $1 bets where the blend beat the price: " + b.flat_bets.bets + " bets, ROI " + pct(b.flat_bets.roi, 1) + ". " : "") +
-          (b.price_note || "") + " " + (b.note || ""),
-        parent,
-        "picks-note",
-      );
-    }
     // v0.21.14: the NFL-style "Best plays today" box that leads the Kalshi picks page.
     // The model's top leans (fair-price view), one per game, each with its stake and Open link.
     function bestPlays(root) {
@@ -339,38 +292,12 @@
           link(li, l.url);
         }
       }
-      if (data.parlay) el("p", sport + " parlay of the day (below): " + data.parlay.legs.length + " legs, pays about " + (+data.parlay.payout_multiple).toFixed(2) + "x.", box, "picks-note");
       el(
         "p",
         "Honest read: Kalshi’s price has been more accurate than the " + sport + " model this season, so these are the model’s leans next to Kalshi’s fair price, not proven edges. None is a sure thing and none should be bet big.",
         box,
         "picks-note dp-warn",
       );
-    }
-    // v0.21.14: one collapsible row per game (same look as the NFL page) instead of a card grid.
-    function gameRow(parent, x) {
-      const d = el("details", null, parent, "dp-game");
-      const s = el("summary", null, d);
-      el("strong", x.away_name + " @ " + x.home_name, s);
-      const m = x.model,
-        b = x.best_even_leg || x.best_leg;
-      // v0.21.15: the row leads with our pick (blend), not the model alone.
-      const P = window.JLPrediction,
-        pred = P && m ? (sport === "NBA" ? P.fromNBA(x, data) : null) : null;
-      const fav = m ? (m.home_win >= 0.5 ? x.home : x.away) : null;
-      el(
-        "span",
-        (x.start ? " · " + new Date(x.start).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : "") +
-          (pred ? " · " + P.summary(pred) + (pred.total != null ? " · total " + pred.total.toFixed(1) : "") : m ? " · model alone " + fav + " " + pct(m.home_win >= 0.5 ? m.home_win : 1 - m.home_win) + " · total " + (+m.total).toFixed(1) : " · no model") +
-          (b ? " · best: " + b.label + " " + signed(b.edge) : " · no edge") +
-          ((x.flags || []).length ? " · ⚠ " + x.flags.length + " flag" + (x.flags.length > 1 ? "s" : "") : ""),
-        s,
-      );
-      if (pred) P.banner(d, pred);
-      const c = el("div", null, d, "dp-card dp-outlook");
-      if (window.JLConfidence) window.JLConfidence.mountFile(el("div", null, c, "conf-slot conf-float"), sport, x, data); // v0.21.12 confidence tier
-      outlook(c, { away: { team: { abbreviation: x.away } }, home: { team: { abbreviation: x.home } }, date: x.start });
-      for (const f of x.flags || []) el("div", f, c, "smallnote dp-warn");
     }
     function mountDetails(body) {
       if (!body) return;
@@ -387,30 +314,11 @@
           "dp-banner" + (stale() ? " dp-stale" : ""),
         );
         bestPlays(body);
-        if (window.JLExtras && window.JLExtras.bankrollNote) window.JLExtras.bankrollNote(body);
-        const pbox = el("div", null, body);
-        mountParlay(pbox);
-        const th = el("div", null, body);
-        mountTop(th, [], null);
-        const ph = el("div", null, body, "picks-head");
-        el("h2", "All bets that beat Kalshi, by edge", ph);
-        el("span", "Any price; thin and wide books left out", ph);
-        const pos = (data.picks || []).filter((l) => l.edge > 0);
-        if (pos.length) legsTable(body, pos.slice(0, 20));
-        else el("p", "None today.", body, "picks-note");
-        const leans = (data.picks || []).filter((l) => l.model_raw - l.cost > 0).sort((a, b) => b.model_raw - b.cost - (a.model_raw - a.cost));
-        if (leans.length && data.model && data.model.w === 0) {
-          const d = el("details", null, body, "dp-more");
-          el("summary", "Model leans: where the model alone beats Kalshi (" + leans.length + "). These lost money this season.", d);
-          legsTable(d, leans.slice(0, 20));
+        // v0.21.18: everything else on this tab was replaced by the parlay builder.
+        if (window.JLParlayBuilder) {
+          const PB = window.JLParlayBuilder;
+          PB.mount(body, { sport, legs: () => PB.fromPicksFile(data), empty: "No " + sport + " bets in today’s picks file. Run " + o.refresh + "." });
         }
-        const gh = el("div", null, body, "picks-head");
-        el("h2", "Every game: model vs Kalshi", gh);
-        el("span", (data.games || []).length + " games", gh);
-        for (const x of data.games || []) gameRow(body, x);
-        backtest(body);
-        for (const n of data.notes || []) el("p", n, body, "picks-note dp-warn");
-        el("p", data.disclaimer, body, "picks-note");
       });
     }
     const api = { ready, game, mountParlay, mountTop, outlook, mountDetails, data: () => data, sport };
