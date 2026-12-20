@@ -212,9 +212,9 @@
         return { util: "models", section, query: (k ? "sport=" + k : "") + (k && query ? "&" : "") + query };
       }
       case "kalshi_picks.html":
+        return { sport: "nfl", section: "kalshi", query: "" };
       case "cfb_picks.html":
         return { sport: "cfb", section: "kalshi", query: "" };
-        return { sport: "nfl", section: "kalshi", query: "" };
       case "nba_kalshi.html":
         return { sport: "nba", section: "kalshi", query: "" };
       case "overview.html":

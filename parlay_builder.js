@@ -115,7 +115,7 @@
         priced: true,
       });
     };
-    for (const k of ["picks", "leans", "top_picks", "best_plays"]) for (const l of d[k] || []) add(l);
+    for (const k of ["parlay_pool", "picks", "leans", "top_picks", "best_plays"]) for (const l of d[k] || []) add(l);
     for (const k of ["parlay", "parlay_alt"]) for (const l of (d[k] && d[k].legs) || []) add(l);
     for (const g of games) {
       for (const l of g.legs || []) add(l);
@@ -210,7 +210,7 @@
   function copyText(text, done) {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => {});
   }
-  const when = (ms) => (ms ? new Date(ms).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : "");
+  const when = (ms) => (ms ? new Date(ms).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "");
 
   // opts: {sport, legs: () => leg[] , note, priced (bool)}
   function mount(root, opts) {
