@@ -162,7 +162,7 @@ def test_picks_parlay_and_flags(world):
     assert ab['model'] and set(ab['model']) == {'home_win', 'home_margin', 'total'}
     assert ab['kalshi_home_win'] is not None and ab['kalshi_spread']['team'] == ab['home'] and ab['kalshi_total'] is not None
     assert all(lg['game'] in {g['away'] + ' @ ' + g['home'] for g in out['games']} for lg in out['picks'])
-    assert out['settings']['pick_price'] == cp.TOP_PRICE == (0.35, 0.60) and 'data_through' in out
+    assert out['settings']['pick_price'] == cp.TOP_PRICE == (0.40, 0.60) and 'data_through' in out
 
 
 def test_spread_probability_falls_with_strike(world):

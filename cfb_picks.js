@@ -11,6 +11,7 @@
 (function () {
   "use strict";
   const STALE_HOURS = 6;
+  const BEST_PRICE = [0.4, 0.6]; // v0.21.22: top plays priced 40–60¢, about +150 to −150
   const REFRESH = "bash refresh_cfb_picks.command";
   let data = null,
     loading = null,
@@ -256,6 +257,7 @@
       rows = [];
     for (const p of (data.picks || []).slice().sort((a, b) => b.edge - a.edge)) {
       if (!(p.edge > 0) || (p.flags && p.flags.length) || seen.has(p.game)) continue;
+      if (!(p.ask >= BEST_PRICE[0] && p.ask <= BEST_PRICE[1])) continue; // v0.21.22: about −150 to +150 only
       seen.add(p.game);
       rows.push(p);
       if (rows.length >= 5) break;
@@ -263,8 +265,8 @@
     const box = el("div", null, root, "dp-best");
     const h = el("div", null, box, "picks-head");
     el("h2", "Best plays today", h);
-    el("span", "Highest edge after Kalshi's fee, one per game", h);
-    if (!rows.length) el("p", "Nothing clears Kalshi's prices with clean data right now. That is a real answer: no bet is better than a bad one.", box, "picks-note");
+    el("span", "Highest edge after Kalshi's fee, priced 40–60¢ (about +150 to −150), one per game", h);
+    if (!rows.length) el("p", "Nothing priced 40–60¢ clears Kalshi's prices with clean data right now. That is a real answer: no bet is better than a bad one.", box, "picks-note");
     else {
       const ol = el("ol", null, box, "dp-bestlist");
       for (const p of rows) {
