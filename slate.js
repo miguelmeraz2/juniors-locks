@@ -1015,10 +1015,11 @@ function render() {
         m = teamData;
       // v0.21.19: upcoming games show our pick's projected score (filled in by mountPick);
       // started and finished games show the provider's score.
-      const pre = g.state === "pre";
+      const pre = g.state === "pre",
+        upcoming = pre && Date.parse(g.date) > Date.now();
       row(g.away, card, pre ? "—" : (g.away.score ?? "—"));
       row(g.home, card, pre ? "—" : (g.home.score ?? "—"));
-      el("div", pre ? "Projected score (our pick)" : "Score · " + g.status, card, "caption");
+      el("div", upcoming ? "Projected score (our pick)" : pre ? g.status : "Score · " + g.status, card, "caption");
       summaryPanel(g, f, card);
       if (window.JLExtras) window.JLExtras.injuries(card, g, sport); // v0.21.10 key-player injury flags (NFL)
       // v0.21.19: the "Model vs Kalshi" strip (kalshi_sport.js outlook) is no longer drawn on game

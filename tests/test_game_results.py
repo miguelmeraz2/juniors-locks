@@ -46,24 +46,50 @@ def scoreboard(away, home, ap, hp, date=KICK, done=True):
 
 
 def test_rules():
-    m = dict(home_margin=1.75, total=45.45, home_win=0.53)
+    # v0.21.22: winner, spread and total, all from our pick.
+    pick = dict(home_margin=1.75, total=45.45, home_win=0.53)
     mk = dict(spread_home=1.5, total=44.5, kalshi_home_win=0.45)   # JAX +1.5
-    preds = {p['market']: p for p in G.predictions(m, mk, 'PIT', 'JAX')}
+    preds = {p['market']: p for p in G.predictions(pick, mk, 'PIT', 'JAX')}
     assert preds['winner']['pick'] == 'JAX' and preds['winner']['price'] == 0.45 and preds['winner']['model_prob'] == 0.53
-    assert preds['spread']['pick'] == 'JAX' and preds['spread']['label'] == 'JAX +1.5'
-    assert preds['total']['label'] == 'Over 44.5'
+    assert preds['spread']['label'] == 'JAX +1.5' and preds['total']['label'] == 'Over 44.5'
     # PIT wins by 1: JAX loses (winner miss) but covers +1.5 (hit); total 41 under (miss).
     assert [G.grade_one(preds[k], 21, 20) for k in ('winner', 'spread', 'total')] == ['miss', 'hit', 'miss']
+    # Our number on the line: no spread or total call (the blend followed the market there).
+    assert [p['market'] for p in G.predictions(dict(home_margin=3, total=47, home_win=0.6), dict(spread_home=-3, total=47), 'A', 'B')] == ['winner']
     # Exact landings are pushes.
     s = G.predictions(dict(home_margin=-5), dict(spread_home=3), 'A', 'B')[1]
     assert s['pick'] == 'A' and s['label'] == 'A −3' and G.grade_one(s, 13, 10) == 'push'
-    t = G.predictions(dict(total=50), dict(total=47), 'A', 'B')[0]
-    assert t['label'] == 'Over 47' and G.grade_one(t, 20, 27) == 'push'
-    # No call when the model sits exactly on the line.
-    assert [p['market'] for p in G.predictions(dict(home_margin=3, total=47), dict(spread_home=-3, total=47), 'A', 'B')] == ['winner']
     # Winner falls back to the margin when there is no win chance.
     w = G.predictions(dict(home_margin=-2.0), {}, 'A', 'B')[0]
     assert w['pick'] == 'A' and w['model_prob'] is None
+
+
+def test_nfl_total_leans_with_model_weight(tmp_path):
+    nfl_files(tmp_path)
+    d = json.loads((tmp_path / 'daily_picks_results.json').read_text())
+    d['calibration'] = dict(nfl_team=dict(weights=dict(margin=0.0, total=0.1)))
+    (tmp_path / 'daily_picks_results.json').write_text(json.dumps(d))
+    r = G.build(tmp_path, offline=True, now=NOW)['games'][0]
+    assert r['pick']['home_margin'] == -1.5 and r['pick']['total'] == pytest.approx(44.6, abs=0.01)
+    assert [(p['market'], p['label']) for p in r['predictions']] == [('winner', 'PIT to win'), ('total', 'Over 44.5')]
+
+
+def test_blend_follows_market_by_weight():
+    model = dict(home_margin=7.7, total=45.4, home_win=0.74)
+    market = dict(spread_home=-5.5, total=43.5, kalshi_home_win=0.705)
+    assert G.blend(model, market) == dict(home_win=0.705, home_margin=5.5, total=43.5)
+    b = G.blend(model, market, 0.0, 0.1)
+    assert b['home_margin'] == 5.5 and b['total'] == pytest.approx(43.69)
+    # No market at all: the model's own numbers.
+    assert G.blend(model, {}) == dict(home_win=0.74, home_margin=7.7, total=45.4)
+
+
+def test_old_records_without_pick_are_regraded_from_saved_prices():
+    # Saved before v0.21.22: team model said JAX (53%), Kalshi had PIT 55%. Our pick follows Kalshi: PIT.
+    rec = G.grade(dict(away='PIT', home='JAX', model=dict(home_margin=1.75, total=45.45, home_win=0.53),
+                       market=dict(spread_home=1.5, total=44.5, kalshi_home_win=0.45), final=dict(away=24, home=20)))
+    assert rec['pick'] == dict(home_win=0.45, home_margin=-1.5, total=44.5)
+    assert [(p['market'], p['pick'], p['result']) for p in rec['predictions']] == [('winner', 'PIT', 'hit')]
 
 
 def test_snapshots_and_grading(tmp_path):
@@ -82,17 +108,18 @@ def test_snapshots_and_grading(tmp_path):
     G.validate(d)
     by = {r['key']: r for r in d['games']}
     nfl, nba = by['nfl:2026-12-14:PIT@JAX'], by['nba:2026-12-14:SAS@CLE']
-    # NFL: nflverse line -1.5 (home margin) -> JAX +1.5 spread.
+    # NFL: nflverse line -1.5 (home margin) -> JAX +1.5 spread. Team model says JAX; our pick follows
+    # Kalshi (PIT 55%) and the line (PIT by 1.5): PIT, which won.
     assert nfl['market']['spread_home'] == 1.5
-    assert {p['market']: (p['label'], p['result']) for p in nfl['predictions']} == {
-        'winner': ('JAX to win', 'miss'), 'spread': ('JAX +1.5', 'miss'), 'total': ('Over 44.5', 'miss')}
+    assert nfl['pick'] == dict(home_win=0.45, home_margin=-1.5, total=44.5)
+    assert [(p['label'], p['result']) for p in nfl['predictions']] == [('PIT to win', 'hit')]
     # NBA: Kalshi "SAS wins by over 5.5" (file stores 6.0 = win by 6+) -> SAS -5.5.
     assert nba['market']['spread_home'] == 5.5
-    assert {p['market']: (p['label'], p['result']) for p in nba['predictions']} == {
-        'winner': ('SAS to win', 'hit'), 'spread': ('SAS −5.5', 'hit'), 'total': ('Over 225.5', 'hit')}
+    assert nba['pick'] == dict(home_win=0.355, home_margin=-5.5, total=225.5)
+    assert [(p['label'], p['result']) for p in nba['predictions']] == [('SAS to win', 'hit')]
     assert nba['final'] == dict(away=120, home=110, status='Final', espn_id='401', observed_at=G.iso(NOW), source='ESPN scoreboard')
-    assert d['totals']['all']['hit'] == 3 and d['totals']['all']['miss'] == 3 and d['totals']['all']['hit_rate'] == 0.5
-    assert d['totals']['nba:spread']['hit'] == 1
+    assert d['totals']['all']['hit'] == 2 and d['totals']['all']['miss'] == 0 and d['totals']['all']['hit_rate'] == 1
+    assert 'nba:spread' not in d['totals'] and 'total' not in d['totals']
     # Graded games are frozen: a later run with a "new" model file changes nothing and asks ESPN nothing.
     (tmp_path / G.OUTPUT).write_text(json.dumps(d))
     nfl_files(tmp_path, gen='2026-12-14T23:00:00+00:00', line=-7)
@@ -170,21 +197,22 @@ def test_js_grading_matches_python():
         pytest.skip('node not installed')
     cases = []
     for m in (dict(home_margin=1.75, total=45.45, home_win=0.53), dict(home_margin=-9.36, total=227.96, home_win=0.197),
-              dict(home_margin=-5, total=50), dict(home_margin=3, total=47, home_win=0.5)):
+              dict(home_margin=-5, total=50), dict(home_margin=3, total=47, home_win=0.5), dict(home_margin=0, total=40)):
         for mk in (dict(spread_home=1.5, total=44.5, kalshi_home_win=0.45), dict(spread_home=5.5, total=225.5),
                    dict(spread_home=3, total=47), dict(spread_home=-3, total=47), {}):
             for score in ((21, 20), (120, 110), (13, 10), (20, 27), (24, 24)):
                 cases.append(dict(model=m, market=mk, final=dict(away=score[0], home=score[1])))
     script = ("const R=require(process.argv[1]);const cases=JSON.parse(require('fs').readFileSync(0,'utf8'));"
-              "console.log(JSON.stringify(cases.map(c=>R.grade(Object.assign({away:'A',home:'B'},c),c.final)"
-              ".map(p=>[p.market,p.side,p.label,p.result,p.playable]))))")
+              "console.log(JSON.stringify(cases.map(c=>[R.ourPick(c),R.grade(Object.assign({away:'A',home:'B'},c),c.final)"
+              ".map(p=>[p.market,p.side,p.label,p.result,p.playable,p.model_prob,p.price])])))")
     out = subprocess.run([node, '-e', script, str(ROOT / 'results.js')], input=json.dumps(cases),
                          capture_output=True, text=True, check=True).stdout
     js = json.loads(out)
     py = []
     for c in cases:
         rec = G.grade(dict(away='A', home='B', model=c['model'], market=c['market'], final=c['final']))
-        py.append([[p['market'], p['side'], p['label'], p['result'], p['playable']] for p in rec['predictions']])
+        py.append([rec['pick'], [[p['market'], p['side'], p['label'], p['result'], p['playable'], p['model_prob'], p['price']]
+                                 for p in rec['predictions']]])
     assert js == py
 
 
@@ -196,7 +224,7 @@ def test_winner_worse_than_minus_150_is_info_only():
     rec = G.grade(dict(sport='nfl', away='SF', home='LAC', model=dict(home_margin=-9.36, home_win=0.197, total=48.9),
                        market=dict(kalshi_home_win=0.145, spread_home=11.5, total=49.5), final=dict(away=30, home=20)))
     t = G.totals([rec])
-    assert t['all']['hit'] + t['all']['miss'] == 3 and t['playable']['hit'] + t['playable']['miss'] == 2
+    assert t['all']['hit'] + t['all']['miss'] == 1 and 'playable' not in t      # SF at 85.5c: info only
 
 
 def test_nba_spread_strike_new_format(tmp_path):
@@ -205,4 +233,18 @@ def test_nba_spread_strike_new_format(tmp_path):
     d['games'][0]['kalshi_spread'] = dict(team='SAS', points=5.5, strike=5.5)   # v0.21.12 nba_picks format
     (tmp_path / 'nba_picks_results.json').write_text(json.dumps(d))
     r = G.build(tmp_path, offline=True, now=NOW)['games'][0]
-    assert r['market']['spread_home'] == 5.5 and r['predictions'][1]['label'] == 'SAS −5.5'
+    assert r['market']['spread_home'] == 5.5 and r['pick']['home_margin'] == -5.5
+
+
+def test_pending_game_saved_before_picks_existed_takes_pick_from_same_file(tmp_path):
+    nba_file(tmp_path)
+    d = G.build(tmp_path, offline=True, now=NOW - timedelta(hours=10))
+    for r in d['games']:
+        r.pop('pick')                       # as saved by v0.21.20
+    (tmp_path / G.OUTPUT).write_text(json.dumps(d))
+    f = json.loads((tmp_path / 'nba_picks_results.json').read_text())
+    f['games'][0]['blend_home_win'] = 0.36
+    (tmp_path / 'nba_picks_results.json').write_text(json.dumps(f))
+    d2 = G.build(tmp_path, offline=True, now=NOW - timedelta(hours=9))
+    assert d2['games'][0]['pick']['home_win'] == 0.36 and d2['updated'] == 1
+    G.validate(d2, d)

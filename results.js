@@ -35,31 +35,45 @@
   };
 
   // ------------------------------------------------------------ grading (same as game_results.py)
-  function predictions(model, market, away, home) {
-    const out = [];
+  // v0.21.22: the board grades OUR PICK (the site's blend), winner only. Same as model/game_results.py.
+  const r2 = (x) => (fin(x) ? Math.round(x * 100) / 100 : null);
+  const r4 = (x) => (fin(x) ? Math.round(x * 1e4) / 1e4 : null);
+  function blend(model, market, wMargin, wTotal) {
     const m = model.home_margin, t = model.total, p = model.home_win;
+    const h = market.spread_home, tl = market.total, kh = market.kalshi_home_win;
+    const wm = wMargin || 0, wt = wTotal || 0;
+    const margin = !fin(h) ? m : !fin(m) ? -h : wm * m + (1 - wm) * -h;
+    const total = !fin(tl) ? t : !fin(t) ? tl : wt * t + (1 - wt) * tl;
+    return { home_win: r4(fin(kh) ? kh : p), home_margin: r2(margin), total: r2(total) };
+  }
+  // The saved pick, or (games saved before v0.21.22) one rebuilt from the saved market prices.
+  function ourPick(rec) {
+    return rec.pick || blend(rec.model || {}, rec.market || {});
+  }
+  function predictions(pick, market, away, home) {
+    const out = [];
+    const m = pick.home_margin, p = pick.home_win;
     let side = null;
     if (fin(p) && p !== 0.5) side = p > 0.5 ? "home" : "away";
     else if (fin(m) && m !== 0) side = m > 0 ? "home" : "away";
     if (side) {
       const team = side === "home" ? home : away, kh = market.kalshi_home_win;
+      const price = fin(kh) ? r4(side === "home" ? kh : 1 - kh) : null;
       out.push({
         market: "winner", side, pick: team, label: team + " to win",
-        model_prob: fin(p) ? (side === "home" ? p : 1 - p) : null,
-        price: fin(kh) ? (side === "home" ? kh : 1 - kh) : null,
+        model_prob: fin(p) ? r4(side === "home" ? p : 1 - p) : null,
+        price, playable: price == null || price <= MAX_PRICE,
       });
-      const pr = out[out.length - 1];
-      pr.playable = pr.price == null || pr.price <= MAX_PRICE;
     }
     const h = market.spread_home;
-    if (fin(m) && fin(h) && m + h !== 0) {
+    if (fin(m) && fin(h) && r2(m + h) !== 0) {
       const s = m + h > 0 ? "home" : "away", team = s === "home" ? home : away, line = s === "home" ? h : -h;
-      out.push({ market: "spread", side: s, pick: team, line, spread_home: h, label: team + " " + lineText(line), model_home_margin: m, playable: true });
+      out.push({ market: "spread", side: s, pick: team, line, spread_home: h, label: team + " " + lineText(line), model_home_margin: r2(m), playable: true });
     }
-    const tl = market.total;
-    if (fin(t) && fin(tl) && t !== tl) {
+    const t = pick.total, tl = market.total;
+    if (fin(t) && fin(tl) && r2(t - tl) !== 0) {
       const s = t > tl ? "over" : "under";
-      out.push({ market: "total", side: s, pick: s, line: tl, label: (s === "over" ? "Over " : "Under ") + tl, model_total: t, playable: true });
+      out.push({ market: "total", side: s, pick: s, line: tl, label: (s === "over" ? "Over " : "Under ") + tl, model_total: r2(t), playable: true });
     }
     return out;
   }
@@ -77,7 +91,7 @@
     return PENDING;
   }
   function grade(rec, final) {
-    return predictions(rec.model || {}, rec.market || {}, rec.away, rec.home).map((pr) =>
+    return predictions(ourPick(rec), rec.market || {}, rec.away, rec.home).map((pr) =>
       Object.assign(pr, { result: final ? gradeOne(pr, final.away, final.home) : PENDING }),
     );
   }
@@ -200,15 +214,15 @@
   function describe(pr, g, rec) {
     if (pr.market === "winner")
       return (
-        pr.pick + " to win" + (fin(pr.model_prob) ? " (" + Math.round(pr.model_prob * 100) + "%)" : "") +
+        pr.pick + (fin(pr.model_prob) ? " (we had " + Math.round(pr.model_prob * 100) + "% to win)" : "") +
         (fin(pr.price) ? " · Kalshi " + Math.round(pr.price * 100) + "¢ " + american(pr.price) : "") +
         (pr.playable === false ? " · worse than −150, info only" : "")
       );
     if (pr.market === "spread") {
       const m = pr.model_home_margin, lead = m >= 0 ? rec.home : rec.away;
-      return pr.label + " (we had " + (half(m) === 0 ? "even" : lead + " by " + Math.abs(half(m))) + ")";
+      return pr.label + " (we had " + (Math.abs(m) < 0.05 ? "even" : lead + " by " + Math.abs(Math.round(m * 10) / 10)) + ")";
     }
-    return pr.label + " (we had " + half(pr.model_total) + ")";
+    return pr.label + " (we had " + Math.round(pr.model_total * 10) / 10 + ")";
   }
   function outcome(pr, f, rec) {
     if (!f) return "";
@@ -240,28 +254,34 @@
     if (!rec) {
       if (f) el("p", "No pregame pick was saved for this game, so it can’t be graded.", wrap, "smallnote");
     } else {
-      // Grade the saved pick (rec.pick). Games saved before the pick was archived only have the
-      // older pregame numbers; those are still graded for the recap but labelled as such.
-      const hasPick = !!(rec.pick && typeof rec.pick === "object");
-      const preds = grade(hasPick ? Object.assign({}, rec, { model: rec.pick }) : rec, f);
+      const preds = grade(rec, f);
       const done = preds.filter((p) => p.result === HIT || p.result === MISS);
-      const title = hasPick ? "OUR PICK" : "PREGAME CALLS";
       el(
         "div",
-        f ? title + " · " + done.filter((p) => p.result === HIT).length + " of " + done.length + " right" + (preds.some((p) => p.result === PUSH) ? " (+ push)" : "") : title + " · pending",
+        f ? "OUR PICK · " + done.filter((p) => p.result === HIT).length + " of " + done.length + " right" + (preds.some((p) => p.result === PUSH) ? " (+ push)" : "") : "OUR PICK · pending",
         wrap,
         "sectionlabel outlooklabel",
       );
       const list = el("ul", null, wrap, "gr-list");
-      for (const pr of preds) {
-        const li = el("li", null, list, "gr-row gr-" + pr.result);
-        el("span", { winner: "Moneyline", spread: "Spread", total: "Total" }[pr.market], li, "gr-kind");
-        el("span", describe(pr, g, rec), li, "gr-what");
-        el("span", outcome(pr, f, rec), li, "gr-out");
-        el("b", MARK[pr.result], li, "gr-mark");
+      const row = (kind, what, out, cls, mark) => {
+        const li = el("li", null, list, "gr-row " + cls);
+        el("span", kind, li, "gr-kind");
+        el("span", what, li, "gr-what");
+        el("span", out, li, "gr-out");
+        el("b", mark, li, "gr-mark");
+      };
+      // Moneyline, spread, total, in that order. Where our number matched the market line there
+      // is no side to grade; say so rather than leaving the row out.
+      const mk = rec.market || {};
+      for (const kind of ["winner", "spread", "total"]) {
+        const pr = preds.find((p) => p.market === kind);
+        if (pr) row({ winner: "Moneyline", spread: "Spread", total: "Total" }[kind], describe(pr, g, rec), outcome(pr, f, rec), "gr-" + pr.result, MARK[pr.result]);
+        else if (kind === "spread" && fin(mk.spread_home))
+          row("Spread", "No lean: our number matched the line (" + (mk.spread_home === 0 ? "PK" : (mk.spread_home < 0 ? rec.home : rec.away) + " −" + Math.abs(mk.spread_home)) + ")", "", "gr-push", "—");
+        else if (kind === "total" && fin(mk.total))
+          row("Total", "No lean: our number matched the total (" + mk.total + ")", f ? "Final total " + (f.away + f.home) : "", "gr-push", "—");
       }
-      if (!preds.length) el("li", "The saved pick had no line to compare against.", list, "smallnote");
-      if (!hasPick) el("div", "Saved before the site tracked one pick per game.", wrap, "smallnote");
+      if (!preds.length && !fin(mk.spread_home) && !fin(mk.total)) el("li", "The saved pick had no line to compare against.", list, "smallnote");
     }
     // Published Kalshi picks for this game.
     const picks = trackedPicks(slateSport, g, rec);
@@ -272,7 +292,7 @@
         const r = x.result === "won" ? "hit" : x.result === "lost" ? "miss" : x.result === "void" ? "push" : "pending";
         const li = el("li", null, list, "gr-row gr-" + r);
         el("span", { model_pick: "Site pick", best_play: "Best play" }[x.category] || "Pick", li, "gr-kind");
-        el("span", x.label + " · " + Math.round(x.ask * 100) + "¢ " + american(x.ask) + (fin(x.model_prob) ? " · model " + Math.round(x.model_prob * 100) + "%" : ""), li, "gr-what");
+        el("span", x.label + " · " + Math.round(x.ask * 100) + "¢ " + american(x.ask) + (fin(x.model_prob) ? " · our chance " + Math.round(x.model_prob * 100) + "%" : ""), li, "gr-what");
         el("span", "", li, "gr-out");
         el("b", MARK[x.result] || "Pending", li, "gr-mark");
       }
@@ -281,8 +301,7 @@
     return true;
   }
 
-  // Upcoming games: the model's winner, spread and total calls against the market line,
-  // so the outlook covers the point total too. Model numbers are the card's own forecast (f);
+  // Upcoming games: our pick (winner graded after the game; our margin and total shown). Model numbers are the card's own forecast (f);
   // lines come from the saved snapshot, else ESPN's reference line on the slate.
   function pregame(box, g, slateSport, f) {
     if (!f || !g || g.state !== "pre") return false;
@@ -307,10 +326,11 @@
       total: f.home_score + f.away_score,
       home_win: fin(f.home_win_probability) ? f.home_win_probability : null,
     };
-    const preds = predictions(model, market, away, home);
+    const pick = rec ? ourPick(rec) : blend(model, market);
+    const preds = predictions(pick, market, away, home);
     if (!preds.length) return false;
-    const r = { away, home };
-    el("div", "TEAM MODEL ALONE CALLS · winner, spread, total (graded after the game; not our pick)", box, "sectionlabel outlooklabel");
+    const r = { away, home, pick };
+    el("div", "OUR PICK · graded after the game", box, "sectionlabel outlooklabel");
     const list = el("ul", null, box, "gr-list");
     for (const pr of preds) {
       const li = el("li", null, list, "gr-row gr-pending");
@@ -319,12 +339,10 @@
       el("span", pr.market === "spread" ? market.spread_source || "" : pr.market === "total" ? market.total_source || "" : "", li, "gr-out");
       el("b", "", li, "gr-mark");
     }
-    if (!preds.some((p) => p.market === "total"))
-      el("div", "Total call appears once a market total is posted.", box, "smallnote");
     return true;
   }
 
-  const api = { pregame, load, setData, saved, local, predictions, gradeOne, grade, trackedPicks, panel, parseLine, finalScore };
+  const api = { pregame, load, setData, saved, local, blend, ourPick, predictions, gradeOne, grade, trackedPicks, panel, parseLine, finalScore };
   root.JLResults = api;
   if (typeof module !== "undefined") module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

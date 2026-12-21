@@ -388,7 +388,7 @@
       el("span", "INJURY REPORT", head, "sectionlabel");
       if (d.generated_at) el("small", "ESPN, read " + new Date(d.generated_at).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }), head, "muted");
       const k = nbaInjuryRow(slot, away, g.away.team.abbreviation || "Away").concat(nbaInjuryRow(slot, home, g.home.team.abbreviation || "Home"));
-      if (k.some((x) => /^(out|doubtful)$/i.test(x.status))) el("div", "The NBA model does not adjust for injuries. Check who is out before betting.", slot, "jl-inj-warn");
+      if (k.some((x) => /^(out|doubtful)$/i.test(x.status))) el("div", "Our pick may not fully reflect injuries. Check who is out before betting.", slot, "jl-inj-warn");
     });
   }
   function injuries(card, g, sport) {
