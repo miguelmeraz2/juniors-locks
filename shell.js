@@ -45,18 +45,23 @@
   // Site-wide tools in the top bar. A tool with sections gets its own row of sub-tabs.
   // v0.21.18: model performance, model research and player history moved here from the
   // NFL, NBA and college football tabs; each page has its own sport picker.
+  // v0.21.24: Data status and Reference data share one "Data" tool, and the Pick tracker
+  // moved into Model performance, so the top bar is just Data, Model performance and Dark mode.
   const UTIL = [
-    ["data", "Data status", "overview.html"],
-    ["references", "Reference data", "references.html"],
-    ["tracker", "Pick tracker", "tracker.html"], // v0.21.10
+    ["data", "Data", "overview.html", [
+      ["status", "Data status", "overview.html"],
+      ["references", "Reference data", "references.html"],
+    ]],
     ["models", "Model performance", "performance.html", [
       ["performance", "Performance", "performance.html"],
+      ["tracker", "Pick tracker", "tracker.html"], // v0.21.10
       ["research", "Models", "research.html"],
       ["players", "Player history", "explorer.html"],
     ]],
   ];
+  const MOVED = { tracker: { util: "models", section: "tracker" }, references: { util: "data", section: "references" } };
   const LEGACY = { performance: "performance", models: "research", players: "players" }; // old sport sections -> models tool
-  const VERSION = "0.21.23"; // also added to frame URLs so an upgrade never shows cached pages
+  const VERSION = "0.21.24"; // also added to frame URLs so an upgrade never shows cached pages
   const MAX_FRAMES = 12;
   const STORE = "jl-shell-v0217:sport";
   const byId = Object.fromEntries(SPORTS.map((s) => [s.id, s]));
@@ -79,6 +84,8 @@
     const [path, query = ""] = raw.split("?");
     const parts = path.split("/").filter(Boolean).map(decodeURIComponent);
     if (!parts.length) return null;
+    // v0.21.24: old bookmarks for tools that became sub-tabs (#/tracker, #/references).
+    if (MOVED[parts[0]]) return { ...MOVED[parts[0]], query };
     const util = UTIL.find((u) => u[0] === parts[0]);
     if (util) {
       const subs = util[3];
@@ -227,11 +234,11 @@
       case "nba_kalshi.html":
         return { sport: "nba", section: "kalshi", query: "" };
       case "overview.html":
-        return { util: "data", query: "" };
+        return { util: "data", section: "status", query: "" };
       case "references.html":
-        return { util: "references", query: "" };
+        return { util: "data", section: "references", query: "" };
       case "tracker.html":
-        return { util: "tracker", query: "" };
+        return { util: "models", section: "tracker", query: "" };
       default:
         return null;
     }

@@ -73,7 +73,8 @@ def test_server_disables_stale_cache():
 
 def test_model_pages_live_in_the_top_bar_not_sport_tabs():
     # v0.21.18: Performance, Models and Player history moved out of the NFL, NBA and college
-    # football tabs into one "Model performance" tool next to Data status and Pick tracker.
+    # football tabs into one "Model performance" tool next to Data status and Pick tracker
+    # (v0.21.24: those are now sub-tabs of Data and Model performance).
     js = (ROOT / 'shell.js').read_text(encoding='utf-8')
     sports = js[js.index('const SPORTS'):js.index('const UTIL')]
     for page in ('performance.html', 'research.html', 'explorer.html'):
@@ -91,3 +92,33 @@ def test_every_sport_has_a_parlay_builder():
     for page in ('kalshi_picks.html', 'nba_kalshi.html', 'cfb_picks.html', 'cdl.html', 'laliga.html', 'epl.html'):
         s = (ROOT / page).read_text(encoding='utf-8')
         assert 'src="parlay_builder.js?v=' in s and 'href="parlay_builder.css?v=' in s, page
+
+
+def test_top_bar_is_just_data_and_model_performance():
+    # v0.21.24: Data status + Reference data became one "Data" tool, and the Pick tracker
+    # became a sub-tab of Model performance, so the top right holds two links and Dark mode.
+    js = (ROOT / 'shell.js').read_text(encoding='utf-8')
+    util = js[js.index('const UTIL = ['):js.index('const MOVED')]
+    top = re.findall(r'^    \["([a-z]+)", "([^"]+)"', util, re.M)
+    assert top == [('data', 'Data'), ('models', 'Model performance')]
+    subs = re.findall(r'^      \["([a-z]+)", "([^"]+)", "([a-z_]+\.html)"', util, re.M)
+    assert subs == [
+        ('status', 'Data status', 'overview.html'),
+        ('references', 'Reference data', 'references.html'),
+        ('performance', 'Performance', 'performance.html'),
+        ('tracker', 'Pick tracker', 'tracker.html'),
+        ('research', 'Models', 'research.html'),
+        ('players', 'Player history', 'explorer.html'),
+    ]
+
+
+def test_old_tracker_and_reference_links_still_open():
+    # Bookmarks such as #/tracker and in-page links to tracker.html land on the new sub-tabs.
+    js = (ROOT / 'shell.js').read_text(encoding='utf-8')
+    assert 'tracker: { util: "models", section: "tracker" }' in js
+    assert 'references: { util: "data", section: "references" }' in js
+    to_route = js[js.index('function toRoute'):js.index('window.JLShell')]
+    assert 'return { util: "models", section: "tracker", query: "" }' in to_route
+    assert 'return { util: "data", section: "references", query: "" }' in to_route
+    assert 'return { util: "data", section: "status", query: "" }' in to_route
+    assert 'util: "tracker"' not in js and 'util: "references"' not in js
