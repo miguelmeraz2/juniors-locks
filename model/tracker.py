@@ -40,6 +40,12 @@ What it does, in order:
     record, the profit, the luck check and the recap. Later versions get
     `repeat_of` (the id of the counted one). Choosing the first version uses
     time only, never the result, so the record cannot be flattered.
+11. v0.21.25 Units by time span: units won or lost per sport over the last
+    7 days, 2 weeks, 30 days and the whole record (1 unit = $1 on every
+    pick, the same flat stake as the rest of the tracker), split into single
+    picks and parlays, plus units per day for the last 30 days. Spans count
+    slate days in Pacific time, ending today. Uses the same counted picks as
+    the record (each single once, each parlay card once a day).
 
 Nothing here changes a model or a pick. Kalshi prices and results are real
 downloads; if Kalshi cannot be reached, pending picks stay pending.
@@ -80,6 +86,9 @@ CLV_SNAPSHOT_MAX = timedelta(minutes=90)  # a refresh's own price this close to 
 CLV_GIVE_UP = timedelta(days=3)      # stop retrying a close that Kalshi cannot supply
 CLV_TIE = 0.01                       # closes within 1c of our price count as "even"
 SITE_TZ = ZoneInfo('America/Los_Angeles')
+# v0.21.25 units by time span: (key, label, days; None = the whole record)
+UNIT_SPANS = (('7d', 'Last 7 days', 7), ('14d', 'Last 2 weeks', 14), ('30d', 'Last 30 days', 30), ('all', 'All recorded', None))
+UNIT_DAYS = 30  # units per day are listed for this many days
 
 
 def now_utc() -> datetime:
@@ -594,6 +603,53 @@ def recap(ledger: list[dict], at: datetime) -> dict | None:
     return out
 
 
+# ----------------------------------------------------------------- units
+def unit_tally(entries: list[dict]) -> dict:
+    """Flat $1 a pick: 1 unit = $1. units = profit in units, roi = units per unit staked."""
+    done = [e for e in entries if e['result'] != PENDING and e.get('payout') is not None]
+    u = sum(e['payout'] / e['cost'] - 1 for e in done)
+    return dict(picks=len(entries), settled=len(done), pending=len(entries) - len(done),
+                won=sum(e['result'] == WON for e in done), lost=sum(e['result'] == LOST for e in done),
+                void=sum(e['result'] == VOID for e in done), units=r4(u), roi=r4(u / len(done)) if done else None)
+
+
+def units(ledger: list[dict], at: datetime) -> dict:
+    """v0.21.25: units per sport over the last 7 / 14 / 30 days and the whole record, plus units per day."""
+    today = datetime.fromisoformat(site_date(at)).date()
+    ledger = counted(ledger)
+    singles, parlays = {}, []
+    for e in ledger:
+        if e['category'] == 'parlay':
+            parlays.append(e)
+        else:
+            singles.setdefault((e['date'], e['ticker'], e['side']), e)  # the same bet in two lists counts once
+    singles = list(singles.values())
+    spans = []
+    for key, label, n in UNIT_SPANS:
+        since = (today - timedelta(days=n - 1)).isoformat() if n else (min((e['date'] for e in ledger), default=None))
+        spans.append(dict(key=key, label=label, days=n, since=since))
+    first_day = (today - timedelta(days=UNIT_DAYS - 1)).isoformat()
+    out = dict(through=today.isoformat(), unit='$1 on every pick', spans=spans, by_sport={})
+    for sport in ['all'] + sorted({e['sport'] for e in ledger}):
+        mine = (lambda xs: xs) if sport == 'all' else (lambda xs, s=sport: [e for e in xs if e['sport'] == s])
+        ss, ps = mine(singles), mine(parlays)
+        row = {}
+        for sp in spans:
+            pick = (lambda xs, lo=sp['since']: [e for e in xs if lo is None or e['date'] >= lo])
+            a, b = pick(ss), pick(ps)
+            row[sp['key']] = dict(singles=unit_tally(a), parlays=unit_tally(b), total=unit_tally(a + b))
+        days = []
+        for i in range(UNIT_DAYS):
+            d = (today - timedelta(days=UNIT_DAYS - 1 - i)).isoformat()
+            t = unit_tally([e for e in ss + ps if e['date'] == d])
+            if t['picks']:
+                days.append(dict(date=d, units=t['units'], settled=t['settled'], pending=t['pending']))
+        row['days'] = days
+        row['days_from'] = first_day
+        out['by_sport'][sport] = row
+    return out
+
+
 # --------------------------------------------------------------- network
 def kalshi_market(ticker: str) -> dict:
     for attempt in range(5):
@@ -658,7 +714,7 @@ def build(root: Path, old: dict | None, fetch=None, candles=None, at: datetime |
     if g['errors']:
         notes.append(f"Kalshi could not be reached for {len(g['errors'])} contracts; they stay pending until the next run.")
     return dict(schema_version=1, generated_at=iso(at), added=added, ledger=ledger, summary=summarise(ledger), line_moves=moves,
-                recap=recap(ledger, at), clv_run=clv,
+                recap=recap(ledger, at), units=units(ledger, at), clv_run=clv,
                 files=[p.name for p, _ in files], errors=g['errors'][:20], notes=notes,
                 settings=dict(kelly_fraction=KELLY_FRACTION, max_single=MAX_SINGLE, parlay_kelly_fraction=PARLAY_KELLY_FRACTION,
                               max_parlay=MAX_PARLAY, max_game=MAX_GAME, t_confirm=T_CONFIRM, reference_edge=REFERENCE_EDGE, reference_bankroll=REFERENCE_BANKROLL, move_flag=MOVE_FLAG,
