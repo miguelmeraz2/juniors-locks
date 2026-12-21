@@ -169,8 +169,10 @@
         }
       });
     }
-    // v0.21.21 (NBA): one row per upcoming game with the same Our pick as the game card:
-    // winner, chance, the fair moneyline for that chance, our spread and our total.
+    // v0.21.21 (NBA): the same Our pick as the game card (winner, chance, fair moneyline, spread,
+    // total), listed only for games whose pick is priced −150 to +150 (40–60% chance), so the
+    // top of the tab never leads with a heavy favourite.
+    const OUR_PICKS_BAND = [0.4, 0.6];
     function ourPicks(box, games, jump) {
       const head = el("div", null, box, "picks-head");
       el("h2", "Our picks", head);
@@ -182,13 +184,21 @@
           return noFile(body, "Our picks");
         }
         const P = window.JLPrediction;
-        const rows = (games || [])
+        const priced = (games || [])
           .filter((g) => g.state === "pre" && Date.parse(g.date) > Date.now())
           .map((g) => [g, P && game(g) ? P.fromNBA(game(g), data) : null])
-          .filter(([, p]) => p && p.source === "blend");
-        span.textContent = rows.length ? rows.length + (rows.length === 1 ? " game" : " games") + " · one pick each" : "No upcoming game has a Kalshi price yet";
+          .filter(([, p]) => p && p.source === "blend" && Number.isFinite(p.prob));
+        const rows = priced.filter(([, p]) => p.prob >= OUR_PICKS_BAND[0] && p.prob <= OUR_PICKS_BAND[1]);
+        span.textContent = priced.length ? rows.length + " of " + priced.length + " games priced −150 to +150" : "No upcoming game has a Kalshi price yet";
         if (!rows.length) {
-          el("p", "Our picks appear once Kalshi prices are loaded for upcoming games (run " + o.refresh + ").", body, "picks-note");
+          el(
+            "p",
+            priced.length
+              ? "No pick today is priced between −150 and +150. Every game’s pick is still on its card below."
+              : "Our picks appear once Kalshi prices are loaded for upcoming games (run " + o.refresh + ").",
+            body,
+            "picks-note",
+          );
           return;
         }
         const wrap = el("div", null, body, "picks-wrap");
@@ -212,7 +222,7 @@
         }
         el(
           "p",
-          "One pick per game, the same as the Our pick box on each card. Chance is how often we expect the pick to win; Moneyline is the fair price for that chance (bet it only at better odds). Spread and total are what we think they should be. They follow Kalshi’s prices, because Kalshi has been more accurate than our team stats this season. Tap a game to jump to its card.",
+          "Only picks priced −150 to +150 are listed here; every game’s pick is on its card below, the same as this table. Chance is how often we expect the pick to win; Moneyline is the fair price for that chance (bet it only at better odds). Spread and total are what we think they should be. They follow Kalshi’s prices, because Kalshi has been more accurate than our team stats this season. Tap a game to jump to its card.",
           body,
           "picks-note",
         );
