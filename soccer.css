@@ -10,7 +10,7 @@
 .ll-miss{color:var(--jl-warn)}
 @media(max-width:720px){.ll-grid{grid-template-columns:1fr}#ratings .pf-table th:nth-child(4),#ratings .pf-table td:nth-child(4),#ratings .pf-table th:nth-child(5),#ratings .pf-table td:nth-child(5),#ratings .pf-table th:nth-child(9),#ratings .pf-table td:nth-child(9){display:none}}
 @media(max-width:520px){#ll-best .picks-table{font-size:13px}#ll-best .picks-table th,#ll-best .picks-table td{padding:8px 6px}#ll-best .picks-table th{letter-spacing:.02em}}
-@media(max-width:520px){#ll-best .picks-table th:nth-child(3),#ll-best .picks-table td:nth-child(3){display:none}}
+@media(max-width:520px){#ll-best .picks-table th:nth-child(4),#ll-best .picks-table td:nth-child(4){display:none}}
 @media(max-width:520px){#ll-best .picks-table th{white-space:normal}#ll-best .picks-table td:first-child{min-width:0}}
 /* v0.21.19 team crests (ESPN logo CDN, letter-badge fallback) */
 .ll-card img.logo{object-fit:contain;background:transparent}

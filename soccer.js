@@ -7,6 +7,9 @@ let R = null;
 const LEAGUE = document.body.dataset.league || "laliga";
 const LEAGUE_NAME = document.body.dataset.name || "La Liga";
 const LEAN = 0.03; // a market is a "lean" when the model beats the Kalshi ask by 3¢+ after the fee
+// v0.21.21 Best plays only lists bets priced from −150 to +150 (Kalshi price with the fee, 40¢ to 60¢), so a
+// long shot or a heavy favourite never shows up as a top pick.
+const PLAY_MIN = 0.4, PLAY_MAX = 0.6;
 function el(tag, txt, parent, cls) {
   const e = document.createElement(tag);
   if (txt !== null && txt !== undefined) e.textContent = txt;
@@ -130,24 +133,25 @@ function renderBest(list) {
     let top = null;
     for (const r of u.markets || []) {
       const p = ours(r);
-      if (p == null) continue;
+      const price = r.ask + (r.fee || 0); // what one contract costs, as the odds shown
+      if (p == null || price < PLAY_MIN || price > PLAY_MAX) continue;
       const edge = p - r.ask - (r.fee || 0);
-      if (edge >= LEAN && (!top || edge > top.edge)) top = { label: r.label, p, ask: r.ask, edge };
+      if (edge >= LEAN && (!top || edge > top.edge)) top = { label: r.label, p, ask: r.ask, fee: r.fee, edge };
     }
     if (top) rows.push({ u, r: top });
   }
   if (!rows.length) {
-    el("p", "No bet right now: Kalshi’s price is within " + Math.round(LEAN * 100) + "¢ of our numbers on every market once the fee is paid. Each card below has our pick and our lines.", box, "pf-hint");
+    el("p", "No bet right now: no market priced from −150 to +150 beats Kalshi’s price by " + Math.round(LEAN * 100) + "¢ after the fee. Each card below has our pick and our lines.", box, "pf-hint");
     return;
   }
   rows.sort((a, b) => b.r.edge - a.r.edge);
   const head = el("div", null, box, "picks-head");
   el("h2", "Best plays", head);
-  el("span", "Our chance beats the Kalshi ask by " + Math.round(LEAN * 100) + "¢+ after the fee", head);
+  el("span", "Priced −150 to +150, and our chance beats the Kalshi ask by " + Math.round(LEAN * 100) + "¢+ after the fee", head);
   const wrap = el("div", null, box, "picks-wrap");
   const t = el("table", null, wrap, "picks-table");
   const hr = el("tr", null, el("thead", null, t));
-  for (const [x, c] of [["Match", ""], ["Bet", ""], ["Our chance", "num"], ["Kalshi ask", "num"], ["Edge after fee", "num"]]) el("th", x, hr, c);
+  for (const [x, c] of [["Match", ""], ["Bet", ""], ["Odds", "num"], ["Our chance", "num"], ["Kalshi ask", "num"], ["Edge after fee", "num"]]) el("th", x, hr, c);
   const tb = el("tbody", null, t);
   for (const { u, r } of rows.slice(0, 8)) {
     const tr = el("tr", null, tb);
@@ -156,6 +160,7 @@ function renderBest(list) {
     a.href = "#m-" + (u.event_ticker || "").replace(/[^A-Za-z0-9-]/g, "");
     el("small", shortDay(u.date), td);
     el("td", r.label, tr, "picks-side");
+    el("td", L.american(r.ask + (r.fee || 0)), tr, "num");
     el("td", pct(r.p, 1), tr, "num");
     el("td", cents(r.ask), tr, "num");
     el("td", edgeTxt(r.edge), tr, "num");
