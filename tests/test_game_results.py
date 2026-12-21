@@ -71,7 +71,9 @@ def test_nfl_total_leans_with_model_weight(tmp_path):
     (tmp_path / 'daily_picks_results.json').write_text(json.dumps(d))
     r = G.build(tmp_path, offline=True, now=NOW)['games'][0]
     assert r['pick']['home_margin'] == -1.5 and r['pick']['total'] == pytest.approx(44.6, abs=0.01)
-    assert [(p['market'], p['label']) for p in r['predictions']] == [('winner', 'PIT to win'), ('total', 'Over 44.5')]
+    # v0.21.24: our margin sits on the line, so the spread is graded on the team model's lean (JAX by 1.75).
+    assert [(p['market'], p['label'], p.get('lean')) for p in r['predictions']] == [
+        ('winner', 'PIT to win', None), ('spread', 'JAX +1.5', True), ('total', 'Over 44.5', False)]
 
 
 def test_blend_follows_market_by_weight():
@@ -89,7 +91,9 @@ def test_old_records_without_pick_are_regraded_from_saved_prices():
     rec = G.grade(dict(away='PIT', home='JAX', model=dict(home_margin=1.75, total=45.45, home_win=0.53),
                        market=dict(spread_home=1.5, total=44.5, kalshi_home_win=0.45), final=dict(away=24, home=20)))
     assert rec['pick'] == dict(home_win=0.45, home_margin=-1.5, total=44.5)
-    assert [(p['market'], p['pick'], p['result']) for p in rec['predictions']] == [('winner', 'PIT', 'hit')]
+    # Spread and total sit on the line, so they are graded on the team model's lean (JAX, over).
+    assert [(p['market'], p['pick'], p['result']) for p in rec['predictions']] == [
+        ('winner', 'PIT', 'hit'), ('spread', 'JAX', 'miss'), ('total', 'over', 'miss')]
 
 
 def test_snapshots_and_grading(tmp_path):
@@ -112,14 +116,14 @@ def test_snapshots_and_grading(tmp_path):
     # Kalshi (PIT 55%) and the line (PIT by 1.5): PIT, which won.
     assert nfl['market']['spread_home'] == 1.5
     assert nfl['pick'] == dict(home_win=0.45, home_margin=-1.5, total=44.5)
-    assert [(p['label'], p['result']) for p in nfl['predictions']] == [('PIT to win', 'hit')]
+    assert [(p['label'], p['result']) for p in nfl['predictions']] == [('PIT to win', 'hit'), ('JAX +1.5', 'miss'), ('Over 44.5', 'miss')]
     # NBA: Kalshi "SAS wins by over 5.5" (file stores 6.0 = win by 6+) -> SAS -5.5.
     assert nba['market']['spread_home'] == 5.5
     assert nba['pick'] == dict(home_win=0.355, home_margin=-5.5, total=225.5)
-    assert [(p['label'], p['result']) for p in nba['predictions']] == [('SAS to win', 'hit')]
+    assert [(p['label'], p['result']) for p in nba['predictions']] == [('SAS to win', 'hit'), ('SAS −5.5', 'hit'), ('Over 225.5', 'hit')]
     assert nba['final'] == dict(away=120, home=110, status='Final', espn_id='401', observed_at=G.iso(NOW), source='ESPN scoreboard')
-    assert d['totals']['all']['hit'] == 2 and d['totals']['all']['miss'] == 0 and d['totals']['all']['hit_rate'] == 1
-    assert 'nba:spread' not in d['totals'] and 'total' not in d['totals']
+    assert d['totals']['all']['hit'] == 4 and d['totals']['all']['miss'] == 2
+    assert d['totals']['nba:spread']['hit'] == 1 and d['totals']['total']['miss'] == 1
     # Graded games are frozen: a later run with a "new" model file changes nothing and asks ESPN nothing.
     (tmp_path / G.OUTPUT).write_text(json.dumps(d))
     nfl_files(tmp_path, gen='2026-12-14T23:00:00+00:00', line=-7)
@@ -211,7 +215,7 @@ def test_js_grading_matches_python():
     py = []
     for c in cases:
         rec = G.grade(dict(away='A', home='B', model=c['model'], market=c['market'], final=c['final']))
-        py.append([rec['pick'], [[p['market'], p['side'], p['label'], p['result'], p['playable'], p['model_prob'], p['price']]
+        py.append([rec['pick'], [[p['market'], p['side'], p['label'], p['result'], p['playable'], p.get('model_prob'), p.get('price')]
                                  for p in rec['predictions']]])
     assert js == py
 
@@ -224,7 +228,8 @@ def test_winner_worse_than_minus_150_is_info_only():
     rec = G.grade(dict(sport='nfl', away='SF', home='LAC', model=dict(home_margin=-9.36, home_win=0.197, total=48.9),
                        market=dict(kalshi_home_win=0.145, spread_home=11.5, total=49.5), final=dict(away=30, home=20)))
     t = G.totals([rec])
-    assert t['all']['hit'] + t['all']['miss'] == 1 and 'playable' not in t      # SF at 85.5c: info only
+    # SF at 85.5c: the winner call is info only, so the playable record has just the spread and total.
+    assert t['winner']['hit'] + t['winner']['miss'] == 1 and t['playable']['hit'] + t['playable']['miss'] == 2
 
 
 def test_nba_spread_strike_new_format(tmp_path):
