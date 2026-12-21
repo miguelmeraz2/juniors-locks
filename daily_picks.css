@@ -71,3 +71,18 @@ details.dp-parlay>summary h2{display:inline}
 .jl-pred-model .jl-pred-label{color:var(--jl-muted)}
 details.dp-game>.jl-pred{margin-top:10px}
 @media (max-width:600px){.jl-pred-main{font-size:17px}}
+/* v0.21.19 one prediction per game: our moneyline, spread and total under the pick headline. */
+.jl-pred-lines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 6px}
+.jl-pred-cell{background:var(--jl-panel);border:1px solid var(--jl-softline);border-radius:8px;padding:6px 8px;min-width:0}
+.jl-pred-k{font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--jl-muted)}
+.jl-pred-v{font-size:16px;font-weight:800;color:var(--jl-text);margin-top:2px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.jl-pred-n{font-size:11.5px;color:var(--jl-muted);margin-top:1px}
+.jl-pred-sub.jl-pred-early{font-size:12px;font-weight:500;color:var(--jl-muted);margin-top:3px}
+.conf-slot.conf-under-pick{max-width:none;margin-top:2px}
+.gr-pick{border:2px solid var(--jl-line);border-radius:12px;padding:8px 12px;margin:4px 0 10px;background:var(--jl-soft)}
+.gr-pick.gr-hit{border-color:var(--mint,var(--jl-accent))}
+.gr-pick.gr-miss{border-color:var(--jl-red)}
+.gr-pick-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.gr-pick-main{font-size:17px;font-weight:800;color:var(--jl-text);margin:2px 0}
+@media (max-width:420px){.jl-pred-lines{gap:5px}.jl-pred-cell{padding:5px 6px}.jl-pred-v{font-size:14px}}
+.conf-slot.conf-under-pick[hidden]{display:none}

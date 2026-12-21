@@ -231,6 +231,12 @@
     if (pr.market === "spread") return margin === 0 ? "Tied" : (margin > 0 ? rec.home : rec.away) + " by " + Math.abs(margin);
     return "Final total " + tot;
   }
+  // Who covered the market spread (for a "no lean" row, so the recap still says what happened).
+  function covered(h, f, rec) {
+    if (!f || !fin(h)) return "";
+    const c = f.home - f.away + h;
+    return c === 0 ? "Landed on the line" : (c > 0 ? rec.home : rec.away) + " covered";
+  }
   // Fills the card's summary panel for a started or finished game. Returns true if it drew anything.
   function panel(box, g, slateSport, storage) {
     const live = g.state === "in", f = finalScore(g);
@@ -249,31 +255,10 @@
       el("div", live ? "IN PROGRESS" : String(g.status || "").toUpperCase(), head, "sectionlabel");
       if (live) el("div", away + " " + (g.away.score ?? "—") + " – " + (g.home.score ?? "—") + " " + home, head, "gr-score");
     }
-    // Pregame lines.
-    const grid = el("div", null, wrap, "linegrid");
-    const mk = el("div", null, grid);
-    el("div", "Market line · pregame", mk, "sectionlabel");
-    const mkt = (rec && rec.market) || {};
-    const parts = [];
-    if (fin(mkt.spread_home)) parts.push(mkt.spread_home === 0 ? "PK" : (mkt.spread_home < 0 ? home : away) + " −" + Math.abs(mkt.spread_home));
-    if (fin(mkt.total)) parts.push("O/U " + mkt.total);
-    el("div", parts.length ? parts.join(" · ") : "Not saved", mk, "linevalue");
-    if (parts.length) el("div", mkt.spread_source || mkt.total_source || "", mk, "smallnote");
-    const md = el("div", null, grid);
-    el("div", "Model line · pregame", md, "sectionlabel");
-    const mm = rec && rec.model;
-    el(
-      "div",
-      mm && fin(mm.home_margin)
-        ? (half(mm.home_margin) === 0 ? "Even" : (mm.home_margin > 0 ? home : away) + " −" + Math.abs(half(mm.home_margin))) +
-            (fin(mm.total) ? " · " + half(mm.total) + " total" : "")
-        : "Not saved",
-      md,
-      "linevalue",
-    );
-    if (mm) el("div", (rec.source || "Model") + " · saved " + new Date(rec.snapshot_at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }), md, "smallnote");
+    // v0.21.19: the recap of our pregame calls (moneyline, spread, total), graded once final.
+    // grade() reads the saved pregame pick; the team model's own numbers are not shown.
     if (!rec) {
-      el("p", "No pregame model prediction was saved for this game, so it can’t be graded. Predictions are saved automatically for games that start after the site’s refresh picks them up.", wrap, "smallnote");
+      if (f) el("p", "No pregame pick was saved for this game, so it can’t be graded.", wrap, "smallnote");
     } else {
       const preds = grade(rec, f);
       const done = preds.filter((p) => p.result === HIT || p.result === MISS);
@@ -284,14 +269,25 @@
         "sectionlabel outlooklabel",
       );
       const list = el("ul", null, wrap, "gr-list");
-      for (const pr of preds) {
-        const li = el("li", null, list, "gr-row gr-" + pr.result);
-        el("span", { winner: "Moneyline", spread: "Spread", total: "Total" }[pr.market], li, "gr-kind");
-        el("span", describe(pr, g, rec), li, "gr-what");
-        el("span", outcome(pr, f, rec), li, "gr-out");
-        el("b", MARK[pr.result], li, "gr-mark");
+      const row = (kind, what, out, cls, mark) => {
+        const li = el("li", null, list, "gr-row " + cls);
+        el("span", kind, li, "gr-kind");
+        el("span", what, li, "gr-what");
+        el("span", out, li, "gr-out");
+        el("b", mark, li, "gr-mark");
+      };
+      // Moneyline, spread, total, in that order. Where our number matched the market line there
+      // is no side to grade; say so rather than leaving the row out.
+      const mk = rec.market || {};
+      for (const kind of ["winner", "spread", "total"]) {
+        const pr = preds.find((p) => p.market === kind);
+        if (pr) row({ winner: "Moneyline", spread: "Spread", total: "Total" }[kind], describe(pr, g, rec), outcome(pr, f, rec), "gr-" + pr.result, MARK[pr.result]);
+        else if (kind === "spread" && fin(mk.spread_home))
+          row("Spread", "No lean: our number matched the line (" + (mk.spread_home === 0 ? "PK" : (mk.spread_home < 0 ? rec.home : rec.away) + " −" + Math.abs(mk.spread_home)) + ")", covered(mk.spread_home, f, rec), "gr-push", "—");
+        else if (kind === "total" && fin(mk.total))
+          row("Total", "No lean: our number matched the total (" + mk.total + ")", f ? "Final total " + (f.away + f.home) : "", "gr-push", "—");
       }
-      if (!preds.length) el("li", "The saved prediction had no line to compare against.", list, "smallnote");
+      if (!preds.length && !fin(mk.spread_home) && !fin(mk.total)) el("li", "The saved pick had no line to compare against.", list, "smallnote");
     }
     // Published Kalshi picks for this game.
     const picks = trackedPicks(slateSport, g, rec);
@@ -301,8 +297,8 @@
       for (const x of picks) {
         const r = x.result === "won" ? "hit" : x.result === "lost" ? "miss" : x.result === "void" ? "push" : "pending";
         const li = el("li", null, list, "gr-row gr-" + r);
-        el("span", { model_pick: "Model pick", best_play: "Best play" }[x.category] || "Pick", li, "gr-kind");
-        el("span", x.label + " · " + Math.round(x.ask * 100) + "¢ " + american(x.ask) + (fin(x.model_prob) ? " · model " + Math.round(x.model_prob * 100) + "%" : ""), li, "gr-what");
+        el("span", { model_pick: "Site pick", best_play: "Best play" }[x.category] || "Pick", li, "gr-kind");
+        el("span", x.label + " · " + Math.round(x.ask * 100) + "¢ " + american(x.ask) + (fin(x.model_prob) ? " · our chance " + Math.round(x.model_prob * 100) + "%" : ""), li, "gr-what");
         el("span", "", li, "gr-out");
         el("b", MARK[x.result] || "Pending", li, "gr-mark");
       }

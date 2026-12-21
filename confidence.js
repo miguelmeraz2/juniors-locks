@@ -118,7 +118,8 @@
 
   function reasonText(r) {
     const min = ((conf && conf.rules && conf.rules.min_edge) || 0.01) * 100;
-    if (r.flagged) return "Game flagged: " + r.flags.join(" ");
+    // Files written before v0.21.19 say "The team model does not know this."; the card only talks about our pick.
+    if (r.flagged) return "Game flagged: " + r.flags.join(" ").replace(/The team model does not know this\./g, "Our pick may not reflect this yet.");
     if (!r.leg) return "No spread, total or moneyline priced −150 to +400 with a model estimate yet.";
     if (r.leg.edge < min / 100) return "Nothing priced −150 to +400 beats Kalshi by " + min + "¢ after fees.";
     if (r.tier === "pass" && r.bucket) return "Backtested bets with this edge lost " + Math.abs(r.bucket.roi * 100).toFixed(0) + "%" + (r.bucket.bets ? " over " + r.bucket.bets + " bets" : "") + ".";
@@ -126,13 +127,15 @@
     return r.bucket ? "Beats Kalshi after fees, but the backtest can’t tell edges this size from luck." : "Beats Kalshi after fees, but there is no backtest for this sport yet.";
   }
 
-  function render(slot, r, sport) {
+  function render(slot, r, sport, opts) {
     slot.textContent = "";
     const box = el("div", null, slot, "conf conf-" + r.tier);
     const head = el("div", null, box, "conf-head");
     el("span", "Confidence", head, "conf-label");
     el("span", LABEL[r.tier], head, "conf-badge");
-    if (r.leg) {
+    // v0.21.19: game cards pass {noBet: true}: the box rates our pick's game, and naming a
+    // different bet under the pick read like a second call.
+    if (r.leg && !(opts && opts.noBet)) {
       const bet = el("div", null, box, "conf-bet");
       const name = r.leg.url ? el("a", r.leg.label, bet) : el("b", r.leg.label, bet);
       if (r.leg.url) {
@@ -156,10 +159,10 @@
     if (kx) waits.push(kx.ready());
     return Promise.all(waits);
   }
-  function mount(slot, sport, g) {
+  function mount(slot, sport, g, opts) {
     return waitFor(sport).then(() => {
       const r = forGame(sport, g);
-      if (r) render(slot, r, sport);
+      if (r) render(slot, r, sport, opts);
       return r;
     });
   }

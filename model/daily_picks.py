@@ -64,7 +64,7 @@ PARLAY_LEGS = 5         # most legs in a parlay
 PARLAY_TARGET = (1.85, 2.30)   # v0.21.11: payout multiple (1 / product of asks), about 2x
 ALT_TARGET = (2.70, 3.60)      # bigger-payout version, about 3x
 PARLAY_PER_GAME = 3     # candidate legs kept per game when searching combinations
-PICK_PRICE = (0.35, 0.60)  # v0.21.12: single picks priced 35-60c (about +185 to -150; was 40-60c)
+PICK_PRICE = (0.40, 0.60)  # v0.21.19: single picks priced 40-60c (+150 to -150; junior's rule, was 35-60c)
 PICK_MIN_OI = 300         # single picks: contracts open
 MIN_SIMILAR = 300     # past games with a similar line needed to price a side or total
 KALSHI_LINE_GAP = 0.07  # Kalshi win price vs the sportsbook line's history
@@ -327,7 +327,7 @@ def build(target_date: str, snap: dict, games_csv, cache: Path, players_path: Pa
                 team = s.home_team if side == 'home' else s.away_team
                 last_qb = form[-1]['qb'] if form else None
                 if isinstance(qb, str) and last_qb and norm_name(qb) != norm_name(last_qb):
-                    flags.append(f'{team} QB change: {qb} listed, {last_qb} started last game. The team model does not know this.')
+                    flags.append(f'{team} QB change: {qb} listed, {last_qb} started last game. Our pick may not reflect this yet.')
             eff = pred['x'][19:33] if pred else None
             if eff is not None and min(eff[6], eff[13]) < 4:
                 flags.append('Fewer than 4 games of efficiency data for a team.')

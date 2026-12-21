@@ -10,7 +10,7 @@
      fromNBA(x, data)                    nba_picks_results.json game -> pred
      fromModel(g, f, sport)              slate forecast only (no market blend) -> pred (source "model")
      forSlate(g, sport, f)               the best pred for an ESPN game card (blend if loaded, else model)
-     banner(parent, pred)                the "Our pick" box
+     banner(parent, pred)                the "Our pick" box: winner + chance, then our moneyline, spread and total
      summary(pred)                       short text for a one-line game row: "Our pick: Indiana by 0.6, 52%"
    pred = {source: "blend"|"model", fav, favName, other, prob, margin, total, homeScore, awayScore,
            basis, market, raw: {fav, margin, total, prob} | null, rawDisagrees, best} */
@@ -37,6 +37,8 @@
       homeFav,
       source: o.source || "blend",
       fav: homeFav ? o.home : o.away,
+      homeCode: o.home,
+      awayCode: o.away,
       favName: homeFav ? o.homeName || o.home : o.awayName || o.away,
       other: homeFav ? o.awayName || o.away : o.homeName || o.home,
       prob: fin(o.homeWin) ? (homeFav ? o.homeWin : 1 - o.homeWin) : null,
@@ -46,6 +48,7 @@
       market: o.market || "",
       raw: null,
       rawDisagrees: false,
+      notes: (o.notes || []).filter(Boolean),
       best: null,
     };
     if (fin(o.homeMargin) && fin(o.total)) {
@@ -153,6 +156,10 @@
       market: kSpread != null ? "Kalshi " + lineText(kSpread, x.home, x.away) + (fin(x.kalshi_total) ? ", total " + num(x.kalshi_total) : "") : "",
       raw: market ? null : { homeMargin: m.home_margin, total: m.total, homeWin: m.home_win, weight: w },
       best: x.best_even_leg || x.best_leg,
+      notes: [
+        x.back_to_back && x.back_to_back.length ? "Second night of a back-to-back: " + x.back_to_back.join(", ") + "." : "",
+        ...(x.flags_soft || []),
+      ],
     });
   }
 
@@ -225,26 +232,45 @@
     return p.favName + " to win" + (p.margin != null ? " by " + num(p.margin) : "") + (p.prob != null ? " · " + pct(p.prob) + " chance" : "");
   }
 
+  // Fair American odds for a chance: 0.59 -> "−144", 0.41 -> "+144".
+  function american(q) {
+    if (!fin(q) || q <= 0 || q >= 1) return "—";
+    return q >= 0.5 ? "−" + Math.round((100 * q) / (1 - q)) : "+" + Math.round((100 * (1 - q)) / q);
+  }
+  const shortName = (p, fav) => (fav ? p.fav : p.homeFav ? p.awayCode : p.homeCode) || (fav ? p.favName : p.other);
+
+  // v0.21.19: one box, one prediction. The headline is the winner and chance; under it are the
+  // moneyline, spread and total we think the game should have. Nothing about the team model on
+  // its own: the box is the site's best prediction, period.
   function banner(parent, p) {
     if (!p) return null;
-    const box = el("div", null, parent, "jl-pred" + (p.source === "model" ? " jl-pred-model" : ""));
-    el("div", p.source === "model" ? "TEAM MODEL ONLY (NO MARKET BLEND)" : "OUR PICK", box, "jl-pred-label");
+    const box = el("div", null, parent, "jl-pred");
+    el("div", "OUR PICK", box, "jl-pred-label");
     el("div", headline(p), box, "jl-pred-main");
-    const sub = [];
-    if (p.total != null) sub.push("Total " + num(p.total));
-    if (p.market) sub.push(p.market);
-    if (sub.length) el("div", sub.join(" · "), box, "jl-pred-sub");
-    // v0.21.18: the box is just the pick, total and market line. The small print about how the
-    // pick is blended (and the team model alone) was removed to keep the box compact.
+    const grid = el("div", null, box, "jl-pred-lines");
+    const cell = (label, value, note) => {
+      const c = el("div", null, grid, "jl-pred-cell");
+      el("div", label, c, "jl-pred-k");
+      el("div", value, c, "jl-pred-v");
+      if (note) el("div", note, c, "jl-pred-n");
+    };
+    const fav = shortName(p, true),
+      dog = shortName(p, false);
+    cell("Moneyline", p.prob != null ? fav + " " + american(p.prob) : "—", p.prob != null ? dog + " " + american(1 - p.prob) : "");
+    cell("Spread", p.margin == null ? "—" : p.margin < 0.25 ? "Pick’em" : fav + " −" + num(p.margin), "");
+    cell("Total", p.total == null ? "—" : num(p.total), "points");
+    if (p.market) el("div", p.market.replace(/^Sportsbook /, "Sportsbook line: ").replace(/^Kalshi /, "Kalshi line: "), box, "jl-pred-sub");
+    if (p.notes && p.notes.length) el("div", p.notes.join(" "), box, "jl-pred-sub jl-pred-early");
+    if (p.source === "model") el("div", "Early read: the betting line isn’t loaded yet, so this can still move.", box, "jl-pred-sub jl-pred-early");
     return box;
   }
 
   function summary(p) {
     if (!p) return "";
-    return (p.source === "model" ? "Team model only: " : "Our pick: ") +
+    return "Our pick: " +
       (p.margin != null && p.margin < 0.5 ? p.favName + " slight favourite" : p.favName + (p.margin != null ? " by " + num(p.margin) : "")) +
       (p.prob != null ? ", " + pct(p.prob) : "");
   }
 
-  window.JLPrediction = { fromNFL, fromCFB, fromNBA, fromModel, forSlate, banner, summary, headline };
+  window.JLPrediction = { fromNFL, fromCFB, fromNBA, fromModel, forSlate, banner, summary, headline, american };
 })();
