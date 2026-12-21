@@ -200,15 +200,15 @@
   function describe(pr, g, rec) {
     if (pr.market === "winner")
       return (
-        "Team model alone: " + pr.pick + (fin(pr.model_prob) ? " (" + Math.round(pr.model_prob * 100) + "% to win)" : "") +
+        pr.pick + " to win" + (fin(pr.model_prob) ? " (" + Math.round(pr.model_prob * 100) + "%)" : "") +
         (fin(pr.price) ? " · Kalshi " + Math.round(pr.price * 100) + "¢ " + american(pr.price) : "") +
         (pr.playable === false ? " · worse than −150, info only" : "")
       );
     if (pr.market === "spread") {
       const m = pr.model_home_margin, lead = m >= 0 ? rec.home : rec.away;
-      return "Team model alone: " + pr.label + " (model " + (half(m) === 0 ? "even" : lead + " by " + Math.abs(half(m))) + ")";
+      return pr.label + " (we had " + (half(m) === 0 ? "even" : lead + " by " + Math.abs(half(m))) + ")";
     }
-    return "Team model alone: " + pr.label + " (model total " + half(pr.model_total) + ")";
+    return pr.label + " (we had " + half(pr.model_total) + ")";
   }
   function outcome(pr, f, rec) {
     if (!f) return "";
@@ -235,37 +235,20 @@
       el("div", live ? "IN PROGRESS" : String(g.status || "").toUpperCase(), head, "sectionlabel");
       if (live) el("div", away + " " + (g.away.score ?? "—") + " – " + (g.home.score ?? "—") + " " + home, head, "gr-score");
     }
-    // Pregame lines.
-    const grid = el("div", null, wrap, "linegrid");
-    const mk = el("div", null, grid);
-    el("div", "Market line · pregame", mk, "sectionlabel");
-    const mkt = (rec && rec.market) || {};
-    const parts = [];
-    if (fin(mkt.spread_home)) parts.push(mkt.spread_home === 0 ? "PK" : (mkt.spread_home < 0 ? home : away) + " −" + Math.abs(mkt.spread_home));
-    if (fin(mkt.total)) parts.push("O/U " + mkt.total);
-    el("div", parts.length ? parts.join(" · ") : "Not saved", mk, "linevalue");
-    if (parts.length) el("div", mkt.spread_source || mkt.total_source || "", mk, "smallnote");
-    const md = el("div", null, grid);
-    el("div", "Model line · pregame", md, "sectionlabel");
-    const mm = rec && rec.model;
-    el(
-      "div",
-      mm && fin(mm.home_margin)
-        ? (half(mm.home_margin) === 0 ? "Even" : (mm.home_margin > 0 ? home : away) + " −" + Math.abs(half(mm.home_margin))) +
-            (fin(mm.total) ? " · " + half(mm.total) + " total" : "")
-        : "Not saved",
-      md,
-      "linevalue",
-    );
-    if (mm) el("div", (rec.source || "Model") + " · saved " + new Date(rec.snapshot_at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }), md, "smallnote");
+    // v0.21.19: the recap of our pregame calls (moneyline, spread, total), graded once final.
+    // grade() reads the saved pregame pick; the team model's own numbers are not shown.
     if (!rec) {
-      el("p", "No pregame model prediction was saved for this game, so it can’t be graded. Predictions are saved automatically for games that start after the site’s refresh picks them up.", wrap, "smallnote");
+      if (f) el("p", "No pregame pick was saved for this game, so it can’t be graded.", wrap, "smallnote");
     } else {
-      const preds = grade(rec, f);
+      // Grade the saved pick (rec.pick). Games saved before the pick was archived only have the
+      // older pregame numbers; those are still graded for the recap but labelled as such.
+      const hasPick = !!(rec.pick && typeof rec.pick === "object");
+      const preds = grade(hasPick ? Object.assign({}, rec, { model: rec.pick }) : rec, f);
       const done = preds.filter((p) => p.result === HIT || p.result === MISS);
+      const title = hasPick ? "OUR PICK" : "PREGAME CALLS";
       el(
         "div",
-        f ? "TEAM MODEL CALLS · " + done.filter((p) => p.result === HIT).length + " of " + done.length + " right" + (preds.some((p) => p.result === PUSH) ? " (+ push)" : "") : "TEAM MODEL CALLS · pending",
+        f ? title + " · " + done.filter((p) => p.result === HIT).length + " of " + done.length + " right" + (preds.some((p) => p.result === PUSH) ? " (+ push)" : "") : title + " · pending",
         wrap,
         "sectionlabel outlooklabel",
       );
@@ -277,7 +260,8 @@
         el("span", outcome(pr, f, rec), li, "gr-out");
         el("b", MARK[pr.result], li, "gr-mark");
       }
-      if (!preds.length) el("li", "The saved prediction had no line to compare against.", list, "smallnote");
+      if (!preds.length) el("li", "The saved pick had no line to compare against.", list, "smallnote");
+      if (!hasPick) el("div", "Saved before the site tracked one pick per game.", wrap, "smallnote");
     }
     // Published Kalshi picks for this game.
     const picks = trackedPicks(slateSport, g, rec);
@@ -287,7 +271,7 @@
       for (const x of picks) {
         const r = x.result === "won" ? "hit" : x.result === "lost" ? "miss" : x.result === "void" ? "push" : "pending";
         const li = el("li", null, list, "gr-row gr-" + r);
-        el("span", { model_pick: "Model pick", best_play: "Best play" }[x.category] || "Pick", li, "gr-kind");
+        el("span", { model_pick: "Site pick", best_play: "Best play" }[x.category] || "Pick", li, "gr-kind");
         el("span", x.label + " · " + Math.round(x.ask * 100) + "¢ " + american(x.ask) + (fin(x.model_prob) ? " · model " + Math.round(x.model_prob * 100) + "%" : ""), li, "gr-what");
         el("span", "", li, "gr-out");
         el("b", MARK[x.result] || "Pending", li, "gr-mark");

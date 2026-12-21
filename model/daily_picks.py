@@ -327,7 +327,7 @@ def build(target_date: str, snap: dict, games_csv, cache: Path, players_path: Pa
                 team = s.home_team if side == 'home' else s.away_team
                 last_qb = form[-1]['qb'] if form else None
                 if isinstance(qb, str) and last_qb and norm_name(qb) != norm_name(last_qb):
-                    flags.append(f'{team} QB change: {qb} listed, {last_qb} started last game. The team model does not know this.')
+                    flags.append(f'{team} QB change: {qb} listed, {last_qb} started last game. Our pick may not reflect this yet.')
             eff = pred['x'][19:33] if pred else None
             if eff is not None and min(eff[6], eff[13]) < 4:
                 flags.append('Fewer than 4 games of efficiency data for a team.')

@@ -409,7 +409,7 @@
       if (upd) el("small", "read " + (Date.parse(upd) ? new Date(upd).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : upd), head, "muted");
       const k = injuryList(slot, x.away_injuries, away).concat(injuryList(slot, x.home_injuries, home));
       const qbOut = k.filter((y) => y.pos === "QB" && y.status !== "Questionable");
-      if (qbOut.length) el("div", "⚠ Starting-QB news: " + qbOut.map((y) => y.player + " " + y.status).join(", ") + ". The team model does not adjust for this.", slot, "jl-inj-warn");
+      if (qbOut.length) el("div", "⚠ Starting-QB news: " + qbOut.map((y) => y.player + " " + y.status).join(", ") + ". Our pick may not fully reflect this yet.", slot, "jl-inj-warn");
     });
   }
 

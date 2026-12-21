@@ -118,7 +118,8 @@
 
   function reasonText(r) {
     const min = ((conf && conf.rules && conf.rules.min_edge) || 0.01) * 100;
-    if (r.flagged) return "Game flagged: " + r.flags.join(" ");
+    // Files written before v0.21.19 say "The team model does not know this."; the card only talks about our pick.
+    if (r.flagged) return "Game flagged: " + r.flags.join(" ").replace(/The team model does not know this\./g, "Our pick may not reflect this yet.");
     if (!r.leg) return "No spread, total or moneyline priced −150 to +400 with a model estimate yet.";
     if (r.leg.edge < min / 100) return "Nothing priced −150 to +400 beats Kalshi by " + min + "¢ after fees.";
     if (r.tier === "pass" && r.bucket) return "Backtested bets with this edge lost " + Math.abs(r.bucket.roi * 100).toFixed(0) + "%" + (r.bucket.bets ? " over " + r.bucket.bets + " bets" : "") + ".";

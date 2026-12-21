@@ -568,16 +568,20 @@ function mountPick(slot, g, f, card) {
   const draw = () => {
     const p = window.JLPrediction.forSlate(g, k, f);
     slot.replaceChildren();
-    if (!p) return;
+    const cap = card.querySelector(".caption");
+    if (!p) {
+      if (cap) cap.textContent = "No pick yet for this game";
+      el("div", "No pick yet. It appears once a betting line is posted and the site refreshes.", slot, "outlook unavailable");
+      return;
+    }
     window.JLPrediction.banner(slot, p);
-    // The big projected scores follow the same pick, so the card never shows two different winners.
-    const sc = card.querySelectorAll(".team .score"),
-      cap = card.querySelector(".caption");
-    if (p.source === "blend" && Number.isFinite(p.awayScore) && Number.isFinite(p.homeScore) && sc.length === 2) {
+    // The big projected scores always show our pick, so the card has one set of numbers.
+    const sc = card.querySelectorAll(".team .score");
+    if (Number.isFinite(p.awayScore) && Number.isFinite(p.homeScore) && sc.length === 2) {
       sc[0].textContent = fmt(p.awayScore);
       sc[1].textContent = fmt(p.homeScore);
-      if (cap) cap.textContent = "Projected score · our pick (team model blended with the market)";
-    } else if (cap && f) cap.textContent = "Projected score · team model alone (no market blend yet)";
+      if (cap) cap.textContent = "Projected score (our pick)";
+    } else if (cap) cap.textContent = "Our pick";
   };
   draw();
   predReady(k).then(() => {
@@ -586,8 +590,7 @@ function mountPick(slot, g, f, card) {
 }
 function summaryPanel(g, f, card) {
   const panel = el("div", null, card, "probpanel");
-  // v0.21.12: started or finished games show the final score and whether each pregame
-  // model call (winner, spread, total) was right, instead of "Unavailable".
+  // v0.21.12: started or finished games show the final score and how our pick did.
   if (g.state !== "pre" && window.JLResults) {
     let storage = null;
     try {
@@ -596,74 +599,15 @@ function summaryPanel(g, f, card) {
     if (window.JLResults.panel(panel, g, sport, storage)) return;
   }
   const pre = g.state === "pre" && Date.parse(g.date) > Date.now();
-  const ref = pre && !g.cached ? g.reference : null;
-  // v0.21.15: every upcoming game leads with the site's own pick (model blended with the market).
-  // The raw team model below is labelled as secondary so it is never mistaken for the pick.
-  if (pre && window.JLPrediction) mountPick(el("div", null, panel, "pred-slot"), g, f, card);
-  const linegrid = el("div", null, panel, "linegrid");
-  const market = el("div", null, linegrid);
-  el("div", "Reference market line", market, "sectionlabel");
-  el("div", ref?.line || "Unavailable", market, "linevalue");
-  if (ref) el("div", ref.provider + " via ESPN", market, "smallnote");
-  const model = el("div", null, linegrid);
-  el("div", "Team model alone · rounded", model, "sectionlabel");
-  const margin = f ? f.home_score - f.away_score : null;
-  const leader = margin > 0 ? g.home : g.away;
-  el(
-    "div",
-    f
-      ? half(margin) === 0
-        ? "Even"
-        : leader.team.abbreviation + " −" + halfText(Math.abs(margin))
-      : "Unavailable",
-    model,
-    "linevalue",
-  );
-  el("div", "TEAM MODEL ALONE (NOT OUR PICK ON ITS OWN)", panel, "sectionlabel outlooklabel");
-  if (!f) {
-    el(
-      "div",
-      pre
-        ? "No matching pregame model estimate"
-        : "Pregame model not displayed",
-      panel,
-      "outlook unavailable",
-    );
+  if (!pre) {
+    el("div", "Pick not shown once a game has started.", panel, "outlook unavailable");
     return;
   }
-  // v0.21.12: outlook (side + total) on the left, confidence tier on the right, same box.
-  const orow = el("div", null, panel, "outlookrow"),
-    omain = el("div", null, orow, "outlookmain");
-  el(
-    "div",
-    (half(margin) === 0
-      ? "Near even"
-      : leader.team.displayName + " -" + halfText(Math.abs(margin))) +
-      " · Total " + halfText(f.away_score + f.home_score),
-    omain,
-    "outlook",
-  );
-  if (window.JLConfidence && pre)
-    window.JLConfidence.mount(el("div", null, orow, "conf-slot"), sport, g);
-  const p = f.home_win_probability;
-  const facts = el("div", null, omain, "facts");
-  if (Number.isFinite(p) && p >= 0 && p <= 1)
-    el(
-      "span",
-      g.away.team.abbreviation +
-        " " +
-        fmt((1 - p) * 100, 0) +
-        "% · " +
-        g.home.team.abbreviation +
-        " " +
-        fmt(p * 100, 0) +
-        "% win probability",
-      facts,
-    );
-  if (ref && Number.isFinite(ref.total))
-    el("span", "Reference total: " + ref.total, facts);
-  // v0.21.12: winner, spread and total calls against the market line (graded after the game).
-  if (window.JLResults) window.JLResults.pregame(panel, g, sport, f);
+  // v0.21.19: one prediction per game. The card shows our pick (winner, chance, moneyline,
+  // spread, total) and its confidence, and nothing else. The team model's own numbers are an
+  // input to the pick, so they are no longer shown next to it.
+  if (window.JLPrediction) mountPick(el("div", null, panel, "pred-slot"), g, f, card);
+  if (window.JLConfidence) window.JLConfidence.mount(el("div", null, panel, "conf-slot conf-under-pick"), sport, g);
 }
 function compareTable(box, g, rows) {
   const t = el("table", null, box, "compare");
@@ -703,67 +647,11 @@ function breakdown(g, k, f, m, box) {
       (g.venue || "Venue unavailable"),
     box,
   );
-  if (f) {
-    el("h3", "02 / Model output", box);
-    compareTable(box, g, [
-      ["Projected points", fmt(f.away_score), fmt(f.home_score)],
-      [
-        "Win probability",
-        fmt((1 - f.home_win_probability) * 100) + "%",
-        fmt(f.home_win_probability * 100) + "%",
-      ],
-    ]);
-    el(
-      "p",
-      "Projected total: " +
-        fmt(f.away_score + f.home_score) +
-        " points. Model: " +
-        (f.nba || f.cfb ? m.forecast_state.model : m.model_version || "NFL") +
-        " · Data through " +
-        m.latest_completed_game,
-      box,
-    );
-    if (Array.isArray(f.margin_interval_80))
-      el(
-        "p",
-        "80% historical residual interval for home minus away margin: " +
-          f.margin_interval_80.map((v) => fmt(v)).join(" to ") +
-          " points. Not a guaranteed range.",
-        box,
-      );
-    if (f.nba || f.cfb) {
-      const z = m.forecast_state;
-      for (const [label, q, center] of [
-        [
-          "Home minus away margin",
-          z.margin_residual_q80,
-          f.home_score - f.away_score,
-        ],
-        ["Combined points", z.total_residual_q80, f.home_score + f.away_score],
-      ]) {
-        if (Array.isArray(q) && q.length === 2 && q.every(Number.isFinite))
-          el(
-            "p",
-            label +
-              " · central 80% calibration residual range: " +
-              q.map((v) => fmt(center + v)).join(" to ") +
-              " points. Empirical calibration only; future coverage not guaranteed.",
-            box,
-          );
-      }
-      el("p", m.forecast_state.note, box);
-      el(
-        "p",
-        "Training games: " +
-          m.forecast_state.train_games +
-          " · Calibration games: " +
-          m.forecast_state.calibration_games,
-        box,
-      );
-      return;
-    }
+  // v0.21.19: the breakdown no longer repeats the team model's own projected score and win
+  // chance (the card's Our pick box is the one prediction). It shows the team stats behind it.
+  if (f && !f.nba && !f.cfb) {
     const e = f.efficiency || {};
-    el("h3", "03 / Recent team efficiency", box);
+    el("h3", "02 / Recent team efficiency", box);
     compareTable(box, g, [
       ["Offensive EPA/play", fmt(e.away_off_epa, 3), fmt(e.home_off_epa, 3)],
       [
@@ -791,19 +679,9 @@ function breakdown(g, k, f, m, box) {
     ]);
     el(
       "p",
-      "These are model inputs, not measured feature contributions. Lower defensive EPA allowed is generally better.",
+      "Recent team stats. Lower defensive EPA allowed is better.",
       box,
     );
-    if (Number.isFinite(m.model?.winner_accuracy))
-      el(
-        "p",
-        "Historical winner accuracy: " +
-          fmt(m.model.winner_accuracy * 100) +
-          "% over " +
-          m.test_games +
-          " test games. This is not prospective validation.",
-        box,
-      );
   } else if (
     k !== "NFL" &&
     g.state === "pre" &&
@@ -846,7 +724,7 @@ function breakdown(g, k, f, m, box) {
   } else
     el(
       "p",
-      "No time-appropriate local model breakdown available for this matchup.",
+      "No team stats available for this matchup yet.",
       box,
     );
 }
@@ -1135,38 +1013,16 @@ function render() {
       el("span", g.venue, meta);
       const f = forecast(g, sport),
         m = teamData;
-      row(
-        g.away,
-        card,
-        f ? fmt(f.away_score) : g.state === "pre" ? "—" : (g.away.score ?? "—"),
-      );
-      row(
-        g.home,
-        card,
-        f ? fmt(f.home_score) : g.state === "pre" ? "—" : (g.home.score ?? "—"),
-      );
-      el(
-        "div",
-        f
-          ? "Projected score · " +
-              (f.nba
-                ? "Experimental NBA model"
-                : f.cfb
-                  ? "Experimental NCAAF model"
-                  : "NFL model")
-          : g.state === "pre"
-            ? "No verified matchup projection available"
-            : "Provider score · " + g.status,
-        card,
-        "caption",
-      );
+      // v0.21.19: upcoming games show our pick's projected score (filled in by mountPick);
+      // started and finished games show the provider's score.
+      const pre = g.state === "pre";
+      row(g.away, card, pre ? "—" : (g.away.score ?? "—"));
+      row(g.home, card, pre ? "—" : (g.home.score ?? "—"));
+      el("div", pre ? "Projected score (our pick)" : "Score · " + g.status, card, "caption");
       summaryPanel(g, f, card);
       if (window.JLExtras) window.JLExtras.injuries(card, g, sport); // v0.21.10 key-player injury flags (NFL)
-      const kxApi = window.JLKalshi ? window.JLKalshi.get(sport) : null;
-      if (kxApi) {
-        const slot = el("div", null, card, "kx-slot");
-        kxApi.ready().then(() => kxApi.outlook(slot, g));
-      }
+      // v0.21.19: the "Model vs Kalshi" strip (kalshi_sport.js outlook) is no longer drawn on game
+      // cards: it repeated the model's own numbers next to our pick.
       const actions = el("div", null, card, "actions");
       const detail = el("section", null, card, "cardpanel"),
         playerDetail = el("section", null, card, "cardpanel");

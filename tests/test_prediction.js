@@ -55,5 +55,11 @@ assert.equal(P.fromNFL(nfl, {}).best, null);
 const g = { home: { team: { abbreviation: "H", displayName: "Home" } }, away: { team: { abbreviation: "A", displayName: "Away" } } };
 p = P.forSlate(g, "NFL", { home_score: 24, away_score: 20, home_win_probability: 0.62 });
 assert.equal(p.source, "model");
-assert.match(P.summary(p), /^Team model only: Home by 4\.0, 62%/);
+assert.match(P.summary(p), /^Our pick: Home by 4\.0, 62%/);
 console.log("Prediction (Our pick) tests passed");
+
+// v0.21.19: the box shows our moneyline, spread and total (fair odds from our chance).
+assert.equal(P.american(0.59), "−144");
+assert.equal(P.american(0.41), "+144");
+assert.equal(P.american(0.5), "−100");
+console.log("Our pick moneyline tests passed");
