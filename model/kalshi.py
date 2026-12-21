@@ -232,7 +232,7 @@ def model_leans(legs: list[dict], band: tuple[float, float], n: int = 4) -> list
     return out
 
 
-# v0.21.16: the pool of legs the parlay builder (parlay_engine.js) chooses from.
+# v0.21.16: the pool of legs the Bet Builder (parlay_builder.js) chooses from.
 # Evidence (model-tuning-2026-12-14): Kalshi's price beat every model on NFL, NBA and CFB
 # props and game markets, so a leg's chance is the site's blend (Kalshi plus a small
 # model weight; 0 for NBA). Kalshi's longshots (YES under ~10c) hit less often than

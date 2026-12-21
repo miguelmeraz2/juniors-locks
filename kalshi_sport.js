@@ -165,7 +165,7 @@
           ),
         );
         if (o.details) {
-          const a = el("a", "Best plays and parlay builder →", foot, "dp-link");
+          const a = el("a", "Best plays and Bet Builder →", foot, "dp-link");
           a.href = o.details;
         }
       });
@@ -314,7 +314,7 @@
           "dp-banner" + (stale() ? " dp-stale" : ""),
         );
         bestPlays(body);
-        // v0.21.18: everything else on this tab was replaced by the parlay builder.
+        // v0.21.18: everything else on this tab was replaced by the Bet Builder (v0.21.20 name).
         if (window.JLParlayBuilder) {
           const PB = window.JLParlayBuilder;
           PB.mount(body, { sport, legs: () => PB.fromPicksFile(data), empty: "No " + sport + " bets in today’s picks file. Run " + o.refresh + "." });
