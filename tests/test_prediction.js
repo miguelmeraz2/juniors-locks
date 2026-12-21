@@ -17,11 +17,31 @@ let p = P.fromCFB(byu, { calibration: { weights: { margin: 0.0859 } } });
 assert.equal(p.favName, "Indiana");
 assert.equal(Math.round(p.prob * 100), 52);
 assert.equal(p.margin.toFixed(1), "0.6");
-assert.equal(p.rawDisagrees, true);
-assert.match(p.raw.text, /^BYU by 8\.6/);
+// v0.21.22: the college football pick never carries the team model alone.
+assert.equal(p.raw, null);
+assert.equal(p.rawDisagrees, false);
+assert.doesNotMatch(p.basis, /team model/i);
 assert.match(p.best, /not a call that BYU wins/);
 assert.match(P.summary(p), /^Our pick: Indiana by 0\.6, 52%/);
 assert.ok(Math.abs(p.awayScore - p.homeScore - 0.6359) < 1e-9);
+
+// No sportsbook line: the pick follows Kalshi's price, spread and total (never the team model alone).
+const noLine = {
+  away: "IND", home: "BYU", away_name: "Indiana", home_name: "BYU", line: null, model: null,
+  kalshi_home_win: 0.495, kalshi_spread: { team: "IND", points: 1.5 }, kalshi_total: 45.5,
+};
+p = P.fromCFB(noLine, {});
+assert.equal(p.favName, "Indiana");
+assert.equal(Math.round(p.prob * 100), 51);
+assert.equal(p.margin, 1.5);
+assert.equal(p.total, 45.5);
+assert.equal(p.raw, null);
+assert.match(p.basis, /follows Kalshi/);
+// Neither a line nor a Kalshi price: no pick at all.
+assert.equal(P.fromCFB({ ...noLine, kalshi_home_win: null }, {}), null);
+// On a college football card with no picks-file match, no team-model fallback.
+const cg = { home: { team: { abbreviation: "H", displayName: "Home" } }, away: { team: { abbreviation: "A", displayName: "Away" } } };
+assert.equal(P.forSlate(cg, "NCAAF", { home_score: 30, away_score: 20, home_win_probability: 0.7 }), null);
 
 // NBA with model weight 0: the pick follows Kalshi's win chance, spread and total.
 const nba = {

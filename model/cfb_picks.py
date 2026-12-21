@@ -364,9 +364,9 @@ def build(snap: dict, target: str, sched: list, cur_lines: dict, results: dict |
         mdl = model_forecast(state, cg.get('homeId'), cg.get('awayId'), bool(cg.get('neutralSite')), cg.get('startDate')) if state else None
         g['model'] = mdl
         if not ln:
-            flags.append('No sportsbook line yet, so no pick (the team model alone is not trusted to price Kalshi).')
-            if mdl:
-                g['outlook'] = outlook(g, None, mdl, None, kw)
+            # v0.21.22: no line means no blended pick. The site follows Kalshi's price on the game card
+            # instead of showing the team model on its own (it lost to the market both seasons).
+            flags.append('No sportsbook line yet, so no Kalshi bets are picked in this game.')
             continue
         far_m = bool(mdl) and abs(mdl['home_margin'] - ln['spread_home']) > MODEL_LINE_GAP['margin']
         far_t = bool(mdl) and ln['total'] is not None and abs(mdl['total'] - ln['total']) > MODEL_LINE_GAP['total']
@@ -389,14 +389,14 @@ def build(snap: dict, target: str, sched: list, cur_lines: dict, results: dict |
             flags.append(f"Kalshi's win price ({kw[g['home']]:.0%} {g['home']}) is more than 7 points from what the sportsbook line implies "
                          f"({line_p:.0%}). One of them has news (injury, opt-out or line move): left out.")
         if far_m:
-            flags.append(f"Team model and sportsbook line are {abs(mdl['home_margin'] - ln['spread_home']):.0f} points apart on the margin: "
+            flags.append(f"Our model and the sportsbook line are {abs(mdl['home_margin'] - ln['spread_home']):.0f} points apart on the margin: "
                          'the model is likely missing news (injuries, opt-outs, a new QB). Left out.')
         if far_t:
-            flags.append(f"Team model and sportsbook total are {abs(mdl['total'] - ln['total']):.0f} points apart: left out.")
+            flags.append(f"Our model and the sportsbook total are {abs(mdl['total'] - ln['total']):.0f} points apart: left out.")
         if mdl is None and state:
-            g['model_note'] = 'Team model has no forecast for this game; priced from the sportsbook line only.'
+            g['model_note'] = 'No model forecast for this game, so our pick follows the sportsbook line.'
         if g['postseason']:
-            g['layoff_note'] = 'Bowl/playoff game: teams have had weeks off and some players opt out; the sportsbook line sees that, the team model does not.'
+            g['layoff_note'] = 'Bowl/playoff game: teams have had weeks off and some players opt out; the sportsbook line sees that and our pick leans on it.'
         g['outlook'] = outlook(g, ln, mdl, g['blend'], kw)
         why = dict(source='line+model' if mdl and cal else 'line only', line_margin=ln['spread_home'], model_margin=mdl and mdl['home_margin'],
                    blend_margin=r4(bm), line_total=ln['total'], model_total=mdl and mdl['total'], blend_total=r4(btot),
@@ -540,9 +540,6 @@ def outlook(g, ln, mdl, blend, kw):
     if ln:
         lf = g['home'] if ln['spread_home'] >= 0 else g['away']
         parts.append(f"Sportsbook: {lf} -{abs(ln['spread_home']):g}" + (f", total {ln['total']:g}" if ln['total'] is not None else '') + '.')
-    if mdl:
-        mf = g['home'] if mdl['home_margin'] >= 0 else g['away']
-        parts.append(f"Team model alone: {mf} by {abs(mdl['home_margin']):.1f}, {mdl['total']:.0f} points.")
     return dict(favourite=fav, favourite_win=r4(win), kalshi_win=kw.get(fav), margin=r4(by), total=r4(tot),
                 total_line=ln and ln['total'], text=' '.join(parts))
 

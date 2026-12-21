@@ -106,28 +106,41 @@
     });
   }
 
+  // v0.21.22: one college football pick. With a sportsbook line it is the line moved toward our
+  // model by the fitted weight. With no line it follows Kalshi's price. With neither there is no
+  // pick: the team model on its own lost to the market in both seasons, so it is never shown alone.
   function fromCFB(x, data) {
-    if (!x || !x.outlook) return null;
-    const o = x.outlook,
-      m = x.model || {},
-      tm = x.team_model || {},
+    if (!x) return null;
+    const m = x.model || {},
       w = (((data && data.calibration) || {}).weights || {}).margin;
-    const homeWin = fin(m.home_win) ? m.home_win : o.favourite === x.home_name ? o.favourite_win : 1 - o.favourite_win;
-    const why = (x.best_leg && x.best_leg.why) || {};
-    const weight = fin(w) ? w : fin(why.weight_on_model) ? why.weight_on_model : null;
+    if (x.line && x.outlook) {
+      const o = x.outlook;
+      const homeWin = fin(m.home_win) ? m.home_win : o.favourite === x.home_name ? o.favourite_win : 1 - o.favourite_win;
+      return build({
+        home: x.home,
+        away: x.away,
+        homeName: x.home_name,
+        awayName: x.away_name,
+        homeWin,
+        homeMargin: fin(m.home_margin) ? m.home_margin : x.blend && x.blend.home_margin,
+        total: fin(m.total) ? m.total : x.blend && x.blend.total,
+        basis: "Sportsbook line adjusted by our model" + (fin(w) ? " (" + Math.round(w * 100) + "% weight on the model)" : "") + ", weighted by which has been more accurate.",
+        market: fin(x.line.spread_home) ? "Sportsbook " + lineText(x.line.spread_home, x.home_name, x.away_name) + (fin(x.line.total) ? ", total " + num(x.line.total) : "") : "",
+        best: x.best_leg,
+      });
+    }
+    if (!fin(x.kalshi_home_win)) return null;
+    const ks = x.kalshi_spread && fin(x.kalshi_spread.points) ? (x.kalshi_spread.team === x.home ? 1 : -1) * x.kalshi_spread.points : null;
     return build({
       home: x.home,
       away: x.away,
       homeName: x.home_name,
       awayName: x.away_name,
-      homeWin,
-      homeMargin: fin(m.home_margin) ? m.home_margin : x.blend && x.blend.home_margin,
-      total: fin(m.total) ? m.total : x.blend && x.blend.total,
-      basis: x.line
-        ? "Blend of the sportsbook line and the team model" + (weight != null ? " (" + Math.round(weight * 100) + "% team model)" : "") + ", weighted by which has been more accurate."
-        : "No sportsbook line for this game, so this is the team model alone (less reliable).",
-      market: x.line && fin(x.line.spread_home) ? "Sportsbook " + lineText(x.line.spread_home, x.home_name, x.away_name) + (fin(x.line.total) ? ", total " + num(x.line.total) : "") : "",
-      raw: x.line && fin(tm.home_margin) ? { homeMargin: tm.home_margin, total: tm.total, homeWin: tm.home_win, weight } : null,
+      homeWin: +x.kalshi_home_win,
+      homeMargin: ks,
+      total: fin(x.kalshi_total) ? +x.kalshi_total : null,
+      basis: "No sportsbook line yet, so our pick follows Kalshi’s price (Kalshi has been the most accurate source in college football).",
+      market: ks != null ? "Kalshi " + lineText(ks, x.home_name || x.home, x.away_name || x.away) + (fin(x.kalshi_total) ? ", total " + num(x.kalshi_total) : "") : "",
       best: x.best_leg,
     });
   }
@@ -199,6 +212,9 @@
           p.awayScore = t;
           swapped = true;
         }
+        // v0.21.22: college football never falls back to the team model alone. No pick from the
+        // picks file (no line and no Kalshi price, or the file is missing) means no pick on the card.
+        return p;
       } else if (sport === "NBA" && window.JLKalshi && window.JLKalshi.get) {
         const kx = window.JLKalshi.get("NBA");
         const x = kx && kx.game(g);
@@ -207,6 +223,7 @@
     } catch (e) {
       p = null;
     }
+    if (sport === "NCAAF") return null;
     const m = fromModel(g, f, sport);
     if (!p) return m;
     // On a game card the team model shown below the pick is the card's own forecast, so the

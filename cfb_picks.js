@@ -146,7 +146,7 @@
       url: best.url,
       flagged: false,
       game: x,
-      source: "Kalshi " + new Date(data.kalshi_retrieved_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ". Model " + pct(best.model_prob) + " vs Kalshi " + pct(best.market_prob) + ".",
+      source: "Kalshi " + new Date(data.kalshi_retrieved_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ". Our chance " + pct(best.model_prob) + " vs Kalshi " + pct(best.market_prob) + ".",
     };
   }
 
@@ -162,9 +162,9 @@
   function parlayText(p) {
     const lines = [p.name + " (" + data.date + ", Kalshi prices " + data.kalshi_retrieved_at + ")"];
     p.legs.forEach((l, i) =>
-      lines.push((i + 1) + ". " + (l.side === "yes" ? "YES " : "NO ") + (l.market || l.label) + " | " + (l.game_names || l.game) + " | buy at " + cents(l.ask) + " | model " + pct(l.model_prob) + " | " + (l.url || "")),
+      lines.push((i + 1) + ". " + (l.side === "yes" ? "YES " : "NO ") + (l.market || l.label) + " | " + (l.game_names || l.game) + " | buy at " + cents(l.ask) + " | our chance " + pct(l.model_prob) + " | " + (l.url || "")),
     );
-    lines.push("Model chance all hit: " + pct(p.combined_model_prob, 1) + " (Kalshi " + pct(p.combined_market_prob, 1) + "), pays about " + num(p.payout_multiple, 2) + "x. Not guaranteed.");
+    lines.push("Our chance all hit: " + pct(p.combined_model_prob, 1) + " (Kalshi " + pct(p.combined_market_prob, 1) + "), pays about " + num(p.payout_multiple, 2) + "x. Not guaranteed.");
     return lines.join("\n");
   }
   function fallbackCopy(text, done) {
@@ -199,7 +199,7 @@
     const card = el("div", null, root, "dp-mini");
     const head = el("div", null, card, "dp-mini-head");
     el("strong", "College football parlay", head);
-    el("span", p.legs.length + " legs · model " + pct(p.combined_model_prob, 0) + " to hit (Kalshi " + pct(p.combined_market_prob, 0) + ") · pays ≈" + num(p.payout_multiple, 2) + "x", head, "dp-mini-sum");
+    el("span", p.legs.length + " legs · our chance " + pct(p.combined_model_prob, 0) + " to hit (Kalshi " + pct(p.combined_market_prob, 0) + ") · pays ≈" + num(p.payout_multiple, 2) + "x", head, "dp-mini-sum");
     const act = el("span", null, head, "dp-mini-act");
     const msg = el("span", "", card, "dp-mini-msg");
     actions(act, p, msg, ["Open all", "Copy"]);
@@ -207,7 +207,7 @@
     for (const l of p.legs) {
       const li = el("li", null, ol);
       el("b", l.label, li);
-      li.appendChild(document.createTextNode(" · " + (l.game_names || l.game) + " · " + (l.side === "yes" ? "YES" : "NO") + " " + cents(l.ask) + " · model " + pct(l.model_prob) + " vs Kalshi " + pct(l.market_prob) + " · edge " + signed(l.edge) + " "));
+      li.appendChild(document.createTextNode(" · " + (l.game_names || l.game) + " · " + (l.side === "yes" ? "YES" : "NO") + " " + cents(l.ask) + " · our chance " + pct(l.model_prob) + " vs Kalshi " + pct(l.market_prob) + " · edge " + signed(l.edge) + " "));
       link(li, l.url);
     }
     if (window.JLExtras && window.JLExtras.parlayCost) window.JLExtras.parlayCost(card, p);
@@ -270,14 +270,14 @@
       for (const p of rows) {
         const li = el("li", null, ol);
         el("strong", p.label, li);
-        li.appendChild(document.createTextNode(" · " + p.game + " · buy " + (p.side === "yes" ? "YES" : "NO") + " at " + cents(p.ask) + " · model " + pct(p.model_prob) + " vs Kalshi " + pct(p.market_prob) + " · edge " + signed(p.edge) + " "));
+        li.appendChild(document.createTextNode(" · " + p.game + " · buy " + (p.side === "yes" ? "YES" : "NO") + " at " + cents(p.ask) + " · our chance " + pct(p.model_prob) + " vs Kalshi " + pct(p.market_prob) + " · edge " + signed(p.edge) + " "));
         if (window.JLExtras && window.JLExtras.stakeCell) window.JLExtras.stakeCell(li, p.model_prob, p.cost != null ? p.cost : p.ask + (p.fee || 0), false, "span", p);
         link(li, p.url);
       }
     }
     el(
       "p",
-      "Honest read: these edges are small. Kalshi's price has been more accurate than the college football model this season, and bowl games were the model's worst, so no play here is a sure thing and none should be bet big.",
+      "Honest read: these edges are small. Kalshi's price has been more accurate than our college football model this season, and bowl games were the model's worst, so no play here is a sure thing and none should be bet big.",
       box,
       "picks-note dp-warn",
     );
@@ -300,7 +300,7 @@
         "div",
         "Kalshi prices from " + whenText() + " for games on " + (data.dates && data.dates.length ? data.dates.join(", ") : data.date) + ". " +
           data.markets_seen + " markets checked, " + data.legs_flagged + " contracts left out for data problems." +
-          (dd.latest_completed_game ? " Team model data through " + dd.latest_completed_game + "." : " No team model data: run " + REFRESH + " on the Mac.") +
+          (dd.latest_completed_game ? " Model data through " + dd.latest_completed_game + "." : " No model data: run " + REFRESH + " on the Mac.") +
           (stale ? " These prices are " + Math.round(age) + " hours old. Run " + REFRESH + " before betting." : ""),
         body,
         "dp-banner" + (stale ? " dp-stale" : ""),
