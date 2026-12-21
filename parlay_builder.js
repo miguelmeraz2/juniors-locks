@@ -1,9 +1,10 @@
 "use strict";
-/* v0.21.18 Parlay builder. The user picks a target payout (+100 to +1000) and a number of
-   legs (2 to 5); the builder returns the combination of legs most likely to hit (by the
-   site's own chance for each leg) that pays at least that much.
+/* v0.21.18 Parlay builder, v0.21.20 Bet Builder. The user types the odds they want (American,
+   −1000 to +1000) and picks 1 to 5 legs; the builder returns the single bet or combination of
+   legs most likely to hit (by the site's own chance for each leg) that pays at least that much.
 
    window.JLParlayBuilder
+     .parseOdds(text)                  "+200", "200", "-150", "−150" -> {odds} or {error}
      .build(legs, {target, n, kinds})  pure search, returns {legs, prob, market, decimal, american} or {error}
      .fromPicksFile(data)              legs from a Kalshi picks file (NFL, NBA, college football)
      .fromSoccer(data)                 legs from a soccer league file (model/laliga_results.json, model/epl_results.json); fromLaLiga is the same
@@ -15,7 +16,8 @@
    prob (our chance), market (Kalshi's chance or null), url, priced (bool)}.
    One leg per game, so the legs do not depend on each other and their chances multiply. */
 (function () {
-  const TARGETS = [100, 150, 200, 250, 300, 400, 500, 600, 700, 800, 900, 1000];
+  const TARGETS = [100, 150, 200, 250, 300, 400, 500, 600, 700, 800, 900, 1000]; // examples only
+  const MAX_ODDS = 1000; // the box takes −1000 to +1000
   // v0.21.18 leg rules from the 2026 Kalshi backtests (model-tuning-2026-12-14, 16,530 settled
   // NFL markets): Kalshi's cheap contracts hit less often than priced (props 5-10¢ won 6.0% vs
   // 7.5% priced; 0-5¢ won 2.9% vs 3.5%; game markets 10-20¢ won 14.3% vs 16.1%), and on a cheap
@@ -28,10 +30,22 @@
   // ask on cheap legs (a 9-15¢ book costs 40% of the price), with 2¢ always allowed.
   const maxGap = (ask) => Math.min(0.06, Math.max(0.02, 0.25 * ask));
   const LALIGA_MODEL_WEIGHT = 0.1; // La Liga leg chance = Kalshi + 10% of the model's gap (as NFL)
-  const BAND = 1.4; // prefer payouts within 1.4x of the target, so +200 does not return +450
+  const BAND = 1.4; // prefer profits within 1.4x of the target's, so +200 does not return +450
+  const hiOf = (lo) => 1 + (lo - 1) * BAND; // decimal odds: −200 (1.5) allows up to 1.7 (−143)
   const STEP = 0.004; // payout grid for the search (log scale, 0.4%)
 
   const decOf = (am) => (am >= 100 ? 1 + am / 100 : 1 + 100 / Math.abs(am));
+  // American odds typed by the user. −100 and +100 are the same (even money); anything between
+  // −100 and +100 isn't American odds.
+  function parseOdds(text) {
+    const t = String(text == null ? "" : text).trim().replace(/[−–—]/g, "-").replace(/\s+/g, "").toLowerCase();
+    if (t === "even" || t === "ev" || t === "evens") return { odds: 100 };
+    if (!/^[+-]?\d+(\.\d+)?$/.test(t)) return { error: "Type American odds, like +200 or −150." };
+    const v = Math.round(+t);
+    if (Math.abs(v) > MAX_ODDS) return { error: "Odds go up to +" + MAX_ODDS + " and down to −" + MAX_ODDS + "." };
+    if (Math.abs(v) < 100) return { error: "American odds start at ±100 (even money). Try +" + Math.max(100, Math.abs(v)) + " or −" + Math.max(100, Math.abs(v)) + "." };
+    return { odds: v === -100 ? 100 : v };
+  }
   const amOf = (d) => (d >= 2 ? "+" + Math.round((d - 1) * 100) : "−" + Math.round(100 / (d - 1)));
   const pct = (x, d = 0) => (x == null || !Number.isFinite(+x) ? "—" : (x * 100).toFixed(d) + "%");
   const cents = (x) => (x == null ? "—" : Math.round(x * 100) + "¢");
@@ -67,8 +81,11 @@
   const inRange = (p) => p >= MIN_PRICE - 1e-9 && p <= MAX_PRICE + 1e-9;
 
   function build(all, opt) {
-    const target = Math.min(1000, Math.max(100, +opt.target || 100));
-    const n = Math.min(5, Math.max(2, Math.round(+opt.n || 2)));
+    let target = Math.round(+opt.target || 100);
+    if (Math.abs(target) < 100) target = 100;
+    target = Math.max(-MAX_ODDS, Math.min(MAX_ODDS, target));
+    const n = Math.min(5, Math.max(1, Math.round(+opt.n || 1)));
+    const what = n === 1 ? "single bet" : n + "-leg parlay";
     const kinds = opt.kinds || "all";
     const now = opt.now != null ? opt.now : Date.now();
     const lo = decOf(target);
@@ -86,16 +103,20 @@
       byGroup.get(g).push(Object.assign({}, l, { lp: Math.log(l.prob), ld: -Math.log(l.price) }));
     }
     if (byGroup.size < n)
-      return { error: "Only " + byGroup.size + " game" + (byGroup.size === 1 ? "" : "s") + " with open bets right now, so a " + n + "-leg parlay can’t be built (one leg per game). Try fewer legs." };
+      return {
+        error: byGroup.size
+          ? "Only " + byGroup.size + " game" + (byGroup.size === 1 ? "" : "s") + " with open bets right now, so a " + what + " can’t be built (one leg per game). Try fewer legs."
+          : "No open bets right now" + (kinds === "all" ? "" : " of that type") + ". Every game may have started, or prices aren’t loaded yet.",
+      };
     const groups = [...byGroup.values()];
-    const best = search(groups, n, lo, lo * BAND) || search(groups, n, lo, 1000);
-    if (!best) return { error: "No " + n + "-leg combination pays " + amOf(lo) + " or more with today’s bets. Try more legs or a smaller payout." };
+    const best = search(groups, n, lo, hiOf(lo)) || search(groups, n, lo, 1000);
+    if (!best) return { error: "No " + what + " pays " + amOf(lo) + " or more with the bets open now. " + (n < 5 ? "Try more legs or smaller odds." : "Try smaller odds.") };
     const picked = best.legs.slice().sort((a, b) => (a.start || 0) - (b.start || 0) || b.prob - a.prob);
     const decimal = Math.exp(best.ld);
     const prob = Math.exp(best.lp);
     const market = picked.every((l) => l.market != null) ? picked.reduce((a, l) => a * l.market, 1) : null;
-    const closest = decimal > lo * BAND + 1e-9; // nothing in today's bets lands near the target
-    return { legs: picked.map(({ lp, ld, ...l }) => l), prob, market, decimal, american: amOf(decimal), target, n, pool: legs.length, games: byGroup.size, closest };
+    const closest = decimal > hiOf(lo) + 1e-9; // nothing in today's bets lands near the target
+    return { legs: picked.map(({ lp, ld, ...l }) => l), prob, market, decimal, american: amOf(decimal), target, targetText: amOf(lo), n, pool: legs.length, games: byGroup.size, closest };
   }
 
   // ------------------------------------------------------------- adapters
@@ -250,28 +271,46 @@
     const box = el("div", null, root, "pb");
     box.dataset.sport = opts.sport || "";
     const head = el("div", null, box, "picks-head");
-    el("h2", "Parlay builder", head);
-    el("span", "Pick a payout and how many legs. We find the most likely parlay that pays it.", head);
+    el("h2", "Bet Builder", head);
+    el("span", "Type the odds you want and pick 1 to 5 legs. We find the bet most likely to hit that pays at least that much.", head);
     const form = el("form", null, box, "pb-form");
-    form.setAttribute("aria-label", "Parlay builder settings");
+    form.setAttribute("aria-label", "Bet Builder settings");
     const store = "jl-pb:" + (opts.sport || "");
     let saved = {};
     try {
       saved = JSON.parse(localStorage.getItem(store) || "{}") || {};
     } catch {}
-    const tSel = select(form, "Payout", TARGETS.map((t) => [t, "+" + t]), TARGETS.includes(+saved.target) ? saved.target : 200);
-    const nSel = select(form, "Legs", [2, 3, 4, 5].map((n) => [n, n + " legs"]), [2, 3, 4, 5].includes(+saved.n) ? saved.n : 3);
+    // v0.21.20: the odds are typed (−1000 to +1000), not picked from a list.
+    const oLab = el("label", null, form, "pb-field");
+    el("span", "Odds (−1000 to +1000)", oLab);
+    const tIn = el("input", null, oLab, "pb-odds");
+    tIn.type = "text";
+    tIn.autocomplete = "off";
+    tIn.spellcheck = false;
+    tIn.placeholder = "+200";
+    tIn.setAttribute("aria-describedby", "pb-hint-" + (opts.sport || "").replace(/\W/g, ""));
+    const start = parseOdds(saved.target);
+    tIn.value = start.odds ? amOf(decOf(start.odds)).replace("−", "-") : "+200";
+    const nSel = select(form, "Legs", [1, 2, 3, 4, 5].map((n) => [n, n === 1 ? "1 leg (single bet)" : n + " legs"]), [1, 2, 3, 4, 5].includes(+saved.n) ? saved.n : 1);
     const kSel = select(form, "Bet types", [["all", "All bets"], ["prop", "Player props only"], ["game", "Game bets only"]], ["all", "prop", "game"].includes(saved.kinds) ? saved.kinds : "all");
-    const go = el("button", "Build parlay", form);
+    const go = el("button", "Build bet", form);
     go.type = "submit";
+    const hint = el("p", "Examples: +200 pays $20 profit on $10. −150 means you risk $15 to win $10.", box, "picks-note pb-hint");
+    hint.id = "pb-hint-" + (opts.sport || "").replace(/\W/g, "");
     const out = el("div", null, box, "pb-out");
     out.setAttribute("aria-live", "polite");
     function run() {
-      const o = { target: +tSel.value, n: +nSel.value, kinds: kSel.value };
+      const odds = parseOdds(tIn.value);
+      out.replaceChildren();
+      tIn.toggleAttribute("aria-invalid", !!odds.error);
+      if (odds.error) {
+        el("p", odds.error, out, "picks-note dp-warn");
+        return;
+      }
+      const o = { target: odds.odds, n: +nSel.value, kinds: kSel.value };
       try {
         localStorage.setItem(store, JSON.stringify(o));
       } catch {}
-      out.replaceChildren();
       const all = opts.legs() || [];
       if (!all.length) {
         el("p", opts.empty || "No bets are loaded for this sport right now.", out, "picks-note");
@@ -283,14 +322,20 @@
         return;
       }
       if (r.closest)
-        el("p", "Today’s bets can’t make " + r.n + " legs pay as little as +" + r.target + ", so this is the closest: " + r.american + ". Try fewer legs for a smaller payout.", out, "picks-note dp-warn");
+        el(
+          "p",
+          (r.n === 1 ? "No single bet open now pays close to " : "The bets open now can’t make " + r.n + " legs pay as little as ") + r.targetText + ", so this is the closest: " + r.american + "." +
+            (r.n > 1 ? " Try fewer legs for smaller odds." : ""),
+          out,
+          "picks-note dp-warn",
+        );
       const sum = el("div", null, out, "dp-sum");
       const stat = (v, k, big) => {
         const d = el("div", null, sum, "dp-stat" + (big ? " dp-big" : ""));
         el("b", v, d);
         el("span", k, d);
       };
-      stat(r.american, opts.priced === false ? "fair odds (no market price)" : "pays on Kalshi prices, after fees", true);
+      stat(r.american, (r.n === 1 ? "single bet · " : r.n + "-leg parlay · ") + (opts.priced === false ? "fair odds (no market price)" : "on Kalshi prices, after fees"), true);
       stat(pct(r.prob, r.prob < 0.1 ? 1 : 0), opts.priced === false ? "model chance to hit" : "our chance to hit");
       if (r.market != null) stat(pct(r.market, r.market < 0.1 ? 1 : 0), "Kalshi’s chance");
       stat("$" + (10 * r.decimal).toFixed(2), "back on a $10 bet if it hits");
@@ -314,7 +359,7 @@
       const act = el("div", null, out, "dp-actions");
       const msg = el("span", "", act, "dp-mini-msg");
       if (r.legs.some((l) => l.url)) {
-        const openAll = el("button", "Open all on Kalshi", act);
+        const openAll = el("button", r.legs.length === 1 ? "Open on Kalshi" : "Open all on Kalshi", act);
         openAll.type = "button";
         openAll.onclick = () => {
           let blocked = 0;
@@ -327,13 +372,13 @@
       copy.type = "button";
       copy.onclick = () =>
         copyText(
-          (opts.sport || "") + " parlay, " + r.american + " (" + r.legs.length + " legs):\n" + r.legs.map((l, i) => i + 1 + ". " + l.label + " (" + l.game + ")" + (l.url ? " " + l.url : "")).join("\n"),
+          (opts.sport || "") + (r.n === 1 ? " bet, " : " parlay, ") + r.american + " (" + r.legs.length + (r.n === 1 ? " leg" : " legs") + "):\n" + r.legs.map((l, i) => i + 1 + ". " + l.label + " (" + l.game + ")" + (l.url ? " " + l.url : "")).join("\n"),
           () => (msg.textContent = "Copied."),
         );
       act.insertBefore(msg, null);
       el(
         "p",
-        "Picked from " + r.pool + " bets across " + r.games + " games, one leg per game, so the chances multiply. " +
+        "Picked from " + r.pool + " bets across " + r.games + " games" + (r.n > 1 ? ", one leg per game, so the chances multiply. " : ". ") +
           (opts.priced === false
             ? "No sportsbook prices are loaded here, so the odds are the model’s fair odds; a real book will pay less. "
             : "Payout uses each leg’s Kalshi ask plus the taker fee. Prices move: check each leg before you buy. ") +
@@ -346,11 +391,11 @@
       e.preventDefault();
       run();
     });
-    for (const s of [tSel, nSel, kSel]) s.addEventListener("change", run);
+    for (const s of [tIn, nSel, kSel]) s.addEventListener("change", run);
     run();
     return { run, box };
   }
 
-  window.JLParlayBuilder = { build, fromPicksFile, fromLaLiga, fromSoccer: fromLaLiga, fromCDL, mount, TARGETS, amOf, decOf };
+  window.JLParlayBuilder = { build, parseOdds, fromPicksFile, fromLaLiga, fromSoccer: fromLaLiga, fromCDL, mount, TARGETS, amOf, decOf, hiOf };
   if (typeof module !== "undefined") module.exports = window.JLParlayBuilder;
 })();

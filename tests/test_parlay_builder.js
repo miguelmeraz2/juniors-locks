@@ -62,7 +62,8 @@ function brute(legs, target, n, hi) {
   rec(0, []);
   return best;
 }
-for (let t = 0; t < 40; t++) {
+const ODDS = [-1000, -500, -300, -200, -150, -110, 100, 150, 200, 300, 500, 750, 1000];
+for (let t = 0; t < 120; t++) {
   const slate = [];
   const ng = 5 + Math.floor(rnd() * 4);
   for (let g = 0; g < ng; g++)
@@ -70,10 +71,10 @@ for (let t = 0; t < 40; t++) {
       const price = 0.08 + rnd() * 0.85;
       slate.push(leg("L" + g + "_" + k, "G" + g, +price.toFixed(2), Math.min(0.97, Math.max(0.03, price + (rnd() - 0.5) * 0.1))));
     }
-  const target = PB.TARGETS[Math.floor(rnd() * PB.TARGETS.length)];
-  const n = 2 + Math.floor(rnd() * 4);
+  const target = ODDS[Math.floor(rnd() * ODDS.length)];
+  const n = 1 + Math.floor(rnd() * 5);
   const r = PB.build(slate, { target, n, now: NOW });
-  const b = brute(slate, target, n, PB.decOf(target) * 1.4) || brute(slate, target, n, 1e9);
+  const b = brute(slate, target, n, PB.hiOf(PB.decOf(target))) || brute(slate, target, n, 1e9);
   if (b == null) assert.ok(r.error, "expected no parlay");
   else {
     assert.ok(!r.error, r.error);
@@ -82,6 +83,33 @@ for (let t = 0; t < 40; t++) {
     assert.equal(new Set(r.legs.map((l) => l.group)).size, n);
   }
 }
+
+// v0.21.20 typed odds: American odds from −1000 to +1000.
+assert.deepEqual(PB.parseOdds("+200"), { odds: 200 });
+assert.deepEqual(PB.parseOdds("200"), { odds: 200 });
+assert.deepEqual(PB.parseOdds(" -150 "), { odds: -150 });
+assert.deepEqual(PB.parseOdds("−150"), { odds: -150 });
+assert.deepEqual(PB.parseOdds("-100"), { odds: 100 });
+assert.deepEqual(PB.parseOdds("even"), { odds: 100 });
+assert.deepEqual(PB.parseOdds("+1000"), { odds: 1000 });
+assert.deepEqual(PB.parseOdds("-1000"), { odds: -1000 });
+for (const bad of ["+1001", "-1500", "50", "-99", "", "abc", "+2x"]) assert.ok(PB.parseOdds(bad).error, bad);
+
+// One leg (a single bet): the most likely bet that pays at least the odds.
+legs = [leg("a", "G1", 0.3, 0.31), leg("b", "G2", 0.33, 0.33), leg("c", "G3", 0.4, 0.42), leg("d", "G4", 0.6, 0.6)];
+r = PB.build(legs, { target: 200, n: 1, now: NOW }); // needs price <= 1/3
+assert.equal(r.legs.length, 1);
+assert.equal(r.legs[0].id, "b");
+assert.equal(r.american, "+203");
+// A favourite: −150 needs a price of at most 60¢.
+r = PB.build(legs, { target: -150, n: 1, now: NOW });
+assert.equal(r.legs[0].id, "d");
+assert.equal(r.american, "−150");
+// Negative odds with two legs: two 80¢ legs pay 1.5625 (−178), which beats −200.
+legs = [leg("a", "G1", 0.8, 0.8), leg("b", "G2", 0.8, 0.8), leg("c", "G3", 0.5, 0.5)];
+r = PB.build(legs, { target: -200, n: 2, now: NOW });
+assert.deepEqual(r.legs.map((l) => l.id).sort(), ["a", "b"]);
+assert.equal(r.american, "−178");
 
 // When every bet pays too much to land near the target, return the closest and say so.
 legs = [leg("a", "G1", 0.5, 0.5), leg("b", "G2", 0.5, 0.5), leg("c", "G3", 0.5, 0.5)];

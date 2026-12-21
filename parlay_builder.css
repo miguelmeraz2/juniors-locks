@@ -2,11 +2,16 @@
 .pb{border:2px solid var(--jl-accent);border-radius:12px;padding:4px 14px 12px;margin:14px 0;background:var(--jl-panel)}
 .pb-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin:6px 0 12px}
 .pb-field{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--jl-muted);letter-spacing:.04em;text-transform:uppercase}
-.pb-field select{font:inherit;font-size:15px;font-weight:650;text-transform:none;letter-spacing:0;color:var(--jl-text);background:var(--jl-raised);border:1px solid var(--jl-line);border-radius:8px;padding:8px 10px;min-width:120px}
+.pb-field select,.pb-field input{font:inherit;font-size:15px;font-weight:650;text-transform:none;letter-spacing:0;color:var(--jl-text);background:var(--jl-raised);border:1px solid var(--jl-line);border-radius:8px;padding:8px 10px;min-width:120px}
 .pb-form button{font:inherit;font-size:14px;font-weight:700;background:var(--jl-fill);color:var(--jl-onfill);border:0;border-radius:8px;padding:9px 14px;cursor:pointer}
 .pb-legs{margin:4px 0 8px;padding-left:22px;font-size:14px;line-height:1.6}
 .pb-legs li{margin:2px 0}
 .pb-leg-meta{color:var(--jl-muted)}
 .pb .dp-sum{margin-top:0}
 .pb .dp-mini-msg{order:9}
-@media (max-width:600px){.pb-field{flex:1 1 40%}.pb-field select{min-width:0;width:100%}.pb-form button{flex:1 1 100%}}
+@media (max-width:600px){.pb-field{flex:1 1 40%}.pb-field select,.pb-field input{min-width:0;width:100%}.pb-form button{flex:1 1 100%}}
+/* v0.21.20 Bet Builder: typed odds */
+.pb-field input{width:150px;min-width:0;font-variant-numeric:tabular-nums}
+.pb-field input[aria-invalid]{border-color:var(--jl-warn);outline-color:var(--jl-warn)}
+.pb-hint{margin:-4px 0 10px}
+@media (max-width:600px){.pb-field input{width:100%}}

@@ -234,7 +234,7 @@
             (data.parlay ? ": loses about " + Math.round((1 - data.parlay.combined_model_prob) * 10) + " times in 10" : "") + ". ",
         ),
       );
-      const jump = el("a", "Best plays and parlay builder →", foot, "dp-link");
+      const jump = el("a", "Best plays and Bet Builder →", foot, "dp-link");
       jump.href = "kalshi_picks.html";
     });
   }
@@ -261,7 +261,7 @@
         "dp-banner" + (stale ? " dp-stale" : ""),
       );
       bestPlays(body);
-      // v0.21.18: everything else on this tab was replaced by the parlay builder.
+      // v0.21.18: everything else on this tab was replaced by the Bet Builder (v0.21.20 name).
       if (window.JLParlayBuilder) {
         const PB = window.JLParlayBuilder;
         PB.mount(body, { sport: "NFL", legs: () => PB.fromPicksFile(data), empty: "No NFL bets in today’s picks file. Run bash refresh_picks.command." });
