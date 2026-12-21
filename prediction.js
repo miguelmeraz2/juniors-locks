@@ -127,6 +127,7 @@
         basis: "Sportsbook line adjusted by our model" + (fin(w) ? " (" + Math.round(w * 100) + "% weight on the model)" : "") + ", weighted by which has been more accurate.",
         market: fin(x.line.spread_home) ? "Sportsbook " + lineText(x.line.spread_home, x.home_name, x.away_name) + (fin(x.line.total) ? ", total " + num(x.line.total) : "") : "",
         best: x.best_leg,
+      notes: x.flags_soft || [],
       });
     }
     if (!fin(x.kalshi_home_win)) return null;
@@ -142,6 +143,7 @@
       basis: "No sportsbook line yet, so our pick follows Kalshi’s price (Kalshi has been the most accurate source in college football).",
       market: ks != null ? "Kalshi " + lineText(ks, x.home_name || x.home, x.away_name || x.away) + (fin(x.kalshi_total) ? ", total " + num(x.kalshi_total) : "") : "",
       best: x.best_leg,
+      notes: x.flags_soft || [],
     });
   }
 

@@ -39,6 +39,7 @@ assert.equal(p.raw, null);
 assert.match(p.basis, /follows Kalshi/);
 // Neither a line nor a Kalshi price: no pick at all.
 assert.equal(P.fromCFB({ ...noLine, kalshi_home_win: null }, {}), null);
+assert.deepEqual(P.fromCFB({ ...byu, flags_soft: ["Bowl/playoff game: teams have had weeks off."] }, {}).notes, ["Bowl/playoff game: teams have had weeks off."]);
 // On a college football card with no picks-file match, no team-model fallback.
 const cg = { home: { team: { abbreviation: "H", displayName: "Home" } }, away: { team: { abbreviation: "A", displayName: "Away" } } };
 assert.equal(P.forSlate(cg, "NCAAF", { home_score: 30, away_score: 20, home_win_probability: 0.7 }), null);
