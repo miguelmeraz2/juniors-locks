@@ -50,7 +50,9 @@
   function ourPick(rec) {
     return rec.pick || blend(rec.model || {}, rec.market || {});
   }
-  function predictions(pick, market, away, home) {
+  // lean: the team model's own numbers. v0.21.24: where our number equals the line, the spread or
+  // total is graded on the side the model leaned to before blending, so every row is Hit or Miss.
+  function predictions(pick, market, away, home, lean) {
     const out = [];
     const m = pick.home_margin, p = pick.home_win;
     let side = null;
@@ -65,15 +67,23 @@
         price, playable: price == null || price <= MAX_PRICE,
       });
     }
-    const h = market.spread_home;
-    if (fin(m) && fin(h) && r2(m + h) !== 0) {
-      const s = m + h > 0 ? "home" : "away", team = s === "home" ? home : away, line = s === "home" ? h : -h;
-      out.push({ market: "spread", side: s, pick: team, line, spread_home: h, label: team + " " + lineText(line), model_home_margin: r2(m), playable: true });
+    const h = market.spread_home, lm = lean ? lean.home_margin : null;
+    if (fin(m) && fin(h)) {
+      const byLean = r2(m + h) === 0;
+      const edge = byLean && fin(lm) ? lm + h : m + h;
+      if (r2(edge) !== 0) {
+        const s = edge > 0 ? "home" : "away", team = s === "home" ? home : away, line = s === "home" ? h : -h;
+        out.push({ market: "spread", side: s, pick: team, line, spread_home: h, label: team + " " + lineText(line), model_home_margin: r2(m), lean: byLean, playable: true });
+      }
     }
-    const t = pick.total, tl = market.total;
-    if (fin(t) && fin(tl) && r2(t - tl) !== 0) {
-      const s = t > tl ? "over" : "under";
-      out.push({ market: "total", side: s, pick: s, line: tl, label: (s === "over" ? "Over " : "Under ") + tl, model_total: r2(t), playable: true });
+    const t = pick.total, tl = market.total, lt = lean ? lean.total : null;
+    if (fin(t) && fin(tl)) {
+      const byLean = r2(t - tl) === 0;
+      const edge = byLean && fin(lt) ? lt - tl : t - tl;
+      if (r2(edge) !== 0) {
+        const s = edge > 0 ? "over" : "under";
+        out.push({ market: "total", side: s, pick: s, line: tl, label: (s === "over" ? "Over " : "Under ") + tl, model_total: r2(t), lean: byLean, playable: true });
+      }
     }
     return out;
   }
@@ -91,7 +101,7 @@
     return PENDING;
   }
   function grade(rec, final) {
-    return predictions(ourPick(rec), rec.market || {}, rec.away, rec.home).map((pr) =>
+    return predictions(ourPick(rec), rec.market || {}, rec.away, rec.home, rec.model).map((pr) =>
       Object.assign(pr, { result: final ? gradeOne(pr, final.away, final.home) : PENDING }),
     );
   }
@@ -218,6 +228,8 @@
         (fin(pr.price) ? " · Kalshi " + Math.round(pr.price * 100) + "¢ " + american(pr.price) : "") +
         (pr.playable === false ? " · worse than −150, info only" : "")
       );
+    // Our number sat on the line, so the side came from the model's lean before blending.
+    if (pr.lean) return pr.label + " (our lean)";
     if (pr.market === "spread") {
       const m = pr.model_home_margin, lead = m >= 0 ? rec.home : rec.away;
       return pr.label + " (we had " + (Math.abs(m) < 0.05 ? "even" : lead + " by " + Math.abs(Math.round(m * 10) / 10)) + ")";
@@ -283,9 +295,9 @@
         const pr = preds.find((p) => p.market === kind);
         if (pr) row({ winner: "Moneyline", spread: "Spread", total: "Total" }[kind], describe(pr, g, rec), outcome(pr, f, rec), "gr-" + pr.result, MARK[pr.result]);
         else if (kind === "spread" && fin(mk.spread_home))
-          row("Spread", "No lean: our number matched the line (" + (mk.spread_home === 0 ? "PK" : (mk.spread_home < 0 ? rec.home : rec.away) + " −" + Math.abs(mk.spread_home)) + ")", covered(mk.spread_home, f, rec), "gr-push", "—");
+          row("Spread", "No call: our numbers matched the line (" + (mk.spread_home === 0 ? "PK" : (mk.spread_home < 0 ? rec.home : rec.away) + " −" + Math.abs(mk.spread_home)) + ")", covered(mk.spread_home, f, rec), "gr-push", "—");
         else if (kind === "total" && fin(mk.total))
-          row("Total", "No lean: our number matched the total (" + mk.total + ")", f ? "Final total " + (f.away + f.home) : "", "gr-push", "—");
+          row("Total", "No call: our numbers matched the total (" + mk.total + ")", f ? "Final total " + (f.away + f.home) : "", "gr-push", "—");
       }
       if (!preds.length && !fin(mk.spread_home) && !fin(mk.total)) el("li", "The saved pick had no line to compare against.", list, "smallnote");
     }

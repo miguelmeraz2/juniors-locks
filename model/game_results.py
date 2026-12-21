@@ -143,9 +143,12 @@ def our_pick(rec: dict) -> dict:
     return blend(rec.get('model') or {}, rec.get('market') or {})
 
 
-def predictions(model: dict, market: dict, away: str, home: str) -> list:
+def predictions(model: dict, market: dict, away: str, home: str, lean: dict | None = None) -> list:
     """Our graded calls for one game (no result yet): winner, spread and total, all from our pick.
-    model: our pick (home_margin, total, home_win; any may be None). market: spread_home, total, kalshi_home_win."""
+    model: our pick (home_margin, total, home_win; any may be None). market: spread_home, total, kalshi_home_win.
+    lean: the team model's own numbers. v0.21.24: where our number equals the line, the spread or
+    total is still graded, on the side the model leaned to before blending (junior wants every
+    row to say Hit or Miss)."""
     out = []
     m, t, p = num(model.get('home_margin')), num(model.get('total')), num(model.get('home_win'))
     # Winner: the higher win chance; the projected margin breaks a missing or 50/50 chance.
@@ -164,17 +167,25 @@ def predictions(model: dict, market: dict, away: str, home: str) -> list:
     # Spread: our margin against the market line; home covers if (home margin + home spread) > 0.
     # Where our number equals the line (the blend gives the model no weight there) there is no call.
     h = num(market.get('spread_home'))
-    if m is not None and h is not None and r2(m + h) != 0:
-        side = 'home' if m + h > 0 else 'away'
-        team, line = (home, h) if side == 'home' else (away, -h)
-        out.append(dict(market='spread', side=side, pick=team, line=line, spread_home=h,
-                        label=team + ' ' + fmt_line(line), model_home_margin=r2(m), playable=True))
+    lm = num((lean or {}).get('home_margin'))
+    if m is not None and h is not None:
+        by_lean = r2(m + h) == 0
+        edge = (lm + h) if by_lean and lm is not None else (m + h)
+        if r2(edge) != 0:
+            side = 'home' if edge > 0 else 'away'
+            team, line = (home, h) if side == 'home' else (away, -h)
+            out.append(dict(market='spread', side=side, pick=team, line=line, spread_home=h,
+                            label=team + ' ' + fmt_line(line), model_home_margin=r2(m), lean=by_lean, playable=True))
     # Total: over if our total is above the market total.
     t, tl = num(model.get('total')), num(market.get('total'))
-    if t is not None and tl is not None and r2(t - tl) != 0:
-        side = 'over' if t > tl else 'under'
-        out.append(dict(market='total', side=side, pick=side, line=tl,
-                        label=('Over ' if side == 'over' else 'Under ') + ('%g' % tl), model_total=r2(t), playable=True))
+    lt = num((lean or {}).get('total'))
+    if t is not None and tl is not None:
+        by_lean = r2(t - tl) == 0
+        edge = (lt - tl) if by_lean and lt is not None else (t - tl)
+        if r2(edge) != 0:
+            side = 'over' if edge > 0 else 'under'
+            out.append(dict(market='total', side=side, pick=side, line=tl,
+                            label=('Over ' if side == 'over' else 'Under ') + ('%g' % tl), model_total=r2(t), lean=by_lean, playable=True))
     return out
 
 
@@ -202,7 +213,7 @@ def grade(rec: dict) -> dict:
     f = rec.get('final')
     pick = our_pick(rec)
     rec['pick'] = pick
-    preds = predictions(pick, rec.get('market') or {}, rec['away'], rec['home'])
+    preds = predictions(pick, rec.get('market') or {}, rec['away'], rec['home'], rec.get('model'))
     for pr in preds:
         pr['result'] = grade_one(pr, f['away'], f['home']) if f else PENDING
     rec['predictions'] = preds
@@ -479,7 +490,7 @@ def build(folder: Path, offline=False, fetch=fetch_json, now=None) -> dict:
         games=recs, totals=totals(recs),
         rules=[
             'Graded: our pick (the same blend as the site\'s "Our pick" box). Winner: the side it gives the higher win chance. A tie is a push.',
-            'Spread and total: the side our number leans to against the market line and total. No call when our number equals the line. Landing exactly on the line is a push.',
+            'Spread and total: the side our number leans to against the market line and total. When our number equals the line, the side the team model leaned to before blending. Landing exactly on the line is a push.',
             'The raw team model\'s own calls are not graded.',
             'A winner call priced worse than -150 on Kalshi (above 60c) is shown for information and left out of the "playable" record.',
             'Games saved before 20 Dec 2026 have their pick rebuilt from the market prices saved before kickoff.',
