@@ -7,7 +7,6 @@ let R = null;
 const LEAGUE = document.body.dataset.league || "laliga";
 const LEAGUE_NAME = document.body.dataset.name || "La Liga";
 const LEAN = 0.03; // a market is a "lean" when the model beats the Kalshi ask by 3¢+ after the fee
-const BIG = 0.10; // v0.21.17: a gap this big usually means the model is missing news (injuries, form), so it is not a play
 function el(tag, txt, parent, cls) {
   const e = document.createElement(tag);
   if (txt !== null && txt !== undefined) e.textContent = txt;
@@ -59,14 +58,14 @@ function teamLogo(full, short, parent, cls) {
   i.src = url;
 }
 
-function pickLine(u) {
-  const m = u.model;
-  const opts = [[u.home_short, m.home], ["Draw", m.draw], [u.away_short, m.away]].sort((a, b) => b[1] - a[1]);
-  const [who, p] = opts[0];
-  return (who === "Draw" ? "Our pick: Draw, " : "Our pick: " + who + " to win, ") + pct(p) + " · expected " + m.xg_home.toFixed(1) + "–" + m.xg_away.toFixed(1);
-}
+// v0.21.21: one set of numbers per match (soccer_lines.js): the goals model leaned on Kalshi's
+// price, the same numbers the Bet Builder uses. The card shows one pick plus our moneyline,
+// spread and total. The old per-market "Model vs Kalshi" table and exact-score chips are gone.
+const L = window.JLSoccerLines;
+const pickText = (n) => (n.pick.who === "draw" ? "Draw" : n.pick.name + " to win");
 
 function card(parent, u) {
+  const n = L.numbers(u);
   const c = el("article", null, parent, "game ll-card");
   c.id = "m-" + (u.event_ticker || u.date + u.home).replace(/[^A-Za-z0-9-]/g, "");
   const meta = el("div", null, c, "meta");
@@ -75,88 +74,80 @@ function card(parent, u) {
     const a = el("a", "Kalshi ↗", meta);
     a.href = u.url; a.target = "_blank"; a.rel = "noopener";
   } else el("span", "Not listed on Kalshi yet", meta);
-  const m = u.model;
-  const fav = Math.max(m.home, m.draw, m.away);
+  const fav = Math.max(n.home, n.draw, n.away);
   const row = (full, name, p, xg, tag) => {
     const r = el("div", null, c, "team");
     teamLogo(full, name, r, "logo");
-    const n = el("div", name, r, "teamname");
-    el("span", tag + " · expected goals " + xg.toFixed(2), n, "ll-xg");
+    const t = el("div", name, r, "teamname");
+    el("span", tag + " · expected goals " + xg.toFixed(1), t, "ll-xg");
     el("div", pct(p), r, "score" + (p === fav ? " fav" : ""));
   };
-  row(u.home, u.home_short, m.home, m.xg_home, "Home");
+  row(u.home, u.home_short, n.home, n.xgHome, "Home");
   const dr = el("div", null, c, "ll-draw");
-  el("span", "Draw", dr); el("b", pct(m.draw), dr);
-  row(u.away, u.away_short, m.away, m.xg_away, "Away");
+  el("span", "Draw", dr); el("b", pct(n.draw), dr);
+  row(u.away, u.away_short, n.away, n.xgAway, "Away");
   const body = el("div", null, c, "cdl-body");
   const bar = el("div", null, body, "probbar");
-  el("span", null, bar).style.width = pct(m.home, 2);
-  el("span", null, bar, "ll-mid").style.width = pct(m.draw, 2);
-  el("span", null, bar).style.width = pct(m.away, 2);
-  el("div", pickLine(u), body, "ll-pick");
-  const facts = el("div", null, body, "cdl-facts");
-  const fact = (k, v) => { const d = el("div", null, facts); el("span", k, d); el("strong", v, d); };
-  fact("Most likely score", m.scores[0][0] + " (" + pct(m.scores[0][1]) + ")");
-  fact("Over 2.5 goals", pct(m.over["2.5"]));
-  fact("Both teams score", pct(m.btts));
-  el("div", "Exact score", body, "sectionlabel").style.marginTop = "12px";
-  const chips = el("div", null, body, "cdl-chips");
-  for (const [k, v] of m.scores) { const s = el("span", null, chips, "cdl-chip"); s.append(k + " "); el("b", pct(v), s); }
-  if (u.started) el("p", "This match has kicked off, so Kalshi’s prices are in-play. Edges are hidden because a pregame model can’t be compared with live prices.", body, "pf-warn");
-  if (u.markets && u.markets.length) {
-    el("div", "Model vs Kalshi", body, "sectionlabel").style.marginTop = "12px";
-    const t = el("table", null, body, "ll-mk");
-    const hr = el("tr", null, el("thead", null, t));
-    for (const h of ["Market", "Model", "Kalshi ask", "Edge after fee", ""]) el("th", h, hr);
-    const tb = el("tbody", null, t);
-    for (const r of u.markets) {
-      const tr = el("tr", null, tb);
-      el("td", r.label, tr);
-      el("td", pct(r.model, 1), tr);
-      el("td", cents(r.ask), tr);
-      el("td", u.started ? "in play" : edgeTxt(r.edge), tr, Number.isFinite(r.edge) ? (r.edge >= LEAN ? "pos" : "neg") : "neg");
-      const td = el("td", null, tr);
-      if (Number.isFinite(r.edge)) {
-        const tag = r.edge >= BIG ? ["Check news", " big"] : r.edge >= LEAN ? ["Lean", " lean"] : ["Pass", ""];
-        el("span", tag[0], td, "ll-tag" + tag[1]);
-      }
-    }
-  } else el("p", "No Kalshi prices for this match yet. Spread, total and both-teams-score prices load for matches in the next 3 days.", body, "pf-hint");
-  const notes = [];
+  el("span", null, bar).style.width = pct(n.home, 2);
+  el("span", null, bar, "ll-mid").style.width = pct(n.draw, 2);
+  el("span", null, bar).style.width = pct(n.away, 2);
+
+  const box = el("div", null, body, "ll-pickbox");
+  el("div", "OUR PICK", box, "ll-pick-label");
+  el("div", pickText(n), box, "ll-pick");
+  el("div", pct(n.pick.prob) + " chance · fair odds " + L.american(n.pick.prob), box, "ll-pick-sub");
+
+  const t = el("table", null, body, "ll-lines");
+  const line = (k, v, sub) => { const tr = el("tr", null, t); el("th", k, tr); const td = el("td", v, tr); if (sub) el("small", sub, td); };
+  line("Moneyline", u.home_short + " " + L.american(n.home) + " · Draw " + L.american(n.draw) + " · " + u.away_short + " " + L.american(n.away));
+  line("Spread", n.spread.team + " " + n.spread.line, pct(n.spread.prob) + " to cover");
+  line("Total", n.total.side + " " + n.total.line + " goals", pct(n.total.prob) + " to hit");
+
+  if (u.started) el("p", "This match has kicked off. These are our pregame numbers.", body, "pf-hint");
+  else if (!n.priced) el("p", "Kalshi hasn’t priced this match yet, so these numbers don’t include the market.", body, "pf-hint");
   for (const [side, name] of [["home", u.home_short], ["away", u.away_short]])
-    if (u.known && u.known[side] === false) notes.push(name + " has no matches in the data, so it gets the promoted-team rating.");
-  for (const n of notes) el("p", n, body, "pf-warn");
+    if (u.known && u.known[side] === false) el("p", name + " has no matches in the data, so it gets the promoted-team rating.", body, "pf-warn");
   return c;
 }
 
+// Best plays: a Kalshi contract whose price is below our chance by 3¢+ after the fee, using the
+// same numbers as the cards. Our numbers lean on Kalshi's price, so this is rare.
 function renderBest(list) {
   const box = $("ll-best");
   box.replaceChildren();
-  const head = el("div", null, box, "picks-head");
-  el("h2", "Best plays", head);
-  el("span", "Model beats the Kalshi ask by " + Math.round(LEAN * 100) + "¢+ after the fee", head);
-  const rows = [], big = [];
-  // One play per match (its biggest edge), like the other sports' Best plays boxes.
+  const rows = [];
   for (const u of list) {
-    const ok = (u.markets || []).filter((r) => Number.isFinite(r.edge) && r.edge >= LEAN);
-    const top = ok.filter((r) => r.edge < BIG).sort((a, b) => b.edge - a.edge)[0];
+    if (u.started) continue;
+    const n = L.numbers(u);
+    const ours = (r) => {
+      if (r.bid == null || r.ask == null || r.model == null) return null;
+      const m = (+r.ask + +r.bid) / 2;
+      if (r.label === u.home_short + " wins") return n.home;
+      if (r.label === "Draw") return n.draw;
+      if (r.label === u.away_short + " wins") return n.away;
+      return m + L.MODEL_WEIGHT * (r.model - m);
+    };
+    let top = null;
+    for (const r of u.markets || []) {
+      const p = ours(r);
+      if (p == null) continue;
+      const edge = p - r.ask - (r.fee || 0);
+      if (edge >= LEAN && (!top || edge > top.edge)) top = { label: r.label, p, ask: r.ask, edge };
+    }
     if (top) rows.push({ u, r: top });
-    if (ok.some((r) => r.edge >= BIG)) big.push(u);
   }
-  rows.sort((a, b) => b.r.edge - a.r.edge);
-  const bigNote = () => {
-    if (big.length) el("p", "Not listed as plays: " + big.map((u) => u.home_short + " vs " + u.away_short).join(", ") +
-      ". The model and Kalshi differ by 10¢ or more there. A gap that big usually means the model is missing something it can’t see, like injuries or a team riding luck, so check the news before trusting it.", box, "pf-warn");
-  };
   if (!rows.length) {
-    el("p", big.length ? "No plays right now apart from the large gaps below." : "No plays right now. The model and Kalshi agree within 3¢ on every priced market, so there is no edge to bet.", box, "empty");
-    bigNote();
+    el("p", "No bet right now: Kalshi’s price is within " + Math.round(LEAN * 100) + "¢ of our numbers on every market once the fee is paid. Each card below has our pick and our lines.", box, "pf-hint");
     return;
   }
+  rows.sort((a, b) => b.r.edge - a.r.edge);
+  const head = el("div", null, box, "picks-head");
+  el("h2", "Best plays", head);
+  el("span", "Our chance beats the Kalshi ask by " + Math.round(LEAN * 100) + "¢+ after the fee", head);
   const wrap = el("div", null, box, "picks-wrap");
   const t = el("table", null, wrap, "picks-table");
   const hr = el("tr", null, el("thead", null, t));
-  for (const [x, c] of [["Match", ""], ["Bet", ""], ["Model", "num"], ["Kalshi ask", "num"], ["Edge after fee", "num"]]) el("th", x, hr, c);
+  for (const [x, c] of [["Match", ""], ["Bet", ""], ["Our chance", "num"], ["Kalshi ask", "num"], ["Edge after fee", "num"]]) el("th", x, hr, c);
   const tb = el("tbody", null, t);
   for (const { u, r } of rows.slice(0, 8)) {
     const tr = el("tr", null, tb);
@@ -165,12 +156,11 @@ function renderBest(list) {
     a.href = "#m-" + (u.event_ticker || "").replace(/[^A-Za-z0-9-]/g, "");
     el("small", shortDay(u.date), td);
     el("td", r.label, tr, "picks-side");
-    el("td", pct(r.model, 1), tr, "num");
+    el("td", pct(r.p, 1), tr, "num");
     el("td", cents(r.ask), tr, "num");
     el("td", edgeTxt(r.edge), tr, "num");
   }
-  el("p", "One play per match. The model hasn’t been tested against Kalshi prices yet, and it knows nothing about team news, so treat these as leans and size them small.", box, "picks-note");
-  bigNote();
+  el("p", "One play per match. Team news (lineups, injuries) isn’t in our numbers, so check it before kickoff and size bets small.", box, "picks-note");
 }
 
 function renderMatches() {
