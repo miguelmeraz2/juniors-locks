@@ -43,7 +43,94 @@ const localTime = (iso) =>
 const localDay = (iso) => new Date(iso).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
 const short = (m) => ({ Hardpoint: "HP", "Search & Destroy": "S&D", Control: "Control", Overload: "Overload" })[m] || m;
 
-function forecastCard(parent, m, f, notes) {
+// v0.21.22: one pick per match. Every number on a card comes from one forecast ("our pick"):
+// the series win chance follows Kalshi's price when the daily picks file has one (a backtest of
+// 277 CDL matches found Kalshi more accurate than our ratings, and the best blend gave the
+// ratings 0% weight), otherwise our ratings. Our ratings then spread that win chance across
+// the maps, which gives the map spread, total maps and exact scores that Kalshi doesn't trade.
+const american = (p) => (!Number.isFinite(p) || p <= 0 || p >= 1 ? "—" : p >= 0.5 ? "−" + Math.round((100 * p) / (1 - p)) : "+" + Math.round((100 * (1 - p)) / p));
+const nick = (name) => String(name).split(" ").pop();
+function kalshiFor(m) {
+  const d = window.JLMarket && typeof window.JLMarket.data === "function" ? window.JLMarket.data() : null;
+  if (!d || !m.team1 || !m.team2) return null;
+  const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z]/g, "");
+  const t1 = norm(m.team1), t2 = norm(m.team2);
+  const rows = (d.cdl_compare || []).filter((r) => [norm(r.team1), norm(r.team2)].sort().join() === [t1, t2].sort().join());
+  const r = rows.find((x) => norm(x.team) === t1) || rows[0];
+  const mid = r ? +r.kalshi_mid : NaN;
+  if (!r || !(mid > 0 && mid < 1)) return null;
+  return { p1: norm(r.team) === t1 ? mid : 1 - mid, url: r.url || null, asOf: d.kalshi_retrieved_at || null };
+}
+// Shift every map's win chance by the same amount (in log-odds) until the series win chance
+// equals the target. Keeps the ratings' map-by-map shape and makes the whole card agree.
+function shiftTo(f, bestOf, target) {
+  if (!(target > 0 && target < 1) || Math.abs(f.p_win - target) < 1e-9) return f;
+  const lg = (p) => Math.log(p / (1 - p)), sg = (x) => 1 / (1 + Math.exp(-x));
+  const at = (d) => f.map_probs.map((p) => sg(lg(Math.min(Math.max(p, 1e-6), 1 - 1e-6)) + d));
+  let lo = -20, hi = 20;
+  for (let i = 0; i < 80; i++) {
+    const mid = (lo + hi) / 2;
+    if (CDLModel.seriesDist(at(mid), bestOf).p_win < target) lo = mid; else hi = mid;
+  }
+  const probs = at((lo + hi) / 2);
+  return Object.assign({}, f, { map_probs: probs }, CDLModel.seriesDist(probs, bestOf));
+}
+function ourPick(m, ratingsForecast) {
+  const k = kalshiFor(m);
+  const f = k ? shiftTo(ratingsForecast, m.best_of, k.p1) : ratingsForecast;
+  const t1 = f.p_win >= 0.5, fav = t1 ? m.team1 : m.team2, dog = t1 ? m.team2 : m.team1;
+  const pFav = t1 ? f.p_win : 1 - f.p_win;
+  const need = (m.best_of + 1) / 2;
+  let cover = 0; // favourite wins by two or more maps
+  for (const [key, v] of Object.entries(f.scores)) {
+    const [a, b] = key.split("-").map(Number), fw = t1 ? a : b, dw = t1 ? b : a;
+    if (fw === need && fw - dw >= 2) cover += v;
+  }
+  // Total maps: the line (x.5) whose over chance is closest to even.
+  let total = null;
+  for (let n = need; n < m.best_of; n++) {
+    let over = 0;
+    for (const [key, v] of Object.entries(f.scores)) { const [a, b] = key.split("-").map(Number); if (a + b > n) over += v; }
+    if (!total || Math.abs(over - 0.5) < Math.abs(total.over - 0.5)) total = { line: n + 0.5, over };
+  }
+  // Map spread: the side of the ±1.5 maps line we think is more likely.
+  const spread = cover >= 0.5 ? { label: nick(fav) + " −1.5", p: cover } : { label: nick(dog) + " +1.5", p: 1 - cover };
+  return { f, kalshi: k, even: Math.abs(f.p_win - 0.5) < 1e-9, fav, dog, pFav, cover, spread, total };
+}
+
+function pickBox(parent, m, pk) {
+  const box = el("div", null, parent, "cdl-pick");
+  el("div", "OUR PICK", box, "cdl-pick-label");
+  const head = el("div", null, box, "cdl-pick-main");
+  if (pk.even) head.textContent = "No pick: dead even";
+  else { nameWithLogo(head, pk.fav, " to win"); el("span", pct(pk.pFav), head, "cdl-pick-pct"); }
+  const lines = el("div", null, box, "cdl-lines");
+  const line = (k, bet, p) => {
+    const d = el("div", null, lines);
+    el("span", k, d);
+    el("strong", bet, d);
+    el("small", p == null ? "—" : pct(p) + " · fair " + american(p), d);
+  };
+  line("Moneyline", pk.even ? "Even" : nick(pk.fav), pk.even ? 0.5 : pk.pFav);
+  line("Map spread", pk.spread.label, pk.spread.p);
+  if (pk.total) {
+    const over = pk.total.over >= 0.5;
+    line("Total maps", (over ? "Over " : "Under ") + pk.total.line, over ? pk.total.over : 1 - pk.total.over);
+  }
+  const src = el("p", null, box, "cdl-pick-src");
+  if (pk.kalshi) {
+    const kp = pk.even ? pk.kalshi.p1 : pk.fav === m.team1 ? pk.kalshi.p1 : 1 - pk.kalshi.p1;
+    src.append("Win chance follows ");
+    const a = el(pk.kalshi.url ? "a" : "span", "Kalshi", src);
+    if (pk.kalshi.url) { a.href = pk.kalshi.url; a.target = "_blank"; a.rel = "noopener noreferrer"; }
+    src.append(" (" + (pk.even ? nick(m.team1) : nick(pk.fav)) + " " + Math.round(kp * 100) + "¢), which has been more accurate than our ratings. No edge on the moneyline, so no bet. Spread and total use our map ratings.");
+  } else src.textContent = "No Kalshi price yet, so this uses our map ratings only. Kalshi has been more accurate on past matches: treat this as an estimate, not a bet.";
+  box.title = "Fair = the American odds that match our chance, with no bookmaker margin. A price better than fair is value; worse is not.";
+  return box;
+}
+
+function forecastCard(parent, m, ratingsForecast, notes) {
+  const pk = ourPick(m, ratingsForecast), f = pk.f;
   const card = el("article", null, parent, "game cdl-card");
   const meta = el("div", null, card, "meta");
   el("span", m.event || "Match", meta);
@@ -58,29 +145,26 @@ function forecastCard(parent, m, f, notes) {
   const bar = el("div", null, body, "probbar");
   el("span", null, bar).style.width = pct(f.p_win, 2);
   el("span", null, bar).style.width = pct(1 - f.p_win, 2);
-  const facts = el("div", null, body, "cdl-facts");
-  const fact = (k, v) => { const d = el("div", null, facts); el("span", k, d); el("strong", v, d); };
-  fact("Goes to map " + m.best_of, pct(f.p_full));
-  fact(m.team1.split(" ").pop() + " −1.5 maps", pct(f.p_cover15));
-  const other = Object.entries(f.scores).filter(([k]) => +k.split("-")[1] === (m.best_of + 1) / 2 && +k.split("-")[0] <= +k.split("-")[1] - 2).reduce((a, [, v]) => a + v, 0);
-  fact(m.team2.split(" ").pop() + " −1.5 maps", pct(other));
-  if (window.JLConfidence) window.JLConfidence.mountCdl(el("div", null, body, "conf-slot"), m, f); // v0.21.12 confidence tier
-  el("div", "Map by map (" + m.team1 + " win chance)", body, "sectionlabel").style.marginTop = "12px";
-  const t = el("table", null, body, "cdl-maps");
+  pickBox(body, m, pk);
+  const more = el("details", null, body, "cdl-more");
+  el("summary", "Map by map and exact score", more);
+  el("div", "Map by map (" + m.team1 + " win chance)", more, "sectionlabel").style.marginTop = "8px";
+  const t = el("table", null, more, "cdl-maps");
   f.modes.forEach((mode, i) => {
     const tr = el("tr", null, t);
     el("td", "Map " + (i + 1), tr);
     el("td", mode, tr);
     el("td", pct(f.map_probs[i]), tr, "num");
   });
-  el("div", "Exact series score", body, "sectionlabel").style.marginTop = "10px";
-  const chips = el("div", null, body, "cdl-chips");
+  el("div", "Exact series score", more, "sectionlabel").style.marginTop = "10px";
+  const chips = el("div", null, more, "cdl-chips");
   for (const [k, v] of Object.entries(f.scores)) {
     const c = el("span", null, chips, "cdl-chip");
     c.append(k + " ");
     el("b", pct(v), c);
   }
   for (const n of notes || []) el("p", n, body, "pf-warn");
+  card._pick = pk;
   return card;
 }
 
@@ -93,62 +177,66 @@ function notesFor(m) {
   return out;
 }
 
-// v0.21.5: model picks summary above the match cards. Display only; uses the same
-// CDLModel.forecast() output as the cards. Without sportsbook prices the pick is the
-// side the model favours and its series win chance; no edge is claimed.
-// Market slot: return {odds: "…", edge: "…", source: "…"} for a match once a sportsbook
-// comparison is connected (see docs/RELEASE_v0.21.5.md). Until then it shows "—".
-function marketFor(m) {
-  const x = window.JLMarket && typeof window.JLMarket.cdl === "function" ? window.JLMarket.cdl(m) : null;
-  return x && typeof x === "object" ? x : null;
-}
-function minus15For(m, f, team1) {
-  if (team1) return f.p_cover15;
-  return Object.entries(f.scores).filter(([k]) => +k.split("-")[1] === (m.best_of + 1) / 2 && +k.split("-")[0] <= +k.split("-")[1] - 2).reduce((a, [, v]) => a + v, 0);
-}
+// Summary of the picks above the match cards: the same "our pick" numbers as each card.
+const PICK_MIN = 0.4, PICK_MAX = 0.6; // +150 and −150
 let marketHooked = false;
 function renderPicks(rows) {
   const box = $("up-picks");
   if (!box) return;
-  // v0.21.6: Kalshi prices load from daily_picks.js; redraw once they arrive.
+  // Kalshi prices load from daily_picks.js; redraw the whole tab once they arrive so the
+  // cards and this table switch to the Kalshi-based win chance together.
   if (!marketHooked && window.JLMarket && window.JLMarket.ready) {
     marketHooked = true;
-    window.JLMarket.ready().then(() => renderPicks(rows));
+    window.JLMarket.ready().then(() => { if (R) renderUpcoming(); });
   }
   box.replaceChildren();
   if (!rows.length) return;
-  const head = el("div", null, box, "picks-head");
-  el("h2", "Model forecasts vs Kalshi", head);
-  const wrap = el("div", null, box, "picks-wrap");
-  const t = el("table", null, wrap, "picks-table");
-  const hr = el("tr", null, el("thead", null, t));
-  for (const [x, c] of [["Match", ""], ["Model favourite", ""], ["Model series win", "num"], ["Favourite −1.5 maps", "num"], ["Kalshi price (comparison only)", "num"]]) el("th", x, hr, c);
-  const body = el("tbody", null, t);
-  for (const { m, f, id } of rows) {
-    const t1 = f.p_win >= 0.5, side = t1 ? m.team1 : m.team2, p = t1 ? f.p_win : 1 - f.p_win;
-    const tr = el("tr", null, body);
-    const game = el("td", null, tr);
-    const a = el("a", m.team1 + " vs " + m.team2, game, "picks-game");
-    a.href = "#" + id;
-    a.onclick = (e) => {
-      e.preventDefault();
-      const card = document.getElementById(id);
-      if (card) {
-        card.scrollIntoView({ behavior: "smooth", block: "start" });
-        card.classList.add("flash");
-        setTimeout(() => card.classList.remove("flash"), 1600);
-      }
-    };
-    el("small", (m.date ? localTime(m.date) + " · " : "") + "Bo" + m.best_of, game);
-    const ps = el("td", null, tr, "picks-side");
-    if (f.p_win === 0.5) ps.textContent = "No lean (even)";
-    else nameWithLogo(ps, side);
-    el("td", pct(p), tr, "num");
-    el("td", f.p_win === 0.5 ? "—" : pct(minus15For(m, f, t1)), tr, "num");
-    const mk = marketFor(m);
-    el("td", mk && mk.odds ? String(mk.odds) + (mk.source ? " (" + mk.source + ")" : "") : "—", tr, "num" + (mk ? "" : " muted"));
+  // Only picks priced −150 to +150 (a 40% to 60% chance) go in this table, so nobody
+  // mistakes a heavy favourite for a pick. Per match: the most likely of the moneyline,
+  // map spread and total maps within that range; matches with none are left out.
+  const inRange = (p) => p >= PICK_MIN - 1e-9 && p <= PICK_MAX + 1e-9;
+  const picked = [];
+  for (const r of rows) {
+    const pk = r.pk, c = [];
+    if (!pk.even) c.push({ kind: "Moneyline", bet: pk.fav + " to win", team: pk.fav, p: pk.pFav });
+    c.push({ kind: "Map spread", bet: pk.spread.label + " maps", p: pk.spread.p });
+    if (pk.total) { const over = pk.total.over >= 0.5; c.push({ kind: "Total maps", bet: (over ? "Over " : "Under ") + pk.total.line + " maps", p: over ? pk.total.over : 1 - pk.total.over }); }
+    const ok = c.filter((x) => inRange(x.p)).sort((x, y) => y.p - x.p);
+    if (ok.length) picked.push(Object.assign({}, r, { pick: ok[0] }));
   }
-  el("p", "Model favourite = the team the model gives the higher series win chance. “Favourite −1.5 maps” is the chance that team wins by two or more maps. The Kalshi column shows Kalshi’s price for team 1 when a daily picks file has it (bash refresh_picks.command), for comparison only. These are not picks and the gap to the model is not an edge: a backtest over 277 CDL matches found Kalshi more accurate than this model, and betting the model’s disagreements lost money. CDL is never used in picks or parlays. Tap a match to jump to its card.", box, "picks-note");
+  const head = el("div", null, box, "picks-head");
+  el("h2", "Our picks", head);
+  const left = rows.length - picked.length;
+  if (picked.length) {
+    const wrap = el("div", null, box, "picks-wrap");
+    const t = el("table", null, wrap, "picks-table");
+    const hr = el("tr", null, el("thead", null, t));
+    for (const [x, c] of [["Match", ""], ["Pick", ""], ["Bet type", ""], ["Our chance", "num"], ["Fair odds", "num"]]) el("th", x, hr, c);
+    const body = el("tbody", null, t);
+    for (const { m, id, pick } of picked) {
+      const tr = el("tr", null, body);
+      const game = el("td", null, tr);
+      const a = el("a", m.team1 + " vs " + m.team2, game, "picks-game");
+      a.href = "#" + id;
+      a.onclick = (e) => {
+        e.preventDefault();
+        const card = document.getElementById(id);
+        if (card) {
+          card.scrollIntoView({ behavior: "smooth", block: "start" });
+          card.classList.add("flash");
+          setTimeout(() => card.classList.remove("flash"), 1600);
+        }
+      };
+      el("small", (m.date ? localTime(m.date) + " · " : "") + "Bo" + m.best_of, game);
+      const ps = el("td", null, tr, "picks-side");
+      if (pick.team) nameWithLogo(ps, pick.team, " to win");
+      else ps.textContent = pick.bet;
+      el("td", pick.kind, tr, "muted");
+      el("td", pct(pick.p), tr, "num");
+      el("td", american(pick.p), tr, "num");
+    }
+  } else el("p", "No pick priced −150 to +150 on the scheduled matches.", box, "empty");
+  el("p", "Only picks between −150 and +150 are listed: one per match, the most likely of the moneyline, map spread and total maps in that range." + (left ? " " + left + " match" + (left === 1 ? " has" : "es have") + " nothing in that range and " + (left === 1 ? "is" : "are") + " left out; " + (left === 1 ? "its" : "their") + " card below still shows all three lines." : "") + " “Fair” odds have no bookmaker margin. The win chance follows Kalshi when its price is loaded, because Kalshi has been more accurate than our ratings, so there is no moneyline edge to bet. CDL is not used in the site’s daily picks or parlays. Tap a match to jump to its card.", box, "picks-note");
 }
 
 function renderUpcoming() {
@@ -179,7 +267,7 @@ function renderUpcoming() {
     if (Date.parse(m.date) < now) notes.push("Start time has passed. This is the pregame forecast; refresh to record the result.");
     const card = forecastCard(grid, m, f, notes);
     card.id = "cdl-match-" + pickRows.length;
-    pickRows.push({ m, f, id: card.id });
+    pickRows.push({ m, pk: card._pick, id: card.id });
   }
   renderPicks(pickRows);
 }
