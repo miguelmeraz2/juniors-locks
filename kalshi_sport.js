@@ -34,6 +34,13 @@
     return v > 0 ? "+" + v : "−" + Math.abs(v);
   };
   const STALE_HOURS = 6;
+  // v0.21.21: top picks stay within −150 to +150 (40–60¢), whatever band an older picks file says.
+  const BAND = [0.4, 0.6];
+  const pickBand = (d) => {
+    const b = ((d && d.settings) || {}).pick_price || BAND;
+    return [Math.max(BAND[0], +b[0] || BAND[0]), Math.min(BAND[1], +b[1] || BAND[1])];
+  };
+  const inBand = (band) => (l) => l && Number.isFinite(l.ask) && l.ask >= band[0] && l.ask <= band[1];
   function el(tag, txt, parent, cls) {
     const n = document.createElement(tag);
     if (txt != null) n.textContent = txt;
@@ -131,7 +138,7 @@
             "span",
             consensus
               ? p.legs.length + " legs · pays ≈" + (+p.payout_multiple).toFixed(2) + "x · our chance " + pct(p.combined_market_prob) + " to hit"
-              : p.legs.length + " legs · pays ≈" + (+p.payout_multiple).toFixed(2) + "x · our chance " + pct(p.combined_model_prob) + " to hit (Kalshi " + pct(p.combined_market_prob) + ")",
+              : p.legs.length + " legs · pays ≈" + (+p.payout_multiple).toFixed(2) + "x · our chance " + pct(p.combined_model_prob) + " to hit",
             head,
             "dp-mini-sum",
           );
@@ -149,20 +156,11 @@
           copy.onclick = () => copyText(parlayText(p), () => (msg.textContent = "Copied."));
           const ol = el("ol", null, card, "dp-mini-legs");
           for (const l of p.legs) legLine(el("li", null, ol), l);
-          if (window.JLExtras && window.JLExtras.parlayCost) window.JLExtras.parlayCost(card, p);
         } else el("span", data.parlay_note || "No combination of legs passed the parlay rules at about 2x today, so there is no parlay.", head, "dp-mini-sum");
+        // v0.21.21: just the header, legs and payout. Only an old-prices warning and the link stay.
         const foot = el("div", null, card, "dp-mini-foot" + (stale() ? " dp-stale-text" : ""));
-        foot.appendChild(
-          document.createTextNode(
-            "Kalshi prices from " + when() + " for games on " + new Date(data.date + "T12:00:00").toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }) +
-              (stale() ? " (" + (data.date < today() ? "an earlier day" : Math.round(ageHours()) + " h old") + ": run " + o.refresh + ")" : "") +
-              (consensus
-                ? ". No proven edge: these are sides our pick favours, priced for about 2x. Our chance is Kalshi’s price, so expect to lose the fees on average. Not a lock: it loses about " +
-                  Math.round((1 - p.combined_market_prob) * 10) + " times in 10. "
-                : ". Each leg’s chance beats its Kalshi price after the fee. Not a lock" +
-                  (p ? ": by our chance it loses about " + Math.round((1 - p.combined_model_prob) * 10) + " times in 10" : "") + ". "),
-          ),
-        );
+        if (stale())
+          foot.appendChild(document.createTextNode("Kalshi prices are " + (data.date < today() ? "from an earlier day" : Math.round(ageHours()) + " h old") + ": run " + o.refresh + ". "));
         if (o.details) {
           const a = el("a", "Best plays and Bet Builder →", foot, "dp-link");
           a.href = o.details;
@@ -242,10 +240,10 @@
         // v0.21.13 fair-price view: Kalshi was more accurate than the model in the season check, so
         // these are the model's best-priced leans next to Kalshi's fair price, not claimed edges.
         const F = window.JLFair;
-        const band = (data.settings || {}).pick_price || [0.35, 0.60];
+        const band = pickBand(data);
         const lo = Math.round(band[0] * 100),
           hi = Math.round(band[1] * 100);
-        const rows = F ? F.leans(data, band, (data.settings || {}).top_picks || 4) : data.top_picks || [];
+        const rows = (F ? F.leans(data, band, (data.settings || {}).top_picks || 4) : data.top_picks || []).filter(inBand(band));
         span.textContent = rows.length ? (rows.length === 1 ? "The model’s top lean priced " : "The model’s top " + rows.length + " leans priced ") + lo + "–" + hi + "¢, with Kalshi’s fair price" : "No side or total priced " + lo + "–" + hi + "¢ today";
         if (F) F.record(body, sport);
         if (!rows.length) {
@@ -297,10 +295,10 @@
     // The model's top leans (fair-price view), one per game, each with its stake and Open link.
     function bestPlays(root) {
       const F = window.JLFair;
-      const band = (data.settings || {}).pick_price || [0.35, 0.60];
+      const band = pickBand(data);
       const lo = Math.round(band[0] * 100),
         hi = Math.round(band[1] * 100);
-      const rows = F ? F.leans(data, band, 5) : (data.top_picks || []).slice(0, 5);
+      const rows = (F ? F.leans(data, band, 5) : (data.top_picks || []).slice(0, 5)).filter(inBand(band));
       const box = el("div", null, root, "dp-best");
       const h = el("div", null, box, "picks-head");
       el("h2", "Best plays today", h);
