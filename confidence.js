@@ -127,13 +127,15 @@
     return r.bucket ? "Beats Kalshi after fees, but the backtest can’t tell edges this size from luck." : "Beats Kalshi after fees, but there is no backtest for this sport yet.";
   }
 
-  function render(slot, r, sport) {
+  function render(slot, r, sport, opts) {
     slot.textContent = "";
     const box = el("div", null, slot, "conf conf-" + r.tier);
     const head = el("div", null, box, "conf-head");
     el("span", "Confidence", head, "conf-label");
     el("span", LABEL[r.tier], head, "conf-badge");
-    if (r.leg) {
+    // v0.21.19: game cards pass {noBet: true}: the box rates our pick's game, and naming a
+    // different bet under the pick read like a second call.
+    if (r.leg && !(opts && opts.noBet)) {
       const bet = el("div", null, box, "conf-bet");
       const name = r.leg.url ? el("a", r.leg.label, bet) : el("b", r.leg.label, bet);
       if (r.leg.url) {
@@ -157,10 +159,10 @@
     if (kx) waits.push(kx.ready());
     return Promise.all(waits);
   }
-  function mount(slot, sport, g) {
+  function mount(slot, sport, g, opts) {
     return waitFor(sport).then(() => {
       const r = forGame(sport, g);
-      if (r) render(slot, r, sport);
+      if (r) render(slot, r, sport, opts);
       return r;
     });
   }

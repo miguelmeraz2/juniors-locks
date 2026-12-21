@@ -231,6 +231,12 @@
     if (pr.market === "spread") return margin === 0 ? "Tied" : (margin > 0 ? rec.home : rec.away) + " by " + Math.abs(margin);
     return "Final total " + tot;
   }
+  // Who covered the market spread (for a "no lean" row, so the recap still says what happened).
+  function covered(h, f, rec) {
+    if (!f || !fin(h)) return "";
+    const c = f.home - f.away + h;
+    return c === 0 ? "Landed on the line" : (c > 0 ? rec.home : rec.away) + " covered";
+  }
   // Fills the card's summary panel for a started or finished game. Returns true if it drew anything.
   function panel(box, g, slateSport, storage) {
     const live = g.state === "in", f = finalScore(g);
@@ -277,7 +283,7 @@
         const pr = preds.find((p) => p.market === kind);
         if (pr) row({ winner: "Moneyline", spread: "Spread", total: "Total" }[kind], describe(pr, g, rec), outcome(pr, f, rec), "gr-" + pr.result, MARK[pr.result]);
         else if (kind === "spread" && fin(mk.spread_home))
-          row("Spread", "No lean: our number matched the line (" + (mk.spread_home === 0 ? "PK" : (mk.spread_home < 0 ? rec.home : rec.away) + " −" + Math.abs(mk.spread_home)) + ")", "", "gr-push", "—");
+          row("Spread", "No lean: our number matched the line (" + (mk.spread_home === 0 ? "PK" : (mk.spread_home < 0 ? rec.home : rec.away) + " −" + Math.abs(mk.spread_home)) + ")", covered(mk.spread_home, f, rec), "gr-push", "—");
         else if (kind === "total" && fin(mk.total))
           row("Total", "No lean: our number matched the total (" + mk.total + ")", f ? "Final total " + (f.away + f.home) : "", "gr-push", "—");
       }

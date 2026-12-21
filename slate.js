@@ -569,8 +569,10 @@ function mountPick(slot, g, f, card) {
     const p = window.JLPrediction.forSlate(g, k, f);
     slot.replaceChildren();
     const cap = card.querySelector(".caption");
+    const conf = card.querySelector(".conf-under-pick");
+    if (conf) conf.hidden = !p;
     if (!p) {
-      if (cap) cap.textContent = "No pick yet for this game";
+      if (cap) cap.textContent = "";
       el("div", "No pick yet. It appears once a betting line is posted and the site refreshes.", slot, "outlook unavailable");
       return;
     }
@@ -607,7 +609,11 @@ function summaryPanel(g, f, card) {
   // spread, total) and its confidence, and nothing else. The team model's own numbers are an
   // input to the pick, so they are no longer shown next to it.
   if (window.JLPrediction) mountPick(el("div", null, panel, "pred-slot"), g, f, card);
-  if (window.JLConfidence) window.JLConfidence.mount(el("div", null, panel, "conf-slot conf-under-pick"), sport, g);
+  if (window.JLConfidence) {
+    const slot = el("div", null, panel, "conf-slot conf-under-pick");
+    slot.hidden = !!slot.previousElementSibling?.querySelector(".outlook.unavailable");
+    window.JLConfidence.mount(slot, sport, g, { noBet: true });
+  }
 }
 function compareTable(box, g, rows) {
   const t = el("table", null, box, "compare");

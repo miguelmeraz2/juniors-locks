@@ -85,3 +85,4 @@ details.dp-game>.jl-pred{margin-top:10px}
 .gr-pick-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .gr-pick-main{font-size:17px;font-weight:800;color:var(--jl-text);margin:2px 0}
 @media (max-width:420px){.jl-pred-lines{gap:5px}.jl-pred-cell{padding:5px 6px}.jl-pred-v{font-size:14px}}
+.conf-slot.conf-under-pick[hidden]{display:none}
