@@ -32,6 +32,14 @@ What it does, in order:
     (n = (2.33 x sd / edge)^2, about a 1-in-100 chance of luck).
  7. v0.21.11 Daily recap: yesterday's picks (Pacific time) per sport, with
     record, profit and hit or miss for each pick.
+10. v0.21.21 One parlay per card per day: the refresh runs every 30 minutes
+    and the parlay cards re-pick their legs as prices move, so one slate used
+    to be recorded as up to 35 near-identical parlays, and one bad leg showed
+    as a dozen losses. Every version is still kept in the ledger, but only
+    the FIRST version of each card (sport, day, card name) counts in the
+    record, the profit, the luck check and the recap. Later versions get
+    `repeat_of` (the id of the counted one). Choosing the first version uses
+    time only, never the result, so the record cannot be flattered.
 
 Nothing here changes a model or a pick. Kalshi prices and results are real
 downloads; if Kalshi cannot be reached, pending picks stay pending.
@@ -214,6 +222,32 @@ def cap_by_game(ledger: list[dict], e: dict) -> None:
         e['stake_capped_by_game'] = True
 
 
+def parlay_card(e: dict):
+    """Key for "the same parlay card": sport, slate date and card name."""
+    return (e.get('sport'), e.get('date'), e.get('name'))
+
+
+def mark_repeats(ledger: list[dict]) -> int:
+    """v0.21.21: the first recorded version of each parlay card counts; later re-picks get repeat_of.
+    Derived from recording order alone (recorded_at, shown_at, id), so it never depends on results."""
+    first, n = {}, 0
+    for e in sorted((x for x in ledger if x['category'] == 'parlay'),
+                    key=lambda x: (x.get('recorded_at') or '', x.get('shown_at') or '', x['id'])):
+        k = parlay_card(e)
+        if k in first:
+            e['repeat_of'] = first[k]
+            n += 1
+        else:
+            first[k] = e['id']
+            e.pop('repeat_of', None)
+    return n
+
+
+def counted(ledger: list[dict]) -> list[dict]:
+    """The ledger without parlay re-picks (what the record counts)."""
+    return [e for e in ledger if not e.get('repeat_of')]
+
+
 def luck(xs: list[float]) -> dict:
     """One-sided t-test of the mean, and the sample needed to confirm it: n = (T_CONFIRM * sd / mean)^2."""
     n = len(xs)
@@ -343,12 +377,14 @@ def tally(entries: list[dict]) -> dict:
 
 
 def summarise(ledger: list[dict]) -> dict:
+    repeats = sum(1 for e in ledger if e.get('repeat_of'))
+    ledger = counted(ledger)
     singles = {}
     for e in ledger:
         if e['category'] != 'parlay':
             singles.setdefault((e['date'], e['ticker'], e['side']), e)  # a pick in two lists counts once overall
     out = dict(overall=tally(list(singles.values())), parlays=tally([e for e in ledger if e['category'] == 'parlay']),
-               by_sport={}, by_category={}, by_day=[])
+               by_sport={}, by_category={}, by_day=[], parlay_repeats=repeats)
     for s in sorted({e['sport'] for e in ledger}):
         out['by_sport'][s] = {c: tally([e for e in ledger if e['sport'] == s and e['category'] == c])
                               for c in ('model_pick', 'best_play', 'parlay') if any(e['sport'] == s and e['category'] == c for e in ledger)}
@@ -532,6 +568,11 @@ def recap(ledger: list[dict], at: datetime) -> dict | None:
     if not days:
         return None
     day = yday if yday in days else days[0]
+    versions = {}
+    for e in ledger:
+        if e.get('repeat_of'):
+            versions[e['repeat_of']] = versions.get(e['repeat_of'], 1) + 1
+    ledger = counted(ledger)
     out = dict(date=day, is_yesterday=day == yday, by_sport={})
     every = []
     for sport in sorted({e['sport'] for e in ledger if e['date'] == day}):
@@ -547,7 +588,8 @@ def recap(ledger: list[dict], at: datetime) -> dict | None:
         parlays = [e for e in ledger if e['date'] == day and e['sport'] == sport and e['category'] == 'parlay']
         every += list(singles.values())
         out['by_sport'][sport] = dict(singles=tally(list(singles.values())), parlays=tally(parlays) if parlays else None,
-                                      picks=list(rows.values()), parlay_picks=[recap_row(e) for e in parlays])
+                                      picks=list(rows.values()),
+                                      parlay_picks=[recap_row(e) | dict(versions=versions.get(e['id'], 1)) for e in parlays])
     out['overall'] = tally(every)
     return out
 
@@ -611,6 +653,7 @@ def build(root: Path, old: dict | None, fetch=None, candles=None, at: datetime |
     current = [(p, d) for p, d in files if p not in extra]
     moves = line_moves(current, ledger, g['markets'], fetch, candles, at)
     ledger.sort(key=lambda e: (e['date'], e['recorded_at'], e['id']))
+    mark_repeats(ledger)
     notes = []
     if g['errors']:
         notes.append(f"Kalshi could not be reached for {len(g['errors'])} contracts; they stay pending until the next run.")
@@ -626,7 +669,9 @@ def build(root: Path, old: dict | None, fetch=None, candles=None, at: datetime |
                        'prices the site showed; Kalshi prices its own combos differently. '
                        'Closing price = Kalshi\'s price to buy the same side in the last minute before the game started; '
                        'a pick beat the close when that price is at least 1\u00a2 above the price recorded. '
-                       'Since 18 Dec 2026, suggested stakes on single picks of the same game share one 2% cap.'))
+                       'Since 18 Dec 2026, suggested stakes on single picks of the same game share one 2% cap. '
+                       'The parlay cards re-pick their legs as prices move during the day; every version is kept, '
+                       'but only the first version of each card per day counts in the record.'))
 
 
 def validate(d: dict, old: dict | None = None) -> None:

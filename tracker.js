@@ -117,6 +117,7 @@
         const pick = document.createElement("div");
         el("strong", e.label, pick);
         el("small", (e.legs || []).map((x) => x.label + " (" + resultWord(x.result).toLowerCase() + ")").join(" · "), pick);
+        if (e.versions > 1) el("small", "First version shown. The card was re-picked " + (e.versions - 1) + " more time" + (e.versions > 2 ? "s" : "") + " that day as prices moved; only this one counts.", pick);
         const res = result(e);
         res.textContent = resultWord(e.result);
         rows.push([pick, cents(e.cost), pct(e.model_prob), res, e.profit == null ? "—" : profitSpan(e.profit), clvSpan(e)]);
@@ -201,7 +202,9 @@
       o = s.overall;
     el(
       "div",
-      "Updated " + new Date(d.generated_at).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + ". " + d.ledger.length + " picks recorded since " + (d.ledger[0] ? d.ledger[0].date : "—") + "." + (d.notes && d.notes.length ? " " + d.notes.join(" ") : ""),
+      "Updated " + new Date(d.generated_at).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + ". " + d.ledger.length + " picks recorded since " + (d.ledger[0] ? d.ledger[0].date : "—") + "." +
+        (s.parlay_repeats ? " " + s.parlay_repeats + " of them are later re-picks of a parlay card, kept for the record but not counted: each card counts once a day, its first version." : "") +
+        (d.notes && d.notes.length ? " " + d.notes.join(" ") : ""),
       root,
       "dp-banner" + (d.notes && d.notes.length ? " dp-stale" : ""),
     );
@@ -264,7 +267,7 @@
     const filt = el("div", null, root, "jl-filter");
     const sel = el("select", null, filt);
     sel.setAttribute("aria-label", "Filter picks");
-    for (const [v, l] of [["", "All picks"], ["model_pick", "Model picks"], ["best_play", "Best plays"], ["parlay", "Parlays"], ["pending", "Open only"]]) {
+    for (const [v, l] of [["", "All picks"], ["model_pick", "Model picks"], ["best_play", "Best plays"], ["parlay", "Parlays"], ["pending", "Open only"], ["all", "Everything, with parlay re-picks"]]) {
       const op = el("option", l, sel);
       op.value = v;
     }
@@ -272,7 +275,8 @@
     const draw = () => {
       slot.replaceChildren();
       const list = d.ledger
-        .filter((e) => !sel.value || (sel.value === "pending" ? e.result === "pending" : e.category === sel.value))
+        .filter((e) => sel.value === "all" || !e.repeat_of)
+        .filter((e) => !sel.value || sel.value === "all" || (sel.value === "pending" ? e.result === "pending" : e.category === sel.value))
         .slice()
         .reverse();
       table(
@@ -289,7 +293,7 @@
           el("small", e.category === "parlay" ? e.legs.map((x) => x.label + (x.result !== "pending" ? " (" + x.result + ")" : "")).join(" · ") : (e.side === "yes" ? "YES" : "NO") + " · " + (e.game || ""), pick);
           return [
             e.date,
-            (SPORT[e.sport] || e.sport) + " " + (CAT[e.category] || e.category).replace(/s$/, "").toLowerCase(),
+            (SPORT[e.sport] || e.sport) + " " + (CAT[e.category] || e.category).replace(/s$/, "").toLowerCase() + (e.repeat_of ? " (re-pick, not counted)" : ""),
             pick,
             cents(e.cost),
             pct(e.model_prob),

@@ -56,7 +56,7 @@
     ]],
   ];
   const LEGACY = { performance: "performance", models: "research", players: "players" }; // old sport sections -> models tool
-  const VERSION = "0.21.20"; // also added to frame URLs so an upgrade never shows cached pages
+  const VERSION = "0.21.21"; // also added to frame URLs so an upgrade never shows cached pages
   const MAX_FRAMES = 12;
   const STORE = "jl-shell-v0217:sport";
   const byId = Object.fromEntries(SPORTS.map((s) => [s.id, s]));
