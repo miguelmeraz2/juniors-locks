@@ -865,8 +865,9 @@ function renderPicks(games) {
 // Kalshi's price after fees (JLMarket.nfl edge), ranked by edge. Every game still has
 // its own card below; this table is not the full slate.
 const TOP_EDGES = 4;
-// v0.21.12: top picks priced 35–60¢ (about +185 to −150; was 40–60¢). Same as PICK_PRICE in model/daily_picks.py.
-const EVEN_MONEY = [0.35, 0.60];
+// v0.21.19: top picks priced 40–60¢ (+150 to −150), so nothing at the top reads as a long shot.
+// Same as PICK_PRICE in model/daily_picks.py. Older picks files that still say 35¢ are clamped here.
+const EVEN_MONEY = [0.40, 0.60];
 function jumpTo(g, a) {
   a.href = "#game-" + g.id;
   a.onclick = (e) => {
@@ -887,7 +888,8 @@ function renderTopEdges(games, box) {
   const M = window.JLMarket,
     F = window.JLFair;
   const loaded = M && M.data && M.data();
-  const band = (loaded && loaded.settings && loaded.settings.pick_price) || EVEN_MONEY;
+  const fileBand = (loaded && loaded.settings && loaded.settings.pick_price) || EVEN_MONEY;
+  const band = [Math.max(EVEN_MONEY[0], fileBand[0]), Math.min(EVEN_MONEY[1], fileBand[1])];
   const code = (a) => ({ LAR: "LA", WSH: "WAS", JAC: "JAX", LVR: "LV" })[a] || a;
   const gameFor = (l) => games.find((g) => code(g.away.team.abbreviation) + " @ " + code(g.home.team.abbreviation) === l.game);
   const rows = loaded && F ? F.leans(loaded, band, TOP_EDGES).map((l) => [gameFor(l), l]).filter(([g]) => g) : [];
@@ -913,7 +915,7 @@ function renderTopEdges(games, box) {
     ["Kalshi price", "num"],
     ["Pays", "num"],
     ["Kalshi chance", "num"],
-    ["Model alone", "num"],
+    ["Model chance", "num"],
     ["Model vs price", "num"],
   ])
     el("th", x, hr, c);
@@ -939,13 +941,13 @@ function renderTopEdges(games, box) {
     const lean = F.leanOf(l);
     el("td", Math.round((lean + l.cost) * 100) + "%", tr, "num");
     const ec = el("td", (lean >= 0 ? "+" : "−") + Math.abs(lean * 100).toFixed(1) + "¢", tr, "num");
-    ec.title = "Model alone minus Kalshi’s price plus fee (" + Math.round(l.fee * 1000) / 10 + "¢). The site’s own chance blends 10% model with 90% Kalshi, because Kalshi was more accurate.";
+    ec.title = "Model chance minus Kalshi’s price plus fee (" + Math.round(l.fee * 1000) / 10 + "¢). The site’s own chance blends 10% model with 90% Kalshi, because Kalshi was more accurate.";
     if (X) X.legCells(tr, l);
   });
   if (X) X.bankrollNote(box);
   el(
     "p",
-    "Up to " + TOP_EDGES + " sides or totals priced " + lo + "–" + hi + "¢ (about +185 to −150), one per game, where the model on its own likes the bet most relative to Kalshi’s price. Kalshi chance is the fair price (the middle of the bid and ask). Pays is the return per $1 if it wins, before fees. Model vs price is the model alone minus the cost: a plus number is the model’s opinion, not a proven edge. Tap a game to jump to its card.",
+    "Up to " + TOP_EDGES + " sides or totals priced " + lo + "–" + hi + "¢ (+150 to −150), one per game, where the model likes the bet most relative to Kalshi’s price. Kalshi chance is the fair price (the middle of the bid and ask). Pays is the return per $1 if it wins, before fees. Model vs price is the model chance minus the cost: a plus number is the model’s opinion, not a proven edge. Tap a game to jump to its card.",
     box,
     "picks-note",
   );
