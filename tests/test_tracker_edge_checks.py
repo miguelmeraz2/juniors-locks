@@ -111,5 +111,5 @@ def test_js_shows_luck_and_parlay_cost():
     assert 'luckSection(root, s)' in js and 'Skill or luck?' in js
     ex = (ROOT / 'extras.js').read_text()
     assert 'function parlayCost' in ex and 'function capGroup' in ex
-    for f in ('daily_picks.js', 'cfb_picks.js', 'kalshi_sport.js'):
+    for f in ('cfb_picks.js',):  # v0.21.19: NFL and NBA parlay cards dropped the cost box
         assert 'parlayCost(' in (ROOT / f).read_text(), f

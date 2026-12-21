@@ -169,10 +169,12 @@
   function compactParlay(root, p) {
     const card = el("div", null, root, "dp-mini");
     const head = el("div", null, card, "dp-mini-head");
-    el("strong", "Parlay of the day", head);
+    // v0.21.19: just the header, legs and payout (junior: the stake and cost boxes were clutter).
+    el("strong", "NFL parlay of the day", head);
+    const mult = +p.payout_multiple;
     el(
       "span",
-      p.legs.length + " legs · model " + pct(p.combined_model_prob, 0) + " to hit (Kalshi " + pct(p.combined_market_prob, 0) + ") · pays ≈" + num(p.payout_multiple, 2) + "x",
+      p.legs.length + " legs · pays ≈" + num(mult, 2) + "x" + (mult > 1 ? " (" + (mult >= 2 ? "+" + Math.round((mult - 1) * 100) : "−" + Math.round(100 / (mult - 1))) + ")" : ""),
       head,
       "dp-mini-sum",
     );
@@ -198,11 +200,9 @@
     for (const l of p.legs) {
       const li = el("li", null, ol);
       el("b", l.label, li);
-      li.appendChild(document.createTextNode(" · " + l.game + " · " + (l.side === "yes" ? "YES" : "NO") + " " + cents(l.ask) + " · model " + pct(l.model_prob) + " "));
+      li.appendChild(document.createTextNode(" · " + l.game + " · " + (l.side === "yes" ? "YES" : "NO") + " " + cents(l.ask) + " "));
       legLink(li, l.url);
     }
-    if (window.JLExtras) window.JLExtras.parlayStake(card, p);
-    if (window.JLExtras && window.JLExtras.parlayCost) window.JLExtras.parlayCost(card, p);
     return card;
   }
 
@@ -227,15 +227,8 @@
       let card;
       if (data.parlay) card = compactParlay(root, data.parlay);
       else card = el("div", data.parlay_note || "Parlay of the day: no legs passed the filters today.", root, "dp-mini");
-      const foot = el("div", null, card, "dp-mini-foot" + (stale ? " dp-stale-text" : ""));
-      foot.appendChild(
-        document.createTextNode(
-          "Kalshi prices from " + when + (stale ? " (" + Math.round(age) + " h old: run bash refresh_picks.command)" : "") + ". Not a lock" +
-            (data.parlay ? ": loses about " + Math.round((1 - data.parlay.combined_model_prob) * 10) + " times in 10" : "") + ". ",
-        ),
-      );
-      const jump = el("a", "Best plays and Bet Builder →", foot, "dp-link");
-      jump.href = "kalshi_picks.html";
+      // Only warn when the prices are old; otherwise the card is just the parlay.
+      if (stale) el("div", "Kalshi prices from " + when + " (" + Math.round(age) + " h old: run bash refresh_picks.command).", card, "dp-mini-foot dp-stale-text");
     });
   }
 
