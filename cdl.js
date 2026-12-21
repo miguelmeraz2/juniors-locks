@@ -178,6 +178,7 @@ function notesFor(m) {
 }
 
 // Summary of the picks above the match cards: the same "our pick" numbers as each card.
+const PICK_MIN = 0.4, PICK_MAX = 0.6; // +150 and −150
 let marketHooked = false;
 function renderPicks(rows) {
   const box = $("up-picks");
@@ -190,38 +191,52 @@ function renderPicks(rows) {
   }
   box.replaceChildren();
   if (!rows.length) return;
+  // Only picks priced −150 to +150 (a 40% to 60% chance) go in this table, so nobody
+  // mistakes a heavy favourite for a pick. Per match: the most likely of the moneyline,
+  // map spread and total maps within that range; matches with none are left out.
+  const inRange = (p) => p >= PICK_MIN - 1e-9 && p <= PICK_MAX + 1e-9;
+  const picked = [];
+  for (const r of rows) {
+    const pk = r.pk, c = [];
+    if (!pk.even) c.push({ kind: "Moneyline", bet: pk.fav + " to win", team: pk.fav, p: pk.pFav });
+    c.push({ kind: "Map spread", bet: pk.spread.label + " maps", p: pk.spread.p });
+    if (pk.total) { const over = pk.total.over >= 0.5; c.push({ kind: "Total maps", bet: (over ? "Over " : "Under ") + pk.total.line + " maps", p: over ? pk.total.over : 1 - pk.total.over }); }
+    const ok = c.filter((x) => inRange(x.p)).sort((x, y) => y.p - x.p);
+    if (ok.length) picked.push(Object.assign({}, r, { pick: ok[0] }));
+  }
   const head = el("div", null, box, "picks-head");
   el("h2", "Our picks", head);
-  const wrap = el("div", null, box, "picks-wrap");
-  const t = el("table", null, wrap, "picks-table");
-  const hr = el("tr", null, el("thead", null, t));
-  for (const [x, c] of [["Match", ""], ["Pick", ""], ["Win chance", "num"], ["Moneyline (fair)", "num"], ["Map spread", "num"], ["Total maps", "num"]]) el("th", x, hr, c);
-  const body = el("tbody", null, t);
-  for (const { m, pk, id } of rows) {
-    const tr = el("tr", null, body);
-    const game = el("td", null, tr);
-    const a = el("a", m.team1 + " vs " + m.team2, game, "picks-game");
-    a.href = "#" + id;
-    a.onclick = (e) => {
-      e.preventDefault();
-      const card = document.getElementById(id);
-      if (card) {
-        card.scrollIntoView({ behavior: "smooth", block: "start" });
-        card.classList.add("flash");
-        setTimeout(() => card.classList.remove("flash"), 1600);
-      }
-    };
-    el("small", (m.date ? localTime(m.date) + " · " : "") + "Bo" + m.best_of, game);
-    const ps = el("td", null, tr, "picks-side");
-    if (pk.even) ps.textContent = "No pick (even)";
-    else nameWithLogo(ps, pk.fav);
-    el("td", pk.even ? "50%" : pct(pk.pFav), tr, "num");
-    el("td", pk.even ? "—" : american(pk.pFav), tr, "num");
-    el("td", pk.spread.label + " · " + pct(pk.spread.p), tr, "num");
-    const tot = pk.total, over = tot && tot.over >= 0.5;
-    el("td", tot ? (over ? "O " : "U ") + tot.line + " · " + pct(over ? tot.over : 1 - tot.over) : "—", tr, "num");
-  }
-  el("p", "One pick per match: the team we expect to win, and what we think the moneyline, map spread (win by two or more maps) and total maps should be. “Fair” odds have no bookmaker margin. The win chance follows Kalshi when its price is loaded, because Kalshi has been more accurate than our ratings, so there is no moneyline edge to bet. CDL is not used in the site’s daily picks or parlays. Tap a match to jump to its card.", box, "picks-note");
+  const left = rows.length - picked.length;
+  if (picked.length) {
+    const wrap = el("div", null, box, "picks-wrap");
+    const t = el("table", null, wrap, "picks-table");
+    const hr = el("tr", null, el("thead", null, t));
+    for (const [x, c] of [["Match", ""], ["Pick", ""], ["Bet type", ""], ["Our chance", "num"], ["Fair odds", "num"]]) el("th", x, hr, c);
+    const body = el("tbody", null, t);
+    for (const { m, id, pick } of picked) {
+      const tr = el("tr", null, body);
+      const game = el("td", null, tr);
+      const a = el("a", m.team1 + " vs " + m.team2, game, "picks-game");
+      a.href = "#" + id;
+      a.onclick = (e) => {
+        e.preventDefault();
+        const card = document.getElementById(id);
+        if (card) {
+          card.scrollIntoView({ behavior: "smooth", block: "start" });
+          card.classList.add("flash");
+          setTimeout(() => card.classList.remove("flash"), 1600);
+        }
+      };
+      el("small", (m.date ? localTime(m.date) + " · " : "") + "Bo" + m.best_of, game);
+      const ps = el("td", null, tr, "picks-side");
+      if (pick.team) nameWithLogo(ps, pick.team, " to win");
+      else ps.textContent = pick.bet;
+      el("td", pick.kind, tr, "muted");
+      el("td", pct(pick.p), tr, "num");
+      el("td", american(pick.p), tr, "num");
+    }
+  } else el("p", "No pick priced −150 to +150 on the scheduled matches.", box, "empty");
+  el("p", "Only picks between −150 and +150 are listed: one per match, the most likely of the moneyline, map spread and total maps in that range." + (left ? " " + left + " match" + (left === 1 ? " has" : "es have") + " nothing in that range and " + (left === 1 ? "is" : "are") + " left out; " + (left === 1 ? "its" : "their") + " card below still shows all three lines." : "") + " “Fair” odds have no bookmaker margin. The win chance follows Kalshi when its price is loaded, because Kalshi has been more accurate than our ratings, so there is no moneyline edge to bet. CDL is not used in the site’s daily picks or parlays. Tap a match to jump to its card.", box, "picks-note");
 }
 
 function renderUpcoming() {
