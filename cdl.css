@@ -34,3 +34,18 @@ select{font:inherit;color:inherit;background:var(--jl-raised);border:1px solid v
 #papertrade details.card summary{cursor:pointer;font-weight:650;color:var(--mint)}#papertrade details.card ul{font-size:13px;color:var(--muted);margin:8px 0 0;padding-left:18px}
 @media(max-width:720px){#papertrade .pf-table th:nth-child(5),#papertrade .pf-table td:nth-child(5),#papertrade .pf-table th:nth-child(7),#papertrade .pf-table td:nth-child(7){display:none}#papertrade .pf-table .cdl-vs{white-space:normal}}
 #papertrade .pt-strat td:not(:first-child){white-space:nowrap}
+/* v0.21.22 one pick per match card */
+.cdl-pick{margin-top:12px;border:1px solid var(--line);border-left:3px solid var(--mint);border-radius:10px;padding:10px 12px;background:var(--jl-raised)}
+.cdl-pick-label{font-size:11px;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.cdl-pick-main{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:17px;font-weight:700;margin:4px 0 8px}
+.cdl-pick-pct{color:var(--mint);font-variant-numeric:tabular-nums}
+.cdl-lines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cdl-lines div{background:var(--panel, transparent);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0}
+.cdl-lines span{display:block;font-size:11px;color:var(--muted);letter-spacing:.04em}
+.cdl-lines strong{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cdl-lines small{display:block;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cdl-pick-src{margin:8px 0 0;font-size:12px;color:var(--muted)}
+.cdl-pick-src a{color:var(--mint)}
+.cdl-more{margin-top:10px}
+.cdl-more summary{cursor:pointer;font-size:13px;color:var(--mint);font-weight:650}
+@media(max-width:520px){.cdl-lines{grid-template-columns:1fr}}
