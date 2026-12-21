@@ -150,7 +150,7 @@
     }
     el(
       "p",
-      "Honest read: these edges are a few cents. In backtests the sportsbook line was more accurate than the team model on spreads, so no play here is a sure thing and none should be bet big.",
+      "Honest read: these edges are a few cents. In backtests the sportsbook line was more accurate than our stats model on spreads, so no play here is a sure thing and none should be bet big.",
       box,
       "picks-note dp-warn",
     );
