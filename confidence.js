@@ -162,7 +162,8 @@
   function mount(slot, sport, g, opts) {
     return waitFor(sport).then(() => {
       const r = forGame(sport, g);
-      if (r) render(slot, r, sport, opts);
+      // v0.21.28: a game card only shows the box when there is something to say; "Pass" is left out.
+      if (r && !(opts && opts.noBet && r.tier === "pass")) render(slot, r, sport, opts);
       return r;
     });
   }

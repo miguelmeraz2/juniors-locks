@@ -576,14 +576,17 @@ function mountPick(slot, g, f, card) {
       el("div", "No pick yet. It appears once a betting line is posted and the site refreshes.", slot, "outlook unavailable");
       return;
     }
-    window.JLPrediction.banner(slot, p, window.JLResults && window.JLResults.graded ? window.JLResults.graded(k, g) : null);
+    window.JLPrediction.banner(slot, p, window.JLPrediction.lines(p, g, k));
     // The big projected scores always show our pick, so the card has one set of numbers.
     const sc = card.querySelectorAll(".team .score");
     if (Number.isFinite(p.awayScore) && Number.isFinite(p.homeScore) && sc.length === 2) {
       sc[0].textContent = fmt(p.awayScore);
       sc[1].textContent = fmt(p.homeScore);
       if (cap) cap.textContent = "Projected score (our pick)";
-    } else if (cap) cap.textContent = "Our pick";
+    } else {
+      for (const s of sc) s.textContent = "—"; // no margin or total yet, so no projected score
+      if (cap) cap.textContent = "Our pick";
+    }
   };
   draw();
   predReady(k).then(() => {
@@ -906,7 +909,6 @@ function renderTopEdges(games, box) {
     el("p", "Kalshi prices are not loaded yet. If this stays empty, run bash refresh_picks.command and reload.", box, "picks-note");
     return;
   }
-  if (F) F.record(box, "NFL");
   if (!rows.length) {
     el("p", "No unflagged side or total is priced " + lo + "–" + hi + "¢ for these games. Every game still has its full breakdown below.", box, "picks-note");
     return;
@@ -950,13 +952,8 @@ function renderTopEdges(games, box) {
     ec.title = "Model chance minus Kalshi’s price plus fee (" + Math.round(l.fee * 1000) / 10 + "¢). The site’s own chance blends 10% model with 90% Kalshi, because Kalshi was more accurate.";
     if (X) X.legCells(tr, l);
   });
+  if (F) F.record(box, "NFL");
   if (X) X.bankrollNote(box);
-  el(
-    "p",
-    "Up to " + TOP_EDGES + " sides or totals priced " + lo + "–" + hi + "¢ (+150 to −150), one per game, where the model likes the bet most relative to Kalshi’s price. Kalshi chance is the fair price (the middle of the bid and ask). Pays is the return per $1 if it wins, before fees. Model vs price is the model chance minus the cost: a plus number is the model’s opinion, not a proven edge. Tap a game to jump to its card.",
-    box,
-    "picks-note",
-  );
 }
 function render() {
   const q = normalize($("search").value),

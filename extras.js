@@ -300,7 +300,7 @@
     inp.onkeydown = (e) => {
       if (e.key === "Enter") go();
     };
-    p.appendChild(document.createTextNode(" Saved on this device only. Picks on the same game share one 2% cap, since they win or lose together. Small edges mean small stakes on purpose."));
+    p.appendChild(document.createTextNode(" Saved on this device only."));
     return p;
   }
   function parlayStake(parent, p) {

@@ -160,6 +160,21 @@
     for (const pr of rec.predictions || grade(rec, null)) if (pr.market === "spread" || pr.market === "total") out[pr.market] = pr.label;
     return out.spread || out.total ? out : null;
   }
+  // v0.21.28: our side of the real posted line for a game that hasn't started, {spread, total}. What is
+  // saved for grading comes first; a missing side uses the picks file's line, then ESPN's sportsbook
+  // line. lean: the model's own margin and total, which picks the side of the line.
+  // A side nobody has posted is left out.
+  const posted = (x) => (fin(x) && Number.isInteger(x * 2) ? +x : null); // real lines come in whole or half points
+  function lines(slateSport, g, fileLine, lean) {
+    const out = Object.assign({}, graded(slateSport, g));
+    if (out.spread && out.total) return out;
+    const f = fileLine || {}, ref = (!g.cached && g.reference) || {};
+    const h = [posted(f.spread_home), posted(parseLine(ref.line, g))].find((x) => x != null);
+    const t = [posted(f.total), posted(ref.total)].find((x) => x != null);
+    for (const pr of predictions({ home_margin: lean.home_margin, total: lean.total }, { spread_home: h, total: t }, g.away.team.abbreviation, g.home.team.abbreviation))
+      if (pr.market !== "winner" && !out[pr.market]) out[pr.market] = pr.label;
+    return out;
+  }
   // Fallback: this browser's own journal (model scores) and reference snapshot (ESPN line).
   function parseLine(s, g) {
     // ESPN "details": "SF -11.5", "EVEN" or "PK". Returns the home team's spread.
@@ -313,17 +328,17 @@
     // Published Kalshi picks for this game.
     const picks = trackedPicks(slateSport, g, rec);
     if (picks.length) {
-      el("div", "SITE PICKS ON KALSHI", wrap, "sectionlabel outlooklabel");
-      const list = el("ul", null, wrap, "gr-list");
+      // v0.21.28: one short line per pick, with the tally in the heading. Every result is still listed.
+      const won = picks.filter((x) => x.result === "won").length, done = won + picks.filter((x) => x.result === "lost").length;
+      el("div", "KALSHI PICKS · " + (done ? won + " of " + done + " won" : "pending"), wrap, "sectionlabel outlooklabel");
+      const list = el("ul", null, wrap, "gr-mini");
       for (const x of picks) {
         const r = x.result === "won" ? "hit" : x.result === "lost" ? "miss" : x.result === "void" ? "push" : "pending";
-        const li = el("li", null, list, "gr-row gr-" + r);
-        el("span", { model_pick: "Site pick", best_play: "Best play" }[x.category] || "Pick", li, "gr-kind");
-        el("span", x.label + " · " + Math.round(x.ask * 100) + "¢ " + american(x.ask) + (fin(x.model_prob) ? " · our chance " + Math.round(x.model_prob * 100) + "%" : ""), li, "gr-what");
-        el("span", "", li, "gr-out");
-        el("b", MARK[x.result] || "Pending", li, "gr-mark");
+        const li = el("li", null, list, "gr-" + r);
+        el("b", { won: "✓", lost: "✗", void: "–" }[x.result] || "·", li, "gr-mark").setAttribute("aria-label", MARK[x.result] || "Pending");
+        el("span", x.label, li, "gr-what");
+        el("span", american(x.ask), li, "gr-out");
       }
-      el("div", "Kalshi picks are graded from Kalshi’s own settlement on the Pick tracker.", wrap, "smallnote");
     }
     return true;
   }
@@ -369,7 +384,7 @@
     return true;
   }
 
-  const api = { pregame, load, setData, saved, graded, local, blend, ourPick, predictions, gradeOne, grade, trackedPicks, panel, parseLine, finalScore };
+  const api = { pregame, load, setData, saved, graded, lines, local, blend, ourPick, predictions, gradeOne, grade, trackedPicks, panel, parseLine, finalScore };
   root.JLResults = api;
   if (typeof module !== "undefined") module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

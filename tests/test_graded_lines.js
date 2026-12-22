@@ -42,11 +42,36 @@ assert.doesNotMatch(text, /KC −10\.5/);
 // The picks file no longer has the game: the card keeps the saved pick, not the model on its own.
 const other = P.forSlate(g, "NFL", { home_score: 17, away_score: 20, home_win_probability: 0.4 });
 assert.deepEqual([other.fav, other.prob, other.source], ["KC", 0.83, "blend"]);
-// Nothing saved to grade yet: our own numbers, as before.
+// v0.21.28: nothing saved to grade yet. Only a real posted line is shown, never our own margin as a spread.
 R.setData({ games: [] });
 assert.equal(R.graded("NFL", g), null);
-text = P.banner(new Node("div"), pred, null).textContent;
-assert.match(text, /KC to win by 10\.5/);
-assert.match(text, /Spread KC −10\.5/);
+const model = P.forSlate(g, "NFL", { home_score: 20.9, away_score: 19.1, home_win_probability: 0.55 });
+assert.deepEqual(P.lines(model, g, "NFL"), {});
+text = P.banner(new Node("div"), model, P.lines(model, g, "NFL")).textContent;
+assert.match(text, /KC to win · 55% chance/);
+assert.match(text, /Spread — Not posted yet/);
+assert.match(text, /Total — Not posted yet/);
+assert.doesNotMatch(text, /1\.8|40\.0/);
+// The sportsbook line on ESPN's schedule: our side of the real number.
+const withLine = (line, total) => Object.assign({}, g, { reference: { provider: "DraftKings", line, total } });
+assert.deepEqual(P.lines(model, withLine("KC -3", 41.5), "NFL"), { spread: "NE +3", total: "Under 41.5" });
+assert.deepEqual(P.lines(model, withLine("KC -1.5", 38.5), "NFL"), { spread: "KC −1.5", total: "Over 38.5" });
+assert.deepEqual(P.lines(model, withLine("KC -1.8", null), "NFL"), {}); // not a real line
+// The picks file's own line comes before ESPN's; the NFL file stores the home margin, a spread is its negative.
+const file = P.fromNFL({ home: "KC", away: "NE", line_spread_home: 10.5, line_total: 36.5, outlook: { favourite: "KC", favourite_win: 0.83 },
+  model: { home_margin: 6, total: 40 }, blend: { home_margin: 10.5, total: 37.1 } }, {});
+assert.deepEqual(P.lines(file, withLine("KC -9", 35.5), "NFL"), { spread: "NE +10.5", total: "Over 36.5" });
+
+// NBA: Kalshi has priced the winner but not the spread or total. No margin or projected score of our own.
+const nba = { away: "TOR", home: "WAS", kalshi_home_win: 0.495, blend_home_win: 0.495, model: { home_win: 0.33, home_margin: -5.1, total: 225 } };
+let n = P.fromNBA(nba, { model: { w: 0 } });
+assert.deepEqual([n.fav, n.margin, n.total, n.homeScore], ["TOR", null, null, undefined]);
+assert.match(P.headline(n), /^TOR to win · 5[01]% chance$/);
+n = P.fromNBA(Object.assign({}, nba, { kalshi_spread: { team: "TOR", points: 1.5 }, kalshi_total: 218.5 }), { model: { w: 0 } });
+assert.deepEqual([n.margin, n.total, n.line], [1.5, 218.5, { spread_home: 1.5, total: 218.5 }]);
+// The same for a pick kept from the last refresh.
+R.setData({ games: [Object.assign({}, rec, { pick: { home_win: 0.52, home_margin: 5.1, total: 40 }, market: { kalshi_home_win: 0.52 }, predictions: undefined })] });
+n = P.forSlate(g, "NFL", null);
+assert.deepEqual([n.fav, n.prob, n.margin, n.total], ["KC", 0.52, null, null]);
 
 console.log("All graded line tests passed.");

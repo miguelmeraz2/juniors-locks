@@ -202,7 +202,7 @@
         const wrap = el("div", null, body, "picks-wrap");
         const t = el("table", null, wrap, "picks-table our-picks");
         const hr = el("tr", null, el("thead", null, t));
-        for (const [x, c] of [["Game", ""], ["Our pick", ""], ["Chance", "num"], ["Moneyline", "num"], ["Spread", "num"], ["Total", "num"]]) el("th", x, hr, c);
+        for (const [x, c] of [["Game", ""], ["Our pick", ""], ["Chance", "num"], ["Fair odds", "num"], ["Spread", "num"], ["Total", "num"]]) el("th", x, hr, c);
         const tb = el("tbody", null, t);
         for (const [g, p] of rows) {
           const tr = el("tr", null, tb);
@@ -215,17 +215,11 @@
           el("td", t.displayName, tr, "picks-side");
           el("td", pct(p.prob), tr, "num");
           el("td", american(p.prob) || "—", tr, "num");
-          // The same graded sides as the game card (see JLResults.graded).
-          const gr = window.JLResults && window.JLResults.graded ? window.JLResults.graded(sport, g) : null;
-          el("td", gr && gr.spread ? gr.spread : p.margin == null ? "—" : p.margin < 0.05 ? "Pick’em" : t.abbreviation + " −" + p.margin.toFixed(1), tr, "num");
-          el("td", gr && gr.total ? gr.total : p.total == null ? "—" : p.total.toFixed(1), tr, "num");
+          // The same posted lines as the game card.
+          const at = P.lines(p, g, sport);
+          el("td", at.spread || "—", tr, "num");
+          el("td", at.total || "—", tr, "num");
         }
-        el(
-          "p",
-          "Only picks priced −150 to +150 are listed here; every game’s pick is on its card below, the same as this table. Chance is how often we expect the pick to win; Moneyline is the fair price for that chance (bet it only at better odds). Spread and total are the sides we grade after the game. Tap a game to jump to its card.",
-          body,
-          "picks-note",
-        );
       });
     }
     function mountTop(box, games, jump) {
@@ -247,7 +241,6 @@
           hi = Math.round(band[1] * 100);
         const rows = (F ? F.leans(data, band, (data.settings || {}).top_picks || 4) : data.top_picks || []).filter(inBand(band));
         span.textContent = rows.length ? (rows.length === 1 ? "The model’s top lean priced " : "The model’s top " + rows.length + " leans priced ") + lo + "–" + hi + "¢, with Kalshi’s fair price" : "No side or total priced " + lo + "–" + hi + "¢ today";
-        if (F) F.record(body, sport);
         if (!rows.length) {
           el("p", "No unflagged side or total is priced " + lo + "–" + hi + "¢ for these games. Each game’s model outlook is still on its card below.", body, "picks-note");
           return;
@@ -280,12 +273,7 @@
           ec.title = "Our chance " + pct(l.model_prob, 1) + " minus Kalshi " + cents(l.ask) + " + fee " + cents(l.fee) + ". Not a proven edge.";
           if (window.JLExtras && window.JLExtras.legCells) window.JLExtras.legCells(tr, l);
         });
-        el(
-          "p",
-          "Up to " + ((data.settings || {}).top_picks || 4) + " sides or totals priced " + lo + "–" + hi + "¢ (about " + american(lo / 100).replace("−", "+") + " to " + american(hi / 100) + "), one per game. Kalshi chance is the fair price (the middle of the bid and ask). Pays is the return per $1 if it wins, before fees. Tap a game to jump to its card.",
-          body,
-          "picks-note",
-        );
+        if (F) F.record(body, sport);
       });
     }
     // v0.21.21: game cards show one pick only (the Our pick box), so this draws nothing for any
@@ -322,7 +310,7 @@
       }
       el(
         "p",
-        "Honest read: none of these is a proven edge. Our chance has not beaten Kalshi’s price this season, so none is a sure thing and none should be bet big.",
+        "None of these is a proven edge. Bet small.",
         box,
         "picks-note dp-warn",
       );

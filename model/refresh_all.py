@@ -177,8 +177,8 @@ def main():
                         for f in list(ROOT.glob('*picks*_results.json'))+[ROOT/'nfl_results.json',ROOT/'game_results.json']:
                             if f.exists(): shutil.copy2(f,stage/f.name)
                     if job=='picks-tracker':
-                        # v0.21.10: reads every published picks file and the existing pick record.
-                        for f in list(ROOT.glob('*picks*_results.json'))+[ROOT/'tracker_results.json']:
+                        # v0.21.10: reads every published picks file and the existing pick record (v0.21.28: soccer and CDL match picks too).
+                        for f in list(ROOT.glob('*picks*_results.json'))+[ROOT/n for n in ('tracker_results.json','laliga_results.json','epl_results.json','cdl_results.json')]:
                             if f.exists(): shutil.copy2(f,stage/f.name)
                     if job=='cdl-paper' and (ROOT/'cdl_paper_results.json').exists():
                         # v0.21.13: the existing ledger; already-scored matches are kept as they are.
