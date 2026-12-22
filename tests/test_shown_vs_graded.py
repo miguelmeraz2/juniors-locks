@@ -211,8 +211,10 @@ def test_every_card_is_graded_on_the_side_it_shows(tmp_path):
 
 def test_past_games_are_graded_on_the_saved_side():
     """Every finished game in the record: the page's marks are the ones saved, and the text agrees with the score."""
-    d = G.read(ROOT / 'model' / G.OUTPUT)
-    recs = [g for g in d['games'] if g.get('final')]
+    # The 90 real games graded by Dec 21, 2026, plus any in this copy's own record.
+    recs = G.read(ROOT / 'tests' / 'past_games.json')['games']
+    assert len(recs) == 90
+    recs += [g for g in (G.read(ROOT / 'model' / G.OUTPUT) or {}).get('games', []) if g.get('final')]
     cards = [dict(id=g['key'], sport=SLATE[g['sport']], forecast=None, saved=g, g=dict(
         id=g['key'], state='post', date=g['kickoff'], status='Final',
         away=dict(score=str(int(g['final']['away'])), team=dict(abbreviation=g['away'], displayName=g['away_name'])),
@@ -222,5 +224,7 @@ def test_past_games_are_graded_on_the_saved_side():
         kind = dict(winner='Moneyline', spread='Spread', total='Total')
         page = {k: m for k, _, m in after[g['key']]['rows'] if m != '—'}
         assert page == {kind[p['market']]: MARK[p['result']] for p in g['predictions']}, g['key']
+        again = G.grade(json.loads(json.dumps(g)))   # today's rules give the same sides and grades
+        assert [(p['label'], p['result']) for p in again['predictions']] == [(p['label'], p['result']) for p in g['predictions']], g['key']
         for p in g['predictions']:
             assert G.grade_one(p, g['final']['away'], g['final']['home']) == p['result'], g['key']

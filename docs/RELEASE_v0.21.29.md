@@ -8,7 +8,7 @@
   - Neutral-site games that ESPN lists the other way round now find their saved pick.
   - College football games against a team we don't model showed a pick that was never saved. It is now saved and graded.
   - College football spreads and totals are graded on the sportsbook line until Kalshi posts one, so the card can show them.
-- **Stress test:** `tests/test_shown_vs_graded.py` runs 2,100 made-up games through three refreshes each, plus every finished game in the record, and fails if the side shown, the side saved and the grade ever disagree. It runs with every full test run.
+- **Stress test:** `tests/test_shown_vs_graded.py` runs 2,100 made-up games through three refreshes each, plus the 90 real games graded so far, and fails if the side shown, the side saved and the grade ever disagree. It runs with every full test run.
 - Past grades are unchanged.
 
 Files: `prediction.js`, `results.js`, `kalshi_sport.js`, `model/game_results.py`, tests, version stamps 0.21.29.
