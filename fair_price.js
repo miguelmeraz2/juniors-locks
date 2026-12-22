@@ -8,7 +8,7 @@
      leanOf(leg)                       model-alone chance minus cost (ask + fee), or null
      leans(data, band, n)              up to n non-prop legs priced in band, one per game, ranked by leanOf
      payout(ask)                       "$1.85 per $1" (total return per $1 staked, before fees)
-     record(parent, sport)             appends the honest record line: season backtest + live graded record
+     record(parent, sport)             appends the honest one-line record (season backtest in its tooltip)
 */
 (function () {
   "use strict";
@@ -25,7 +25,6 @@
       text: "Season check (1,377 games, 2025–26): Kalshi’s price was more accurate than the model. Betting the model’s edges lost 6% after fees over 805 bets, and bowl games were the model’s worst.",
     },
   };
-  const pct = (x) => Math.round(x * 100) + "%";
 
   function leanOf(l) {
     if (!l || !Number.isFinite(l.cost)) return null;
@@ -63,26 +62,14 @@
     return Number.isFinite(ask) && ask > 0 ? "$" + (1 / ask).toFixed(2) + " per $1" : "—";
   }
 
-  let live = null;
-  function loadLive() {
-    if (!live)
-      live = fetch("model/game_results.json", { cache: "no-store" })
-        .then((r) => (r.ok ? r.json() : null))
-        .catch(() => null);
-    return live;
-  }
-
   function record(parent, sport) {
     const r = RECORD[sport];
     const p = document.createElement("p");
     p.className = "picks-note fair-record";
-    p.textContent = (r ? r.text + " " : "") + "So these are the model’s leans next to Kalshi’s fair price, not proven edges. Bet small.";
+    // v0.21.28: one line. The season check behind it is in the tooltip.
+    p.textContent = "Kalshi’s price has been more accurate than our model, so these are leans, not proven edges. Bet small.";
+    if (r) p.title = r.text;
     parent.appendChild(p);
-    loadLive().then((d) => {
-      const t = d && d.totals && d.totals[String(sport).toLowerCase() === "ncaaf" ? "cfb" : String(sport).toLowerCase()];
-      if (!t || !(t.hit + t.miss)) return;
-      p.textContent += " Live record since Dec 14 (winner, spread and total calls): " + t.hit + "–" + t.miss + (t.push ? "–" + t.push : "") + " (" + pct(t.hit / (t.hit + t.miss)) + ").";
-    });
     return p;
   }
 

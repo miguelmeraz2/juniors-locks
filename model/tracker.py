@@ -47,6 +47,14 @@ What it does, in order:
     slate days in Pacific time, ending today. Uses the same counted picks as
     the record (each single once, each parlay card once a day).
 
+12. v0.21.28 Soccer and CDL: the pick on each La Liga, Premier League and CDL
+    match card (who wins, or the draw) is recorded once per match, on the
+    first refresh within a day of the start, at Kalshi's price then. Those
+    pages list matches two weeks ahead and the pick can move with the price,
+    so recording it earlier would lock in a pick the card no longer shows.
+    A soccer "Best plays" bet is recorded the same way. A match Kalshi has
+    not priced cannot be recorded or graded.
+
 Nothing here changes a model or a pick. Kalshi prices and results are real
 downloads; if Kalshi cannot be reached, pending picks stay pending.
 """
@@ -86,6 +94,12 @@ CLV_SNAPSHOT_MAX = timedelta(minutes=90)  # a refresh's own price this close to 
 CLV_GIVE_UP = timedelta(days=3)      # stop retrying a close that Kalshi cannot supply
 CLV_TIE = 0.01                       # closes within 1c of our price count as "even"
 SITE_TZ = ZoneInfo('America/Los_Angeles')
+# v0.21.28 soccer and CDL match picks
+MATCH_WINDOW = timedelta(hours=24)   # a match pick is recorded on the first refresh this close to the start
+SOCCER_FILES = {'laliga_results.json': 'laliga', 'epl_results.json': 'epl'}
+CDL_FILE, CDL_PRICES = 'cdl_results.json', 'daily_picks_results.json'
+SOCCER_MODEL_WEIGHT = 0.1            # same as MODEL_WEIGHT in soccer_lines.js (tests check they match)
+SOCCER_PLAY = (0.4, 0.6, 0.03)       # soccer.js Best plays: lowest and highest cost, smallest edge after the fee
 # v0.21.25 units by time span: (key, label, days; None = the whole record)
 UNIT_SPANS = (('7d', 'Last 7 days', 7), ('14d', 'Last 2 weeks', 14), ('30d', 'Last 30 days', 30), ('all', 'All recorded', None))
 UNIT_DAYS = 30  # units per day are listed for this many days
@@ -198,6 +212,93 @@ def published(path: Path, d: dict) -> list[dict]:
     return out
 
 
+def match_leg(category, sport, match, start, shown_at, source, **kw) -> dict | None:
+    """One soccer or CDL candidate, or None outside the last day before the start."""
+    t, shown = parse_time(start), parse_time(shown_at)
+    if t is None or shown is None or not timedelta(0) < t - shown <= MATCH_WINDOW:
+        return None
+    f = leg_fields(dict(kw, side='yes', kind='moneyline', starts=iso(t)), sport)
+    return f and dict(f, category=category, date=site_date(t), shown_at=shown_at, source=source, match=match)
+
+
+def soccer_picks(path: Path, d: dict) -> list[dict]:
+    """The pick on each match card and the Best plays list: the same rules as soccer_lines.js and soccer.js."""
+    out = []
+    for u in d.get('upcoming') or []:
+        if u.get('started') or not u.get('event_ticker'):
+            continue
+        rows = {m['label']: m for m in u.get('markets') or [] if m.get('ask') is not None and m.get('bid') is not None}
+        lean = lambda model, m: (lambda k: k + SOCCER_MODEL_WEIGHT * (model - k))((m['ask'] + m['bid']) / 2)
+        labels = {f"{u['home_short']} wins": 'home', 'Draw': 'draw', f"{u['away_short']} wins": 'away'}
+        ours = {lb: lean(u['model'][k], rows[lb]) if lb in rows else u['model'][k] for lb, k in labels.items()}
+        total = sum(ours.values())
+        ours = {lb: p / total for lb, p in ours.items()}
+        add = lambda cat, m, p: match_leg(cat, SOCCER_FILES[path.name], u['event_ticker'], u.get('kickoff'), d.get('generated_at'), path.name,
+                                          ticker=m['ticker'], label=m['label'], game=f"{u['home_short']} vs {u['away_short']}", url=m.get('url'),
+                                          ask=m['ask'], fee=m.get('fee'), model_prob=p, market_prob=(m['ask'] + m['bid']) / 2)
+        top = max(ours, key=ours.get)
+        if top in rows:
+            out.append(add('model_pick', rows[top], ours[top]))
+        lo, hi, floor = SOCCER_PLAY
+        plays = []
+        for lb, m in rows.items():
+            if m.get('model') is None:
+                continue
+            p, cost = ours[lb] if lb in ours else lean(m['model'], m), m['ask'] + (m.get('fee') or 0)
+            if lo <= cost <= hi and p - cost >= floor:
+                plays.append((p - cost, m, p))
+        if plays:
+            _, m, p = max(plays, key=lambda x: x[0])
+            out.append(add('best_play', m, p))
+    return [c for c in out if c]
+
+
+def cdl_picks(d: dict, prices: dict) -> list[dict]:
+    """The pick on each CDL match card once Kalshi prices the match: the side Kalshi favours (cdl.js ourPick)."""
+    def norm(s):
+        return ''.join(c for c in str(s or '').lower() if 'a' <= c <= 'z')
+    out = []
+    for u in d.get('upcoming') or []:
+        teams = {norm(u.get('team1')), norm(u.get('team2'))}
+        t = parse_time(u.get('date'))
+        rows = [r for r in prices.get('cdl_compare') or [] if {norm(r.get('team1')), norm(r.get('team2'))} == teams and r.get('kalshi_mid') is not None]
+        if not rows or t is None or other_day(prices.get('date'), t):
+            continue
+        r = next((x for x in rows if norm(x.get('team')) == norm(u['team1'])), rows[0])
+        p1 = r['kalshi_mid'] if norm(r.get('team')) == norm(u['team1']) else 1 - r['kalshi_mid']
+        if abs(p1 - 0.5) < 1e-9:
+            continue  # the card says dead even: no pick
+        fav = u['team1'] if p1 > 0.5 else u['team2']
+        mine = next((x for x in rows if norm(x.get('team')) == norm(fav)), None)
+        if mine is None:
+            continue
+        out.append(match_leg('model_pick', 'cdl', f"{t.date().isoformat()}|{'|'.join(sorted(teams))}", u['date'], prices.get('kalshi_retrieved_at'), CDL_FILE,
+                             ticker=mine['ticker'], label=f'{fav} to win', game=f"{u['team1']} vs {u['team2']}", url=mine.get('url'),
+                             ask=mine['yes_ask'], model_prob=max(p1, 1 - p1), market_prob=mine['kalshi_mid']))
+    return [c for c in out if c]
+
+
+def other_day(day, start: datetime) -> bool:
+    """True when the price file's day is not the match's day (either side of midnight UTC): another match of the same teams."""
+    return day not in {start.date().isoformat(), site_date(start)}
+
+
+def match_candidates(root: Path) -> list[dict]:
+    """Soccer and CDL picks from the league files (they are not picks files, so picks_files() skips them)."""
+    def load(name):
+        try:
+            return json.loads((root / name).read_text())
+        except FileNotFoundError:
+            return {}
+        except Exception as e:
+            print(f'Skipping {name}: {e}', file=sys.stderr)
+            return {}
+    out = []
+    for name in SOCCER_FILES:
+        out += soccer_picks(root / name, load(name))
+    return out + cdl_picks(load(CDL_FILE), load(CDL_PRICES))
+
+
 def pick_id(c: dict) -> str:
     if c['category'] == 'parlay':
         body = '|'.join(sorted(f"{x['ticker']}:{x['side']}" for x in c['legs']))
@@ -276,6 +377,7 @@ def luck(xs: list[float]) -> dict:
 def record(ledger: list[dict], candidates: list[dict], at: datetime) -> int:
     """Append picks not yet in the ledger. Picks whose game has started are not recorded."""
     have = {e['id'] for e in ledger}
+    matches = {(e['category'], e['match']) for e in ledger if e.get('match')}
     added = 0
     for c in candidates:
         start = parse_time(c.get('starts'))
@@ -283,14 +385,16 @@ def record(ledger: list[dict], candidates: list[dict], at: datetime) -> int:
         if start is not None and start <= shown:
             continue  # shown after kickoff: live price, not a pregame pick
         pid = pick_id(c)
-        if pid in have:
-            continue
+        if pid in have or (c.get('match') and (c['category'], c['match']) in matches):
+            continue  # already recorded (soccer and CDL: one pick per match, even if the card's pick changes later)
         e = dict(c, id=pid, recorded_at=iso(at), result=PENDING, payout=None, settled_at=None)
         e['stake_share'] = r4(suggested_share(e['model_prob'], e['cost'], parlay=e['category'] == 'parlay'))
         if e['category'] != 'parlay':
             cap_by_game(ledger, e)
         ledger.append(e)
         have.add(pid)
+        if c.get('match'):
+            matches.add((c['category'], c['match']))
         added += 1
     return added
 
@@ -702,6 +806,7 @@ def build(root: Path, old: dict | None, fetch=None, candles=None, at: datetime |
     added = 0
     for path, d in files:
         added += record(ledger, published(path, d), at)
+    added += record(ledger, match_candidates(root), at)
     # Open picks whose game has not started are fetched too, so CLV can keep their latest price.
     g = grade(ledger, fetch, at, also=[e['ticker'] for e in ledger if e['category'] != 'parlay' and e.get('close_price') is None
                                          and (parse_time(e.get('starts')) or at) > at])
@@ -727,7 +832,9 @@ def build(root: Path, old: dict | None, fetch=None, candles=None, at: datetime |
                        'a pick beat the close when that price is at least 1\u00a2 above the price recorded. '
                        'Since 18 Dec 2026, suggested stakes on single picks of the same game share one 2% cap. '
                        'The parlay cards re-pick their legs as prices move during the day; every version is kept, '
-                       'but only the first version of each card per day counts in the record.'))
+                       'but only the first version of each card per day counts in the record. '
+                       'Since 22 Dec 2026 La Liga, Premier League and CDL match picks are recorded too: one per match, '
+                       'at Kalshi\'s price on the first refresh in the last 24 hours before it starts.'))
 
 
 def validate(d: dict, old: dict | None = None) -> None:

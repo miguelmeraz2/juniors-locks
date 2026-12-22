@@ -78,17 +78,17 @@ function card(parent, u) {
     a.href = u.url; a.target = "_blank"; a.rel = "noopener";
   } else el("span", "Not listed on Kalshi yet", meta);
   const fav = Math.max(n.home, n.draw, n.away);
-  const row = (full, name, p, xg, tag) => {
+  const row = (full, name, p, tag) => {
     const r = el("div", null, c, "team");
     teamLogo(full, name, r, "logo");
     const t = el("div", name, r, "teamname");
-    el("span", tag + " · expected goals " + xg.toFixed(1), t, "ll-xg");
+    el("span", tag, t, "ll-xg");
     el("div", pct(p), r, "score" + (p === fav ? " fav" : ""));
   };
-  row(u.home, u.home_short, n.home, n.xgHome, "Home");
+  row(u.home, u.home_short, n.home, "Home");
   const dr = el("div", null, c, "ll-draw");
   el("span", "Draw", dr); el("b", pct(n.draw), dr);
-  row(u.away, u.away_short, n.away, n.xgAway, "Away");
+  row(u.away, u.away_short, n.away, "Away");
   const body = el("div", null, c, "cdl-body");
   const bar = el("div", null, body, "probbar");
   el("span", null, bar).style.width = pct(n.home, 2);

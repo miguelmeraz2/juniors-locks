@@ -226,7 +226,7 @@ function renderPicks(rows) {
       el("td", american(pk.pFav), tr, "num");
     }
   } else el("p", "No pick priced −150 to +150 on the scheduled matches.", box, "empty");
-  el("p", "Only picks between −150 and +150 are listed." + (left ? " The other " + (left === 1 ? "match has its pick on its card" : left + " matches have their pick on their card") + " below." : "") + " “Fair” odds have no bookmaker margin. Win chances follow Kalshi once it prices a match. Tap a match to jump to its card.", box, "picks-note");
+  if (left) el("p", "Only picks from −150 to +150 are listed. The other " + (left === 1 ? "match has its" : left + " have their") + " pick on the card below.", box, "picks-note");
 }
 
 function renderUpcoming() {

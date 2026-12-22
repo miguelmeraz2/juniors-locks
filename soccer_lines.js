@@ -11,7 +11,6 @@
      pick: {who: "home"|"draw"|"away", name, prob},
      spread: {team, line, prob},              // fair goal handicap for the favourite (e.g. Barcelona −2.5)
      total: {side: "Over"|"Under", line, prob},
-     xgHome, xgAway,
    }
    JLSoccerLines.american(p) -> fair American odds for chance p, e.g. "−614" or "+1011". */
 (function () {
@@ -77,7 +76,7 @@
     }
     const total = tot.p >= 0.5 ? { side: "Over", line: tot.line, prob: tot.p } : { side: "Under", line: tot.line, prob: 1 - tot.p };
 
-    return { priced, home: h, draw: d, away: a, pick, spread, total, xgHome: m.xg_home, xgAway: m.xg_away };
+    return { priced, home: h, draw: d, away: a, pick, spread, total };
   }
 
   function american(p) {

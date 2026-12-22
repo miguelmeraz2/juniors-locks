@@ -10,8 +10,9 @@
      fromNBA(x, data)                    nba_picks_results.json game -> pred
      fromModel(g, f, sport)              slate forecast only (no market blend) -> pred (source "model")
      forSlate(g, sport, f)               the best pred for an ESPN game card (blend if loaded, else model)
-     banner(parent, pred, graded)        the "Our pick" box: winner + chance, then our moneyline, spread and total
-                                         (graded = JLResults.graded(): the exact sides Hit or Miss will use)
+     lines(pred, g, sport)               {spread, total}: our side of the real posted line ("NE +10.5", "Over 36.5");
+                                         a line nobody has posted yet is left out
+     banner(parent, pred, lines)         the "Our pick" box: winner + chance, then our moneyline, spread and total
      summary(pred)                       short text for a one-line game row: "Our pick: Indiana by 0.6, 52%"
    pred = {source: "blend"|"model", fav, favName, other, prob, margin, total, homeScore, awayScore,
            basis, market, raw: {fav, margin, total, prob} | null, rawDisagrees, best} */
@@ -43,6 +44,8 @@
       favName: homeFav ? o.homeName || o.home : o.awayName || o.away,
       other: homeFav ? o.awayName || o.away : o.homeName || o.home,
       prob: fin(o.homeWin) ? (homeFav ? o.homeWin : 1 - o.homeWin) : null,
+      homeMargin: fin(o.homeMargin) ? +o.homeMargin : null,
+      line: o.line || null, // the posted line in the picks file: {spread_home, total}
       margin: fin(o.homeMargin) ? (homeFav ? o.homeMargin : -o.homeMargin) : null,
       total: fin(o.total) ? +o.total : null,
       basis: o.basis || "",
@@ -65,6 +68,7 @@
         total: fin(o.raw.total) ? +o.raw.total : null,
         weight: o.raw.weight,
         homeFav: rHomeFav,
+        homeMargin: +o.raw.homeMargin,
         margin: Math.abs(o.raw.homeMargin),
       };
       pred.rawDisagrees = rHomeFav !== homeFav && Math.abs(o.raw.homeMargin) >= 0.5;
@@ -103,6 +107,7 @@
         " Chance = how often teams favoured by this line have won.",
       market: fin(x.line_spread_home) ? "Sportsbook " + lineText(x.line_spread_home, x.home, x.away) + (fin(x.line_total) ? ", total " + num(x.line_total) : "") : "",
       raw: x.model ? { homeMargin: x.model.home_margin, total: x.model.total, weight: w } : null,
+      line: { spread_home: fin(x.line_spread_home) ? -x.line_spread_home : null, total: x.line_total },
       best: x.best_leg,
     });
   }
@@ -128,7 +133,8 @@
         basis: "Sportsbook line adjusted by our model" + (fin(w) ? " (" + Math.round(w * 100) + "% weight on the model)" : "") + ", weighted by which has been more accurate.",
         market: fin(x.line.spread_home) ? "Sportsbook " + lineText(x.line.spread_home, x.home_name, x.away_name) + (fin(x.line.total) ? ", total " + num(x.line.total) : "") : "",
         best: x.best_leg,
-      notes: x.flags_soft || [],
+        line: { spread_home: fin(x.line.spread_home) ? -x.line.spread_home : null, total: x.line.total } /* the file stores the home margin */,
+        notes: x.flags_soft || [],
       });
     }
     if (!fin(x.kalshi_home_win)) return null;
@@ -144,6 +150,7 @@
       basis: "No sportsbook line yet, so our pick follows Kalshi’s price (Kalshi has been the most accurate source in college football).",
       market: ks != null ? "Kalshi " + lineText(ks, x.home_name || x.home, x.away_name || x.away) + (fin(x.kalshi_total) ? ", total " + num(x.kalshi_total) : "") : "",
       best: x.best_leg,
+      line: { spread_home: ks == null ? null : -ks, total: x.kalshi_total },
       notes: x.flags_soft || [],
     });
   }
@@ -154,9 +161,11 @@
       w = data && data.model && fin(data.model.w) ? +data.model.w : 0;
     const kSpread = x.kalshi_spread && fin(x.kalshi_spread.points) ? (x.kalshi_spread.team === x.home ? 1 : -1) * x.kalshi_spread.points : null;
     const homeWin = fin(x.blend_home_win) ? x.blend_home_win : fin(x.kalshi_home_win) ? w * m.home_win + (1 - w) * x.kalshi_home_win : m.home_win;
-    const homeMargin = kSpread != null ? w * m.home_margin + (1 - w) * kSpread : m.home_margin;
-    const total = fin(x.kalshi_total) ? w * m.total + (1 - w) * x.kalshi_total : m.total;
     const market = kSpread == null && !fin(x.kalshi_home_win);
+    // v0.21.28: Kalshi often prices the winner a day before the spread and total. Until those post there
+    // is no margin or total: the model's own next to Kalshi's chance read "to win by 5.1 · 51%".
+    const homeMargin = kSpread != null ? w * m.home_margin + (1 - w) * kSpread : market ? m.home_margin : null;
+    const total = fin(x.kalshi_total) ? w * m.total + (1 - w) * x.kalshi_total : market ? m.total : null;
     return build({
       home: x.home,
       away: x.away,
@@ -172,6 +181,7 @@
       market: kSpread != null ? "Kalshi " + lineText(kSpread, x.home, x.away) + (fin(x.kalshi_total) ? ", total " + num(x.kalshi_total) : "") : "",
       raw: market ? null : { homeMargin: m.home_margin, total: m.total, homeWin: m.home_win, weight: w },
       best: x.best_even_leg || x.best_leg,
+      line: { spread_home: kSpread == null ? null : -kSpread, total: x.kalshi_total },
       notes: [
         x.back_to_back && x.back_to_back.length ? "Second night of a back-to-back: " + x.back_to_back.join(", ") + "." : "",
         ...(x.flags_soft || []),
@@ -200,16 +210,21 @@
     const R = window.JLResults,
       rec = R && R.saved ? R.saved(sport, g) : null;
     if (!rec) return null;
-    const k = R.ourPick(rec);
+    const k = R.ourPick(rec),
+      mk = rec.market || {};
     if (!fin(k.home_win) && !fin(k.home_margin)) return null;
+    // As in fromNBA: a margin or total nobody has posted a line for is the model's own, so it isn't shown.
+    const own = !fin(mk.kalshi_home_win);
     return build({
       home: rec.home,
       away: rec.away,
       homeName: g.home.team.displayName,
       awayName: g.away.team.displayName,
       homeWin: k.home_win,
-      homeMargin: k.home_margin,
-      total: k.total,
+      homeMargin: fin(mk.spread_home) || own ? k.home_margin : null,
+      total: fin(mk.total) || own ? k.total : null,
+      raw: rec.model ? { homeMargin: rec.model.home_margin, total: rec.model.total, homeWin: rec.model.home_win } : null,
+      line: mk,
       basis: "Our pick as saved at the last refresh.",
     });
   }
@@ -233,6 +248,8 @@
           const t = p.homeScore;
           p.homeScore = p.awayScore;
           p.awayScore = t;
+          if (fin(p.homeMargin)) p.homeMargin = -p.homeMargin;
+          if (p.line && fin(p.line.spread_home)) p.line = { spread_home: -p.line.spread_home, total: p.line.total };
           swapped = true;
         }
         // v0.21.22: college football never falls back to the team model alone. No pick from the
@@ -261,6 +278,7 @@
         total: m.total,
         weight: p.raw ? p.raw.weight : null,
         homeFav: m.homeFav,
+        homeMargin,
         margin: Math.abs(homeMargin),
       };
       p.rawDisagrees = (swapped ? !m.homeFav : m.homeFav) !== p.homeFav && Math.abs(homeMargin) >= 0.5;
@@ -268,11 +286,18 @@
     return p;
   }
 
-  // graded: the card also shows the spread side we grade, so the headline is only who wins.
-  function headline(p, graded) {
-    if (graded && graded.spread) return p.favName + " to win" + (p.prob != null ? " · " + pct(p.prob) + " chance" : "");
-    if (p.margin != null && p.margin < 0.5) return p.favName + " slight favourite · " + (p.prob != null ? pct(p.prob) + " to win" : "near even");
-    return p.favName + " to win" + (p.margin != null ? " by " + num(p.margin) : "") + (p.prob != null ? " · " + pct(p.prob) + " chance" : "");
+  // Who wins and how likely. No "by 5.1": the spread under it is the real posted line.
+  function headline(p) {
+    return p.favName + " to win" + (p.prob != null ? " · " + pct(p.prob) + " chance" : "");
+  }
+
+  // v0.21.28: our side of the real posted spread and total, for a game card or table row.
+  // Saved for grading first, then the picks file's line, then the sportsbook line on ESPN's schedule.
+  function lines(p, g, sport) {
+    const R = window.JLResults;
+    if (!p || !R || !R.lines) return {};
+    const lean = p.raw ? { home_margin: p.raw.homeMargin, total: p.raw.total } : { home_margin: p.homeMargin, total: p.total };
+    return R.lines(sport, g, p.line, lean);
   }
 
   // Fair American odds for a chance: 0.59 -> "−144", 0.41 -> "+144".
@@ -285,13 +310,14 @@
   // v0.21.19: one box, one prediction. The headline is the winner and chance; under it are the
   // moneyline, spread and total we think the game should have. Nothing about the team model on
   // its own: the box is the site's best prediction, period.
-  // v0.21.27: the spread and total are the exact bets graded after the game (graded), so a card can
-  // never show KC −10.5 and then be graded on NE +10.5. No saved line yet: our own numbers.
-  function banner(parent, p, graded) {
+  // v0.21.27: the spread and total are the exact bets graded after the game, so a card can never
+  // show KC −10.5 and then be graded on NE +10.5.
+  // v0.21.28: only real posted lines. No line yet says so, never our own margin as a spread ("−1.8").
+  function banner(parent, p, posted) {
     if (!p) return null;
     const box = el("div", null, parent, "jl-pred");
     el("div", "OUR PICK", box, "jl-pred-label");
-    el("div", headline(p, graded), box, "jl-pred-main");
+    el("div", headline(p), box, "jl-pred-main");
     const grid = el("div", null, box, "jl-pred-lines");
     const cell = (label, value, note) => {
       const c = el("div", null, grid, "jl-pred-cell");
@@ -302,16 +328,9 @@
     const fav = shortName(p, true),
       dog = shortName(p, false);
     cell("Moneyline", p.prob != null ? fav + " " + american(p.prob) : "—", p.prob != null ? dog + " " + american(1 - p.prob) : "");
-    const gs = graded && graded.spread,
-      gt = graded && graded.total;
-    if (gs) cell("Spread", gs, "");
-    else cell("Spread", p.margin == null ? "—" : p.margin < 0.25 ? "Pick’em" : fav + " −" + num(p.margin), "");
-    if (gt) cell("Total", gt, "");
-    else cell("Total", p.total == null ? "—" : num(p.total), "points");
-    // The market line repeats the graded spread and total, so it only shows when one is missing.
-    if (p.market && !(gs && gt)) el("div", p.market.replace(/^Sportsbook /, "Sportsbook line: ").replace(/^Kalshi /, "Kalshi line: "), box, "jl-pred-sub");
+    for (const [k, v] of [["Spread", posted && posted.spread], ["Total", posted && posted.total]]) cell(k, v || "—", v ? "" : "Not posted yet");
     if (p.notes && p.notes.length) el("div", p.notes.join(" "), box, "jl-pred-sub jl-pred-early");
-    if (p.source === "model") el("div", "Early read: the betting line isn’t loaded yet, so this can still move.", box, "jl-pred-sub jl-pred-early");
+    if (p.source === "model") el("div", "Early read: this can still move.", box, "jl-pred-sub jl-pred-early");
     return box;
   }
 
@@ -322,5 +341,5 @@
       (p.prob != null ? ", " + pct(p.prob) : "");
   }
 
-  window.JLPrediction = { fromNFL, fromCFB, fromNBA, fromModel, forSlate, banner, summary, headline, american };
+  window.JLPrediction = { fromNFL, fromCFB, fromNBA, fromModel, forSlate, lines, banner, summary, headline, american };
 })();
