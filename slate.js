@@ -576,7 +576,7 @@ function mountPick(slot, g, f, card) {
       el("div", "No pick yet. It appears once a betting line is posted and the site refreshes.", slot, "outlook unavailable");
       return;
     }
-    window.JLPrediction.banner(slot, p);
+    window.JLPrediction.banner(slot, p, window.JLResults && window.JLResults.graded ? window.JLResults.graded(k, g) : null);
     // The big projected scores always show our pick, so the card has one set of numbers.
     const sc = card.querySelectorAll(".team .score");
     if (Number.isFinite(p.awayScore) && Number.isFinite(p.homeScore) && sc.length === 2) {

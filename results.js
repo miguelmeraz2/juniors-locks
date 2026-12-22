@@ -151,6 +151,15 @@
       ) || null
     );
   }
+  // v0.21.27: the exact spread and total this game will be graded on, for the card before kickoff.
+  // {spread: "NE +10.5", total: "Over 36.5"}; a side with no saved line is left out. Null if nothing is saved.
+  function graded(slateSport, g) {
+    const rec = saved(slateSport, g);
+    if (!rec) return null;
+    const out = {};
+    for (const pr of rec.predictions || grade(rec, null)) if (pr.market === "spread" || pr.market === "total") out[pr.market] = pr.label;
+    return out.spread || out.total ? out : null;
+  }
   // Fallback: this browser's own journal (model scores) and reference snapshot (ESPN line).
   function parseLine(s, g) {
     // ESPN "details": "SF -11.5", "EVEN" or "PK". Returns the home team's spread.
@@ -360,7 +369,7 @@
     return true;
   }
 
-  const api = { pregame, load, setData, saved, local, blend, ourPick, predictions, gradeOne, grade, trackedPicks, panel, parseLine, finalScore };
+  const api = { pregame, load, setData, saved, graded, local, blend, ourPick, predictions, gradeOne, grade, trackedPicks, panel, parseLine, finalScore };
   root.JLResults = api;
   if (typeof module !== "undefined") module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

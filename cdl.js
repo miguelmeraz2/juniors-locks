@@ -191,19 +191,11 @@ function renderPicks(rows) {
   }
   box.replaceChildren();
   if (!rows.length) return;
-  // Only picks priced −150 to +150 (a 40% to 60% chance) go in this table, so nobody
-  // mistakes a heavy favourite for a pick. Per match: the most likely of the moneyline,
-  // map spread and total maps within that range; matches with none are left out.
+  // v0.21.27: one pick per match. This table shows the same pick as the match card (the winner),
+  // and lists only picks priced −150 to +150 (a 40% to 60% chance), so nobody mistakes a heavy
+  // favourite for a value bet. The other matches keep their pick on their card.
   const inRange = (p) => p >= PICK_MIN - 1e-9 && p <= PICK_MAX + 1e-9;
-  const picked = [];
-  for (const r of rows) {
-    const pk = r.pk, c = [];
-    if (!pk.even) c.push({ kind: "Moneyline", bet: pk.fav + " to win", team: pk.fav, p: pk.pFav });
-    c.push({ kind: "Map spread", bet: pk.spread.label + " maps", p: pk.spread.p });
-    if (pk.total) { const over = pk.total.over >= 0.5; c.push({ kind: "Total maps", bet: (over ? "Over " : "Under ") + pk.total.line + " maps", p: over ? pk.total.over : 1 - pk.total.over }); }
-    const ok = c.filter((x) => inRange(x.p)).sort((x, y) => y.p - x.p);
-    if (ok.length) picked.push(Object.assign({}, r, { pick: ok[0] }));
-  }
+  const picked = rows.filter(({ pk }) => !pk.even && inRange(pk.pFav));
   const head = el("div", null, box, "picks-head");
   el("h2", "Our picks", head);
   const left = rows.length - picked.length;
@@ -211,9 +203,9 @@ function renderPicks(rows) {
     const wrap = el("div", null, box, "picks-wrap");
     const t = el("table", null, wrap, "picks-table");
     const hr = el("tr", null, el("thead", null, t));
-    for (const [x, c] of [["Match", ""], ["Pick", ""], ["Bet type", ""], ["Our chance", "num"], ["Fair odds", "num"]]) el("th", x, hr, c);
+    for (const [x, c] of [["Match", ""], ["Our pick", ""], ["Our chance", "num"], ["Fair odds", "num"]]) el("th", x, hr, c);
     const body = el("tbody", null, t);
-    for (const { m, id, pick } of picked) {
+    for (const { m, id, pk } of picked) {
       const tr = el("tr", null, body);
       const game = el("td", null, tr);
       const a = el("a", m.team1 + " vs " + m.team2, game, "picks-game");
@@ -229,14 +221,12 @@ function renderPicks(rows) {
       };
       el("small", (m.date ? localTime(m.date) + " · " : "") + "Bo" + m.best_of, game);
       const ps = el("td", null, tr, "picks-side");
-      if (pick.team) nameWithLogo(ps, pick.team, " to win");
-      else ps.textContent = pick.bet;
-      el("td", pick.kind, tr, "muted");
-      el("td", pct(pick.p), tr, "num");
-      el("td", american(pick.p), tr, "num");
+      nameWithLogo(ps, pk.fav, " to win");
+      el("td", pct(pk.pFav), tr, "num");
+      el("td", american(pk.pFav), tr, "num");
     }
   } else el("p", "No pick priced −150 to +150 on the scheduled matches.", box, "empty");
-  el("p", "Only picks between −150 and +150 are listed: one per match, the most likely of the moneyline, map spread and total maps in that range." + (left ? " " + left + " match" + (left === 1 ? " has" : "es have") + " nothing in that range and " + (left === 1 ? "is" : "are") + " left out; " + (left === 1 ? "its" : "their") + " card below still shows all three lines." : "") + " “Fair” odds have no bookmaker margin. The win chance follows Kalshi when its price is loaded, because Kalshi has been more accurate than our ratings, so there is no moneyline edge to bet. CDL is not used in the site’s daily picks or parlays. Tap a match to jump to its card.", box, "picks-note");
+  el("p", "Only picks between −150 and +150 are listed." + (left ? " The other " + (left === 1 ? "match has its pick on its card" : left + " matches have their pick on their card") + " below." : "") + " “Fair” odds have no bookmaker margin. Win chances follow Kalshi once it prices a match. Tap a match to jump to its card.", box, "picks-note");
 }
 
 function renderUpcoming() {

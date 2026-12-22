@@ -10,7 +10,8 @@
      fromNBA(x, data)                    nba_picks_results.json game -> pred
      fromModel(g, f, sport)              slate forecast only (no market blend) -> pred (source "model")
      forSlate(g, sport, f)               the best pred for an ESPN game card (blend if loaded, else model)
-     banner(parent, pred)                the "Our pick" box: winner + chance, then our moneyline, spread and total
+     banner(parent, pred, graded)        the "Our pick" box: winner + chance, then our moneyline, spread and total
+                                         (graded = JLResults.graded(): the exact sides Hit or Miss will use)
      summary(pred)                       short text for a one-line game row: "Our pick: Indiana by 0.6, 52%"
    pred = {source: "blend"|"model", fav, favName, other, prob, margin, total, homeScore, awayScore,
            basis, market, raw: {fav, margin, total, prob} | null, rawDisagrees, best} */
@@ -193,6 +194,26 @@
     });
   }
 
+  // v0.21.27: the picks file can move on to the next day before a game starts. The pick saved for
+  // that game is what Hit or Miss will use, so the card keeps showing it, not the model alone.
+  function fromSaved(g, sport) {
+    const R = window.JLResults,
+      rec = R && R.saved ? R.saved(sport, g) : null;
+    if (!rec) return null;
+    const k = R.ourPick(rec);
+    if (!fin(k.home_win) && !fin(k.home_margin)) return null;
+    return build({
+      home: rec.home,
+      away: rec.away,
+      homeName: g.home.team.displayName,
+      awayName: g.away.team.displayName,
+      homeWin: k.home_win,
+      homeMargin: k.home_margin,
+      total: k.total,
+      basis: "Our pick as saved at the last refresh.",
+    });
+  }
+
   // The best pred for an ESPN game on the Games tab: the blended pick from today's picks file if it
   // covers the game, otherwise the team model alone (clearly labelled).
   function forSlate(g, sport, f) {
@@ -226,6 +247,7 @@
       p = null;
     }
     if (sport === "NCAAF") return null;
+    if (!p) p = fromSaved(g, sport);
     const m = fromModel(g, f, sport);
     if (!p) return m;
     // On a game card the team model shown below the pick is the card's own forecast, so the
@@ -246,7 +268,9 @@
     return p;
   }
 
-  function headline(p) {
+  // graded: the card also shows the spread side we grade, so the headline is only who wins.
+  function headline(p, graded) {
+    if (graded && graded.spread) return p.favName + " to win" + (p.prob != null ? " · " + pct(p.prob) + " chance" : "");
     if (p.margin != null && p.margin < 0.5) return p.favName + " slight favourite · " + (p.prob != null ? pct(p.prob) + " to win" : "near even");
     return p.favName + " to win" + (p.margin != null ? " by " + num(p.margin) : "") + (p.prob != null ? " · " + pct(p.prob) + " chance" : "");
   }
@@ -261,11 +285,13 @@
   // v0.21.19: one box, one prediction. The headline is the winner and chance; under it are the
   // moneyline, spread and total we think the game should have. Nothing about the team model on
   // its own: the box is the site's best prediction, period.
-  function banner(parent, p) {
+  // v0.21.27: the spread and total are the exact bets graded after the game (graded), so a card can
+  // never show KC −10.5 and then be graded on NE +10.5. No saved line yet: our own numbers.
+  function banner(parent, p, graded) {
     if (!p) return null;
     const box = el("div", null, parent, "jl-pred");
     el("div", "OUR PICK", box, "jl-pred-label");
-    el("div", headline(p), box, "jl-pred-main");
+    el("div", headline(p, graded), box, "jl-pred-main");
     const grid = el("div", null, box, "jl-pred-lines");
     const cell = (label, value, note) => {
       const c = el("div", null, grid, "jl-pred-cell");
@@ -276,9 +302,14 @@
     const fav = shortName(p, true),
       dog = shortName(p, false);
     cell("Moneyline", p.prob != null ? fav + " " + american(p.prob) : "—", p.prob != null ? dog + " " + american(1 - p.prob) : "");
-    cell("Spread", p.margin == null ? "—" : p.margin < 0.25 ? "Pick’em" : fav + " −" + num(p.margin), "");
-    cell("Total", p.total == null ? "—" : num(p.total), "points");
-    if (p.market) el("div", p.market.replace(/^Sportsbook /, "Sportsbook line: ").replace(/^Kalshi /, "Kalshi line: "), box, "jl-pred-sub");
+    const gs = graded && graded.spread,
+      gt = graded && graded.total;
+    if (gs) cell("Spread", gs, "");
+    else cell("Spread", p.margin == null ? "—" : p.margin < 0.25 ? "Pick’em" : fav + " −" + num(p.margin), "");
+    if (gt) cell("Total", gt, "");
+    else cell("Total", p.total == null ? "—" : num(p.total), "points");
+    // The market line repeats the graded spread and total, so it only shows when one is missing.
+    if (p.market && !(gs && gt)) el("div", p.market.replace(/^Sportsbook /, "Sportsbook line: ").replace(/^Kalshi /, "Kalshi line: "), box, "jl-pred-sub");
     if (p.notes && p.notes.length) el("div", p.notes.join(" "), box, "jl-pred-sub jl-pred-early");
     if (p.source === "model") el("div", "Early read: the betting line isn’t loaded yet, so this can still move.", box, "jl-pred-sub jl-pred-early");
     return box;

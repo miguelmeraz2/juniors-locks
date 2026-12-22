@@ -300,7 +300,8 @@ def leg(m: dict, side: str, p: float, why: dict) -> dict | None:
 
 
 def build(target_date: str, snap: dict, games_csv, cache: Path, players_path: Path, cdl_path: Path,
-          injuries: pd.DataFrame | None, injuries_updated: str | None, skip_team_model=False) -> dict:
+          injuries: pd.DataFrame | None, injuries_updated: str | None, skip_team_model=False,
+          ledger: list | None = None) -> dict:
     markets = [m for m in snap['markets'] if m['date'] == target_date]
     legs, games, notes = [], {}, []
     calibration = {}
@@ -559,15 +560,7 @@ def build(target_date: str, snap: dict, games_csv, cache: Path, players_path: Pa
     # Single picks: skip long shots and near-certainties, where a 1c price tick is
     # bigger than any edge the history can resolve, and thin books.
     top = [lg for lg in picks if PICK_PRICE[0] <= lg['ask'] <= PICK_PRICE[1] and (lg['open_interest'] or 0) >= PICK_MIN_OI]
-    # Best plays today: the top single picks, one per player (props) or per game market.
-    best_plays, seen = [], set()
-    for lg in top:
-        key = ('p', lg['player']) if lg['kind'] == 'prop' else ('g', lg['game'], lg['kind'])
-        if key in seen:
-            continue
-        seen.add(key); best_plays.append(lg)
-        if len(best_plays) == 5:
-            break
+    best_plays = choose_best_plays(top, shown_plays(ledger, target_date))
     # Best side/total per NFL game (for the slate's Edge column), whatever its rank overall.
     for g in games.values():
         team_legs = [lg for lg in picks if lg['sport'] == 'nfl' and lg['kind'] != 'prop' and lg['game'] == f"{g['away']} @ {g['home']}"
@@ -603,6 +596,37 @@ def build(target_date: str, snap: dict, games_csv, cache: Path, players_path: Pa
                disclaimer='Model estimates, not guarantees. Most single picks are close to the market price; a 5-leg parlay usually loses.')
     return out
 
+
+
+def _play_key(kind: str, game: str, label: str) -> tuple:
+    """What a best play is about: one player, or one game's winner, spread or total."""
+    return ('p', str(label).split(':')[0]) if kind == 'prop' else ('g', game, kind)
+
+
+def shown_plays(ledger: list, date: str) -> dict:
+    """NFL best plays the Pick tracker already holds for this date: key -> (ticker, side) first shown."""
+    out = {}
+    for e in ledger or []:
+        if e.get('category') == 'best_play' and e.get('sport') == 'nfl' and e.get('date') == date:
+            out.setdefault(_play_key(e.get('kind'), e.get('game'), e.get('label')), (e['ticker'], e['side']))
+    return out
+
+
+def choose_best_plays(top: list, shown: dict | None = None, n: int = 5) -> list:
+    """Best plays today (v0.21.27): only bets with an edge left after Kalshi's fee, one per player or
+    game market. A player already shown today keeps that first bet: a different line later in the day
+    would count the same opinion twice in the record."""
+    out, seen = [], set()
+    for lg in top:
+        key = _play_key(lg['kind'], lg['game'], lg['label'])
+        if lg['edge'] <= 0 or key in seen:
+            continue
+        if (shown or {}).get(key, (lg['ticker'], lg['side'])) != (lg['ticker'], lg['side']):
+            continue
+        seen.add(key); out.append(lg)
+        if len(out) == n:
+            break
+    return out
 
 
 def _slot(lg: dict):
@@ -738,7 +762,11 @@ def main():
     else:
         games_csv = cache / 'games.csv'
     inj, inj_time = load_injuries(int(target[:4]) if int(target[5:7]) > 6 else int(target[:4]) - 1, cache, a.offline)
-    out = build(target, snap, games_csv, cache, ROOT / 'nfl_players_results.json', ROOT / 'cdl_results.json', inj, inj_time)
+    try:
+        ledger = json.loads((ROOT / 'tracker_results.json').read_text()).get('ledger')
+    except (OSError, ValueError):
+        ledger = None   # no pick record yet
+    out = build(target, snap, games_csv, cache, ROOT / 'nfl_players_results.json', ROOT / 'cdl_results.json', inj, inj_time, ledger=ledger)
     tmp = a.output.with_suffix('.tmp'); tmp.write_text(json.dumps(out, indent=1, allow_nan=False)); tmp.replace(a.output)
     p = out['parlay']
     print(f"Saved {a.output}: {len(out['picks'])} picks, {out['legs_flagged']} flagged legs left out.")
