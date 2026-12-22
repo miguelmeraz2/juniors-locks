@@ -184,8 +184,8 @@
         const P = window.JLPrediction;
         const priced = (games || [])
           .filter((g) => g.state === "pre" && Date.parse(g.date) > Date.now())
-          .map((g) => [g, P && game(g) ? P.fromNBA(game(g), data) : null])
-          .filter(([, p]) => p && p.source === "blend" && Number.isFinite(p.prob));
+          .map((g) => [g, P && game(g) ? P.forSlate(g, sport, null) : null]) // the same pick as the game card
+          .filter(([, p]) => p && !p.even && p.source === "blend" && Number.isFinite(p.prob));
         const rows = priced.filter(([, p]) => p.prob >= OUR_PICKS_BAND[0] && p.prob <= OUR_PICKS_BAND[1]);
         span.textContent = priced.length ? rows.length + " of " + priced.length + " games priced −150 to +150" : "No upcoming game has a Kalshi price yet";
         if (!rows.length) {
