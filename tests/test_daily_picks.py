@@ -231,3 +231,26 @@ def test_parlay_single_game_left_uses_distinct_players_and_is_marked():
     assert sum(l['kind'] != 'prop' for l in p['legs']) <= 1
     players = [l['player'] for l in p['legs'] if l['kind'] == 'prop']
     assert len(players) == len(set(players))
+
+
+def _play(player, line, edge, side='yes', kind='prop'):
+    label = f'{player}: {line}+ receptions' if kind == 'prop' else f'{player} wins by {line}+'
+    return dict(ticker=f'T-{player}-{line}', side=side, kind=kind, game='A @ B', player=player, label=label, edge=edge)
+
+
+def test_best_plays_need_an_edge_and_one_bet_per_player():
+    # v0.21.27: nothing at or below zero edge after the fee, and one line per player or game market.
+    top = [_play('P1', 4, 0.03), _play('P1', 5, 0.02), _play('BUF', 3, 0.02, kind='spread'), _play('BUF', 7, 0.01, kind='spread'),
+           _play('P2', 4, 0.0), _play('P3', 4, -0.004)]
+    assert [p['ticker'] for p in dp.choose_best_plays(top)] == ['T-P1-4', 'T-BUF-3']
+    assert dp.choose_best_plays(top[-2:]) == []
+
+
+def test_best_plays_keep_the_players_first_bet_of_the_day():
+    row = dict(_play('P1', 5, 0.01), category='best_play', sport='nfl', date='2026-12-13')
+    shown = dp.shown_plays([row, dict(row, ticker='T-P1-9'), dict(row, date='2026-12-12', label='P2: 4+ receptions'),
+                            dict(row, category='model_pick', label='P3: 4+ receptions')], '2026-12-13')
+    assert shown == {('p', 'P1'): ('T-P1-5', 'yes')}
+    # The first bet still has an edge: it stays. A new line on the same player is never added.
+    assert [p['ticker'] for p in dp.choose_best_plays([_play('P1', 4, 0.05), _play('P1', 5, 0.01), _play('P2', 4, 0.01)], shown)] == ['T-P1-5', 'T-P2-4']
+    assert dp.choose_best_plays([_play('P1', 4, 0.05), _play('P1', 5, 0.01, side='no')], shown) == []

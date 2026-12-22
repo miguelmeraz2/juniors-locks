@@ -59,7 +59,8 @@ for (const lg of ["laliga", "epl"]) {
     }
   }
   // If Kalshi priced the match, the result chances moved toward Kalshi.
-  const u = d.upcoming.find((v) => (v.markets || []).some((m) => m.label === "Draw" && m.bid != null));
+  // (A match that has kicked off ignores live prices on purpose; see below.)
+  const u = d.upcoming.find((v) => !v.started && (v.markets || []).some((m) => m.label === "Draw" && m.bid != null));
   if (u) assert.equal(L.numbers(u).priced, true);
 }
 

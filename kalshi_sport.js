@@ -215,12 +215,14 @@
           el("td", t.displayName, tr, "picks-side");
           el("td", pct(p.prob), tr, "num");
           el("td", american(p.prob) || "—", tr, "num");
-          el("td", p.margin == null ? "—" : p.margin < 0.05 ? "Pick’em" : t.abbreviation + " −" + p.margin.toFixed(1), tr, "num");
-          el("td", p.total == null ? "—" : p.total.toFixed(1), tr, "num");
+          // The same graded sides as the game card (see JLResults.graded).
+          const gr = window.JLResults && window.JLResults.graded ? window.JLResults.graded(sport, g) : null;
+          el("td", gr && gr.spread ? gr.spread : p.margin == null ? "—" : p.margin < 0.05 ? "Pick’em" : t.abbreviation + " −" + p.margin.toFixed(1), tr, "num");
+          el("td", gr && gr.total ? gr.total : p.total == null ? "—" : p.total.toFixed(1), tr, "num");
         }
         el(
           "p",
-          "Only picks priced −150 to +150 are listed here; every game’s pick is on its card below, the same as this table. Chance is how often we expect the pick to win; Moneyline is the fair price for that chance (bet it only at better odds). Spread and total are what we think they should be. They follow Kalshi’s prices, because Kalshi has been more accurate than our team stats this season. Tap a game to jump to its card.",
+          "Only picks priced −150 to +150 are listed here; every game’s pick is on its card below, the same as this table. Chance is how often we expect the pick to win; Moneyline is the fair price for that chance (bet it only at better odds). Spread and total are the sides we grade after the game. Tap a game to jump to its card.",
           body,
           "picks-note",
         );
