@@ -36,8 +36,9 @@
 
   // ------------------------------------------------------------ grading (same as game_results.py)
   // v0.21.22: the board grades OUR PICK (the site's blend), winner only. Same as model/game_results.py.
-  const r2 = (x) => (fin(x) ? Math.round(x * 100) / 100 : null);
-  const r4 = (x) => (fin(x) ? Math.round(x * 1e4) / 1e4 : null);
+  // toFixed rounds the exact value, like Python's round(), so both files agree a hair off the line.
+  const r2 = (x) => (fin(x) ? +x.toFixed(2) : null);
+  const r4 = (x) => (fin(x) ? +x.toFixed(4) : null);
   function blend(model, market, wMargin, wTotal) {
     const m = model.home_margin, t = model.total, p = model.home_win;
     const h = market.spread_home, tl = market.total, kh = market.kalshi_home_win;
@@ -100,9 +101,10 @@
     }
     return PENDING;
   }
+  // v0.21.29: the saved sides are the ones graded; they are only worked out here when none were saved.
   function grade(rec, final) {
-    return predictions(ourPick(rec), rec.market || {}, rec.away, rec.home, rec.model).map((pr) =>
-      Object.assign(pr, { result: final ? gradeOne(pr, final.away, final.home) : PENDING }),
+    return (rec.predictions || predictions(ourPick(rec), rec.market || {}, rec.away, rec.home, rec.model)).map((pr) =>
+      Object.assign({}, pr, { result: final ? gradeOne(pr, final.away, final.home) : PENDING }),
     );
   }
 
@@ -141,15 +143,33 @@
     const sport = SPORT[slateSport];
     if (!data || !sport || !g || !g.away || !g.home) return null;
     const kick = Date.parse(g.date);
-    return (
+    const find = (away, home) =>
       (data.games || []).find(
         (r) =>
           r.sport === sport &&
           Math.abs(Date.parse(r.kickoff) - kick) < 36 * 36e5 &&
-          sideMatch(sport, r.away, r.away_name, g.away) &&
-          sideMatch(sport, r.home, r.home_name, g.home),
-      ) || null
-    );
+          sideMatch(sport, r.away, r.away_name, away) &&
+          sideMatch(sport, r.home, r.home_name, home),
+      );
+    const rec = find(g.away, g.home);
+    if (rec) return rec;
+    const swapped = find(g.home, g.away); // a neutral-site game ESPN lists the other way round
+    return swapped ? flip(swapped) : null;
+  }
+  // The same record with home and away exchanged: same teams, same sides, same grades.
+  function flip(r) {
+    const neg = (x) => (fin(x) && x !== 0 ? -x : x), other = (x) => (fin(x) ? r4(1 - x) : x);
+    const turn = (s) => (s === "home" ? "away" : s === "away" ? "home" : s);
+    const nums = (m) => m && Object.assign({}, m, { home_margin: neg(m.home_margin), home_win: other(m.home_win), away_score: m.home_score, home_score: m.away_score });
+    const mk = r.market || {};
+    return Object.assign({}, r, {
+      away: r.home, home: r.away, away_name: r.home_name, home_name: r.away_name,
+      model: nums(r.model), pick: nums(r.pick),
+      market: Object.assign({}, mk, { spread_home: neg(mk.spread_home), kalshi_home_win: other(mk.kalshi_home_win), home_ml: mk.away_ml, away_ml: mk.home_ml }),
+      final: r.final && Object.assign({}, r.final, { away: r.final.home, home: r.final.away }),
+      predictions: (r.predictions || grade(r, null)).map((p) =>
+        Object.assign({}, p, { side: turn(p.side) }, p.market === "spread" ? { spread_home: neg(p.spread_home), model_home_margin: neg(p.model_home_margin) } : {})),
+    });
   }
   // v0.21.27: the exact spread and total this game will be graded on, for the card before kickoff.
   // {spread: "NE +10.5", total: "Over 36.5"}; a side with no saved line is left out. Null if nothing is saved.
@@ -157,22 +177,33 @@
     const rec = saved(slateSport, g);
     if (!rec) return null;
     const out = {};
-    for (const pr of rec.predictions || grade(rec, null)) if (pr.market === "spread" || pr.market === "total") out[pr.market] = pr.label;
+    for (const pr of grade(rec, null)) if (pr.market === "spread" || pr.market === "total") out[pr.market] = pr.label;
     return out.spread || out.total ? out : null;
   }
-  // v0.21.28: our side of the real posted line for a game that hasn't started, {spread, total}. What is
-  // saved for grading comes first; a missing side uses the picks file's line, then ESPN's sportsbook
-  // line. lean: the model's own margin and total, which picks the side of the line.
-  // A side nobody has posted is left out.
+  // Our side of the real posted line for a game that hasn't started: {spread, total}, plus
+  // even: ["spread"] for a line our number sits on with no lean either way.
+  // v0.21.29: once a game is saved, the card shows only what was saved, because that is what gets
+  // graded. Before that, the same rule runs on the picks file's line, else ESPN's sportsbook line.
   const posted = (x) => (fin(x) && Number.isInteger(x * 2) ? +x : null); // real lines come in whole or half points
-  function lines(slateSport, g, fileLine, lean) {
-    const out = Object.assign({}, graded(slateSport, g));
-    if (out.spread && out.total) return out;
-    const f = fileLine || {}, ref = (!g.cached && g.reference) || {};
-    const h = [posted(f.spread_home), posted(parseLine(ref.line, g))].find((x) => x != null);
-    const t = [posted(f.total), posted(ref.total)].find((x) => x != null);
-    for (const pr of predictions({ home_margin: lean.home_margin, total: lean.total }, { spread_home: h, total: t }, g.away.team.abbreviation, g.home.team.abbreviation))
-      if (pr.market !== "winner" && !out[pr.market]) out[pr.market] = pr.label;
+  function lines(slateSport, g, fileLine, pick, lean) {
+    const rec = saved(slateSport, g), out = {}, even = [];
+    let market, sides;
+    if (rec) {
+      market = rec.market || {};
+      sides = grade(rec, null);
+    } else {
+      const f = fileLine || {}, ref = (!g.cached && g.reference) || {}, p = pick || {};
+      const fh = posted(f.spread_home), ft = posted(f.total);
+      const h = fh != null ? fh : posted(parseLine(ref.line, g)), t = ft != null ? ft : posted(ref.total);
+      market = { spread_home: h, total: t };
+      // Our number was built on the file's own line; against ESPN's line the model's lean picks the side.
+      const own = { home_margin: fh != null && fin(p.home_margin) ? r2(p.home_margin) : h == null ? null : -h, total: ft != null && fin(p.total) ? r2(p.total) : t };
+      sides = predictions(own, market, p.away || g.away.team.abbreviation, p.home || g.home.team.abbreviation, lean ? { home_margin: r4(lean.home_margin), total: r4(lean.total) } : p);
+    }
+    for (const pr of sides) if (pr.market !== "winner") out[pr.market] = pr.label;
+    if (fin(market.spread_home) && !out.spread) even.push("spread");
+    if (fin(market.total) && !out.total) even.push("total");
+    if (even.length) out.even = even;
     return out;
   }
   // Fallback: this browser's own journal (model scores) and reference snapshot (ESPN line).
@@ -384,7 +415,7 @@
     return true;
   }
 
-  const api = { pregame, load, setData, saved, graded, lines, local, blend, ourPick, predictions, gradeOne, grade, trackedPicks, panel, parseLine, finalScore };
+  const api = { pregame, load, setData, saved, flip, graded, lines, local, blend, ourPick, predictions, gradeOne, grade, trackedPicks, panel, parseLine, finalScore };
   root.JLResults = api;
   if (typeof module !== "undefined") module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

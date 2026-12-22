@@ -247,7 +247,12 @@ def nfl_snapshots(results, picks):
         kh = num(kw.get(g['home']))
         # nflverse spread_line is the expected home margin (+3 = home favoured by 3),
         # so the home team's betting spread is its negative (home -3).
+        o = g.get('outlook') or {}
+        fw = num(o.get('favourite_win'))
+        # The card's chance when Kalshi has no winner price: how often a team favoured by this line wins.
+        outlook = None if fw is None else fw if o.get('favourite') == g['home'] else 1 - fw
         lines[(g['away'], g['home'], g.get('date'))] = dict(
+            outlook_home_win=outlook,
             kickoff=k, spread_home=None if sp is None else -sp, total=tot, spread_source='Sportsbook line (nflverse)',
             total_source='Sportsbook total (nflverse)', kalshi_home_win=kh,
             home_ml=num(g.get('home_moneyline')), away_ml=num(g.get('away_moneyline')), lines_at=iso(pgen))
@@ -262,11 +267,13 @@ def nfl_snapshots(results, picks):
         hs, as_ = num(f.get('home_score')), num(f.get('away_score'))
         if hs is None or as_ is None:
             continue
-        market = {k: v for k, v in ln.items() if k != 'kickoff'}
+        market = {k: v for k, v in ln.items() if k not in ('kickoff', 'outlook_home_win')}
         model = dict(away_score=as_, home_score=hs, home_margin=hs - as_, total=hs + as_,
                      home_win=num(f.get('home_win_probability')))
-        out.append(snap('nfl', f['away'], f['home'], None, None, kick, gen, 'NFL team model', model, market,
-                        blend(model, market, w_m, w_t)))
+        pick = blend(model, market, w_m, w_t)
+        if market['kalshi_home_win'] is None and ln['outlook_home_win'] is not None:
+            pick['home_win'] = r4(ln['outlook_home_win'])
+        out.append(snap('nfl', f['away'], f['home'], None, None, kick, gen, 'NFL team model', model, market, pick))
     return out
 
 
@@ -281,8 +288,11 @@ def kalshi_sport_snapshots(sport, picks):
         if not kick or not gen or gen >= kick:
             continue
         m = g.get('team_model') if sport == 'cfb' and g.get('team_model') else g.get('model')
-        if not m:
+        if sport == 'cfb' and num(g.get('kalshi_home_win')) is None and not g.get('line'):
+            continue   # no line and no Kalshi price: the card shows no pick, so there is nothing to grade
+        if not m and (sport != 'cfb' or num(g.get('kalshi_home_win')) is None):
             continue
+        m = m or {}   # college football against a team we don't model: the card follows Kalshi's price
         if sport == 'nba':
             model = dict(away_score=m.get('away_score'), home_score=m.get('home_score'),
                          home_margin=m.get('home_margin'), total=m.get('total'), home_win=m.get('home_win'))
@@ -293,7 +303,7 @@ def kalshi_sport_snapshots(sport, picks):
                 hw = hw.get(g.get('home_name'))
             model = dict(home_margin=m.get('home_margin'), total=m.get('total'), home_win=hw)
             src = 'College football model' if g.get('team_model') else 'College football model (blended with lines)'
-        if num(model.get('home_margin')) is None and num(model.get('home_win')) is None:
+        if m and num(model.get('home_margin')) is None and num(model.get('home_win')) is None:
             continue
         sp = g.get('kalshi_spread') or None
         spread_home = None
@@ -303,8 +313,16 @@ def kalshi_sport_snapshots(sport, picks):
                 # Files before v0.21.12 stored "win by N+" (strike + 0.5); Kalshi's contract is "wins by over strike".
                 pts -= 0.5
             spread_home = -pts if sp['team'] == g['home'] else pts
-        market = dict(spread_home=spread_home, total=num(g.get('kalshi_total')),
-                      spread_source='Kalshi main spread', total_source='Kalshi main total',
+        total, src_s, src_t = num(g.get('kalshi_total')), 'Kalshi main spread', 'Kalshi main total'
+        if sport == 'cfb' and g.get('line'):
+            # v0.21.29: Kalshi hasn't posted this one yet, but a sportsbook has: grade on the line the card shows.
+            ln = g['line']
+            book = ln.get('provider') or 'Sportsbook'
+            if spread_home is None and num(ln.get('spread_home')) is not None:
+                spread_home, src_s = 0.0 - num(ln['spread_home']), f'{book} spread'   # the file stores the home margin
+            if total is None and num(ln.get('total')) is not None:
+                total, src_t = num(ln['total']), f'{book} total'
+        market = dict(spread_home=spread_home, total=total, spread_source=src_s, total_source=src_t,
                       kalshi_home_win=num(g.get('kalshi_home_win')), lines_at=iso(gen))
         if sport == 'nba':
             pick = blend(model, market, w_nba, w_nba)
@@ -335,9 +353,13 @@ def merge(archive: dict, cand: dict) -> bool:
         return False
     if old:
         # Keep a market line the new file no longer carries (lines leave the file near kickoff).
+        new_mk = cand.get('market') or {}
         mk = dict(old.get('market') or {})
-        mk.update({k: v for k, v in (cand.get('market') or {}).items() if v is not None})
-        cand = dict(cand, market=mk)
+        mk.update({k: v for k, v in new_mk.items() if v is not None})
+        # v0.21.29: a kept line keeps the number we had against it, so its side cannot flip.
+        kept = {f: old['pick'][f] for f, k in (('home_margin', 'spread_home'), ('total', 'total'))
+                if num(new_mk.get(k)) is None and num(mk.get(k)) is not None and num((old.get('pick') or {}).get(f)) is not None}
+        cand = dict(cand, market=mk, pick=dict(cand.get('pick') or {}, **kept))
         if parse_time(old['snapshot_at']) > parse_time(cand['snapshot_at']):
             cand = dict(cand, model=old['model'], snapshot_at=old['snapshot_at'], source=old['source'],
                         pick=old.get('pick') or blend(old['model'], mk))
@@ -496,7 +518,7 @@ def build(folder: Path, offline=False, fetch=fetch_json, now=None) -> dict:
             'Games saved before 20 Dec 2026 have their pick rebuilt from the market prices saved before kickoff.',
             'Only predictions saved from a model file generated before kickoff count. After kickoff the prediction is frozen.',
             'Final scores: ESPN scoreboard. If ESPN is unreachable the game stays pending.',
-            'NFL lines are sportsbook lines (nflverse). NBA and college football lines are Kalshi\'s main spread and total (the strike nearest 50¢).',
+            'NFL lines are sportsbook lines (nflverse). NBA and college football lines are Kalshi\'s main spread and total (the strike nearest 50¢); college football uses the sportsbook line until Kalshi posts one.',
         ])
 
 
