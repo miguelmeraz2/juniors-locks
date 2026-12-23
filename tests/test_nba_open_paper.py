@@ -1,4 +1,4 @@
-"""v0.21.35: NBA opening prices paper test. One look per game, fixed rule, and a ledger that only grows."""
+"""v0.21.36: NBA opening prices paper test. One look per game, fixed rule, and a ledger that only grows."""
 import copy
 import sys
 from datetime import datetime, timedelta, timezone

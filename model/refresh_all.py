@@ -88,7 +88,7 @@ def validate(d,job,old=None):
         import cdl_paper_trade  # v0.21.13: frozen CDL paper trade vs Kalshi; scored matches are append-only
         return cdl_paper_trade.validate(d,old)
     if job=='nba-open-picks':
-        import nba_open_paper  # v0.21.35: paper test of Kalshi's first NBA prices; looks are append-only
+        import nba_open_paper  # v0.21.36: paper test of Kalshi's first NBA prices; looks are append-only
         return nba_open_paper.validate(d,old)
     if job=='nfl-yards':
         import nfl_yards  # v0.21.34: rushing and passing yards from role, matchup and line data
@@ -193,7 +193,7 @@ def main():
                         # v0.21.13: the existing ledger; already-scored matches are kept as they are.
                         shutil.copy2(ROOT/'cdl_paper_results.json',stage/'cdl_paper_results.json')
                     if job=='nba-open-picks' and (ROOT/'nba_open_results.json').exists():
-                        # v0.21.35: the existing ledger; a game already looked at is kept as it is.
+                        # v0.21.36: the existing ledger; a game already looked at is kept as it is.
                         shutil.copy2(ROOT/'nba_open_results.json',stage/'nba_open_results.json')
                     if job=='nba-injuries' and a.offline and (ROOT/'nba_injuries_results.json').exists():
                         shutil.copy2(ROOT/'nba_injuries_results.json',stage/'nba_injuries_results.json')
