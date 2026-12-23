@@ -4,7 +4,7 @@
 (function () {
   const X = () => window.JLExtras;
   const CAT = { model_pick: "Model picks", best_play: "Best plays", parlay: "Parlays" };
-  const SPORT = { nfl: "NFL", nba: "NBA", cfb: "College football", cdl: "CDL", laliga: "La Liga", epl: "Premier League", mixed: "Mixed parlay" };
+  const SPORT = { nfl: "NFL", nba: "NBA", cfb: "College football", cdl: "CDL", laliga: "La Liga", epl: "Premier League", mixed: "Today’s parlay" };
   const pct = (x, d = 0) => (x == null ? "—" : (x * 100).toFixed(d) + "%");
   const cents = (x) => (x == null ? "—" : Math.round(x * 100) + "¢");
   const usd = (x) => (x == null ? "—" : (x < 0 ? "−$" : x > 0 ? "+$" : "$") + Math.abs(x).toFixed(2));
