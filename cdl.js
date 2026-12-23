@@ -53,7 +53,7 @@ function pickBox(parent, m, pk) {
   if (pk.even) head.textContent = "No pick: dead even";
   else { nameWithLogo(head, pk.fav, " to win"); el("span", pct(pk.pFav), head, "cdl-pick-pct"); }
   const C = window.JLConfidence;
-  if (C) C.drawCall(box, C.callForCdl(pk)); // v0.21.30: from our map ratings, not Kalshi's price
+  if (C) C.drawCall(box, C.mainCdl(pk) || C.waitingCdl(pk)); // from our map ratings, not Kalshi's price
   const lines = el("div", null, box, "cdl-lines");
   const line = (k, bet, p) => {
     const d = el("div", null, lines);
@@ -173,7 +173,7 @@ function renderPicks(rows) {
       const ps = el("td", null, tr, "picks-side");
       nameWithLogo(ps, pk.fav, " to win");
       const call = el("td", null, tr);
-      if (window.JLConfidence) window.JLConfidence.drawCall(call, window.JLConfidence.callForCdl(pk), true);
+      if (window.JLConfidence) window.JLConfidence.drawCall(call, window.JLConfidence.mainCdl(pk) || window.JLConfidence.waitingCdl(pk), true);
       el("td", pct(pk.pFav), tr, "num");
       el("td", american(pk.pFav), tr, "num");
     }

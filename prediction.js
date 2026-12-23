@@ -12,7 +12,7 @@
      forSlate(g, sport, f)               the best pred for an ESPN game card (blend if loaded, else model)
      lines(pred, g, sport)               {spread, total}: our side of the real posted line ("NE +10.5", "Over 36.5");
                                          a line nobody has posted yet is left out
-     banner(parent, pred, lines)         the "Our pick" box: winner + chance, then our moneyline, spread and total
+     banner(parent, pred, lines, main)   the "Our pick" box: the main pick (or winner + chance), then our moneyline, spread and total
      summary(pred)                       short text for a one-line game row: "Our pick: Indiana by 0.6, 52%"
    pred = {source: "blend"|"model", fav, favName, other, prob, margin, total, homeScore, awayScore,
            own, basis, market, raw: {fav, margin, total, prob} | null, rawDisagrees, best} */
@@ -62,6 +62,7 @@
       rawDisagrees: false,
       notes: (o.notes || []).filter(Boolean),
       best: null,
+      main: o.main || null, // v0.21.32: the saved bet from −150 to +150 (game_results.py)
     };
     if (fin(o.homeMargin) && fin(o.total)) {
       pred.homeScore = (o.total + o.homeMargin) / 2;
@@ -256,6 +257,7 @@
       market: file ? file.market : "",
       notes: file ? file.notes : [],
       line: mk,
+      main: rec.main,
     });
   }
 
@@ -347,11 +349,13 @@
   // v0.21.27: the spread and total are the exact bets graded after the game, so a card can never
   // show KC −10.5 and then be graded on NE +10.5.
   // v0.21.28: only real posted lines. No line yet says so, never our own margin as a spread ("−1.8").
-  function banner(parent, p, posted) {
+  // v0.21.32: main = JLConfidence.mainPick(): the bet to make leads, and the winner's chance goes under it.
+  function banner(parent, p, posted, main) {
     if (!p) return null;
     const box = el("div", null, parent, "jl-pred");
     el("div", "OUR PICK", box, "jl-pred-label");
-    el("div", headline(p), box, "jl-pred-main");
+    el("div", main ? main.label : headline(p), box, "jl-pred-main");
+    if (main) el("div", [main.price != null ? american(main.price) + " on Kalshi" : "", p.prob != null ? shortName(p, true) + " " + pct(p.prob) + " to win" : ""].filter(Boolean).join(" · "), box, "jl-pred-sub");
     const grid = el("div", null, box, "jl-pred-lines");
     const cell = (label, value, note) => {
       const c = el("div", null, grid, "jl-pred-cell");

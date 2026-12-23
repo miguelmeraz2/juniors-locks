@@ -199,7 +199,7 @@
         const wrap = el("div", null, body, "picks-wrap");
         const t = el("table", null, wrap, "picks-table our-picks");
         const hr = el("tr", null, el("thead", null, t));
-        for (const [x, c] of [["Game", ""], ["Our pick", ""], ["Call", ""], ["Chance", "num"], ["Fair odds", "num"], ["Spread", "num"], ["Total", "num"]]) el("th", x, hr, c);
+        for (const [x, c] of [["Game", ""], ["Our pick", ""], ["Call", ""], ["To win", "num"], ["Fair odds", "num"], ["Spread", "num"], ["Total", "num"]]) el("th", x, hr, c);
         const tb = el("tbody", null, t);
         for (const [g, p] of rows) {
           const tr = el("tr", null, tb);
@@ -209,9 +209,10 @@
           else el("span", label, gtd, "picks-game");
           el("small", new Date(g.date).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" }), gtd);
           const t = (p.homeFav ? g.home : g.away).team;
-          el("td", t.displayName, tr, "picks-side");
+          const main = C && C.mainPick(sport, p);
+          el("td", main ? main.label : t.displayName, tr, "picks-side");
           const call = el("td", null, tr);
-          if (C) C.drawCall(call, C.callForPick(sport, p), true);
+          if (C) C.drawCall(call, main || C.waiting(sport, p), true);
           el("td", pct(p.prob), tr, "num");
           el("td", american(p.prob) || "—", tr, "num");
           // The same posted lines as the game card.

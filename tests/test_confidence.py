@@ -27,6 +27,12 @@ def test_cutoffs_follow_past_results():
         assert v['take']['picks'] >= 200 and take >= C.TARGET > skip, sport
 
 
+def test_main_calls_need_a_record():
+    assert {s: v['proven'] for s, v in CONF['main'].items()} == {'NFL': True, 'NCAAF': True, 'NBA': False, 'CDL': False, 'SOCCER': False}
+    assert not C.main_record((99, 99, 0, 0))['proven']      # too few
+    assert C.main_record((100, 60, 0, 0))['proven'] and not C.main_record((1000, 599, 0, 0))['proven']
+
+
 def test_cutoff_needs_every_level_above_it_to_hold_up():
     assert C.cutoff([(.5, 100, 90), (.6, 100, 50), (.7, 100, 80)]) == .7   # a lucky low level doesn't count
     assert C.cutoff([(.5, 100, 90), (.6, 100, 50)]) is None
@@ -41,6 +47,8 @@ require(root + '/confidence.js');
 require(root + '/prediction.js');
 const C = window.JLConfidence, P = window.JLPrediction;
 assert.equal(C.callForPick('NFL', { own: 0.9 }), null); // cutoffs not loaded yet
+const pred = (main, x) => Object.assign({ homeFav: true, favName: 'Washington', other: 'Arizona State', prob: 0.74, own: 0.74, main }, x);
+const bet = (x) => Object.assign({ market: 'spread', side: 'home', team: 'WASH', line: -7.5, ask: 0.55, bid: 0.54, ask_now: 0.55, own: 0.62 }, x);
 C.ready().then(() => {
   const call = (s, own) => C.callForPick(s, { own }).call;
   assert.equal(call('NFL', 0.70), 'take');
@@ -73,6 +81,34 @@ C.ready().then(() => {
   assert.equal(C.callForCdl({ own: 0.72 }).call, 'take');
   assert.equal(C.callForCdl({ own: 0.45 }).call, 'skip');
   assert.equal(C.callForCdl({ even: true, own: 0.5 }), null);
+
+  // The main pick: the saved bet, our own chance for that exact bet, and only sports with a record say Take it.
+  let x = C.mainPick('NCAAF', pred(bet()));
+  assert.deepEqual([x.label, x.market, x.price, x.call, x.confidence, x.cutoff], ['Washington −7.5', 'spread', 0.55, 'take', 0.62, 0.6]);
+  assert.equal(C.mainPick('NCAAF', pred(bet({ own: 0.594 }))).call, 'skip');
+  assert.match(C.mainPick('NBA', pred(bet())).reason, /only hit 53%/);
+  assert.match(C.mainPick('NCAAF', pred(bet({ ask_now: 0.66 }))).reason, /moved past/);
+  assert.match(C.mainPick('NFL', pred(bet({ market: 'winner', line: null, own: 0.4 }))).reason, /leans the other way/);
+  assert.equal(C.mainPick('NFL', pred(bet({ side: 'away' }))).label, 'Arizona State −7.5');
+  assert.equal(C.mainPick('NFL', pred(null)), null);                      // 74% to win and no saved bet: nothing in range
+  assert.equal(C.waiting('NFL', pred(null)).call, 'skip');
+  assert.equal(C.waiting('NFL', pred(null)).confidence, 0.74);
+  assert.equal(C.mainPick('NFL', pred(null, { prob: 0.55, own: 0.55 })).label, 'Washington to win');
+  assert.equal(C.mainPick('NFL', pred(null, { even: true })), null);
+
+  const row = (label, ask) => ({ label, ask, bid: ask - 0.01 });
+  const u = (...markets) => ({ event_ticker: 'E1', home_short: 'Real Madrid', away_short: 'Getafe', markets, model: { home: 0.7, draw: 0.2, away: 0.1, home_by: { 2: 0.48 } } });
+  const n = { pick: { who: 'home', name: 'Real Madrid', prob: 0.7 }, home: 0.7, draw: 0.2, away: 0.1 };
+  x = C.mainSoccer(u(row('Real Madrid wins', 0.7), row('Real Madrid wins by 2+', 0.47)), n);
+  assert.deepEqual([x.label, x.price, x.confidence, x.call], ['Real Madrid −1.5', 0.47, 0.48, 'skip']);
+  assert.equal(C.mainSoccer(u(row('Real Madrid wins', 0.58), row('Real Madrid wins by 2+', 0.41)), n).label, 'Real Madrid to win');
+  assert.equal(C.mainSoccer(u(row('Real Madrid wins', 0.7), row('Real Madrid wins by 2+', 0.35)), n), null);
+  // Three results: 44% can still be the one our own numbers like most.
+  const close = Object.assign(u(row('Real Madrid wins', 0.45)), { model: { home: 0.44, draw: 0.28, away: 0.28 } });
+  assert.match(C.mainSoccer(close, n).reason, /60% or higher/);
+  assert.equal(C.waitingSoccer(u(), n).confidence, 0.7);
+  assert.equal(C.mainCdl({ pFav: 0.58, own: 0.7, fav: 'FaZe Vegas', kalshi: {} }).call, 'skip'); // too few past results
+  assert.equal(C.mainCdl({ pFav: 0.7, own: 0.7, fav: 'FaZe Vegas' }), null);
 }).catch((e) => { console.error(e); process.exit(1); });
 """
 

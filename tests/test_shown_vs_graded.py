@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT / 'model'))
 
 import game_results as G  # noqa: E402
 
-GAMES, REFRESHES = 700, 3          # per sport
+GAMES, REFRESHES = 1200, 3          # per sport
 KICK = datetime(2026, 12, 27, 18, 0, tzinfo=timezone.utc)
 START = datetime(2026, 12, 26, 12, 0, tzinfo=timezone.utc)
 SLATE = {'nfl': 'NFL', 'nba': 'NBA', 'cfb': 'NCAAF'}
@@ -47,6 +47,16 @@ def chance(rng):
 
 def maybe(rng, x, p=0.8):
     return x if rng.random() < p else None
+
+
+def ladder(rng, a, h, kw):
+    """Kalshi's winner prices and spread rungs for both teams, each now and then missing or without a real price."""
+    if kw is None or rng.random() < (0.8 if abs(kw - 0.5) < 0.01 else 0.3):
+        return None
+    quote = lambda t, p: dict(ticker=t, url='https://kalshi.com/x', ask=min(0.99, round(p + 0.01, 2)), bid=max(0.01, round(p - rng.choice([0.01, 0.01, 0.2]), 2)), fee=0.02)
+    spreads = [dict(quote(f'S-{t}{k}', p - 0.03 * k), team=t, strike=k + 0.5) for t, p in ((h, kw), (a, 1 - kw)) for k in range(1, 14)
+               if p - 0.03 * k > 0.03 and rng.random() < 0.6]
+    return dict(winner={h: quote('W-' + h, kw), a: quote('W-' + a, 1 - kw)}, spreads=spreads)
 
 
 def make_files(rng, at):
@@ -86,6 +96,10 @@ def make_files(rng, at):
                      model=dict(home_margin=near(rng, km if km is not None else line['spread_home']), total=near(rng, kt if kt is not None else line['total']), home_win=hw),
                      outlook=dict(favourite=g['home_name'] if hw >= 0.5 else g['away_name'], favourite_win=max(hw, 1 - hw)))
         cfb.append(g)
+    for g in nfl_g:
+        g['quotes'] = ladder(rng, g['away'], g['home'], (g['kalshi_win'] or {}).get(g['home']))
+    for g in nba + cfb:
+        g['quotes'] = ladder(rng, g['away'], g['home'], g['kalshi_home_win'])
     return dict(nfl_results=dict(generated_at=gen, forecasts=nfl_f),
                 daily_picks_results=dict(generated_at=gen, games=nfl_g, calibration=dict(nfl_team=dict(weights=dict(margin=wm, total=wt)))),
                 nba_picks_results=dict(generated_at=gen, games=nba, model=dict(w=wn)), cfb_picks_results=dict(generated_at=gen, games=cfb))
@@ -146,7 +160,7 @@ def test_every_card_is_graded_on_the_side_it_shows(tmp_path):
         files = make_files(rng, at)
         for name, d in files.items():
             (tmp_path / f'{name}.json').write_text(json.dumps(d))
-        first = {k: G.grade(dict(c)) for c in (G.nfl_snapshots(files['nfl_results'], files['daily_picks_results'])
+        first = {k: G.grade({f: v for f, v in c.items() if f != 'quotes'}) for c in (G.nfl_snapshots(files['nfl_results'], files['daily_picks_results'])
                                                + G.kalshi_sport_snapshots('nba', files['nba_picks_results'])
                                                + G.kalshi_sport_snapshots('cfb', files['cfb_picks_results'])) for k in [c['key']]}
         old = G.read(tmp_path / G.OUTPUT)
@@ -168,7 +182,7 @@ def test_every_card_is_graded_on_the_side_it_shows(tmp_path):
                     expect[cid] = recs.get(key) if kind == 'saved' else first.get(key)
         steps.append(dict(files=dict(nfl=files['daily_picks_results'], nba=files['nba_picks_results'], cfb=files['cfb_picks_results']), cards=cards))
     before = draw(steps)
-    wrong = []
+    wrong, kept = [], {}
     for cid, rec in expect.items():
         card = before[cid]
         if rec is None or 'main' not in card:
@@ -178,9 +192,21 @@ def test_every_card_is_graded_on_the_side_it_shows(tmp_path):
         want, got = wanted(rec), shown_sides(card)
         if want != got:
             wrong.append((cid, want, got, rec['pick'], rec['market']))
+        m = rec.get('main')
+        if m:
+            # The bet that leads the card is the saved one, in the range, and is the call that gets graded.
+            pr = next(p for p in rec['predictions'] if p['market'] == m['market'])
+            assert G.MIN_PRICE <= m['ask'] <= G.MAX_PRICE and pr['main'] and pr['pick'] == m['team'] == got['winner'], (cid, m, pr)
+            name = ('Home ' if m['side'] == 'home' else 'Away ') + re.search(r'A(\d+)@', cid).group(1)
+            if '|saved|' in cid:
+                bet = ' to win' if m['line'] is None else ' ' + G.fmt_line(m['line'])
+                assert card['main'] in (name + bet, m['team'] + bet), (cid, card, m)
+                kept.setdefault(rec['key'], set()).add((m['ticker'], m['ask']))
+            seen.update(['main ' + m['market']])
         seen.update([rec['sport'], 'no spread' if got['Spread'] == '—' else 'spread', 'even' if got['winner'] is None else 'winner'])
         seen.update(p['market'] + ' on the line' for p in rec['predictions'] if p.get('lean'))
     assert not wrong, (len(wrong), wrong[:3])
+    assert all(len(v) == 1 for v in kept.values())    # the first main pick is the only one
 
     # The final: Python's grade, the finished card's marks, and a grade from the card's own text all agree.
     cards, finals = [], {}
@@ -205,7 +231,7 @@ def test_every_card_is_graded_on_the_side_it_shows(tmp_path):
         assert grade_from_text(shown, i, final) == python == page, (key, shown, final, python, page)
         seen.update(python.values())
     # Make sure the awkward cases really came up.
-    for case in ('nfl', 'nba', 'cfb', 'no spread', 'even', 'spread on the line', 'total on the line', *MARK.values()):
+    for case in ('nfl', 'nba', 'cfb', 'no spread', 'even', 'spread on the line', 'total on the line', 'main winner', 'main spread', *MARK.values()):
         assert seen[case] >= 50, (case, seen)
 
 

@@ -60,6 +60,10 @@ What it does, in order:
     market later is not shown or recorded. Re-picks recorded before this
     stay in the record and still count.
 
+14. v0.21.32 Soccer: when the club we pick costs more than -150 to win, the
+    recorded pick is that club to win by 2 or more, if Kalshi sells it from
+    -150 to +150. It is the same bet the match card shows.
+
 Nothing here changes a model or a pick. Kalshi prices and results are real
 downloads; if Kalshi cannot be reached, pending picks stay pending.
 """
@@ -104,6 +108,7 @@ MATCH_WINDOW = timedelta(hours=24)   # a match pick is recorded on the first ref
 SOCCER_FILES = {'laliga_results.json': 'laliga', 'epl_results.json': 'epl'}
 CDL_FILE, CDL_PRICES = 'cdl_results.json', 'daily_picks_results.json'
 SOCCER_MODEL_WEIGHT = 0.1            # same as MODEL_WEIGHT in soccer_lines.js (tests check they match)
+MAIN_PRICE = (0.4, 0.6)              # v0.21.32: +150 to -150, the main pick's range (also in game_results.py, confidence.js)
 SOCCER_PLAY = (0.4, 0.6, 0.03)       # soccer.js Best plays: lowest and highest cost, smallest edge after the fee
 # v0.21.25 units by time span: (key, label, days; None = the whole record)
 UNIT_SPANS = (('7d', 'Last 7 days', 7), ('14d', 'Last 2 weeks', 14), ('30d', 'Last 30 days', 30), ('all', 'All recorded', None))
@@ -243,7 +248,13 @@ def soccer_picks(path: Path, d: dict) -> list[dict]:
                                           ask=m['ask'], fee=m.get('fee'), model_prob=p, market_prob=(m['ask'] + m['bid']) / 2)
         top = max(ours, key=ours.get)
         if top in rows:
-            out.append(add('model_pick', rows[top], ours[top]))
+            # v0.21.32: over -150, the same club to win by 2 or more is the pick when that costs -150 to +150.
+            name = {'home': u['home_short'], 'away': u['away_short']}.get(labels[top])
+            by2 = rows.get(f'{name} wins by 2+')
+            if rows[top]['ask'] > MAIN_PRICE[1] and by2 and MAIN_PRICE[0] <= by2['ask'] <= MAIN_PRICE[1]:
+                out.append(add('model_pick', by2, lean((u['model'].get(labels[top] + '_by') or {}).get('2', (by2['ask'] + by2['bid']) / 2), by2)))
+            else:
+                out.append(add('model_pick', rows[top], ours[top]))
         lo, hi, floor = SOCCER_PLAY
         plays = []
         for lb, m in rows.items():

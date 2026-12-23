@@ -147,3 +147,6 @@ html{transition:none}
 .call-meter.call-take span{background:var(--jl-accent)}
 .call-meter i{position:absolute;top:-3px;width:2px;height:12px;background:var(--jl-text)}
 .call-why{font-size:12.5px;line-height:1.4;color:var(--jl-muted)}
+.call-line{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
+.call-line .call-meter{display:inline-block;width:64px;margin:0}
+.call-line b{font-size:13px;color:var(--jl-text);font-variant-numeric:tabular-nums}

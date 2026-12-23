@@ -64,6 +64,20 @@ def test_soccer_pick_is_recorded_once_on_match_day_and_graded(tmp_path):
     assert out['units']['by_sport']['epl']['7d']['singles']['won'] == 1
 
 
+def test_soccer_favourite_over_minus_150_is_recorded_as_a_spread():
+    day = KICK - timedelta(hours=2)
+    d = soccer_file(day, away=0.7)
+    u = d['upcoming'][0]
+    u['model']['away_by'] = {'2': 0.4}
+    by2 = dict(u['markets'][2], label='Liverpool wins by 2+', ticker='KXEPLSPREAD-26DEC26HULLIV-LIV2', ask=0.47, bid=0.45)
+    u['markets'].append(by2)
+    (e,) = [c for c in T.soccer_picks(Path('epl_results.json'), d) if c['category'] == 'model_pick']
+    assert (e['label'], e['ticker'], e['ask'], e['model_prob']) == ('Liverpool wins by 2+', by2['ticker'], 0.47, pytest.approx(0.46 + 0.1 * (0.4 - 0.46)))
+    by2.update(ask=0.39, bid=0.37)            # below +150: nothing in range, so the winner stays the recorded pick
+    (e,) = [c for c in T.soccer_picks(Path('epl_results.json'), d) if c['category'] == 'model_pick']
+    assert e['label'] == 'Liverpool wins'
+
+
 def test_soccer_pick_needs_a_price_and_a_kickoff_ahead():
     p, day = Path('epl_results.json'), KICK - timedelta(hours=2)
     assert T.soccer_picks(p, soccer_file(day))
@@ -108,6 +122,9 @@ def test_soccer_picks_match_the_cards():
             who, p = shown[u['event_ticker']]
             label = {'home': f"{u['home_short']} wins", 'draw': 'Draw', 'away': f"{u['away_short']} wins"}[who]
             for c in got:
+                if c['label'] == label + ' by 2+':   # v0.21.32: the club costs more than -150 to win
+                    assert next(m['ask'] for m in u['markets'] if m['label'] == label) > T.MAIN_PRICE[1] >= c['ask'] >= T.MAIN_PRICE[0]
+                    continue
                 assert c['label'] == label and c['model_prob'] == pytest.approx(p, abs=1e-4)
             assert got or not any(m['label'] == label and m.get('bid') is not None for m in u['markets'])
 

@@ -20,6 +20,13 @@ saved before kickoff (Kalshi win price, then the line), which is what the blend
 followed: the NBA blend gives the model 0% weight, NFL 0% on the margin, college
 football about 9%.
 
+v0.21.32: every priced game has one main pick (`main`), the bet to make from -150 to +150:
+our pick to win when Kalshi sells it for 40c to 60c, otherwise the same team on the Kalshi
+spread closest to -150 without going past it. The first one found is kept until the game
+starts, and it is the winner or spread call that gets graded. main.own is our own model's
+chance for that bet, with no market price in it; confidence.js turns it into Take it or
+Skip it. No main pick is saved while nothing in that range is for sale.
+
 Honesty rules:
  - A prediction is only saved from a file that was generated before kickoff. Until
    kickoff a newer pregame file replaces the snapshot; after kickoff it is frozen.
@@ -45,12 +52,17 @@ import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from statistics import NormalDist
 from zoneinfo import ZoneInfo
 
 OUTPUT = 'game_results.json'
 ET = ZoneInfo('America/New_York')
 KEEP_DAYS = 200               # archive window
 MAX_PRICE = 0.60             # -150: a call priced above this is info only, not a pick
+MIN_PRICE = 0.40             # +150: the other end of the main pick's range
+MAX_GAP = 0.10               # a spread with a wider bid-ask gap has no real price yet
+# How far a final margin lands from our model's margin (standard deviation, past games).
+MARGIN_SD = {'nfl': 13.0, 'nba': 14.9, 'cfb': 16.5}
 GRADE_AFTER = timedelta(hours=2)   # don't ask ESPN before a game could be over
 HIT, MISS, PUSH, PENDING, NO_PICK = 'hit', 'miss', 'push', 'pending', 'no_pick'
 UA = 'juniors-locks/1.0'
@@ -208,12 +220,87 @@ def grade_one(pred: dict, away_pts: float, home_pts: float) -> str:
     return PENDING
 
 
+# ------------------------------------------------------------------ main pick
+def choose_main(side: str, team: str, quotes: dict | None) -> dict | None:
+    """The bet from -150 to +150 on `team`: to win, or the posted spread closest to -150."""
+    fits = lambda q: MIN_PRICE <= q['ask'] <= MAX_PRICE and q['ask'] - q['bid'] <= MAX_GAP + 1e-9
+    win = ((quotes or {}).get('winner') or {}).get(team)
+    if not win:
+        return None
+    if fits(win):
+        return dict(win, market='winner', side=side, team=team, line=None)
+    if win['ask'] <= MAX_PRICE:
+        return None
+    rungs = [q for q in quotes.get('spreads') or [] if q['team'] == team and fits(q)]
+    if not rungs:
+        return None
+    q = max(rungs, key=lambda q: (q['ask'], -q['strike']))
+    return dict({k: v for k, v in q.items() if k != 'strike'}, market='spread', side=side, line=-q['strike'])
+
+
+def own_chance(sport: str, model: dict, main: dict):
+    """Our own model's chance that the main pick hits. No market price goes in."""
+    p, m = num(model.get('home_win')), num(model.get('home_margin'))
+    home = main['side'] == 'home'
+    if main['market'] == 'winner':
+        return None if p is None else r4(p if home else 1 - p)
+    sd = MARGIN_SD[sport]
+    if sport != 'cfb' and p is not None:
+        m = sd * NormalDist().inv_cdf(min(max(p, 0.01), 0.99))   # as tested: the margin that goes with our win chance
+    if m is None:
+        return None
+    return r4(1 - NormalDist().cdf((-main['line'] - (m if home else -m)) / sd))
+
+
+def set_main(rec: dict, old: dict | None, quotes: dict | None, at: str) -> None:
+    """Keep the game's first main pick, or choose one. Its price now and our chance follow the newest file."""
+    quotes = quotes or {}
+    win = {s: ((quotes.get('winner') or {}).get(rec[s]) or ((old or {}).get('winner_quotes') or {}).get(s)) for s in ('home', 'away')}
+    rec['winner_quotes'] = {s: q for s, q in win.items() if q}
+    main = dict((old or {}).get('main') or {})
+    if not main:
+        side = next((p['side'] for p in predictions(our_pick(rec), rec['market'], rec['away'], rec['home']) if p['market'] == 'winner'), None)
+        main = choose_main(side, rec[side], quotes) if side else None
+        if not main:
+            return
+        main.update(picked_at=at)
+    now = [q for q in [*(quotes.get('winner') or {}).values(), *(quotes.get('spreads') or [])] if q['ticker'] == main['ticker']]
+    main['ask_now'] = now[0]['ask'] if now else main.get('ask_now', main['ask'])
+    main['own'] = own_chance(rec['sport'], rec['model'], main)
+    rec['main'] = main
+
+
+def with_main(preds: list, rec: dict) -> list:
+    """The saved main pick replaces the winner or spread call it stands for, and the winner call is on the same team."""
+    main = rec.get('main')
+    out = {p['market']: p for p in preds}
+    if main:
+        home, team = main['side'] == 'home', main['team']
+        win = out.get('winner')
+        if not win or win['side'] != main['side']:
+            p, kh = num(rec['pick'].get('home_win')), num((rec.get('market') or {}).get('kalshi_home_win'))
+            price = None if kh is None else (kh if home else 1 - kh)
+            out['winner'] = dict(market='winner', side=main['side'], pick=team, label=team + ' to win',
+                                 model_prob=r4(None if p is None else (p if home else 1 - p)), price=r4(price),
+                                 playable=price is None or price <= MAX_PRICE)
+        if main['market'] == 'spread':
+            line = main['line']
+            out['spread'] = dict(market='spread', side=main['side'], pick=team, line=line, spread_home=line if home else -line,
+                                 label=team + ' ' + fmt_line(line), model_home_margin=r2(rec['pick'].get('home_margin')), lean=False, playable=True)
+        out[main['market']].update(main=True, **{k: main[k] for k in ('ticker', 'url', 'ask', 'fee', 'own')})
+    win = out.get('winner')
+    quote = (rec.get('winner_quotes') or {}).get(win['side']) if win else None
+    if quote and not win.get('main'):
+        win.update({k: quote[k] for k in ('ticker', 'url', 'ask', 'fee')})
+    return [out[k] for k in ('winner', 'spread', 'total') if k in out]
+
+
 def grade(rec: dict) -> dict:
     """Fill each prediction's result and the game's summary from rec['final']."""
     f = rec.get('final')
     pick = our_pick(rec)
     rec['pick'] = pick
-    preds = predictions(pick, rec.get('market') or {}, rec['away'], rec['home'], rec.get('model'))
+    preds = with_main(predictions(pick, rec.get('market') or {}, rec['away'], rec['home'], rec.get('model')), rec)
     for pr in preds:
         pr['result'] = grade_one(pr, f['away'], f['home']) if f else PENDING
     rec['predictions'] = preds
@@ -222,12 +309,12 @@ def grade(rec: dict) -> dict:
 
 
 # ------------------------------------------------------------------ snapshots
-def snap(sport, away, home, away_name, home_name, kickoff, generated, source, model, market, pick=None):
+def snap(sport, away, home, away_name, home_name, kickoff, generated, source, model, market, pick=None, quotes=None):
     return dict(key=f'{sport}:{et_date(kickoff)}:{away}@{home}', sport=sport, date=et_date(kickoff),
                 away=away, home=home, away_name=away_name or away, home_name=home_name or home,
                 kickoff=iso(kickoff), snapshot_at=iso(generated), source=source,
                 model={k: r4(v) for k, v in model.items()}, market=market,
-                pick=pick if pick is not None else blend(model, market), final=None)
+                pick=pick if pick is not None else blend(model, market), final=None, quotes=quotes)
 
 
 def nfl_snapshots(results, picks):
@@ -252,7 +339,7 @@ def nfl_snapshots(results, picks):
         # The card's chance when Kalshi has no winner price: how often a team favoured by this line wins.
         outlook = None if fw is None else fw if o.get('favourite') == g['home'] else 1 - fw
         lines[(g['away'], g['home'], g.get('date'))] = dict(
-            outlook_home_win=outlook,
+            outlook_home_win=outlook, quotes=g.get('quotes'),
             kickoff=k, spread_home=None if sp is None else -sp, total=tot, spread_source='Sportsbook line (nflverse)',
             total_source='Sportsbook total (nflverse)', kalshi_home_win=kh,
             home_ml=num(g.get('home_moneyline')), away_ml=num(g.get('away_moneyline')), lines_at=iso(pgen))
@@ -267,13 +354,13 @@ def nfl_snapshots(results, picks):
         hs, as_ = num(f.get('home_score')), num(f.get('away_score'))
         if hs is None or as_ is None:
             continue
-        market = {k: v for k, v in ln.items() if k not in ('kickoff', 'outlook_home_win')}
+        market = {k: v for k, v in ln.items() if k not in ('kickoff', 'outlook_home_win', 'quotes')}
         model = dict(away_score=as_, home_score=hs, home_margin=hs - as_, total=hs + as_,
                      home_win=num(f.get('home_win_probability')))
         pick = blend(model, market, w_m, w_t)
         if market['kalshi_home_win'] is None and ln['outlook_home_win'] is not None:
             pick['home_win'] = r4(ln['outlook_home_win'])
-        out.append(snap('nfl', f['away'], f['home'], None, None, kick, gen, 'NFL team model', model, market, pick))
+        out.append(snap('nfl', f['away'], f['home'], None, None, kick, gen, 'NFL team model', model, market, pick, ln['quotes']))
     return out
 
 
@@ -337,7 +424,7 @@ def kalshi_sport_snapshots(sport, picks):
             pick = dict(home_win=r4(num(hw)), home_margin=r2(num(b.get('home_margin'))), total=r2(num(b.get('total'))))
             if pick['home_win'] is None and pick['home_margin'] is None:
                 pick = blend(model, market)
-        out.append(snap(sport, g['away'], g['home'], g.get('away_name'), g.get('home_name'), kick, gen, src, model, market, pick))
+        out.append(snap(sport, g['away'], g['home'], g.get('away_name'), g.get('home_name'), kick, gen, src, model, market, pick, g.get('quotes')))
     return out
 
 
@@ -363,7 +450,9 @@ def merge(archive: dict, cand: dict) -> bool:
         if parse_time(old['snapshot_at']) > parse_time(cand['snapshot_at']):
             cand = dict(cand, model=old['model'], snapshot_at=old['snapshot_at'], source=old['source'],
                         pick=old.get('pick') or blend(old['model'], mk))
-    archive[cand['key']] = grade(cand)
+    rec = {k: v for k, v in cand.items() if k != 'quotes'}
+    set_main(rec, old, cand.get('quotes'), cand['market'].get('lines_at') or cand['snapshot_at'])
+    archive[cand['key']] = grade(rec)
     return True
 
 
@@ -451,6 +540,8 @@ def totals(recs) -> dict:
     for rec in recs:
         for pr in rec.get('predictions') or []:
             keys = ['all', rec['sport'], rec['sport'] + ':' + pr['market'], pr['market']]
+            if pr.get('main'):
+                keys += ['main', rec['sport'] + ':main']   # the one bet per game from -150 to +150
             if pr.get('playable'):
                 keys.append('playable')   # calls priced -150 or better
             for key in keys:
@@ -482,6 +573,9 @@ def validate(d: dict, old: dict | None = None) -> None:
         cutoff = now_utc() - timedelta(days=KEEP_DAYS - 2)
         new = {r['key']: r for r in d['games']}
         for r in old.get('games') or []:
+            kept, now = r.get('main'), (new.get(r['key']) or {}).get('main')
+            if kept and r['key'] in new and (not now or now['ticker'] != kept['ticker'] or now['ask'] != kept['ask']):
+                raise ValueError('main pick changed: ' + r['key'])
             if not r.get('final'):
                 continue
             n = new.get(r['key'])
@@ -489,7 +583,7 @@ def validate(d: dict, old: dict | None = None) -> None:
                 if parse_time(r['kickoff']) and parse_time(r['kickoff']) > cutoff:
                     raise ValueError('graded game removed: ' + r['key'])
                 continue
-            if n.get('final') != r['final'] or n.get('model') != r.get('model') or n.get('market') != r.get('market'):
+            if n.get('final') != r['final'] or n.get('model') != r.get('model') or n.get('market') != r.get('market') or n.get('main') != r.get('main'):
                 raise ValueError('graded game changed: ' + r['key'])
 
 
@@ -514,6 +608,7 @@ def build(folder: Path, offline=False, fetch=fetch_json, now=None) -> dict:
             'Graded: our pick (the same blend as the site\'s "Our pick" box). Winner: the side it gives the higher win chance. A tie is a push.',
             'Spread and total: the side our number leans to against the market line and total. When our number equals the line, the side the team model leaned to before blending. Landing exactly on the line is a push.',
             'The raw team model\'s own calls are not graded.',
+            'Main pick: our pick to win if Kalshi sells it from -150 to +150, otherwise the same team on the Kalshi spread closest to -150. The first one saved stays.',
             'A winner call priced worse than -150 on Kalshi (above 60c) is shown for information and left out of the "playable" record.',
             'Games saved before 20 Dec 2026 have their pick rebuilt from the market prices saved before kickoff.',
             'Only predictions saved from a model file generated before kickoff count. After kickoff the prediction is frozen.',

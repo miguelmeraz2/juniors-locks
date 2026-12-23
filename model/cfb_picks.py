@@ -539,6 +539,7 @@ def to_shared_schema(g: dict, ms: list) -> None:
     if g['kalshi_home_win'] is not None:
         fav = g['home'] if g['kalshi_home_win'] >= 0.5 else g['away']
     sp = [m for m in ms if m['kind'] == 'spread' and m.get('team') == fav and m.get('strike') is not None and mid(m) is not None]
+    g['quotes'] = kalshi.quotes(ms)
     g['kalshi_spread'] = None
     if sp:
         m = min(sp, key=lambda m: abs(mid(m) - 0.5))

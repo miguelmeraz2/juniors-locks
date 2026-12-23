@@ -1,5 +1,5 @@
 {
- "schema_version": 2,
+ "schema_version": 3,
  "sports": {
   "NFL": {
    "take_at": 0.7,
@@ -54,6 +54,65 @@
    "skip": {
     "picks": 252,
     "hits": 146
+   }
+  }
+ },
+ "main_at": 0.6,
+ "main_min": 100,
+ "main": {
+  "NFL": {
+   "proven": true,
+   "take": {
+    "picks": 476,
+    "hits": 294
+   },
+   "skip": {
+    "picks": 830,
+    "hits": 494
+   }
+  },
+  "NBA": {
+   "proven": false,
+   "take": {
+    "picks": 217,
+    "hits": 114
+   },
+   "skip": {
+    "picks": 196,
+    "hits": 111
+   }
+  },
+  "NCAAF": {
+   "proven": true,
+   "take": {
+    "picks": 282,
+    "hits": 175
+   },
+   "skip": {
+    "picks": 680,
+    "hits": 387
+   }
+  },
+  "CDL": {
+   "proven": false,
+   "take": {
+    "picks": 16,
+    "hits": 8
+   },
+   "skip": {
+    "picks": 38,
+    "hits": 25
+   }
+  },
+  "SOCCER": {
+   "proven": false,
+   "take": {
+    "picks": 0,
+    "hits": 0
+   },
+   "skip": {
+    "picks": 0,
+    "hits": 0
    }
   }
  }

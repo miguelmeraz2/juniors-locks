@@ -253,3 +253,59 @@ def test_pending_game_saved_before_picks_existed_takes_pick_from_same_file(tmp_p
     d2 = G.build(tmp_path, offline=True, now=NOW - timedelta(hours=9))
     assert d2['games'][0]['pick']['home_win'] == 0.36 and d2['updated'] == 1
     G.validate(d2, d)
+
+
+def q(ask, team=None, strike=None, bid=None):
+    d = dict(ticker=f'K-{team}-{strike}-{ask}', url='https://kalshi.com/x', ask=ask, bid=ask - 0.01 if bid is None else bid, fee=0.02)
+    return d if strike is None else dict(d, team=team, strike=strike)
+
+
+def test_main_pick_is_the_winner_or_the_same_teams_spread():
+    spreads = [q(0.65, 'WAS', 4.5), q(0.59, 'WAS', 6.5), q(0.55, 'WAS', 7.5), q(0.60, 'ASU', 1.5)]
+    pick = lambda ask, sp=spreads: G.choose_main('home', 'WAS', dict(winner={'WAS': q(ask)}, spreads=sp))
+    assert (pick(0.60)['market'], pick(0.60)['line']) == ('winner', None)              # -150 itself is in
+    assert (pick(0.74)['market'], pick(0.74)['line'], pick(0.74)['team']) == ('spread', -6.5, 'WAS')
+    assert pick(0.74, spreads[:1]) is None and pick(0.74, []) is None                  # nothing from -150 to +150 yet
+    assert pick(0.74, [q(0.59, 'WAS', 6.5, bid=0.30)]) is None                         # no real price
+    assert G.choose_main('home', 'WAS', None) is None
+
+
+def test_own_chance_has_no_price_in_it():
+    model = dict(home_win=0.7446, home_margin=10.6)
+    assert G.own_chance('cfb', model, dict(market='winner', side='away')) == 0.2554
+    assert G.own_chance('cfb', model, dict(market='spread', side='home', line=-7.5)) == pytest.approx(0.5744, abs=2e-3)
+    assert G.own_chance('nba', dict(home_win=0.5, home_margin=9), dict(market='spread', side='away', line=-3.5)) < 0.5
+    assert G.own_chance('nfl', {}, dict(market='spread', side='home', line=-3.5)) is None
+
+
+def test_first_main_pick_is_kept_and_graded(tmp_path):
+    nba_file(tmp_path)
+    f = tmp_path / 'nba_picks_results.json'
+    d = json.loads(f.read_text())
+    d['games'][0]['quotes'] = dict(winner=dict(SAS=q(0.66), CLE=q(0.36)), spreads=[q(0.58, 'SAS', 2.5), q(0.52, 'SAS', 4.5)])
+    f.write_text(json.dumps(d))
+    one = G.build(tmp_path, offline=True, now=NOW - timedelta(hours=10))
+    m = one['games'][0]['main']
+    assert (m['team'], m['side'], m['line'], m['ask']) == ('SAS', 'away', -2.5, 0.58)
+    assert [p['label'] for p in one['games'][0]['predictions'] if p.get('main')] == ['SAS −2.5']
+    win = one['games'][0]['predictions'][0]
+    assert (win['label'], win['ask'], win['fee']) == ('SAS to win', 0.66, 0.02) and win['ticker']   # for the parlay
+    (tmp_path / G.OUTPUT).write_text(json.dumps(one))
+    # Later the price moves and Kalshi's favourite flips: same bet, same price, with today's price next to it.
+    d['generated_at'] = '2026-12-14T23:30:00+00:00'
+    d['games'][0].update(kalshi_home_win=0.55, quotes=dict(winner=dict(SAS=q(0.46), CLE=q(0.55)), spreads=[dict(q(0.44, 'SAS', 2.5), ticker=m['ticker'])]))
+    f.write_text(json.dumps(d))
+    two = G.build(tmp_path, offline=True, now=NOW - timedelta(hours=9))
+    r = two['games'][0]
+    assert (r['main']['ticker'], r['main']['ask'], r['main']['ask_now']) == (m['ticker'], 0.58, 0.44)
+    assert [p['label'] for p in r['predictions'][:2]] == ['SAS to win', 'SAS −2.5']
+    G.validate(two, one)
+    (tmp_path / G.OUTPUT).write_text(json.dumps(two))
+    done = G.build(tmp_path, fetch=lambda u: scoreboard('SA', 'CLE', 112, 110), now=NOW)
+    assert [p['result'] for p in done['games'][0]['predictions'][:2]] == ['hit', 'miss']      # won by 2, not by 3
+    assert done['totals']['main'] == dict(hit=0, miss=1, push=0, pending=0, hit_rate=0.0)
+    G.validate(done, two)
+    bad = json.loads(json.dumps(done))
+    bad['games'][0]['main']['ask'] = 0.5
+    with pytest.raises(ValueError):
+        G.validate(bad, done)

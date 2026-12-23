@@ -576,10 +576,11 @@ function mountPick(slot, g, f, card) {
       el("div", "No pick yet. It appears once a betting line is posted and the site refreshes.", slot, "outlook unavailable");
       return;
     }
-    const box = window.JLPrediction.banner(slot, p, window.JLPrediction.lines(p, g, k));
-    // v0.21.30: take it or skip it, from our own model, right under the pick it is about.
+    // v0.21.32: the main pick (the winner or the same team's spread, −150 to +150), then take it or skip it.
     const C = window.JLConfidence,
-      call = C && C.drawCall(box, C.callForPick(k, p));
+      main = C && C.mainPick(k, p),
+      box = window.JLPrediction.banner(slot, p, window.JLPrediction.lines(p, g, k), main),
+      call = C && C.drawCall(box, main || C.waiting(k, p));
     if (call) box.insertBefore(call, box.querySelector(".jl-pred-lines"));
     // The big projected scores always show our pick, so the card has one set of numbers.
     const sc = card.querySelectorAll(".team .score");

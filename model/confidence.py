@@ -1,4 +1,8 @@
-"""v0.21.30 "Take it" / "Skip it": the cutoffs behind the call on every winner pick.
+"""v0.21.32 "Take it" / "Skip it": the cutoffs behind the call on every pick.
+
+There are two records. `sports` is about our pick to win, at any price. `main` is about the main
+pick on the game cards: the same team at a price from -150 to +150 (game_results.py chooses it).
+See MAIN below for how those did.
 
 Writes model/confidence.json, which confidence.js reads. The confidence in a pick is the chance
 our own model gives the picked team (or the draw). No market price goes into it.
@@ -21,7 +25,7 @@ Sources:
   SOCCER evaluation.all.calibration in epl_results.json and laliga_results.json, added together.
          Win, draw or loss, so few picks get to 60%. The files only have 10-point levels.
 
-Winner picks only. Our own data does not call spreads or totals well enough for a cutoff: on past
+At any price, winner picks only. Our own data does not call spreads or totals well enough for a cutoff: on past
 NFL lines its side of the spread won 51% (1,258 bets) and its side of the total 51% (1,286).
 
 Run: python3 model/confidence.py   (also re-checked by tests/test_confidence.py)
@@ -43,6 +47,30 @@ HISTORY = {
 }
 
 
+# The main pick, from -150 to +150. A -150 bet has to hit 60% to break even, so Take it starts where our
+# own chance for that bet is 60%. (take picks, take hits, skip picks, skip hits) on past games, with the
+# winner when it cost 60c or less and otherwise the same team's spread priced closest to 60c.
+#   NFL    2022 to Dec 2026, sportsbook prices.   NCAAF  2025 to Dec 12 2026, Kalshi prices.
+#   NBA    Oct to Dec 21 2026, Kalshi prices.     CDL    2026, Kalshi prices, winners only.
+# Prices for the spreads are worked out from the game's own market, not read from old Kalshi spreads.
+# SOCCER has no old prices to test on. A sport says Take it only once at least MAIN_MIN past Takes
+# hit MAIN_AT or better: at these prices the NBA model has not been good enough.
+MAIN_AT, MAIN_MIN = 0.60, 100
+MAIN = {
+    'NFL': (476, 294, 830, 494),
+    'NBA': (217, 114, 196, 111),
+    'NCAAF': (282, 175, 680, 387),
+    'CDL': (16, 8, 38, 25),
+    'SOCCER': (0, 0, 0, 0),
+}
+
+
+def main_record(row) -> dict:
+    take, hits, skip, skip_hits = row
+    proven = take >= MAIN_MIN and hits / take >= MAIN_AT
+    return dict(proven=proven, take=dict(picks=take, hits=hits), skip=dict(picks=skip, hits=skip_hits))
+
+
 def cutoff(rows) -> float | None:
     """Lowest level from which every level hit at least TARGET, or None when even the top one did not."""
     best = None
@@ -61,7 +89,7 @@ def build() -> dict:
         skip = [r for r in rows if r not in take]
         total = lambda rs: dict(picks=sum(r[1] for r in rs), hits=sum(r[2] for r in rs))
         sports[sport] = dict(take_at=at, take=total(take), skip=total(skip))
-    return dict(schema_version=2, sports=sports)
+    return dict(schema_version=3, sports=sports, main_at=MAIN_AT, main_min=MAIN_MIN, main={s: main_record(r) for s, r in MAIN.items()})
 
 
 def main() -> None:

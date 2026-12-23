@@ -377,6 +377,8 @@ def build(target_date: str, snap: dict, games_csv, cache: Path, players_path: Pa
                     msg = f"Kalshi has {m['team']} at {mid:.0%} to win; the sportsbook line implies {hp:.0%}. One of them has news: check before betting."
                     if msg not in g['flags']:
                         g['flags'].append(msg)
+        for (away, home), g in games.items():
+            g['quotes'] = kalshi.quotes([m for m in nfl_m if (m.get('away'), m.get('home')) == (away, home)])
         # team markets
         for m in nfl_m:
             if m['kind'] == 'prop':

@@ -118,10 +118,11 @@ function card(parent, u) {
 
   const box = el("div", null, body, "ll-pickbox");
   el("div", "OUR PICK", box, "ll-pick-label");
-  el("div", pickText(n), box, "ll-pick");
-  el("div", pct(n.pick.prob) + " chance · fair odds " + L.american(n.pick.prob), box, "ll-pick-sub");
-  const C = window.JLConfidence;
-  if (C) C.drawCall(box, C.callForSoccer(u, n)); // v0.21.30: from the goals model, not Kalshi's price
+  // v0.21.32: the bet from −150 to +150 leads: the pick to win, or the same club by 2 or more.
+  const C = window.JLConfidence, main = C && C.mainSoccer(u, n);
+  el("div", main ? main.label : pickText(n), box, "ll-pick");
+  el("div", main ? (main.price != null ? L.american(main.price) + " on Kalshi · " : "") + n.pick.name + " " + pct(n.pick.prob) + (n.pick.who === "draw" ? "" : " to win") : pct(n.pick.prob) + " chance · fair odds " + L.american(n.pick.prob), box, "ll-pick-sub");
+  if (C) C.drawCall(box, main || C.waitingSoccer(u, n)); // from the goals model, not Kalshi's price
 
   const t = el("table", null, body, "ll-lines");
   const line = (k, v, sub) => { const tr = el("tr", null, t); el("th", k, tr); const td = el("td", v, tr); if (sub) el("small", sub, td); };

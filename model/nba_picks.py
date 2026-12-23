@@ -419,6 +419,7 @@ def build(target: str, snap: dict, p: pd.DataFrame, backtest: dict | None) -> di
         # v0.21.12: points = Kalshi's strike ("wins by over 5.5" = -5.5), as for college football.
         # (Before v0.21.12 this was strike + 0.5, i.e. "win by 6+".)
         g['kalshi_spread'] = dict(team=sp[0]['team'], points=sp[0]['strike'], strike=sp[0]['strike']) if sp else None
+        g['quotes'] = kalshi.quotes(gm)
         if 'model_raw' in g:
             f = g.pop('model_raw')
             g['model'] = dict(home_score=r4(f['home_score']), away_score=r4(f['away_score']), home_margin=r4(f['margin']),
