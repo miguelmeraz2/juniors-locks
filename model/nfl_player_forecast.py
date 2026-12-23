@@ -41,6 +41,15 @@ def build(data):
         for p,x,last in latest[k]:
             profiles.append(dict(id=p['id'],name=p['name'],team=p['team'],metric=k,season=last['season'],week=last['week'],estimate=float(m.predict([x])[0]),last5=float(x[1])))
     return dict(generated_at=datetime.now(timezone.utc).isoformat(),source_generated_at=data.get('generated_at'),coverage=data['coverage'],evaluation=evaluation,profiles=profiles,note='Conditional next recorded appearance in same season, not a scheduled game projection. All offensive positions pooled; zero statistics retained. No injury, opponent, roster or availability inputs. Historical season-forward evaluation; no independent prospective validation.')
+def with_yards(d,yards):
+    """v0.21.34: this week's rushing and passing projections from nfl_yards.py replace the box-score-only ones."""
+    if not yards or not yards.get('week'):return d
+    if yards['season']!=max(c['season'] for c in d['coverage']):return d
+    new={k:m['players'] for k,m in yards['models'].items() if m['players']}
+    d['profiles']=[p for p in d['profiles'] if p['metric'] not in new]+[dict(id=x['id'],name=x['name'],team=x['team'],opponent=x['opponent'],metric=k,season=x['last_season'],week=x['last_week'],estimate=x['estimate'],last5=x['last5']) for k,v in new.items() for x in v]
+    d['evaluation']=[next((e for e in yards['evaluation'] if e['metric']==x['metric']),x) if x['metric'] in new else x for x in d['evaluation']]
+    d['upcoming']=dict(season=yards['season'],week=yards['week'],metrics=sorted(new),note=yards['note'])
+    return d
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--input',type=Path,default=ROOT/'nfl_players_results.json');p.add_argument('--output',type=Path,default=ROOT/'nfl_player_forecast_results.json');p.add_argument('--offline',action='store_true',help='accepted for refresh_all; no downloads');a=p.parse_args();d=build(json.loads(a.input.read_text()));tmp=a.output.with_suffix('.tmp');tmp.write_text(json.dumps(d,allow_nan=False));tmp.replace(a.output);print('Saved',a.output);print(json.dumps(d['evaluation'],indent=2))
+    p=argparse.ArgumentParser();p.add_argument('--input',type=Path,default=ROOT/'nfl_players_results.json');p.add_argument('--output',type=Path,default=ROOT/'nfl_player_forecast_results.json');p.add_argument('--offline',action='store_true',help='accepted for refresh_all; no downloads');a=p.parse_args();d=build(json.loads(a.input.read_text()));y=ROOT/'nfl_yards_results.json';d=with_yards(d,json.loads(y.read_text()) if y.exists() else None);tmp=a.output.with_suffix('.tmp');tmp.write_text(json.dumps(d,allow_nan=False));tmp.replace(a.output);print('Saved',a.output);print(json.dumps(d['evaluation'],indent=2))
 if __name__=='__main__':main()

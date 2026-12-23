@@ -1,8 +1,11 @@
-# v0.21.34: Paper test of NBA opening prices
+# v0.21.34: Better NFL rushing and passing yards
 
-- **The Pick tracker has a new section, "NBA opening prices (paper test)".** When Kalshi first opens an NBA game, about 4 days early, the site logs our chance against that price. No money is bet, and these picks don't count in the site's record.
-- **Each pick is compared with Kalshi's price 1 hour before tip-off,** after the fee. The test is decided after 150 picks. The rules are fixed in `docs/NBA_OPEN_PAPER.md`.
-- **It also logs how many contracts were for sale,** since early markets are thin.
-- No pick, percentage or Take it call on the site changes.
+- **New projections for the coming week's rushing and passing yards.** They use recent carries and snaps, who is on the active roster, the depth chart, the injury report, the opponent, and the game's spread and total. Before, they used only a player's recent yardage.
+- **Tested on 13,521 settled Kalshi markets** from 2025 (weeks 6-18) and 2026 (weeks 6-15), predicting each week from earlier games only. Error score (log loss, lower is better): old model 0.557, new model 0.532, Kalshi 0.518. It beat the old model in both seasons.
+- **It still does not beat Kalshi,** so picks keep the same mix: 90% Kalshi's price, 10% our model. Don't expect more or better bets from this.
+- **The Player projections page** lists each player's opponent and sorts the week's projections from highest to lowest.
+- **Updates once a day** with the full refresh. If its data can't be downloaded, or it is for a different week, picks use the older estimate.
+- **Not included:** game-day inactives, which the free data feed only has after the game. The picks still leave out props with injury or role flags.
+- Receiving yards and receptions are unchanged.
 
-Files: `model/nba_open_paper.py`, `model/nba_open_results.json`, `model/refresh_all.py`, `tracker.js`, `docs/NBA_OPEN_PAPER.md`, tests, all pages (version stamps 0.21.34).
+Files: `model/nfl_yards.py`, `model/nfl_yards_results.json`, `model/daily_picks.py`, `model/nfl_player_forecast.py`, `model/refresh_all.py`, `player_forecast.html`, `player_forecast.js`, `shell.js`, tests, all pages (version stamps 0.21.34).

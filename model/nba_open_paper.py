@@ -1,4 +1,4 @@
-"""v0.21.34 NBA opening prices, on paper: our chance against Kalshi's first price on each game. No money placed.
+"""v0.21.35 NBA opening prices, on paper: our chance against Kalshi's first price on each game. No money placed.
 
 Why: on past games our model lost money at Kalshi's prices from 3 days before tip-off onwards. Only the
 first hours after a game opened (about 4 days out) looked different, so this follows that one case on new games.

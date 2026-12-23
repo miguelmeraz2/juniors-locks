@@ -190,7 +190,7 @@
       "picks-note",
     );
   }
-  // v0.21.34 NBA opening prices: a paper test (model/nba_open_paper.py). Not real bets, and not in the record above.
+  // v0.21.35 NBA opening prices: a paper test (model/nba_open_paper.py). Not real bets, and not in the record above.
   function openSection(root, d) {
     if (!d || !d.summary) return;
     const s = d.summary, r = d.rule;
