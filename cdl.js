@@ -43,60 +43,8 @@ const localTime = (iso) =>
 const localDay = (iso) => new Date(iso).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
 const short = (m) => ({ Hardpoint: "HP", "Search & Destroy": "S&D", Control: "Control", Overload: "Overload" })[m] || m;
 
-// v0.21.22: one pick per match. Every number on a card comes from one forecast ("our pick"):
-// the series win chance follows Kalshi's price when the daily picks file has one (a backtest of
-// 277 CDL matches found Kalshi more accurate than our ratings, and the best blend gave the
-// ratings 0% weight), otherwise our ratings. Our ratings then spread that win chance across
-// the maps, which gives the map spread, total maps and exact scores that Kalshi doesn't trade.
-const american = (p) => (!Number.isFinite(p) || p <= 0 || p >= 1 ? "—" : p >= 0.5 ? "−" + Math.round((100 * p) / (1 - p)) : "+" + Math.round((100 * (1 - p)) / p));
-const nick = (name) => String(name).split(" ").pop();
-function kalshiFor(m) {
-  const d = window.JLMarket && typeof window.JLMarket.data === "function" ? window.JLMarket.data() : null;
-  if (!d || !m.team1 || !m.team2) return null;
-  const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z]/g, "");
-  const t1 = norm(m.team1), t2 = norm(m.team2);
-  const rows = (d.cdl_compare || []).filter((r) => [norm(r.team1), norm(r.team2)].sort().join() === [t1, t2].sort().join());
-  const r = rows.find((x) => norm(x.team) === t1) || rows[0];
-  const mid = r ? +r.kalshi_mid : NaN;
-  if (!r || !(mid > 0 && mid < 1)) return null;
-  return { p1: norm(r.team) === t1 ? mid : 1 - mid, url: r.url || null, asOf: d.kalshi_retrieved_at || null };
-}
-// Shift every map's win chance by the same amount (in log-odds) until the series win chance
-// equals the target. Keeps the ratings' map-by-map shape and makes the whole card agree.
-function shiftTo(f, bestOf, target) {
-  if (!(target > 0 && target < 1) || Math.abs(f.p_win - target) < 1e-9) return f;
-  const lg = (p) => Math.log(p / (1 - p)), sg = (x) => 1 / (1 + Math.exp(-x));
-  const at = (d) => f.map_probs.map((p) => sg(lg(Math.min(Math.max(p, 1e-6), 1 - 1e-6)) + d));
-  let lo = -20, hi = 20;
-  for (let i = 0; i < 80; i++) {
-    const mid = (lo + hi) / 2;
-    if (CDLModel.seriesDist(at(mid), bestOf).p_win < target) lo = mid; else hi = mid;
-  }
-  const probs = at((lo + hi) / 2);
-  return Object.assign({}, f, { map_probs: probs }, CDLModel.seriesDist(probs, bestOf));
-}
-function ourPick(m, ratingsForecast) {
-  const k = kalshiFor(m);
-  const f = k ? shiftTo(ratingsForecast, m.best_of, k.p1) : ratingsForecast;
-  const t1 = f.p_win >= 0.5, fav = t1 ? m.team1 : m.team2, dog = t1 ? m.team2 : m.team1;
-  const pFav = t1 ? f.p_win : 1 - f.p_win;
-  const need = (m.best_of + 1) / 2;
-  let cover = 0; // favourite wins by two or more maps
-  for (const [key, v] of Object.entries(f.scores)) {
-    const [a, b] = key.split("-").map(Number), fw = t1 ? a : b, dw = t1 ? b : a;
-    if (fw === need && fw - dw >= 2) cover += v;
-  }
-  // Total maps: the line (x.5) whose over chance is closest to even.
-  let total = null;
-  for (let n = need; n < m.best_of; n++) {
-    let over = 0;
-    for (const [key, v] of Object.entries(f.scores)) { const [a, b] = key.split("-").map(Number); if (a + b > n) over += v; }
-    if (!total || Math.abs(over - 0.5) < Math.abs(total.over - 0.5)) total = { line: n + 0.5, over };
-  }
-  // Map spread: the side of the ±1.5 maps line we think is more likely.
-  const spread = cover >= 0.5 ? { label: nick(fav) + " −1.5", p: cover } : { label: nick(dog) + " +1.5", p: 1 - cover };
-  return { f, kalshi: k, even: Math.abs(f.p_win - 0.5) < 1e-9, fav, dog, pFav, cover, spread, total };
-}
+// v0.21.30: the pick itself is worked out in cdl_pick.js, shared with today.html.
+const { ourPick, american, nick } = window.JLCdlPick;
 
 function pickBox(parent, m, pk) {
   const box = el("div", null, parent, "cdl-pick");
@@ -104,6 +52,8 @@ function pickBox(parent, m, pk) {
   const head = el("div", null, box, "cdl-pick-main");
   if (pk.even) head.textContent = "No pick: dead even";
   else { nameWithLogo(head, pk.fav, " to win"); el("span", pct(pk.pFav), head, "cdl-pick-pct"); }
+  const C = window.JLConfidence;
+  if (C) C.drawCall(box, C.mainCdl(pk) || C.waitingCdl(pk)); // from our map ratings, not Kalshi's price
   const lines = el("div", null, box, "cdl-lines");
   const line = (k, bet, p) => {
     const d = el("div", null, lines);
@@ -123,8 +73,8 @@ function pickBox(parent, m, pk) {
     src.append("Win chance follows ");
     const a = el(pk.kalshi.url ? "a" : "span", "Kalshi", src);
     if (pk.kalshi.url) { a.href = pk.kalshi.url; a.target = "_blank"; a.rel = "noopener noreferrer"; }
-    src.append(" (" + (pk.even ? nick(m.team1) : nick(pk.fav)) + " " + Math.round(kp * 100) + "¢), which has been more accurate than our ratings. No edge on the moneyline, so no bet. Spread and total use our map ratings.");
-  } else src.textContent = "No Kalshi price yet, so this uses our map ratings only. Kalshi has been more accurate on past matches: treat this as an estimate, not a bet.";
+    src.append(" (" + (pk.even ? nick(m.team1) : nick(pk.fav)) + " " + Math.round(kp * 100) + "¢), which has been more accurate than our ratings. Spread and total use our map ratings.");
+  } else src.textContent = "No Kalshi price yet, so this uses our map ratings only. Kalshi has been more accurate on past matches.";
   box.title = "Fair = the American odds that match our chance, with no bookmaker margin. A price better than fair is value; worse is not.";
   return box;
 }
@@ -187,7 +137,7 @@ function renderPicks(rows) {
   // cards and this table switch to the Kalshi-based win chance together.
   if (!marketHooked && window.JLMarket && window.JLMarket.ready) {
     marketHooked = true;
-    window.JLMarket.ready().then(() => { if (R) renderUpcoming(); });
+    Promise.all([window.JLMarket.ready(), window.JLConfidence && window.JLConfidence.ready()]).then(() => { if (R) renderUpcoming(); });
   }
   box.replaceChildren();
   if (!rows.length) return;
@@ -203,7 +153,7 @@ function renderPicks(rows) {
     const wrap = el("div", null, box, "picks-wrap");
     const t = el("table", null, wrap, "picks-table");
     const hr = el("tr", null, el("thead", null, t));
-    for (const [x, c] of [["Match", ""], ["Our pick", ""], ["Our chance", "num"], ["Fair odds", "num"]]) el("th", x, hr, c);
+    for (const [x, c] of [["Match", ""], ["Our pick", ""], ["Call", ""], ["Our chance", "num"], ["Fair odds", "num"]]) el("th", x, hr, c);
     const body = el("tbody", null, t);
     for (const { m, id, pk } of picked) {
       const tr = el("tr", null, body);
@@ -222,6 +172,8 @@ function renderPicks(rows) {
       el("small", (m.date ? localTime(m.date) + " · " : "") + "Bo" + m.best_of, game);
       const ps = el("td", null, tr, "picks-side");
       nameWithLogo(ps, pk.fav, " to win");
+      const call = el("td", null, tr);
+      if (window.JLConfidence) window.JLConfidence.drawCall(call, window.JLConfidence.mainCdl(pk) || window.JLConfidence.waitingCdl(pk), true);
       el("td", pct(pk.pFav), tr, "num");
       el("td", american(pk.pFav), tr, "num");
     }
@@ -417,7 +369,7 @@ function renderPaper(P, err) {
   el("h2", "Forward test: CDL model vs Kalshi", intro);
   el("p", "The backtest (277 matches, Dec 2025 to Dec 2026) found Kalshi’s pre-match price more accurate than this model: log loss 0.545 vs 0.608, and betting the model’s disagreements lost money. This page tracks the same question on matches the model has never seen. Two model versions and two betting rules were frozen on 13 Dec 2026, before any of these matches; each settled Kalshi CDL match is scored automatically after the daily refresh. No money is placed.", intro);
   if (!P) {
-    el("div", err || "No paper-trade results yet. They appear after the next daily refresh (or run bash refresh_cdl.command).", host, "empty");
+    el("div", err || "No paper-trade results yet. They appear after the next daily refresh.", host, "empty");
     return;
   }
   const S = P.summary, F = S.forecasts;
@@ -518,7 +470,7 @@ function show(view) {
 async function load() {
   try {
     const r = await fetch("model/cdl_results.json", { cache: "no-store" });
-    if (!r.ok) throw Error("No CDL results yet. Run bash refresh_cdl.command (or bash refresh_all.command --sport cdl), then reload.");
+    if (!r.ok) throw Error("CDL results are not available right now. Check back soon.");
     const d = await r.json();
     if (d.schema_version !== 1 || !d.ratings || !d.params || !Array.isArray(d.upcoming)) throw Error("Invalid CDL results file.");
     R = d;

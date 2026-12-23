@@ -12,8 +12,7 @@
   const ESPN_TO_NFLVERSE = { LAR: "LA", WSH: "WAS", JAC: "JAX", LVR: "LV" };
   const STALE_HOURS = 6;
   let data = null,
-    loading = null,
-    failed = null;
+    loading = null;
 
   function load() {
     if (!loading)
@@ -23,10 +22,7 @@
           return r.json();
         })
         .then((d) => (data = d))
-        .catch((e) => {
-          failed = e.message;
-          return null;
-        });
+        .catch(() => null);
     return loading;
   }
 
@@ -215,20 +211,20 @@
       if (!data) {
         el(
           "p",
-          "Parlay of the day: no picks file yet (" + (failed || "not found") + "). Run bash refresh_picks.command to build today's picks.",
+          "Parlay of the day: picks are not available right now. Check back soon.",
           root,
           "picks-note",
         );
         return;
       }
       const age = ageHours();
-      const stale = age > STALE_HOURS || data.date !== localDate();
+      const stale = age > STALE_HOURS || data.date < localDate(); // a later day’s games are fine
       const when = new Date(data.kalshi_retrieved_at).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
       let card;
       if (data.parlay) card = compactParlay(root, data.parlay);
       else card = el("div", data.parlay_note || "Parlay of the day: no legs passed the filters today.", root, "dp-mini");
       // Only warn when the prices are old; otherwise the card is just the parlay.
-      if (stale) el("div", "Kalshi prices from " + when + " (" + Math.round(age) + " h old: run bash refresh_picks.command).", card, "dp-mini-foot dp-stale-text");
+      if (stale) el("div", "Kalshi prices from " + when + " (" + Math.round(age) + " h old).", card, "dp-mini-foot dp-stale-text");
     });
   }
 
@@ -240,16 +236,16 @@
     load().then(() => {
       body.replaceChildren();
       if (!data) {
-        el("p", "No daily picks file yet (" + (failed || "not found") + "). Run bash refresh_picks.command to build today's picks.", body, "picks-note");
+        el("p", "NFL picks are not available right now. Check back soon.", body, "picks-note");
         return;
       }
       const age = ageHours();
-      const stale = age > STALE_HOURS || data.date !== localDate();
+      const stale = age > STALE_HOURS || data.date < localDate(); // a later day’s games are fine
       const when = new Date(data.kalshi_retrieved_at).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
       el(
         "div",
         "Kalshi prices from " + when + " for games on " + data.date + ". " + data.markets_seen + " markets checked, " + data.legs_flagged + " contracts left out for data problems." +
-          (stale ? " These prices are " + Math.round(age) + " hours old" + (data.date !== localDate() ? " and for a different day" : "") + ". Run bash refresh_picks.command before betting." : ""),
+          (stale ? " These prices are " + (data.date < localDate() ? "from an earlier day" : Math.round(age) + " hours old") + ". Check Kalshi before betting." : ""),
         body,
         "dp-banner" + (stale ? " dp-stale" : ""),
       );
@@ -257,7 +253,7 @@
       // v0.21.18: everything else on this tab was replaced by the Bet Builder (v0.21.20 name).
       if (window.JLParlayBuilder) {
         const PB = window.JLParlayBuilder;
-        PB.mount(body, { sport: "NFL", legs: () => PB.fromPicksFile(data), empty: "No NFL bets in today’s picks file. Run bash refresh_picks.command." });
+        PB.mount(body, { sport: "NFL", legs: () => PB.fromPicksFile(data), empty: "No NFL bets right now." });
       }
     });
   }

@@ -46,6 +46,17 @@ def fee_per_contract(price: float, contracts: int = FEE_ORDER_SIZE, multiplier: 
     return total / contracts
 
 
+def quotes(markets: list[dict]) -> dict:
+    """v0.21.32: one game's winner prices and spread ladder, for choosing the main pick (game_results.py).
+    {winner: {team: quote}, spreads: [quote with team and strike]}. Only markets with a bid and an ask."""
+    def quote(m):
+        return dict(ticker=m['ticker'], url=m.get('url'), ask=m['yes_ask'], bid=m['yes_bid'], fee=round(fee_per_contract(m['yes_ask']), 4))
+    two_sided = [m for m in markets if m.get('team') and m.get('yes_bid') is not None and m.get('yes_ask') is not None]
+    return dict(winner={m['team']: quote(m) for m in two_sided if m['kind'] == 'moneyline'},
+                spreads=[dict(quote(m), team=m['team'], strike=m['strike']) for m in two_sided
+                         if m['kind'] == 'spread' and m.get('strike') is not None and 0.2 <= m['yes_ask'] <= 0.8])
+
+
 def _get(path: str, params: dict, retries: int = 3) -> dict:
     url = f"{API}{path}?{urllib.parse.urlencode(params)}"
     last = None

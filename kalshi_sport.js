@@ -9,7 +9,7 @@
        best_even_leg, back_to_back:[codes], flags_soft:[text]}], backtest, model, notes }
    A leg: {label, game, side, ask, fee, cost, model_prob, model_raw, market_prob, edge, url}.
 
-   window.JLKalshi.register(sport, {file, refresh, details, code(espnAbbr)}) -> api
+   window.JLKalshi.register(sport, {file, details, code(espnAbbr)}) -> api
    window.JLKalshi.get(sport) -> api or null
    api.ready()                    Promise, resolves once the file is read
    api.game(espnGame)             the file's game for an ESPN slate game, or null
@@ -78,9 +78,8 @@
 
   function register(sport, opts) {
     let data = null,
-      loading = null,
-      failed = null;
-    const o = Object.assign({ code: (x) => x, refresh: "bash refresh_picks.command", details: "" }, opts);
+      loading = null;
+    const o = Object.assign({ code: (x) => x, details: "" }, opts);
     function ready() {
       if (!loading)
         loading = fetch(o.file, { cache: "no-store" })
@@ -89,10 +88,7 @@
             return r.json();
           })
           .then((d) => (data = d))
-          .catch((e) => {
-            failed = e.message;
-            return null;
-          });
+          .catch(() => null);
       return loading;
     }
     const ageHours = () => (data ? (Date.now() - Date.parse(data.kalshi_retrieved_at)) / 36e5 : null);
@@ -118,7 +114,7 @@
       );
     }
     function noFile(root, what) {
-      el("p", what + ": no " + sport + " picks file yet (" + (failed || "not found") + "). Run " + o.refresh + " to build today’s picks.", root, "picks-note");
+      el("p", what + ": " + sport + " picks are not available right now. Check back soon.", root, "picks-note");
     }
     function mountParlay(root) {
       if (!root) return;
@@ -160,7 +156,7 @@
         // v0.21.21: just the header, legs and payout. Only an old-prices warning and the link stay.
         const foot = el("div", null, card, "dp-mini-foot" + (stale() ? " dp-stale-text" : ""));
         if (stale())
-          foot.appendChild(document.createTextNode("Kalshi prices are " + (data.date < today() ? "from an earlier day" : Math.round(ageHours()) + " h old") + ": run " + o.refresh + ". "));
+          foot.appendChild(document.createTextNode("Kalshi prices are " + (data.date < today() ? "from an earlier day" : Math.round(ageHours()) + " h old") + ". "));
         if (o.details) {
           const a = el("a", "Best plays and Bet Builder →", foot, "dp-link");
           a.href = o.details;
@@ -175,8 +171,9 @@
       const head = el("div", null, box, "picks-head");
       el("h2", "Our picks", head);
       const span = el("span", "Waiting for Kalshi prices", head);
-      const body = el("div", null, box);
-      ready().then(() => {
+      const body = el("div", null, box),
+        C = window.JLConfidence;
+      Promise.all([ready(), C && C.ready()]).then(() => {
         if (!data) {
           span.textContent = "No picks file";
           return noFile(body, "Our picks");
@@ -193,7 +190,7 @@
             "p",
             priced.length
               ? "No pick today is priced between −150 and +150. Every game’s pick is still on its card below."
-              : "Our picks appear once Kalshi prices are loaded for upcoming games (run " + o.refresh + ").",
+              : "Our picks appear once Kalshi prices are loaded for upcoming games.",
             body,
             "picks-note",
           );
@@ -202,7 +199,7 @@
         const wrap = el("div", null, body, "picks-wrap");
         const t = el("table", null, wrap, "picks-table our-picks");
         const hr = el("tr", null, el("thead", null, t));
-        for (const [x, c] of [["Game", ""], ["Our pick", ""], ["Chance", "num"], ["Fair odds", "num"], ["Spread", "num"], ["Total", "num"]]) el("th", x, hr, c);
+        for (const [x, c] of [["Game", ""], ["Our pick", ""], ["Call", ""], ["To win", "num"], ["Fair odds", "num"], ["Spread", "num"], ["Total", "num"]]) el("th", x, hr, c);
         const tb = el("tbody", null, t);
         for (const [g, p] of rows) {
           const tr = el("tr", null, tb);
@@ -212,7 +209,10 @@
           else el("span", label, gtd, "picks-game");
           el("small", new Date(g.date).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" }), gtd);
           const t = (p.homeFav ? g.home : g.away).team;
-          el("td", t.displayName, tr, "picks-side");
+          const main = C && C.mainPick(sport, p);
+          el("td", main ? main.label : t.displayName, tr, "picks-side");
+          const call = el("td", null, tr);
+          if (C) C.drawCall(call, main || C.waiting(sport, p), true);
           el("td", pct(p.prob), tr, "num");
           el("td", american(p.prob) || "—", tr, "num");
           // The same posted lines as the game card.
@@ -325,7 +325,7 @@
         el(
           "div",
           "Kalshi prices from " + when() + " for games on " + data.date + ". Team data through " + data.data_through + ". " + data.markets_seen + " Kalshi markets, " + data.legs_priced + " bets priced, " + data.legs_flagged + " left out (thin or wide books, or started)." +
-            (stale() ? " These prices are old or for another day: run " + o.refresh + " before betting." : ""),
+            (stale() ? " These prices are " + (data.date < today() ? "from an earlier day" : Math.round(ageHours()) + " hours old") + ". Check Kalshi before betting." : ""),
           body,
           "dp-banner" + (stale() ? " dp-stale" : ""),
         );
@@ -333,7 +333,7 @@
         // v0.21.18: everything else on this tab was replaced by the Bet Builder (v0.21.20 name).
         if (window.JLParlayBuilder) {
           const PB = window.JLParlayBuilder;
-          PB.mount(body, { sport, legs: () => PB.fromPicksFile(data), empty: "No " + sport + " bets in today’s picks file. Run " + o.refresh + "." });
+          PB.mount(body, { sport, legs: () => PB.fromPicksFile(data), empty: "No " + sport + " bets right now." });
         }
       });
     }
@@ -347,7 +347,6 @@
   const NBA = { GS: "GSW", NY: "NYK", NO: "NOP", SA: "SAS", UTAH: "UTA", WSH: "WAS", BK: "BKN", PHO: "PHX" };
   register("NBA", {
     file: "model/nba_picks_results.json",
-    refresh: "bash refresh_nba_picks.command",
     details: "nba_kalshi.html",
     code: (a) => NBA[String(a || "").toUpperCase()] || String(a || "").toUpperCase(),
   });

@@ -249,7 +249,7 @@
       const m = moveText(moveFor(t, l));
       td.textContent = m ? m.short : "—";
       td.className = "jl-movecell " + (m ? m.cls : "muted");
-      td.title = m ? m.long : t ? "No price history for this contract yet (it updates with each picks refresh)." : "Line movement needs bash refresh_tracker.command.";
+      td.title = m ? m.long : t ? "No price history for this contract yet (it updates with each picks refresh)." : "Line movement is not available right now.";
       if (m && moveFor(t, l).checked_at) td.title += " Checked " + new Date(moveFor(t, l).checked_at).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) + ".";
     });
     return td;

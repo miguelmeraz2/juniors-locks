@@ -1,6 +1,6 @@
 /* v0.21.10 College football picks and parlay, priced on Kalshi.
    Self-contained: reads model/cfb_picks_results.json (built by
-   `bash refresh_cfb_picks.command` on the Mac; it needs the CFBD key) and exposes
+   model/cfb_picks.py) and exposes
    window.JLCfb:
      JLCfb.ready()            -> Promise, resolves once the file is read
      JLCfb.data()             -> the file, or null
@@ -12,10 +12,8 @@
   "use strict";
   const STALE_HOURS = 6;
   const BEST_PRICE = [0.4, 0.6]; // v0.21.22: top plays priced 40–60¢, about +150 to −150
-  const REFRESH = "bash refresh_cfb_picks.command";
   let data = null,
-    loading = null,
-    failed = null;
+    loading = null;
 
   function load() {
     if (!loading)
@@ -28,10 +26,7 @@
           if (!d || d.sport !== "cfb" || !Array.isArray(d.games)) throw new Error("not a college football picks file");
           return (data = d);
         })
-        .catch((e) => {
-          failed = e.message;
-          return null;
-        });
+        .catch(() => null);
     return loading;
   }
 
@@ -222,7 +217,7 @@
     load().then(() => {
       root.replaceChildren();
       if (!data) {
-        el("p", "College football parlay: no picks file yet (" + (failed || "not found") + "). On the Mac, run " + REFRESH + " (it needs your CFBD key) to build it.", root, "dp-mini");
+        el("p", "College football parlay: picks are not available right now. Check back soon.", root, "dp-mini");
         return;
       }
       const age = ageHours();
@@ -234,14 +229,14 @@
           "div",
           data.calibration || data.games.some((g) => g.model)
             ? "College football parlay: no legs passed the filters for " + data.date + ". No bet is better than a bad one."
-            : "College football parlay: Kalshi prices are loaded but the model data is missing. On the Mac, run " + REFRESH + " (it needs your CFBD key).",
+            : "No college football parlay right now. Check back soon.",
           root,
           "dp-mini",
         );
       const foot = el("div", null, card, "dp-mini-foot" + (stale ? " dp-stale-text dp-warn" : ""));
       foot.appendChild(
         document.createTextNode(
-          "Kalshi prices from " + whenText() + (stale ? " (" + Math.round(age) + " h old: run " + REFRESH + ")" : "") + ". Not a lock" +
+          "Kalshi prices from " + whenText() + (stale ? " (" + Math.round(age) + " h old)" : "") + ". Not a lock" +
             (data.parlay ? ": loses about " + Math.round((1 - data.parlay.combined_model_prob) * 10) + " times in 10" : "") + ". ",
         ),
       );
@@ -250,18 +245,10 @@
     });
   }
 
-  // v0.21.14: the NFL-style "Best plays today" box that leads the page: the highest edges after
-  // Kalshi's fee with clean data, one per game, each with its stake and Open link.
+  // v0.21.14: the NFL-style "Best plays today" box that leads the page, each with its stake and Open
+  // link. v0.21.30: the file's Model picks, which are the bets the Pick tracker records.
   function bestPlays(root) {
-    const seen = new Set(),
-      rows = [];
-    for (const p of (data.picks || []).slice().sort((a, b) => b.edge - a.edge)) {
-      if (!(p.edge > 0) || (p.flags && p.flags.length) || seen.has(p.game)) continue;
-      if (!(p.ask >= BEST_PRICE[0] && p.ask <= BEST_PRICE[1])) continue; // v0.21.22: about −150 to +150 only
-      seen.add(p.game);
-      rows.push(p);
-      if (rows.length >= 5) break;
-    }
+    const rows = (data.top_picks || []).filter((p) => p.ask >= BEST_PRICE[0] && p.ask <= BEST_PRICE[1]); // about −150 to +150 only
     const box = el("div", null, root, "dp-best");
     const h = el("div", null, box, "picks-head");
     el("h2", "Best plays today", h);
@@ -279,7 +266,7 @@
     }
     el(
       "p",
-      "Honest read: these edges are small. Kalshi's price has been more accurate than our college football model this season, and bowl games were the model's worst, so no play here is a sure thing and none should be bet big.",
+      "None of these is a proven edge. Bet small.",
       box,
       "picks-note dp-warn",
     );
@@ -292,7 +279,7 @@
     load().then(() => {
       body.replaceChildren();
       if (!data) {
-        el("p", "No college football picks file yet (" + (failed || "not found") + "). On the Mac, run " + REFRESH + " (it needs your CFBD key) to build it.", body, "picks-note");
+        el("p", "College football picks are not available right now. Check back soon.", body, "picks-note");
         return;
       }
       const age = ageHours();
@@ -302,8 +289,8 @@
         "div",
         "Kalshi prices from " + whenText() + " for games on " + (data.dates && data.dates.length ? data.dates.join(", ") : data.date) + ". " +
           data.markets_seen + " markets checked, " + data.legs_flagged + " contracts left out for data problems." +
-          (dd.latest_completed_game ? " Model data through " + dd.latest_completed_game + "." : " No model data: run " + REFRESH + " on the Mac.") +
-          (stale ? " These prices are " + Math.round(age) + " hours old. Run " + REFRESH + " before betting." : ""),
+          (dd.latest_completed_game ? " Model data through " + dd.latest_completed_game + "." : "") +
+          (stale ? " These prices are " + Math.round(age) + " hours old. Check Kalshi before betting." : ""),
         body,
         "dp-banner" + (stale ? " dp-stale" : ""),
       );
@@ -311,7 +298,7 @@
       // v0.21.18: everything else on this tab was replaced by the Bet Builder (v0.21.20 name).
       if (window.JLParlayBuilder) {
         const PB = window.JLParlayBuilder;
-        PB.mount(body, { sport: "College football", legs: () => PB.fromPicksFile(data), empty: "No college football bets in the picks file. Run " + REFRESH + "." });
+        PB.mount(body, { sport: "College football", legs: () => PB.fromPicksFile(data), empty: "No college football bets right now." });
       }
     });
   }
@@ -324,7 +311,6 @@
   if (window.JLKalshi && window.JLKalshi.register && !window.JLKalshi.get("NCAAF"))
     window.JLKalshi.register("NCAAF", {
       file: "model/cfb_picks_results.json",
-      refresh: REFRESH,
       details: "cfb_picks.html",
       code: (a) => ESPN_TO_KALSHI[String(a || "").toUpperCase()] || String(a || "").toUpperCase(),
     });

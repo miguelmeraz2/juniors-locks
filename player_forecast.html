@@ -1,17 +1,17 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><script src="theme.js?v=0.21.29"></script><script src="embed.js?v=0.21.29"></script><link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta charset="utf-8"><script src="theme.js?v=0.21.32"></script><script src="embed.js?v=0.21.32"></script><link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Junior’s Locks | Player projections</title>
-<link rel="stylesheet" href="slate.css?v=0.21.29">
-<script src="nba_player_model.js?v=0.21.29" defer></script>
-<script src="player_forecast.js?v=0.21.29" defer></script>
-<link rel="stylesheet" href="theme.css?v=0.21.29"></head>
+<link rel="stylesheet" href="slate.css?v=0.21.32">
+<script src="nba_player_model.js?v=0.21.32" defer></script>
+<script src="player_forecast.js?v=0.21.32" defer></script>
+<link rel="stylesheet" href="theme.css?v=0.21.32"></head>
 <body>
 <header><a class="brand" href="index.html"><span class="mark">J</span> JUNIOR’S <span class="accent">LOCKS</span></a>
-<nav aria-label="Site"><a href="index.html">Games</a><a href="cdl.html">CDL</a><a href="player_forecast.html" aria-current="page">Player projections</a><a href="explorer.html">Player history</a><a href="performance.html">Performance</a><a href="research.html">Models</a></nav></header>
-<div class="sportbar"><div class="wrap tabs" role="group" aria-label="Choose sport"><button data-sport="NBA">NBA</button><button data-sport="NFL">NFL</button><button data-sport="NCAAF" disabled title="Planned for v0.21.2">NCAAF</button></div></div>
+<nav aria-label="Site"><a href="index.html">Games</a><a href="cdl.html">CDL</a><a href="player_forecast.html" aria-current="page">Player projections</a><a href="explorer.html">Player history</a><a href="performance.html">Performance</a></nav></header>
+<div class="sportbar"><div class="wrap tabs" role="group" aria-label="Choose sport"><button data-sport="NBA">NBA</button><button data-sport="NFL">NFL</button><button data-sport="NCAAF" disabled title="Planned for v0.21.32">NCAAF</button></div></div>
 <main class="wrap">
 <div class="hero"><div><div class="eyebrow" id="eyebrow">PLAYER PROJECTIONS</div><h1 id="title">Player projections</h1><p id="subtitle"></p></div></div>
 <p id="status" role="status" class="status"></p>
@@ -40,7 +40,7 @@
 </section>
 
 <section id="nfl" hidden>
-  <section class="card"><h2>Season-forward historical evaluation</h2><table><thead><tr><th>Metric</th><th>Test records</th><th>Ridge MAE</th><th>Last 5 MAE</th></tr></thead><tbody id="eval"></tbody></table><p>Lower MAE means smaller historical absolute error. Seasons are held out chronologically; not independent prospective validation. The v0.21 NFL test pools all offensive positions (for example, receivers count in passing-yard error), so these numbers are not position-specific. Position-specific models are planned for v0.21.3.</p></section>
+  <section class="card"><h2>Season-forward historical evaluation</h2><table><thead><tr><th>Metric</th><th>Test records</th><th>Ridge MAE</th><th>Last 5 MAE</th></tr></thead><tbody id="eval"></tbody></table><p>Lower MAE means smaller historical absolute error. Seasons are held out chronologically; not independent prospective validation. The v0.21 NFL test pools all offensive positions (for example, receivers count in passing-yard error), so these numbers are not position-specific. Position-specific models are planned for v0.21.32.</p></section>
   <section class="card"><h2>Conditional player estimates</h2><div class="toolbar"><input id="search" type="search" placeholder="Search player or last recorded team" aria-label="Search player"><select id="metric" aria-label="Statistic"></select></div><table><thead><tr><th>Player</th><th>Last team</th><th>Last recorded week</th><th>Estimate</th><th>Last 5 mean</th></tr></thead><tbody id="profiles"></tbody></table><p id="count"></p></section>
 </section>
 <footer>Statistical estimates from historical box scores (SportsDataverse NBA logs; nflverse weekly stats). Conditional on the player appearing; injuries, lineups and minutes restrictions are not modelled. Last recorded team is not a confirmed roster. Historical accuracy does not guarantee future accuracy. Not wagering advice.</footer>

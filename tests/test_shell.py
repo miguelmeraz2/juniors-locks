@@ -81,7 +81,7 @@ def test_model_pages_live_in_the_top_bar_not_sport_tabs():
         assert page not in sports, page
     util = js[js.index('const UTIL'):js.index('const LEGACY')]
     assert '"Model performance"' in util
-    for page in ('performance.html', 'research.html', 'explorer.html'):
+    for page in ('performance.html', 'explorer.html'):
         assert page in util, page
 
 
@@ -103,11 +103,8 @@ def test_top_bar_is_just_data_and_model_performance():
     assert top == [('data', 'Data'), ('models', 'Model performance')]
     subs = re.findall(r'^      \["([a-z]+)", "([^"]+)", "([a-z_]+\.html)"', util, re.M)
     assert subs == [
-        ('status', 'Data status', 'overview.html'),
-        ('references', 'Reference data', 'references.html'),
         ('performance', 'Performance', 'performance.html'),
         ('tracker', 'Pick tracker', 'tracker.html'),
-        ('research', 'Models', 'research.html'),
         ('players', 'Player history', 'explorer.html'),
     ]
 
@@ -116,9 +113,36 @@ def test_old_tracker_and_reference_links_still_open():
     # Bookmarks such as #/tracker and in-page links to tracker.html land on the new sub-tabs.
     js = (ROOT / 'shell.js').read_text(encoding='utf-8')
     assert 'tracker: { util: "models", section: "tracker" }' in js
-    assert 'references: { util: "data", section: "references" }' in js
+    assert 'references: { util: "data", section: null }' in js
     to_route = js[js.index('function toRoute'):js.index('window.JLShell')]
     assert 'return { util: "models", section: "tracker", query: "" }' in to_route
-    assert 'return { util: "data", section: "references", query: "" }' in to_route
-    assert 'return { util: "data", section: "status", query: "" }' in to_route
+    assert 'return { util: "data", section: null, query: "" }' in to_route
     assert 'util: "tracker"' not in js and 'util: "references"' not in js
+
+
+def test_hidden_pages_are_not_linked():
+    # v0.21.30: Reference data and Models are hidden. The pages stay so old bookmarks still open.
+    for p in PAGES:
+        assert not re.search(r'href="(?:research|references)\.html', p.read_text(encoding='utf-8')), p.name
+
+
+def test_pages_have_no_terminal_instructions():
+    # v0.21.30: the site refreshes itself, so nothing on a page tells a visitor to run a command.
+    for p in PAGES + list(ROOT.glob('*.js')):
+        for line in p.read_text(encoding='utf-8').splitlines():
+            assert not re.search(r'bash [a-z_" +]+[A-Z]*[" +]*\.command', line) or line.lstrip().startswith(('//', '`', '/*')), (p.name, line[:120])
+
+
+def test_today_page_shares_the_card_code():
+    # v0.21.30: Today is the first tab, and its picks come from the same functions as each sport's cards.
+    js = (ROOT / 'shell.js').read_text(encoding='utf-8')
+    assert '["today", "Today", "today.html"]' in js and 'case "today.html":' in js
+    html = (ROOT / 'today.html').read_text(encoding='utf-8')
+    for f in ('slate.js', 'prediction.js', 'results.js', 'soccer_lines.js', 'confidence.js', 'cdl_pick.js', 'today.js'):
+        assert f'src="{f}?v=' in html, f
+    assert 'id="games"' not in html  # slate.js starts its own page only where this exists
+    today = (ROOT / 'today.js').read_text(encoding='utf-8')
+    for call in ('P.forSlate(', 'P.lines(', 'RES.grade(', 'L.numbers(', 'JLCdlPick.ourPick(',
+                 'C.ready(', 'C.mainPick(', 'C.mainSoccer(', 'C.mainCdl(', 'C.drawCall('):  # v0.21.32: the main pick and its meter
+        assert call in today, call
+    assert 'cdl_pick.js?v=' in (ROOT / 'cdl.html').read_text(encoding='utf-8')

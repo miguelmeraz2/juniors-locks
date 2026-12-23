@@ -29,28 +29,8 @@ const abbr = (name) => {
   return (w.length > 1 ? w.slice(0, 3).map((x) => x[0]).join("") : (w[0] || "").slice(0, 3)).toUpperCase();
 };
 
-// v0.21.19 team crests from ESPN's logo CDN (the same source as the NFL, NBA and college football cards),
-// keyed by the club names model/soccer.py uses. Every id was checked against the image it serves.
-// A club that isn't listed, or an image that fails to load, falls back to the letter badge.
-const ESPN_IDS = {
-  // La Liga
-  "FC Barcelona": 83, "Real Madrid CF": 86, "Club Atlético de Madrid": 1068, "Villarreal CF": 102,
-  "Real Betis Balompié": 244, "Athletic Club": 93, "RC Celta de Vigo": 85, "Sevilla FC": 243,
-  "Real Sociedad de Fútbol": 89, "Deportivo Alavés": 96, "Rayo Vallecano de Madrid": 101,
-  "RCD Espanyol de Barcelona": 88, "Valencia CF": 94, "Elche CF": 3751, "Levante UD": 1538,
-  "CA Osasuna": 97, "RC Deportivo La Coruña": 90, "Getafe CF": 2922, "Real Racing Club de Santander": 87,
-  "Málaga CF": 99, "Girona FC": 9812, "RCD Mallorca": 84, "Real Valladolid CF": 95, "UD Las Palmas": 98,
-  "CD Leganés": 17534, "Real Oviedo": 92, "Cádiz CF": 3842, "UD Almería": 6832, "Granada CF": 3747,
-  // Premier League
-  "Arsenal FC": 359, "Aston Villa FC": 362, "AFC Bournemouth": 349, "Brentford FC": 337,
-  "Brighton & Hove Albion FC": 331, "Chelsea FC": 363, "Coventry City FC": 388, "Crystal Palace FC": 384,
-  "Everton FC": 368, "Fulham FC": 370, "Hull City AFC": 306, "Ipswich Town FC": 373, "Leeds United FC": 357,
-  "Liverpool FC": 364, "Manchester City FC": 382, "Manchester United FC": 360, "Newcastle United FC": 361,
-  "Nottingham Forest FC": 393, "Sunderland AFC": 366, "Tottenham Hotspur FC": 367, "West Ham United FC": 371,
-  "Wolverhampton Wanderers FC": 380, "Burnley FC": 379, "Leicester City FC": 375, "Southampton FC": 376,
-  "Sheffield United FC": 398, "Luton Town FC": 301,
-};
-const logoUrl = (full) => (ESPN_IDS[full] ? "https://a.espncdn.com/i/teamlogos/soccer/500/" + ESPN_IDS[full] + ".png" : null);
+// Team crests: the id table is in soccer_lines.js, shared with today.html.
+const { ESPN_IDS, logoUrl } = window.JLSoccerLines;
 function teamLogo(full, short, parent, cls) {
   const badge = () => { const b = document.createElement("div"); b.className = cls + " fallback"; b.textContent = abbr(short); return b; };
   const url = logoUrl(full);
@@ -67,16 +47,57 @@ function teamLogo(full, short, parent, cls) {
 const L = window.JLSoccerLines;
 const pickText = (n) => (n.pick.who === "draw" ? "Draw" : n.pick.name + " to win");
 
+const cardId = (u) => "m-" + (u.event_ticker || u.date + u.home).replace(/[^A-Za-z0-9-]/g, "");
+
+// v0.21.31 live scores from ESPN's scoreboard, matched on ESPN's team ids (ESPN_IDS).
+const ESPN_LEAGUE = { laliga: "esp.1", epl: "eng.1" };
+async function readLive(days) {
+  const byTeams = new Map();
+  await Promise.all(days.map(async (d) => {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
+    try {
+      const r = await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/" + ESPN_LEAGUE[LEAGUE] + "/scoreboard?dates=" + d.replaceAll("-", "") + "&limit=300", { cache: "no-store", signal: c.signal });
+      if (!r.ok) throw Error("HTTP " + r.status);
+      for (const e of (await r.json()).events) {
+        const cs = e.competitions?.[0]?.competitors || [], h = cs.find((x) => x.homeAway === "home"), a = cs.find((x) => x.homeAway === "away");
+        const s = e.status?.type;
+        if (h?.team && a?.team && s) byTeams.set(h.team.id + "-" + a.team.id, { at: Date.parse(e.date), state: s.state, completed: s.completed === true, status: s.shortDetail || s.description || "", home: h.score, away: a.score });
+      }
+    } finally { clearTimeout(t); }
+  }));
+  let started = false;
+  for (const u of R.upcoming) {
+    const n = byTeams.get(ESPN_IDS[u.home] + "-" + ESPN_IDS[u.away]), was = u.live;
+    if (!n || !u.kickoff || Math.abs(n.at - Date.parse(u.kickoff)) > 36 * 36e5) continue;
+    if (was?.completed && !n.completed) continue; // ESPN's servers can briefly send an older copy
+    u.live = n;
+    if (!u.started && (n.state === "in" || n.completed)) started = u.started = true;
+    if (was && ["state", "status", "home", "away"].every((f) => was[f] === n[f])) continue;
+    const old = document.getElementById(cardId(u));
+    if (old) old.replaceWith(card(null, u));
+  }
+  if (started) renderBest(searched()); // a match that has kicked off is no longer a play
+}
+function liveBar(u, parent) {
+  const v = u.live;
+  if (!v || v.state === "pre") return;
+  const on = v.state === "in", played = on || v.completed;
+  const bar = el("div", null, parent, "ll-live" + (on ? " live" : ""));
+  el("span", (on ? "LIVE · " : "") + v.status, bar);
+  if (played) el("b", u.home_short + " " + v.home + " – " + v.away + " " + u.away_short, bar);
+}
+
 function card(parent, u) {
   const n = L.numbers(u);
   const c = el("article", null, parent, "game ll-card");
-  c.id = "m-" + (u.event_ticker || u.date + u.home).replace(/[^A-Za-z0-9-]/g, "");
+  c.id = cardId(u);
   const meta = el("div", null, c, "meta");
   el("span", (u.kickoff ? kickoffTxt(u.kickoff) : day(u.date)) + (u.round ? " · " + u.round : ""), meta);
   if (u.event_ticker) {
     const a = el("a", "Kalshi ↗", meta);
     a.href = u.url; a.target = "_blank"; a.rel = "noopener";
   } else el("span", "Not listed on Kalshi yet", meta);
+  liveBar(u, c);
   const fav = Math.max(n.home, n.draw, n.away);
   const row = (full, name, p, tag) => {
     const r = el("div", null, c, "team");
@@ -97,8 +118,11 @@ function card(parent, u) {
 
   const box = el("div", null, body, "ll-pickbox");
   el("div", "OUR PICK", box, "ll-pick-label");
-  el("div", pickText(n), box, "ll-pick");
-  el("div", pct(n.pick.prob) + " chance · fair odds " + L.american(n.pick.prob), box, "ll-pick-sub");
+  // v0.21.32: the bet from −150 to +150 leads: the pick to win, or the same club by 2 or more.
+  const C = window.JLConfidence, main = C && C.mainSoccer(u, n);
+  el("div", main ? main.label : pickText(n), box, "ll-pick");
+  el("div", main ? (main.price != null ? L.american(main.price) + " on Kalshi · " : "") + n.pick.name + " " + pct(n.pick.prob) + (n.pick.who === "draw" ? "" : " to win") : pct(n.pick.prob) + " chance · fair odds " + L.american(n.pick.prob), box, "ll-pick-sub");
+  if (C) C.drawCall(box, main || C.waitingSoccer(u, n)); // from the goals model, not Kalshi's price
 
   const t = el("table", null, body, "ll-lines");
   const line = (k, v, sub) => { const tr = el("tr", null, t); el("th", k, tr); const td = el("td", v, tr); if (sub) el("small", sub, td); };
@@ -141,7 +165,7 @@ function renderBest(list) {
     if (top) rows.push({ u, r: top });
   }
   if (!rows.length) {
-    el("p", "No bet right now: no market priced from −150 to +150 beats Kalshi’s price by " + Math.round(LEAN * 100) + "¢ after the fee. Each card below has our pick and our lines.", box, "pf-hint");
+    el("p", "No best play right now: no market priced from −150 to +150 beats Kalshi’s price by " + Math.round(LEAN * 100) + "¢ after the fee. Each card below has our pick and our lines.", box, "pf-hint");
     return;
   }
   rows.sort((a, b) => b.r.edge - a.r.edge);
@@ -168,9 +192,12 @@ function renderBest(list) {
   el("p", "One play per match. Team news (lineups, injuries) isn’t in our numbers, so check it before kickoff and size bets small.", box, "picks-note");
 }
 
-function renderMatches() {
+function searched() {
   const q = $("ll-search").value.trim().toLowerCase();
-  const list = R.upcoming.filter((u) => !q || (u.home + " " + u.away + " " + u.home_short + " " + u.away_short).toLowerCase().includes(q));
+  return R.upcoming.filter((u) => !q || (u.home + " " + u.away + " " + u.home_short + " " + u.away_short).toLowerCase().includes(q));
+}
+function renderMatches() {
+  const list = searched();
   renderBest(list);
   const box = $("ll-list");
   box.replaceChildren();
@@ -303,7 +330,7 @@ function show(view) {
 async function load() {
   try {
     const r = await fetch("model/" + LEAGUE + "_results.json", { cache: "no-store" });
-    if (!r.ok) throw Error("No " + LEAGUE_NAME + " results yet. Run bash refresh_" + LEAGUE + ".command, then reload.");
+    if (!r.ok) throw Error("No " + LEAGUE_NAME + " results right now. Check back soon.");
     const d = await r.json();
     if (d.schema_version !== 1 || !Array.isArray(d.teams) || !Array.isArray(d.upcoming) || !d.evaluation) throw Error("Invalid " + LEAGUE_NAME + " results file.");
     R = d;
@@ -311,10 +338,20 @@ async function load() {
     $("status").textContent = e.message;
     return;
   }
+  if (window.JLConfidence) await window.JLConfidence.ready();
   const ev = R.evaluation.all;
   $("status").textContent = `${R.games.toLocaleString()} matches · results through ${shortDay(R.data_through)} · walk-forward log loss ${ev.logloss.toFixed(3)} (no model ${ev.base_logloss.toFixed(3)}) · built ${new Date(R.generated_at).toLocaleString()}`;
   $("ll-search").oninput = renderMatches;
   renderMatches(); renderRatings(); renderResults(); renderValidation(); renderParlay();
+  if (window.JLLive) {
+    const note = el("p", null, null, "live-note");
+    note.hidden = true;
+    $("ll-list").before(note);
+    window.JLLive.watch({
+      games: () => R.upcoming.filter((u) => u.kickoff).map((u) => ({ date: u.kickoff, state: u.live?.state || "pre", completed: u.live?.completed })),
+      fetch: readLive, note,
+    });
+  }
 }
 
 // v0.21.18: parlay builder over every Kalshi market listed for upcoming matches (result,
@@ -327,7 +364,7 @@ function renderParlay() {
   PB.mount(root, {
     sport: LEAGUE_NAME,
     legs: () => PB.fromSoccer(R),
-    empty: "No upcoming " + LEAGUE_NAME + " matches with Kalshi prices. Run bash refresh_" + LEAGUE + ".command.",
+    empty: "No upcoming " + LEAGUE_NAME + " matches with Kalshi prices.",
     note: "Each leg’s chance is Kalshi’s price nudged 10% toward the goals model, because Kalshi beat every model we backtested. Both sides of each market are used (for example Under 2.5 goals).",
   });
 }

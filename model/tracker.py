@@ -55,6 +55,15 @@ What it does, in order:
     A soccer "Best plays" bet is recorded the same way. A match Kalshi has
     not priced cannot be recorded or graded.
 
+13. v0.21.30 College football: a game's winner, spread and total each keep
+    the first Model pick shown. Another line or the other side of the same
+    market later is not shown or recorded. Re-picks recorded before this
+    stay in the record and still count.
+
+14. v0.21.32 Soccer: when the club we pick costs more than -150 to win, the
+    recorded pick is that club to win by 2 or more, if Kalshi sells it from
+    -150 to +150. It is the same bet the match card shows.
+
 Nothing here changes a model or a pick. Kalshi prices and results are real
 downloads; if Kalshi cannot be reached, pending picks stay pending.
 """
@@ -99,6 +108,7 @@ MATCH_WINDOW = timedelta(hours=24)   # a match pick is recorded on the first ref
 SOCCER_FILES = {'laliga_results.json': 'laliga', 'epl_results.json': 'epl'}
 CDL_FILE, CDL_PRICES = 'cdl_results.json', 'daily_picks_results.json'
 SOCCER_MODEL_WEIGHT = 0.1            # same as MODEL_WEIGHT in soccer_lines.js (tests check they match)
+MAIN_PRICE = (0.4, 0.6)              # v0.21.32: +150 to -150, the main pick's range (also in game_results.py, confidence.js)
 SOCCER_PLAY = (0.4, 0.6, 0.03)       # soccer.js Best plays: lowest and highest cost, smallest edge after the fee
 # v0.21.25 units by time span: (key, label, days; None = the whole record)
 UNIT_SPANS = (('7d', 'Last 7 days', 7), ('14d', 'Last 2 weeks', 14), ('30d', 'Last 30 days', 30), ('all', 'All recorded', None))
@@ -238,7 +248,13 @@ def soccer_picks(path: Path, d: dict) -> list[dict]:
                                           ask=m['ask'], fee=m.get('fee'), model_prob=p, market_prob=(m['ask'] + m['bid']) / 2)
         top = max(ours, key=ours.get)
         if top in rows:
-            out.append(add('model_pick', rows[top], ours[top]))
+            # v0.21.32: over -150, the same club to win by 2 or more is the pick when that costs -150 to +150.
+            name = {'home': u['home_short'], 'away': u['away_short']}.get(labels[top])
+            by2 = rows.get(f'{name} wins by 2+')
+            if rows[top]['ask'] > MAIN_PRICE[1] and by2 and MAIN_PRICE[0] <= by2['ask'] <= MAIN_PRICE[1]:
+                out.append(add('model_pick', by2, lean((u['model'].get(labels[top] + '_by') or {}).get('2', (by2['ask'] + by2['bid']) / 2), by2)))
+            else:
+                out.append(add('model_pick', rows[top], ours[top]))
         lo, hi, floor = SOCCER_PLAY
         plays = []
         for lb, m in rows.items():
@@ -374,10 +390,16 @@ def luck(xs: list[float]) -> dict:
                 needed_at_ref=math.ceil((T_CONFIRM * sd / REFERENCE_EDGE) ** 2), verdict=verdict)
 
 
+def cfb_market(e: dict):
+    """v0.21.30: a college football Model pick's market (one game's winner, spread or total), else None."""
+    return e['ticker'].rsplit('-', 1)[0] if e['category'] == 'model_pick' and e.get('sport') == 'cfb' else None
+
+
 def record(ledger: list[dict], candidates: list[dict], at: datetime) -> int:
     """Append picks not yet in the ledger. Picks whose game has started are not recorded."""
     have = {e['id'] for e in ledger}
     matches = {(e['category'], e['match']) for e in ledger if e.get('match')}
+    cfb = {cfb_market(e) for e in ledger} - {None}
     added = 0
     for c in candidates:
         start = parse_time(c.get('starts'))
@@ -387,6 +409,8 @@ def record(ledger: list[dict], candidates: list[dict], at: datetime) -> int:
         pid = pick_id(c)
         if pid in have or (c.get('match') and (c['category'], c['match']) in matches):
             continue  # already recorded (soccer and CDL: one pick per match, even if the card's pick changes later)
+        if cfb_market(c) in cfb:
+            continue  # this game's winner, spread or total already has its one pick
         e = dict(c, id=pid, recorded_at=iso(at), result=PENDING, payout=None, settled_at=None)
         e['stake_share'] = r4(suggested_share(e['model_prob'], e['cost'], parlay=e['category'] == 'parlay'))
         if e['category'] != 'parlay':
@@ -395,6 +419,8 @@ def record(ledger: list[dict], candidates: list[dict], at: datetime) -> int:
         have.add(pid)
         if c.get('match'):
             matches.add((c['category'], c['match']))
+        if cfb_market(c):
+            cfb.add(cfb_market(c))
         added += 1
     return added
 

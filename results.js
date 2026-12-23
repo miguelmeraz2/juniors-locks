@@ -126,6 +126,14 @@
     }
     return loading;
   }
+  // Re-read both files (a game just started or ended). Keeps what we have if a read fails.
+  async function reload(fetchFn) {
+    const a = data, b = tracker;
+    loading = null;
+    await load(fetchFn);
+    data = data || a;
+    tracker = tracker || b;
+  }
   function setData(a, b) {
     data = a;
     tracker = b || null;
@@ -167,6 +175,7 @@
       model: nums(r.model), pick: nums(r.pick),
       market: Object.assign({}, mk, { spread_home: neg(mk.spread_home), kalshi_home_win: other(mk.kalshi_home_win), home_ml: mk.away_ml, away_ml: mk.home_ml }),
       final: r.final && Object.assign({}, r.final, { away: r.final.home, home: r.final.away }),
+      main: r.main && Object.assign({}, r.main, { side: turn(r.main.side) }),
       predictions: (r.predictions || grade(r, null)).map((p) =>
         Object.assign({}, p, { side: turn(p.side) }, p.market === "spread" ? { spread_home: neg(p.spread_home), model_home_margin: neg(p.model_home_margin) } : {})),
     });
@@ -277,6 +286,7 @@
     return /^\d+$/.test(String(g.away.score)) && /^\d+$/.test(String(g.home.score)) ? { away: a, home: h } : null;
   }
   function describe(pr, g, rec) {
+    if (pr.main) return pr.label + " at " + american(pr.ask) + " · main pick" + (fin(pr.own) ? " (we had " + Math.round(pr.own * 100) + "%)" : "");
     if (pr.market === "winner")
       return (
         pr.pick + (fin(pr.model_prob) ? " (we had " + Math.round(pr.model_prob * 100) + "% to win)" : "") +
@@ -415,7 +425,7 @@
     return true;
   }
 
-  const api = { pregame, load, setData, saved, flip, graded, lines, local, blend, ourPick, predictions, gradeOne, grade, trackedPicks, panel, parseLine, finalScore };
+  const api = { pregame, load, reload, setData, saved, flip, graded, lines, local, blend, ourPick, predictions, gradeOne, grade, trackedPicks, panel, parseLine, finalScore };
   root.JLResults = api;
   if (typeof module !== "undefined") module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

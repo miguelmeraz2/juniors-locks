@@ -1,4 +1,4 @@
-"""v0.21.12: confidence tiers (model/confidence.py + confidence.js)."""
+"""v0.21.30: take it / skip it (model/confidence.py + confidence.js)."""
 import json
 import shutil
 import subprocess
@@ -19,101 +19,110 @@ def test_committed_json_matches_builder():
     assert on_disk == json.loads(json.dumps(CONF)), 'run python3 model/confidence.py'
 
 
-def test_every_site_sport_has_evidence():
-    assert set(CONF['sports']) == {'NFL', 'NBA', 'NCAAF', 'CDL'}
-    for sport, evs in CONF['sports'].items():
-        kinds = {k for e in evs for k in e['kinds']}
-        assert 'moneyline' in kinds, sport
-        for e in evs:
-            assert e['summary'] and e['source'], sport
-            for b in e['buckets']:
-                assert b['lo'] <= b['hi'], (sport, b)
+def test_cutoffs_follow_past_results():
+    assert {s: v['take_at'] for s, v in CONF['sports'].items()} == {
+        'NFL': 0.70, 'NBA': 0.65, 'NCAAF': 0.70, 'CDL': 0.70, 'SOCCER': 0.60}
+    for sport, v in CONF['sports'].items():
+        take, skip = (v[k]['hits'] / v[k]['picks'] for k in ('take', 'skip'))
+        assert v['take']['picks'] >= 200 and take >= C.TARGET > skip, sport
 
 
-def test_price_cap_is_minus_150():
-    # Anything priced above 60c (worse than -150) is never better than Pass.
-    assert CONF['rules']['max_price'] == 0.60
-    assert C.tier(CONF, 'NCAAF', 'spread', 0.61, 0.20) == 'pass'
-    assert C.tier(CONF, 'NCAAF', 'spread', 0.60, 0.02) == 'lean'
-    # Long shots under 20c (+400) are left out too.
-    assert C.tier(CONF, 'NCAAF', 'spread', 0.19, 0.05) == 'pass'
-    assert C.tier(CONF, 'NCAAF', 'spread', 0.20, 0.05) == 'lean'
+def test_main_calls_need_a_record():
+    assert {s: v['proven'] for s, v in CONF['main'].items()} == {'NFL': True, 'NCAAF': True, 'NBA': False, 'CDL': False, 'SOCCER': False}
+    assert not C.main_record((99, 99, 0, 0))['proven']      # too few
+    assert C.main_record((100, 60, 0, 0))['proven'] and not C.main_record((1000, 599, 0, 0))['proven']
 
 
-def test_no_edge_or_flagged_is_pass():
-    assert C.tier(CONF, 'NFL', 'total', 0.45, 0.005) == 'pass'
-    assert C.tier(CONF, 'NFL', 'total', 0.45, -0.02) == 'pass'
-    assert C.tier(CONF, 'NFL', 'total', 0.45, None) == 'pass'
-    assert C.tier(CONF, 'NFL', 'total', 0.45, 0.05, flagged=True) == 'pass'
-
-
-def test_tiers_follow_the_backtest():
-    # NFL sides/totals: the weekly-refit blend's ROI interval includes zero -> Lean at best.
-    assert C.tier(CONF, 'NFL', 'spread', 0.50, 0.04) == 'lean'
-    # NBA: betting model edges lost money with the interval below zero -> Pass.
-    assert C.tier(CONF, 'NBA', 'moneyline', 0.50, 0.02) == 'pass'
-    # CDL: small edges are noise (Lean); edges of 5+ points lost (interval below zero).
-    assert C.tier(CONF, 'CDL', 'moneyline', 0.50, 0.02) == 'lean'
-    assert C.tier(CONF, 'CDL', 'moneyline', 0.50, 0.06) == 'pass'
-    # No sport has a profitable backtest bucket today, so nothing is Strong.
-    for sport in CONF['sports']:
-        for edge in (0.01, 0.03, 0.05, 0.1, 0.3):
-            assert C.tier(CONF, sport, 'spread', 0.5, edge) != 'strong'
-            assert C.tier(CONF, sport, 'moneyline', 0.5, edge) != 'strong'
-
-
-def test_strong_needs_a_profitable_bucket_with_enough_bets():
-    conf = json.loads(json.dumps(CONF))
-    conf['sports']['NCAAF'][0]['buckets'] = [dict(min_edge=0.03, bets=150, roi=0.08, lo=0.01, hi=0.15)]
-    assert C.tier(conf, 'NCAAF', 'spread', 0.5, 0.04) == 'strong'
-    assert C.tier(conf, 'NCAAF', 'spread', 0.5, 0.02) == 'lean'   # below the bucket: untested
-    conf['sports']['NCAAF'][0]['buckets'][0]['bets'] = 60
-    assert C.tier(conf, 'NCAAF', 'spread', 0.5, 0.04) == 'lean'
+def test_cutoff_needs_every_level_above_it_to_hold_up():
+    assert C.cutoff([(.5, 100, 90), (.6, 100, 50), (.7, 100, 80)]) == .7   # a lucky low level doesn't count
+    assert C.cutoff([(.5, 100, 90), (.6, 100, 50)]) is None
 
 
 JS = r"""
-const fs = require('fs');
+const fs = require('fs'), assert = require('node:assert/strict');
+const [, , json, root] = process.argv;
 global.window = {};
-const store = {};
-global.fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve(JSON.parse(fs.readFileSync(process.argv[2], 'utf8'))) });
-require(process.argv[3]);
-const C = window.JLConfidence;
-const cases = JSON.parse(process.argv[4]);
+global.fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve(JSON.parse(fs.readFileSync(json, 'utf8'))) });
+require(root + '/confidence.js');
+require(root + '/prediction.js');
+const C = window.JLConfidence, P = window.JLPrediction;
+assert.equal(C.callForPick('NFL', { own: 0.9 }), null); // cutoffs not loaded yet
+const pred = (main, x) => Object.assign({ homeFav: true, favName: 'Washington', other: 'Arizona State', prob: 0.74, own: 0.74, main }, x);
+const bet = (x) => Object.assign({ market: 'spread', side: 'home', team: 'WASH', line: -7.5, ask: 0.55, bid: 0.54, ask_now: 0.55, own: 0.62 }, x);
 C.ready().then(() => {
-  const out = cases.map(([s, k, a, e, f]) => C.tier(s, k, a, e, f).tier);
-  // pickLeg: -150 cap, skips props and flagged legs, best edge first, de-duplicates.
-  const legs = [
-    { ticker: 'A', side: 'yes', kind: 'spread', ask: 0.65, edge: 0.09, flags: [] },
-    { ticker: 'B', side: 'yes', kind: 'prop', ask: 0.45, edge: 0.08, flags: [] },
-    { ticker: 'C', side: 'no', kind: 'total', ask: 0.47, edge: 0.03, flags: ['x'] },
-    { ticker: 'D', side: 'no', kind: 'total', ask: 0.55, edge: 0.011, flags: [] },
-    { ticker: 'D', side: 'no', kind: 'total', ask: 0.55, edge: 0.011, flags: [] },
-    { ticker: 'E', side: 'yes', kind: 'moneyline', ask: 0.40, edge: -0.01, flags: [] },
-    { ticker: 'F', side: 'yes', kind: 'moneyline', ask: 0.05, edge: 0.02, flags: [] },
-  ];
-  const leg = C._pickLeg(legs, 0.6, 0.2);
-  console.log(JSON.stringify({ out, leg: leg && leg.ticker, fee50: C._fee(0.5), fee60: C._fee(0.6) }));
-});
+  const call = (s, own) => C.callForPick(s, { own }).call;
+  assert.equal(call('NFL', 0.70), 'take');
+  assert.equal(call('NFL', 0.697), 'take'); // the card says 70%
+  assert.equal(call('NFL', 0.694), 'skip');
+  assert.equal(call('NBA', 0.65), 'take');
+  assert.equal(call('NCAAF', 0.65), 'skip');
+  assert.match(C.callForPick('NFL', { own: 0.3 }).reason, /leans the other way/);
+  assert.match(C.callForPick('NFL', { own: null }).reason, /enough data/);
+  assert.equal(C.callForPick('NFL', { even: true, own: 0.5 }), null);
+  assert.equal(C.callForPick('NFL', null), null);
+
+  // Kalshi's price can change the pick, but never the confidence we show for a side.
+  const nba = (k) => P.fromNBA({ home: 'OKC', away: 'DET', kalshi_home_win: k, blend_home_win: k, model: { home_win: 0.7, home_margin: 6, total: 220 } }, { model: { w: 0 } });
+  for (const k of [0.51, 0.6, 0.95]) assert.equal(C.callForPick('NBA', nba(k)).confidence, 0.7);
+  const away = C.callForPick('NBA', nba(0.4)); // the card picks DET, our own data has OKC
+  assert.equal(away.call, 'skip');
+  assert.ok(Math.abs(away.confidence - 0.3) < 1e-9);
+  // College football: the team model, not the number blended with the line.
+  const cfb = P.fromCFB({ home: 'ORE', away: 'HOU', home_name: 'Oregon', away_name: 'Houston', kalshi_home_win: 0.6, line: { spread_home: 3, total: 56 },
+    outlook: {}, model: { home_win: 0.5956, home_margin: 4.2, total: 55.7 }, team_model: { home_win: 0.8375, home_margin: 16.7, total: 48.7 } }, {});
+  assert.equal(cfb.prob, 0.5956);
+  assert.equal(C.callForPick('NCAAF', cfb).confidence, 0.8375);
+  assert.equal(C.callForPick('NCAAF', cfb).call, 'take');
+
+  const m = { home: 0.62, draw: 0.2, away: 0.18 };
+  assert.equal(C.callForSoccer({ model: m }, { pick: { who: 'home' } }).call, 'take');
+  assert.match(C.callForSoccer({ model: m }, { pick: { who: 'away' } }).reason, /leans the other way/);
+  assert.equal(C.callForSoccer({ model: m, started: true }, { pick: { who: 'home' } }), null);
+  assert.equal(C.callForCdl({ own: 0.72 }).call, 'take');
+  assert.equal(C.callForCdl({ own: 0.45 }).call, 'skip');
+  assert.equal(C.callForCdl({ even: true, own: 0.5 }), null);
+
+  // The main pick: the saved bet, our own chance for that exact bet, and only sports with a record say Take it.
+  let x = C.mainPick('NCAAF', pred(bet()));
+  assert.deepEqual([x.label, x.market, x.price, x.call, x.confidence, x.cutoff], ['Washington −7.5', 'spread', 0.55, 'take', 0.62, 0.6]);
+  assert.equal(C.mainPick('NCAAF', pred(bet({ own: 0.594 }))).call, 'skip');
+  assert.match(C.mainPick('NBA', pred(bet())).reason, /only hit 53%/);
+  assert.match(C.mainPick('NCAAF', pred(bet({ ask_now: 0.66 }))).reason, /moved past/);
+  assert.match(C.mainPick('NFL', pred(bet({ market: 'winner', line: null, own: 0.4 }))).reason, /leans the other way/);
+  assert.equal(C.mainPick('NFL', pred(bet({ side: 'away' }))).label, 'Arizona State −7.5');
+  assert.equal(C.mainPick('NFL', pred(null)), null);                      // 74% to win and no saved bet: nothing in range
+  assert.equal(C.waiting('NFL', pred(null)).call, 'skip');
+  assert.equal(C.waiting('NFL', pred(null)).confidence, 0.74);
+  assert.equal(C.mainPick('NFL', pred(null, { prob: 0.55, own: 0.55 })).label, 'Washington to win');
+  assert.equal(C.mainPick('NFL', pred(null, { even: true })), null);
+
+  const row = (label, ask) => ({ label, ask, bid: ask - 0.01 });
+  const u = (...markets) => ({ event_ticker: 'E1', home_short: 'Real Madrid', away_short: 'Getafe', markets, model: { home: 0.7, draw: 0.2, away: 0.1, home_by: { 2: 0.48 } } });
+  const n = { pick: { who: 'home', name: 'Real Madrid', prob: 0.7 }, home: 0.7, draw: 0.2, away: 0.1 };
+  x = C.mainSoccer(u(row('Real Madrid wins', 0.7), row('Real Madrid wins by 2+', 0.47)), n);
+  assert.deepEqual([x.label, x.price, x.confidence, x.call], ['Real Madrid −1.5', 0.47, 0.48, 'skip']);
+  assert.equal(C.mainSoccer(u(row('Real Madrid wins', 0.58), row('Real Madrid wins by 2+', 0.41)), n).label, 'Real Madrid to win');
+  assert.equal(C.mainSoccer(u(row('Real Madrid wins', 0.7), row('Real Madrid wins by 2+', 0.35)), n), null);
+  // Three results: 44% can still be the one our own numbers like most.
+  const close = Object.assign(u(row('Real Madrid wins', 0.45)), { model: { home: 0.44, draw: 0.28, away: 0.28 } });
+  assert.match(C.mainSoccer(close, n).reason, /60% or higher/);
+  assert.equal(C.waitingSoccer(u(), n).confidence, 0.7);
+  assert.equal(C.mainCdl({ pFav: 0.58, own: 0.7, fav: 'FaZe Vegas', kalshi: {} }).call, 'skip'); // too few past results
+  assert.equal(C.mainCdl({ pFav: 0.7, own: 0.7, fav: 'FaZe Vegas' }), null);
+}).catch((e) => { console.error(e); process.exit(1); });
 """
 
 
-def test_js_mirror_matches_python(tmp_path):
+def test_calls_use_our_own_chance(tmp_path):
     node = shutil.which('node')
     if not node:
         pytest.skip('node not installed')
-    cases = [(s, k, a, e, f) for s in CONF['sports'] for k in ('spread', 'total', 'moneyline')
-             for a in (0.1, 0.2, 0.4, 0.6, 0.62) for e in (-0.01, 0.005, 0.01, 0.02, 0.04, 0.06, 0.12) for f in (False, True)]
     script = tmp_path / 'run.js'
     script.write_text(JS)
-    p = subprocess.run([node, str(script), str(ROOT / 'model' / 'confidence.json'), str(ROOT / 'confidence.js'), json.dumps(cases)],
-                       capture_output=True, text=True, timeout=60)
+    p = subprocess.run([node, str(script), str(ROOT / 'model' / 'confidence.json'), str(ROOT)], capture_output=True, text=True, timeout=60)
     assert p.returncode == 0, p.stderr
-    r = json.loads(p.stdout)
-    assert r['out'] == [C.tier(CONF, *c[:4], flagged=c[4]) for c in cases]
-    assert r['leg'] == 'D'
-    assert r['fee50'] == 0.02 and r['fee60'] == 0.02
 
 
 def test_pages_load_confidence_script():
-    for page in ('slate.html', 'cdl.html', 'kalshi_picks.html', 'nba_kalshi.html', 'cfb_picks.html'):
+    for page in ('slate.html', 'cdl.html', 'epl.html', 'laliga.html'):
         assert 'src="confidence.js?v=' in (ROOT / page).read_text(encoding='utf-8'), page

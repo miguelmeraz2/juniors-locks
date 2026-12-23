@@ -1,25 +1,32 @@
-"""v0.21.12 confidence tiers: the backtest evidence behind Strong / Lean / Pass.
+"""v0.21.32 "Take it" / "Skip it": the cutoffs behind the call on every pick.
 
-Writes model/confidence.json, which confidence.js reads to tag each game's model
-outlook. A tier is only as strong as the backtest behind it:
+There are two records. `sports` is about our pick to win, at any price. `main` is about the main
+pick on the game cards: the same team at a price from -150 to +150 (game_results.py chooses it).
+See MAIN below for how those did.
 
-  Only game bets priced -150 to +400 (Kalshi ask 20c to 60c) count.
-  Strong  the best such bet clears Kalshi after
-          fees by at least 1c, AND a backtest bucket at that edge size made money with
-          its 95% interval above zero on 100+ bets.
-  Lean    the bet clears Kalshi after fees by at least 1c, but the backtest at that edge
-          size cannot tell it from zero (or there is no backtest yet).
-  Pass    nothing priced -150 or better clears Kalshi by 1c after fees, the game is
-          flagged, or the backtest at that edge size lost money with its 95% interval
-          below zero.
+Writes model/confidence.json, which confidence.js reads. The confidence in a pick is the chance
+our own model gives the picked team (or the draw). No market price goes into it.
 
+  Take it   our own chance is at or above the sport's cutoff.
+  Skip it   it is below the cutoff, our own numbers lean to the other side, or there is no
+            forecast of our own for the game.
+
+The cutoff is the lowest confidence level from which every level up to the top hit at least
+TARGET (2 in 3) of the time in past games the model had not seen. It says how likely a pick is to
+hit. It does not say the price is worth paying.
+
+HISTORY rows are (from, picks, hits): the side our model favoured, by the chance it gave.
 Sources:
-  NBA   model/nba_kalshi_backtest.json (read here, so a new backtest updates the tiers).
-  NFL   project backtest of Dec 14-15 2026 (model-tuning-2026-12-14/REPORT.md): settled
-        Kalshi markets, 2026 weeks 6-14, refit weekly, taker fees, buying at the ask.
-  CDL   project backtest of Dec 13 2026 (cdl-backtest/BACKTEST_kalshi_vs_model.md):
-        277 matched CDL matches, flat $1 bets at the ask with fees, bootstrap CIs.
-  NCAAF no Kalshi backtest yet, so no college football pick can be Strong.
+  NFL    walk-forward, 2022 to Dec 2026, refit weekly (project files: confidence-calls/).
+  NBA    walk-forward, 2024-25 to Dec 2026, refit monthly (same folder).
+  NCAAF  walk-forward, 2025 to Dec 12 2026, refit weekly (model-tuning-2026-12-14/cfb-r2,
+         p_v3, the site's own team model). Only 44 of the games are bowls or playoff games.
+  CDL    evaluation.calibration in cdl_results.json (894 series, 2024 to Dec 2026).
+  SOCCER evaluation.all.calibration in epl_results.json and laliga_results.json, added together.
+         Win, draw or loss, so few picks get to 60%. The files only have 10-point levels.
+
+At any price, winner picks only. Our own data does not call spreads or totals well enough for a cutoff: on past
+NFL lines its side of the spread won 51% (1,258 bets) and its side of the total 51% (1,286).
 
 Run: python3 model/confidence.py   (also re-checked by tests/test_confidence.py)
 """
@@ -28,114 +35,61 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-OUT = HERE / 'confidence.json'
+OUT = Path(__file__).resolve().parent / 'confidence.json'
+TARGET = 2 / 3
 
-MAX_PRICE = 0.60      # -150 American odds; nothing priced above this gets a tier
-MIN_PRICE = 0.20      # +400; long shots are left out: the NFL backtest found the model's
-                      # 5-20% tails hit less often than stated, and a 1c tick is a big move there
-MIN_EDGE = 0.01       # 1c after fees; smaller gaps are inside a price tick
-STRONG_MIN_BETS = 100
-Z = 1.96
-
-NFL_TEAM = dict(
-    kinds=['spread', 'total', 'moneyline'],
-    summary=('2026 weeks 6-14, 4,489 settled Kalshi sides, totals and moneylines: Kalshi was more '
-             'accurate than the model (log loss 0.574 vs 0.579). Betting the model-plus-Kalshi '
-             'blend, refit weekly, returned between -6% and +1% at every edge size, and every '
-             '95% interval included zero.'),
-    source='model-tuning-2026-12-14/REPORT.md (Dec 15 follow-up)',
-    buckets=[dict(min_edge=0.0, bets=None, roi=None, lo=-0.06, hi=0.01, note='blend, refit weekly')],
-)
-NFL_PROP = dict(
-    kinds=['prop'],
-    summary=('2026 weeks 6-14, 11,471 settled receptions and receiving-yards markets: the site\'s '
-             'prop picks returned -4% (95% interval -12% to +4%). No edge threshold was profitable.'),
-    source='model-tuning-2026-12-14/REPORT.md',
-    buckets=[dict(min_edge=0.0, bets=None, roi=-0.04, lo=-0.12, hi=0.04)],
-)
-CDL = dict(
-    kinds=['moneyline'],
-    summary=('277 CDL matches vs Kalshi\'s pre-match price: Kalshi was more accurate (log loss 0.545 '
-             'vs 0.608). Betting the model\'s edges lost money, and the bigger the disagreement, '
-             'the worse: edges over 5 points lost 29% on 139 bets.'),
-    source='cdl-backtest/BACKTEST_kalshi_vs_model.md',
-    buckets=[
-        dict(min_edge=0.0, bets=238, roi=-0.051, lo=-0.28, hi=0.21),
-        dict(min_edge=0.03, bets=183, roi=-0.102, lo=-0.37, hi=0.23),
-        dict(min_edge=0.05, bets=139, roi=-0.288, lo=-0.51, hi=-0.03),
-        dict(min_edge=0.08, bets=108, roi=-0.311, lo=-0.58, hi=0.03),
-        dict(min_edge=0.10, bets=90, roi=-0.411, lo=-0.65, hi=-0.12),
-    ],
-)
-CFB = dict(
-    kinds=['spread', 'total', 'moneyline'],
-    summary=('No Kalshi backtest for college football yet, so a pick here can be Lean at most.'),
-    source='model/cfb_picks.py (no line or Kalshi backtest)',
-    buckets=[],
-)
+HISTORY = {
+    'NFL': [(.50, 204, 99), (.55, 282, 169), (.60, 170, 100), (.65, 219, 137), (.70, 146, 113), (.75, 137, 104), (.80, 148, 111)],
+    'NBA': [(.50, 541, 292), (.55, 472, 277), (.60, 449, 280), (.65, 392, 273), (.70, 360, 262), (.75, 266, 192), (.80, 403, 338)],
+    'NCAAF': [(.50, 116, 62), (.55, 109, 53), (.60, 126, 80), (.65, 111, 67), (.70, 136, 109), (.75, 109, 88), (.80, 255, 218)],
+    'CDL': [(.50, 131, 65), (.55, 122, 59), (.60, 121, 78), (.65, 114, 67), (.70, 98, 84), (.75, 97, 72), (.80, 211, 166)],
+    'SOCCER': [(.50, 252, 146), (.60, 147, 102), (.70, 76, 66)],
+}
 
 
-def nba(path: Path = HERE / 'nba_kalshi_backtest.json') -> dict:
-    try:
-        b = json.loads(path.read_text(encoding='utf-8'))
-    except (OSError, ValueError):
-        return dict(kinds=['spread', 'total', 'moneyline'], buckets=[], source=path.name,
-                    summary='NBA backtest file missing, so a pick here can be Lean at most.')
-    buckets = []
-    for x in b.get('model_alone_bets') or []:
-        roi, se = x.get('roi'), x.get('roi_se')
-        if roi is None or se is None:
-            continue
-        buckets.append(dict(min_edge=x['min_edge'], bets=x['bets'], roi=round(roi, 4),
-                            lo=round(roi - Z * se, 4), hi=round(roi + Z * se, 4)))
-    m, k = b.get('model') or {}, b.get('kalshi') or {}
-    first = buckets[0] if buckets else None
-    summary = (f"{b.get('games', 0):,} NBA games ({b.get('first')} to {b.get('last')}): Kalshi was more accurate "
-               f"(Brier {k.get('brier')} vs {m.get('brier')} for the model), so the site gives the model "
-               f"weight {b.get('w', 0)}.")
-    if first:
-        summary += (f" Betting every model edge returned {first['roi']:+.1%} on {first['bets']} bets "
-                    f"(95% interval {first['lo']:+.1%} to {first['hi']:+.1%}).")
-    return dict(kinds=['spread', 'total', 'moneyline'], buckets=buckets, summary=summary,
-                source='model/nba_kalshi_backtest.json')
+# The main pick, from -150 to +150. A -150 bet has to hit 60% to break even, so Take it starts where our
+# own chance for that bet is 60%. (take picks, take hits, skip picks, skip hits) on past games, with the
+# winner when it cost 60c or less and otherwise the same team's spread priced closest to 60c.
+#   NFL    2022 to Dec 2026, sportsbook prices.   NCAAF  2025 to Dec 12 2026, Kalshi prices.
+#   NBA    Oct to Dec 21 2026, Kalshi prices.     CDL    2026, Kalshi prices, winners only.
+# Prices for the spreads are worked out from the game's own market, not read from old Kalshi spreads.
+# SOCCER has no old prices to test on. A sport says Take it only once at least MAIN_MIN past Takes
+# hit MAIN_AT or better: at these prices the NBA model has not been good enough.
+MAIN_AT, MAIN_MIN = 0.60, 100
+MAIN = {
+    'NFL': (476, 294, 830, 494),
+    'NBA': (217, 114, 196, 111),
+    'NCAAF': (282, 175, 680, 387),
+    'CDL': (16, 8, 38, 25),
+    'SOCCER': (0, 0, 0, 0),
+}
 
 
-def build() -> dict:
-    return dict(
-        schema_version=1,
-        rules=dict(max_price=MAX_PRICE, min_price=MIN_PRICE, min_edge=MIN_EDGE, strong_min_bets=STRONG_MIN_BETS,
-                   text=('Only spreads, totals and moneylines priced between -150 and +400 count. Strong: the best one clears Kalshi after fees by 1c or more '
-                         'and backtested bets at that edge size made money (95% interval above zero, 100+ bets). '
-                         'Lean: it clears Kalshi by 1c or more but the backtest cannot tell it from luck. '
-                         'Pass: nothing at -150 or better clears Kalshi, the game is flagged, or backtested '
-                         'bets at that edge size lost money.')),
-        sports=dict(NFL=[NFL_TEAM, NFL_PROP], NBA=[nba()], NCAAF=[CFB], CDL=[CDL]),
-    )
+def main_record(row) -> dict:
+    take, hits, skip, skip_hits = row
+    proven = take >= MAIN_MIN and hits / take >= MAIN_AT
+    return dict(proven=proven, take=dict(picks=take, hits=hits), skip=dict(picks=skip, hits=skip_hits))
 
 
-def bucket_for(ev: dict, edge: float):
+def cutoff(rows) -> float | None:
+    """Lowest level from which every level hit at least TARGET, or None when even the top one did not."""
     best = None
-    for b in ev.get('buckets') or []:
-        if edge + 1e-9 >= b['min_edge'] and (best is None or b['min_edge'] > best['min_edge']):
-            best = b
+    for level, n, hits in sorted(rows, reverse=True):
+        if hits / n < TARGET:
+            break
+        best = level
     return best
 
 
-def tier(conf: dict, sport: str, kind: str, ask, edge, flagged: bool = False) -> str:
-    """Python mirror of confidence.js tier(), used by the tests."""
-    r = conf['rules']
-    if flagged or ask is None or edge is None or ask > r['max_price'] or ask < r.get('min_price', 0) or edge < r['min_edge']:
-        return 'pass'
-    ev = next((e for e in conf['sports'].get(sport, []) if kind in e['kinds']), None)
-    b = bucket_for(ev, edge) if ev else None
-    if b is None:
-        return 'lean'
-    if b['hi'] < 0:
-        return 'pass'
-    if b['lo'] > 0 and (b.get('bets') or 0) >= r['strong_min_bets']:
-        return 'strong'
-    return 'lean'
+def build() -> dict:
+    sports = {}
+    for sport, rows in HISTORY.items():
+        at = cutoff(rows)
+        take = [r for r in rows if at is not None and r[0] >= at]
+        skip = [r for r in rows if r not in take]
+        total = lambda rs: dict(picks=sum(r[1] for r in rs), hits=sum(r[2] for r in rs))
+        sports[sport] = dict(take_at=at, take=total(take), skip=total(skip))
+    return dict(schema_version=3, sports=sports, main_at=MAIN_AT, main_min=MAIN_MIN, main={s: main_record(r) for s, r in MAIN.items()})
 
 
 def main() -> None:

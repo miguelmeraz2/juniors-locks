@@ -182,13 +182,13 @@
       if (!r.ok) throw Error(String(r.status));
       const d = await r.json();
       if (!d.units || !d.units.by_sport) {
-        root.textContent = "Units by time span appear after the next tracker refresh (bash refresh_tracker.command, or any picks refresh).";
+        root.textContent = "Units by time span appear after the next refresh.";
         return;
       }
       window.__jlUnits = d.units;
       draw(root, d.units, state);
     } catch {
-      root.textContent = "Pick tracker file not found. Run bash refresh_tracker.command, then reload.";
+      root.textContent = "The pick tracker is not available right now. Check back soon.";
     }
   }
   window.JLUnits = { draw };

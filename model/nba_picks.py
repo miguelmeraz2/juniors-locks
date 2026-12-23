@@ -419,6 +419,7 @@ def build(target: str, snap: dict, p: pd.DataFrame, backtest: dict | None) -> di
         # v0.21.12: points = Kalshi's strike ("wins by over 5.5" = -5.5), as for college football.
         # (Before v0.21.12 this was strike + 0.5, i.e. "win by 6+".)
         g['kalshi_spread'] = dict(team=sp[0]['team'], points=sp[0]['strike'], strike=sp[0]['strike']) if sp else None
+        g['quotes'] = kalshi.quotes(gm)
         if 'model_raw' in g:
             f = g.pop('model_raw')
             g['model'] = dict(home_score=r4(f['home_score']), away_score=r4(f['away_score']), home_margin=r4(f['margin']),
@@ -444,7 +445,7 @@ def build(target: str, snap: dict, p: pd.DataFrame, backtest: dict | None) -> di
     if not parlay:
         notes.append('No combination of legs passed the parlay rules at about 2x today.')
     if any(g.get('flags_soft') for g in games.values()):
-        notes.append('Some games played yesterday are not in the downloaded game logs yet. Run bash refresh_nba.command in the morning to add them.')
+        notes.append('Some games played yesterday are not in the downloaded game logs yet.')
     started = sum(1 for lg in legs if 'started' in lg['flags'])
     if legs and started == len(legs):
         notes.append('Every game on this date has started; no picks.')

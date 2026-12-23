@@ -377,6 +377,8 @@ def build(target_date: str, snap: dict, games_csv, cache: Path, players_path: Pa
                     msg = f"Kalshi has {m['team']} at {mid:.0%} to win; the sportsbook line implies {hp:.0%}. One of them has news: check before betting."
                     if msg not in g['flags']:
                         g['flags'].append(msg)
+        for (away, home), g in games.items():
+            g['quotes'] = kalshi.quotes([m for m in nfl_m if (m.get('away'), m.get('home')) == (away, home)])
         # team markets
         for m in nfl_m:
             if m['kind'] == 'prop':
@@ -532,7 +534,7 @@ def build(target_date: str, snap: dict, games_csv, cache: Path, players_path: Pa
                                         team1=u['team1'], team2=u['team2'], model_prob=r4(p_model), yes_bid=m['yes_bid'], yes_ask=m['yes_ask'],
                                         kalshi_mid=r4((m['yes_bid'] + m['yes_ask']) / 2)))
         else:
-            notes.append('CDL markets are open on Kalshi but cdl_results.json is missing here: run refresh_cdl.command.')
+            notes.append('CDL markets are open on Kalshi but cdl_results.json is missing.')
 
     # ---------------- rank and parlay
     now = now_utc()

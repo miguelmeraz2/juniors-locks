@@ -195,7 +195,7 @@
   function render(root, d) {
     root.replaceChildren();
     if (!d) {
-      el("div", "No tracker file yet. Run bash refresh_tracker.command (or bash refresh_picks.command) and reload. The tracker starts recording from the first picks refresh.", root, "dp-banner dp-stale");
+      el("div", "The pick tracker is not available right now. Check back soon.", root, "dp-banner dp-stale");
       return;
     }
     const s = d.summary,
