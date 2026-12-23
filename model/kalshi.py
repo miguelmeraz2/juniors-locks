@@ -263,7 +263,7 @@ def parlay_pool(legs: list[dict], min_open_interest: int = 0, price: tuple[float
                 max_spread: float = POOL_MAX_SPREAD, per_band: int = POOL_PER_BAND) -> list[dict]:
     """Clean legs for the parlay builder: no flags, priced inside `price`, a book no wider than
     `max_spread`, enough contracts open, and one side per contract (the side whose chance is
-    highest per cent of price). Per game and 5c price band, the `per_band` legs with the most
+    highest per cent of price; both sides when the chance is Kalshi's own price). Per game and 5c price band, the `per_band` legs with the most
     chance per cent of price are kept (any +100 to +1000 parlay needs some band of prices, and
     within a band the builder always prefers those). Only the fields the builder reads are kept."""
     best = {}
@@ -278,12 +278,21 @@ def parlay_pool(legs: list[dict], min_open_interest: int = 0, price: tuple[float
         if (lg.get('open_interest') or 0) < min_open_interest:
             continue
         value = lg['model_prob'] / lg.get('cost', ask)
-        cur = best.get(lg['ticker'])
+        # v0.21.35: when a leg's chance is just Kalshi's price (NBA, where the model's weight is 0,
+        # and NBA player props), "most chance per cent" always picks the favourite side of a
+        # contract, because the fee and spread are a smaller share of a dearer contract. That left
+        # no legs under 50c, so +200 singles and player-only parlays couldn't be built. Those
+        # contracts keep both sides; the per-band cap below still limits the pool's size.
+        market_only = lg.get('market_prob') is not None and abs(lg['model_prob'] - lg['market_prob']) < 1e-9
+        key = (lg['ticker'], lg.get('side')) if market_only else lg['ticker']
+        cur = best.get(key)
         if cur is None or value > cur[0]:
-            best[lg['ticker']] = (value, lg)
+            best[key] = (value, lg)
     bands = {}
     for value, lg in best.values():
-        bands.setdefault((lg.get('game_key') or lg.get('game'), int(lg['ask'] / POOL_BAND)), []).append((value, lg))
+        # v0.21.35: player props and game bets get their own bands, so a "player props only" bet
+        # always has props to choose from.
+        bands.setdefault((lg.get('game_key') or lg.get('game'), lg.get('kind') == 'prop', int(lg['ask'] / POOL_BAND)), []).append((value, lg))
     keep = [x for v in bands.values() for x in sorted(v, key=lambda x: -x[0])[:per_band]]
     keep.sort(key=lambda x: -x[0])
     return [{k: lg.get(k) for k in POOL_KEYS if lg.get(k) is not None} for _, lg in keep]
