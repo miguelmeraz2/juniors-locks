@@ -214,9 +214,9 @@ def test_premier_league_names_and_codes():
 
 
 def test_every_club_has_a_crest():
-    """soccer.js maps each club name model/soccer.py can produce to an ESPN crest id (else the page shows a letter badge)."""
+    """soccer_lines.js maps each club name model/soccer.py can produce to an ESPN crest id (else the page shows a letter badge)."""
     import re
-    js = (ROOT / 'soccer.js').read_text(encoding='utf-8')
+    js = (ROOT / 'soccer_lines.js').read_text(encoding='utf-8')
     block = re.search(r'const ESPN_IDS = \{(.*?)\};', js, re.S).group(1)
     ids = dict((k, int(v)) for k, v in re.findall(r'"([^"]+)":\s*(\d+)', block))
     names = set(L.SHORT) | set(L.ALIASES.values())

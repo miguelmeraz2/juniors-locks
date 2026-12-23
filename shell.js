@@ -57,9 +57,11 @@
       ["players", "Player history", "explorer.html"],
     ]],
   ];
+  const TODAY = ["today", "Today", "today.html"]; // v0.21.30: every sport's games for the day, first in the sport tabs
+  const TOOLS = [TODAY, ...UTIL];
   const MOVED = { tracker: { util: "models", section: "tracker" }, references: { util: "data", section: null } };
   const LEGACY = { performance: "performance", models: "performance", players: "players" }; // old sport sections -> models tool
-  const VERSION = "0.21.30"; // also added to frame URLs so an upgrade never shows cached pages
+  const VERSION = "0.21.32"; // also added to frame URLs so an upgrade never shows cached pages
   const MAX_FRAMES = 12;
   const STORE = "jl-shell-v0217:sport";
   const byId = Object.fromEntries(SPORTS.map((s) => [s.id, s]));
@@ -71,9 +73,9 @@
   function lastSport() {
     try {
       const s = localStorage.getItem(STORE);
-      if (byId[s]) return s;
+      if (byId[s] || s === "today") return s;
     } catch {}
-    return "nfl";
+    return "today";
   }
 
   // "#/nba/projections?team=BOS" -> {sport:"nba", section:"projections", query:"team=BOS"}
@@ -84,7 +86,7 @@
     if (!parts.length) return null;
     // v0.21.24: old bookmarks for tools that became sub-tabs (#/tracker, #/references).
     if (MOVED[parts[0]]) return { ...MOVED[parts[0]], query };
-    const util = UTIL.find((u) => u[0] === parts[0]);
+    const util = TOOLS.find((u) => u[0] === parts[0]);
     if (util) {
       const subs = util[3];
       return { util: util[0], section: subs ? (subs.some((s) => s[0] === parts[1]) ? parts[1] : subs[0][0]) : null, query };
@@ -106,7 +108,7 @@
     return base + (r.query ? "?" + r.query : "");
   }
 
-  const utilOf = (id) => UTIL.find((u) => u[0] === id);
+  const utilOf = (id) => TOOLS.find((u) => u[0] === id);
   function utilPage(r) {
     const u = utilOf(r.util);
     return u[3] ? (u[3].find((s) => s[0] === r.section) || u[3][0])[2] : u[2];
@@ -138,6 +140,7 @@
   function drawNav(r) {
     const tabs = $("sport-tabs"), sub = $("sub-tabs"), util = $("util-links");
     tabs.replaceChildren();
+    link(tabs, "#/today", "Today", r.util === "today");
     for (const s of SPORTS) link(tabs, "#/" + s.id, s.label, r.sport === s.id).dataset.sport = s.id;
     util.replaceChildren();
     for (const [id, label] of UTIL) link(util, "#/" + id, label, r.util === id);
@@ -176,11 +179,13 @@
     let r = parse(location.hash);
     if (!r) {
       const legacy = byKey[new URLSearchParams(location.search).get("sport")];
-      r = { sport: legacy ? legacy.id : lastSport(), section: "picks", query: "" };
+      const start = legacy ? legacy.id : lastSport();
+      r = start === "today" ? { util: "today", section: null, query: "" } : { sport: start, section: "picks", query: "" };
       history.replaceState(null, "", location.pathname + hashFor(r));
     }
     current = r;
-    if (r.sport) try { localStorage.setItem(STORE, r.sport); } catch {}
+    const tab = r.sport || (r.util === "today" ? "today" : null);
+    if (tab) try { localStorage.setItem(STORE, tab); } catch {}
     const name = label(r);
     document.title = "Junior’s Locks | " + name;
     drawNav(r);
@@ -202,6 +207,8 @@
     switch (file) {
       case "index.html":
         return parse(u.hash) || { sport: sp ? sp.id : here, section: "picks", query: "" };
+      case "today.html":
+        return { util: "today", section: null, query: "" };
       case "slate.html":
         return { sport: sp ? sp.id : here, section: "picks", query };
       case "cdl.html": {

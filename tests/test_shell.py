@@ -131,3 +131,17 @@ def test_pages_have_no_terminal_instructions():
     for p in PAGES + list(ROOT.glob('*.js')):
         for line in p.read_text(encoding='utf-8').splitlines():
             assert not re.search(r'bash [a-z_" +]+[A-Z]*[" +]*\.command', line) or line.lstrip().startswith(('//', '`', '/*')), (p.name, line[:120])
+
+
+def test_today_page_shares_the_card_code():
+    # v0.21.30: Today is the first tab, and its picks come from the same functions as each sport's cards.
+    js = (ROOT / 'shell.js').read_text(encoding='utf-8')
+    assert '["today", "Today", "today.html"]' in js and 'case "today.html":' in js
+    html = (ROOT / 'today.html').read_text(encoding='utf-8')
+    for f in ('slate.js', 'prediction.js', 'results.js', 'soccer_lines.js', 'cdl_pick.js', 'today.js'):
+        assert f'src="{f}?v=' in html, f
+    assert 'id="games"' not in html  # slate.js starts its own page only where this exists
+    today = (ROOT / 'today.js').read_text(encoding='utf-8')
+    for call in ('P.forSlate(', 'P.lines(', 'RES.grade(', 'L.numbers(', 'JLCdlPick.ourPick('):
+        assert call in today, call
+    assert 'cdl_pick.js?v=' in (ROOT / 'cdl.html').read_text(encoding='utf-8')

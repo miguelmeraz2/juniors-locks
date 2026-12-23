@@ -126,6 +126,14 @@
     }
     return loading;
   }
+  // Re-read both files (a game just started or ended). Keeps what we have if a read fails.
+  async function reload(fetchFn) {
+    const a = data, b = tracker;
+    loading = null;
+    await load(fetchFn);
+    data = data || a;
+    tracker = tracker || b;
+  }
   function setData(a, b) {
     data = a;
     tracker = b || null;
@@ -415,7 +423,7 @@
     return true;
   }
 
-  const api = { pregame, load, setData, saved, flip, graded, lines, local, blend, ourPick, predictions, gradeOne, grade, trackedPicks, panel, parseLine, finalScore };
+  const api = { pregame, load, reload, setData, saved, flip, graded, lines, local, blend, ourPick, predictions, gradeOne, grade, trackedPicks, panel, parseLine, finalScore };
   root.JLResults = api;
   if (typeof module !== "undefined") module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

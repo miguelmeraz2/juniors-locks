@@ -98,18 +98,20 @@ function parse(payload) {
     ];
   });
 }
+function scoreboard(k, d) {
+  return json(
+    "https://site.api.espn.com/apis/site/v2/sports/" +
+      routes[k] +
+      "/scoreboard?dates=" +
+      d.replaceAll("-", "") +
+      "&limit=300" +
+      (k === "NCAAF" ? "&groups=80" : ""),
+  );
+}
 async function getDay(k, d) {
   const key = "edge-slate-v206:" + k + ":" + d;
   try {
-    const p = await json(
-      "https://site.api.espn.com/apis/site/v2/sports/" +
-        routes[k] +
-        "/scoreboard?dates=" +
-        d.replaceAll("-", "") +
-        "&limit=300" +
-        (k === "NCAAF" ? "&groups=80" : ""),
-    );
-    const games = parse(p);
+    const games = parse(await scoreboard(k, d));
     try {
       localStorage.setItem(
         key,
@@ -592,7 +594,7 @@ function mountPick(slot, g, f, card) {
   };
   draw();
   Promise.all([predReady(k), window.JLConfidence && window.JLConfidence.ready()]).then(() => {
-    if (k === sport) draw();
+    if (k === sport && g.state === "pre") draw(); // the game may have started meanwhile
   });
 }
 function summaryPanel(g, f, card) {
@@ -646,9 +648,7 @@ function breakdown(g, k, f, m, box) {
   el("h3", "01 / Matchup overview", box);
   el(
     "p",
-    g.status +
-      " · " +
-      new Date(g.date).toLocaleString() +
+    new Date(g.date).toLocaleString() +
       " · " +
       (g.venue || "Venue unavailable"),
     box,
@@ -952,11 +952,9 @@ function renderTopEdges(games, box) {
   if (F) F.record(box, "NFL");
   if (X) X.bankrollNote(box);
 }
-function render() {
-  const q = normalize($("search").value),
-    root = $("games");
-  root.replaceChildren();
-  const games = slate.filter(
+function searched() {
+  const q = normalize($("search").value);
+  return slate.filter(
     (g) =>
       !q ||
       [
@@ -966,6 +964,74 @@ function render() {
         g.home.team.abbreviation,
       ].some((n) => normalize(n).includes(q)),
   );
+}
+const metaText = (g) =>
+  new Date(g.date).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) + " · " + g.status;
+// Shown once a game is no longer upcoming.
+function caption(g, e) {
+  e.textContent = g.state === "pre" ? g.status : (g.state === "in" ? "LIVE · " : "Score · ") + g.status;
+  e.classList.toggle("live", g.state === "in");
+}
+// v0.21.31 live scores: copy a fresh scoreboard into the games on screen and redraw only what changed,
+// so open panels, the search and the scroll position stay as they are.
+function applyLive(fresh) {
+  const byGame = new Map(fresh.map((g) => [g.id, g]));
+  const changed = [];
+  let moved = false; // a game started or ended
+  for (const g of slate) {
+    const n = byGame.get(g.id);
+    if (!n || (g.completed && !n.completed)) continue; // ESPN's servers can briefly send an older copy
+    const was = [g.state, g.completed, g.status, g.away.score, g.home.score];
+    // Only the score and status move. The pregame betting line stays as it was at kickoff.
+    for (const f of ["state", "completed", "status", "away", "home"]) g[f] = n[f];
+    if (g.state !== "pre") g.cached = false;
+    const now = [g.state, g.completed, g.status, g.away.score, g.home.score];
+    if (was.every((v, i) => v === now[i])) continue;
+    const turned = was[0] !== now[0] || was[1] !== now[1];
+    moved = moved || turned;
+    changed.push([g, turned, was[3] !== now[3] || was[4] !== now[4]]);
+  }
+  for (const [g, turned, scored] of changed) updateCard(g, turned, scored);
+  return moved;
+}
+function updateCard(g, turned, scored) {
+  const card = document.getElementById("game-" + g.id);
+  if (!card) return; // filtered out by the search
+  card.querySelector(".meta span").textContent = metaText(g);
+  if (g.state === "pre" && !turned) return; // still our projected score
+  caption(g, card.querySelector(".caption"));
+  const sc = card.querySelectorAll(".team .score");
+  [g.away, g.home].forEach((t, i) => {
+    const v = String(t.score ?? "—");
+    if (sc[i].textContent === v) return;
+    sc[i].textContent = v;
+    if (turned || !scored) return;
+    sc[i].classList.remove("scored");
+    void sc[i].offsetWidth; // restart the highlight if the same team scores again
+    sc[i].classList.add("scored");
+  });
+  if (!turned && !scored) return;
+  const old = card.querySelector(".probpanel");
+  summaryPanel(g, forecast(g, sport), card);
+  old.replaceWith(card.lastElementChild);
+  if (g.state === "post") card.querySelector(".jl-injuries")?.remove();
+}
+async function readLive(days) {
+  const token = request,
+    k = sport;
+  const fresh = (await Promise.all(days.map((d) => scoreboard(k, d).then(parse)))).flat();
+  if (token !== request) return; // the sport or date changed while reading
+  if (!applyLive(fresh)) return;
+  // A game started or ended: pick up the pick saved at kickoff, then redraw the picks list and grades.
+  if (window.JLResults) await window.JLResults.reload();
+  if (token !== request) return;
+  for (const g of slate) if (g.state !== "pre") updateCard(g, true, false);
+  renderPicks(searched());
+}
+function render() {
+  const root = $("games");
+  root.replaceChildren();
+  const games = searched();
   renderPicks(games);
   $("status").textContent =
     `${games.length} ${games.length === 1 ? "game" : "games"} shown · ${sport} · ${failures.length ? failures.join("; ") : "Schedule loaded from ESPN"}${modelDate ? " · Local model data through " + modelDate : ""}`;
@@ -1002,16 +1068,7 @@ function render() {
       const card = el("article", null, grid, "game"),
         _cardId = (card.id = "game-" + g.id),
         meta = el("div", null, card, "meta");
-      el(
-        "span",
-        new Date(g.date).toLocaleTimeString(undefined, {
-          hour: "numeric",
-          minute: "2-digit",
-        }) +
-          " · " +
-          g.status,
-        meta,
-      );
+      el("span", metaText(g), meta);
       el("span", g.venue, meta);
       const f = forecast(g, sport),
         m = teamData;
@@ -1021,7 +1078,8 @@ function render() {
         upcoming = pre && Date.parse(g.date) > Date.now();
       row(g.away, card, pre ? "—" : (g.away.score ?? "—"));
       row(g.home, card, pre ? "—" : (g.home.score ?? "—"));
-      el("div", upcoming ? "Projected score (our pick)" : pre ? g.status : "Score · " + g.status, card, "caption");
+      const cap = el("div", "Projected score (our pick)", card, "caption");
+      if (!upcoming) caption(g, cap);
       summaryPanel(g, f, card);
       if (window.JLExtras) window.JLExtras.injuries(card, g, sport); // v0.21.10 key-player injury flags (NFL)
       // v0.21.19: the "Model vs Kalshi" strip (kalshi_sport.js outlook) is no longer drawn on game
@@ -1130,15 +1188,6 @@ async function load() {
       $("status").textContent += " · Forecast journal unavailable";
   }
 }
-$("date").value = today();
-const requested = new URLSearchParams(location.search).get("sport");
-if (routes[requested]) sport = requested;
-for (const b of document.querySelectorAll("[data-sport]"))
-  b.onclick = () => {
-    sport = b.dataset.sport;
-    load();
-  };
-$("date").onchange = load;
 // The arrows jump to the closest earlier or later date that has games for the
 // current sport (in either the 1-day or 7-day view), instead of a fixed step.
 // Days are checked a week at a time, up to GAME_DAY_SEARCH_DAYS away; if none
@@ -1174,16 +1223,35 @@ async function stepGameDay(dir) {
   $("date").value = target || shift(from, dir);
   load();
 }
-$("prev").onclick = () => stepGameDay(-1);
-$("next").onclick = () => stepGameDay(1);
-$("today").onclick = () => {
+// today.html reuses the schedule and forecast functions above, so only the slate page itself starts up.
+function boot() {
   $("date").value = today();
+  const requested = new URLSearchParams(location.search).get("sport");
+  if (routes[requested]) sport = requested;
+  for (const b of document.querySelectorAll("[data-sport]"))
+    b.onclick = () => {
+      sport = b.dataset.sport;
+      load();
+    };
+  $("date").onchange = load;
+  $("prev").onclick = () => stepGameDay(-1);
+  $("next").onclick = () => stepGameDay(1);
+  $("today").onclick = () => {
+    $("date").value = today();
+    load();
+  };
+  $("week").onclick = () => {
+    week = !week;
+    load();
+  };
+  $("reload").onclick = load;
+  $("search").oninput = render;
   load();
-};
-$("week").onclick = () => {
-  week = !week;
-  load();
-};
-$("reload").onclick = load;
-$("search").oninput = render;
-load();
+  if (window.JLLive) {
+    const note = el("p", null, null, "live-note");
+    note.hidden = true;
+    $("status").after(note);
+    window.JLLive.watch({ games: () => slate, fetch: readLive, note });
+  }
+}
+if ($("games")) boot();
