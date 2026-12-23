@@ -19,6 +19,8 @@
 .td-won .td-score,.td-won .td-name{font-weight:800}
 .td-k{display:block;font-size:12px;color:var(--muted)}
 .td-v b{font-weight:650}
+.td-row .td-bet:nth-child(3) b{font-weight:750}
+.td-bet .call-line{display:flex;margin-top:5px}
 .td-prob{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .td-v small{display:block;font-size:12px;color:var(--muted)}
 .td-mark{font-weight:800}

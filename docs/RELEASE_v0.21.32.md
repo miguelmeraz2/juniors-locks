@@ -13,6 +13,7 @@
 | CDL | 8 of 16 | 25 of 38 | Not yet |
 | Soccer | no past prices to test | | Not yet |
 
+- **The Today page shows the same main pick and meter on every game.** A game with nothing from −150 to +150 says why instead. After the start it shows the saved pick, its price and the result, and the day's tally counts these picks.
 - These prices average about −140, so 62% is close to break-even after fees. It is not a proven profit.
 - The old spread prices were worked out from each game's own market, because Kalshi's past spread ladders were not saved.
 - CDL has no spread for sale on Kalshi, so a big CDL favorite has no main pick.
@@ -20,4 +21,4 @@
 - Soccer: when the club we pick costs more than −150, the Pick tracker now records that club to win by 2 or more, the same bet as the card.
 - This version also joins v0.21.30 (one bet per market, Today page) and v0.21.31 (live scores).
 
-Files: `model/game_results.py`, `model/kalshi.py`, `model/daily_picks.py`, `model/nba_picks.py`, `model/cfb_picks.py`, `model/tracker.py`, `model/confidence.py`, `model/confidence.json`, `confidence.js`, `prediction.js`, `results.js`, `slate.js`, `soccer.js`, `cdl.js`, `cdl_pick.js`, `kalshi_sport.js`, `theme.css`, tests, all pages (version stamps 0.21.32).
+Files: `model/game_results.py`, `model/kalshi.py`, `model/daily_picks.py`, `model/nba_picks.py`, `model/cfb_picks.py`, `model/tracker.py`, `model/confidence.py`, `model/confidence.json`, `confidence.js`, `prediction.js`, `results.js`, `slate.js`, `soccer.js`, `cdl.js`, `cdl_pick.js`, `kalshi_sport.js`, `today.html`, `today.js`, `today.css`, `theme.css`, tests, all pages (version stamps 0.21.32).

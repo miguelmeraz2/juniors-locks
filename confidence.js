@@ -8,6 +8,7 @@
 
    window.JLConfidence:
      ready()                Promise, resolves once confidence.json (and, for soccer, the tracker's record) is read
+     inRange(price)         true from −150 to +150
      mainPick(sport, pred)  NFL, NBA, NCAAF: pred = JLPrediction.forSlate()
      mainSoccer(u, n)       u = the match in the results file, n = JLSoccerLines.numbers(u)
      mainCdl(pk)            pk = JLCdlPick.ourPick()
@@ -180,5 +181,5 @@
     return box;
   }
 
-  window.JLConfidence = { ready, mainPick, mainSoccer, mainCdl, waiting, waitingSoccer, waitingCdl, callForPick, callForSoccer, callForCdl, drawCall };
+  window.JLConfidence = { ready, inRange, mainPick, mainSoccer, mainCdl, waiting, waitingSoccer, waitingCdl, callForPick, callForSoccer, callForCdl, drawCall };
 })();
