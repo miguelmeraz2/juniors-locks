@@ -163,3 +163,26 @@ def test_consensus_parlay_only_uses_agreed_main_lines():
     assert p and p['mode'] == 'consensus'
     assert {lg['game_key'] for lg in p['legs']} == {'a', 'b'}
     assert npk.choose_parlay(legs, 'edge') is None  # no leg's blended chance beats the price
+
+
+def test_player_props_reach_the_bet_builder_pool_only(logs, frozen):
+    # v0.21.35: Kalshi's NBA player props go into parlay_pool (so "Player props only" works in the
+    # Bet Builder) at Kalshi's own price, and never into picks, leans or the parlay of the day.
+    snap = _snapshot([('GSW', 'MEM', .5), ('NYK', 'HOU', .6), ('ATL', 'PHX', .45)])
+    for away, home, player, code in (('GSW', 'MEM', 'Stephen Curry', 'GSWSCURRY30'), ('NYK', 'HOU', 'Alperen Sengun', 'HOUASENGUN28'),
+                                     ('ATL', 'PHX', 'Trae Young', 'ATLTYOUNG11')):
+        ev = f'KXNBAPTS-26JUN18{away}{home}'
+        for n, (yb, ya) in ((20, (.62, .64)), (25, (.44, .46)), (30, (.24, .26))):
+            snap['markets'].append(_market('KXNBAPTS', 'prop', ev, f'{code}-{n}', f'{player}: {n}+ points', n - .5, yb, ya))
+    r = next(m for m in snap['markets'] if m['kind'] == 'prop')
+    assert r['player'] == 'Stephen Curry' and r['stat'] == 'points'
+    assert npk.readable(r, 'yes', npk.TEAM_NAMES) == 'Stephen Curry: 20+ points'
+    assert npk.readable(r, 'no', npk.TEAM_NAMES) == 'Stephen Curry: under 20 points'
+    out = npk.build('2026-06-18', snap, logs, {'w': 0.0, 'games': 0})
+    props = [lg for lg in out['parlay_pool'] if lg['kind'] == 'prop']
+    assert len({lg['game'] for lg in props}) == 3
+    assert {lg['team'] for lg in props} == {'GSW', 'HOU', 'ATL'}
+    assert all(lg['model_prob'] == lg['market_prob'] and lg['player'] for lg in props)
+    assert not any(lg['kind'] == 'prop' for lg in out['picks'] + out['leans'] + out['top_picks'])
+    assert out['parlay'] is None or not any(lg['kind'] == 'prop' for lg in out['parlay']['legs'])
+    assert out['props_priced'] == 18

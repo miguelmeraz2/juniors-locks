@@ -40,3 +40,11 @@ def test_pool_covers_every_price_band_per_game():
     bands = {int(lg['ask'] / 0.05) for lg in pool}
     assert bands == {int(lg['ask'] / 0.05) for lg in legs}  # 12c to 90c all represented
     assert len(pool) <= 2 * len(bands)
+
+
+def test_market_only_legs_keep_both_sides():
+    # v0.21.35: with no model view (chance = Kalshi's mid), keep both sides so the pool has
+    # underdog legs too, not just the favourite side of every contract.
+    legs = [_leg('P1', 'yes', 0.26, 0.24, 0.25), _leg('P1', 'no', 0.76, 0.74, 0.75)]
+    pool = kalshi.parlay_pool(legs)
+    assert sorted((lg['ticker'], lg['side']) for lg in pool) == [('P1', 'no'), ('P1', 'yes')]

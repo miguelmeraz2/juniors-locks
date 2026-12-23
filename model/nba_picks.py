@@ -31,6 +31,7 @@ import argparse
 import itertools
 import json
 import math
+import re
 import sys
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
@@ -50,6 +51,11 @@ from nba import REQUIRED  # noqa: E402
 from nba_research import KEYS  # noqa: E402
 
 SERIES = {'KXNBAGAME': 'moneyline', 'KXNBASPREAD': 'spread', 'KXNBATOTAL': 'total'}
+# v0.21.35: Kalshi's NBA player props, for the Bet Builder only. There is no NBA prop model that
+# has been tested against Kalshi, so a prop leg's chance is Kalshi's own mid price (no edge is
+# claimed) and props never enter the picks, leans or parlay of the day.
+PROP_SERIES = {'KXNBAPTS': 'points', 'KXNBAREB': 'rebounds', 'KXNBAAST': 'assists', 'KXNBA3PT': 'threes',
+               'KXNBAPRA': 'points + rebounds + assists'}
 PICK_PRICE = (0.35, 0.60)      # v0.21.12: model picks priced 35-60c (about +185 to -150; was 40-60c)
 TOP_PICKS = 4
 PARLAY_TARGET = (1.90, 2.25)   # payout multiple (1 / product of asks)
@@ -205,7 +211,7 @@ def predict(m: dict, x) -> dict:
 def snapshot() -> dict:
     """Kalshi rows for the NBA series, in kalshi.normalise's schema."""
     rows, errors = [], []
-    for s, kind in SERIES.items():
+    for s, kind in list(SERIES.items()) + [(s, 'prop') for s in PROP_SERIES]:
         try:
             info = kalshi._get(f'/series/{s}', {}).get('series') or {}
             mult = float(info.get('fee_multiplier') or 1)
@@ -234,7 +240,16 @@ def normalise(series: str, kind: str, m: dict) -> dict | None:
     if kind in ('moneyline', 'spread'):
         team = ''.join(ch for ch in suffix if ch.isalpha())
         row['team'] = code(team)
+    if kind == 'prop':
+        p = PROP_TITLE.match(m.get('title') or '')
+        if not p:
+            return None
+        row.update(player=p.group(1).strip(), stat=PROP_SERIES.get(series, p.group(3).strip()), stat_words=p.group(3).strip(),
+                   team_hint=suffix)
     return row
+
+
+PROP_TITLE = re.compile(r'^(.*?):\s*(\d+)\+\s*(.+)$')  # "Derik Queen: 5+ points"
 
 
 def split_event(teams: str, known: set[str]):
@@ -248,6 +263,9 @@ def split_event(teams: str, known: set[str]):
 # ----------------------------------------------------------- the picks
 def readable(m: dict, side: str, names: dict) -> str:
     k = m.get('strike')
+    if m['kind'] == 'prop':
+        n = f'{k + 0.5:g}'
+        return f"{m['player']}: {n}+ {m['stat_words']}" if side == 'yes' else f"{m['player']}: under {n} {m['stat_words']}"
     if m['kind'] == 'total':
         return f"{'Over' if side == 'yes' else 'Under'} {k:g} total points"
     team = names.get(m.get('team'), m.get('team'))
@@ -258,6 +276,8 @@ def readable(m: dict, side: str, names: dict) -> str:
 
 def contract_prob(m: dict, g: dict) -> float | None:
     """Model chance that YES wins, from the score forecast."""
+    if m['kind'] == 'prop':
+        return mid(m)  # no tested prop model: Kalshi's own price
     f = g['model_raw']
     home_margin = f['margin']
     if m['kind'] == 'moneyline':
@@ -288,9 +308,20 @@ def make_leg(m: dict, side: str, g: dict, w: float, names: dict) -> dict | None:
     fee = kalshi.fee_per_contract(ask, multiplier=m.get('fee_multiplier', 1.0))
     return dict(ticker=m['ticker'], url=m['url'], side=side, label=readable(m, side, names), market=m['title'], kind=m['kind'],
                 sport='nba', game=f"{g['away']} @ {g['home']}", game_key=f"nba:{m['date']}:{m['event_teams']}", date=m['date'],
-                occurs=m['occurs'], strike=m.get('strike'), team=m.get('team'), ask=r4(ask), bid=r4(bid), fee=r4(fee),
+                occurs=m['occurs'], strike=m.get('strike'), team=prop_team(m, g) if m['kind'] == 'prop' else m.get('team'), ask=r4(ask), bid=r4(bid), fee=r4(fee),
                 cost=r4(ask + fee), market_prob=r4(q), model_raw=r4(pm), model_prob=r4(p), edge=r4(p - ask - fee),
-                ev_per_dollar=r4(p / (ask + fee) - 1), open_interest=m.get('open_interest'), book_gap=r4(ask - bid), flags=[])
+                ev_per_dollar=r4(p / (ask + fee) - 1), open_interest=m.get('open_interest'), book_gap=r4(ask - bid), flags=[],
+                **({'player': m['player'], 'stat': m['stat']} if m['kind'] == 'prop' else {}))
+
+
+def prop_team(m: dict, g: dict):
+    """The player's team, from the ticker ("...-NOPDQUEEN22-5" -> NOP)."""
+    hint = str(m.get('team_hint') or '').upper()
+    for c in sorted((g['away'], g['home']), key=len, reverse=True):
+        for alias in {c} | {k for k, v in KALSHI_CODE.items() if v == c}:
+            if hint.startswith(alias):
+                return c
+    return None
 
 
 def choose_parlay(legs: list[dict], mode: str = 'edge'):
@@ -349,7 +380,7 @@ def build(target: str, snap: dict, p: pd.DataFrame, backtest: dict | None) -> di
     played_before = set((snap.get('played') or {}).get(day_before, []))
     games, notes = {}, []
     t = pd.Timestamp(target)
-    for x in markets:
+    for x in sorted(markets, key=lambda x: x['kind'] == 'prop'):  # game markets set each game's start time
         pair = split_event(x['event_teams'], known)
         if not pair:
             continue
@@ -395,7 +426,8 @@ def build(target: str, snap: dict, p: pd.DataFrame, backtest: dict | None) -> di
             if x['occurs'] and pd.Timestamp(x['occurs']) - pd.Timedelta(hours=3) <= now_utc():
                 lg['flags'].append('started')
             legs.append(lg)
-    clean = [lg for lg in legs if not lg['flags']]
+    clean_all = [lg for lg in legs if not lg['flags']]
+    clean = [lg for lg in clean_all if lg['kind'] != 'prop']  # props are for the Bet Builder pool only
     # Main lines: every winner market, and the spread/total strike closest to 50/50 in each game.
     main = {}
     for x in markets:
@@ -407,6 +439,7 @@ def build(target: str, snap: dict, p: pd.DataFrame, backtest: dict | None) -> di
     for lg in legs:
         ev = lg['game_key'].split(':')[-1]
         lg['main'] = lg['kind'] == 'moneyline' or (ev, lg['kind'], lg['strike']) in main_strikes
+    legs_game = [lg for lg in legs if lg['kind'] != 'prop']
     # Per game: Kalshi's own view (win chance, 50/50 spread and total) next to the model.
     for key, g in games.items():
         gm = [x for x in markets if x['event_teams'] == key]
@@ -419,7 +452,7 @@ def build(target: str, snap: dict, p: pd.DataFrame, backtest: dict | None) -> di
         # v0.21.12: points = Kalshi's strike ("wins by over 5.5" = -5.5), as for college football.
         # (Before v0.21.12 this was strike + 0.5, i.e. "win by 6+".)
         g['kalshi_spread'] = dict(team=sp[0]['team'], points=sp[0]['strike'], strike=sp[0]['strike']) if sp else None
-        g['quotes'] = kalshi.quotes(gm)
+        g['quotes'] = kalshi.quotes([x for x in gm if x['kind'] != 'prop'])
         if 'model_raw' in g:
             f = g.pop('model_raw')
             g['model'] = dict(home_score=r4(f['home_score']), away_score=r4(f['away_score']), home_margin=r4(f['margin']),
@@ -451,10 +484,11 @@ def build(target: str, snap: dict, p: pd.DataFrame, backtest: dict | None) -> di
         notes.append('Every game on this date has started; no picks.')
     return dict(schema_version=1, sport='nba', generated_at=now_utc().isoformat(timespec='seconds'), date=target,
                 kalshi_retrieved_at=snap['retrieved_at'], kalshi_errors=snap.get('errors', []), data_through=data_through,
-                markets_seen=len(markets), legs_priced=len(legs), legs_flagged=len(legs) - len(clean),
+                markets_seen=len(markets), legs_priced=len(legs_game), legs_flagged=len(legs_game) - len(clean),
+                props_priced=len(legs) - len(legs_game),
                 model=dict(name='NBA Ridge 100 (site model)', train_games=m['train_games'], calibration_games=m['calibration_games'],
                            calibration_start=m['calibration_start'], sd_margin=r4(m['sd_margin']), sd_total=r4(m['sd_total']), w=w),
-                backtest=backtest, top_picks=top, leans=kalshi.model_leans(clean, PICK_PRICE, TOP_PICKS), picks=sorted(clean, key=lambda z: -z['edge'])[:30], parlay_pool=kalshi.parlay_pool(clean, MIN_OPEN_INTEREST), parlay=parlay,
+                backtest=backtest, top_picks=top, leans=kalshi.model_leans(clean, PICK_PRICE, TOP_PICKS), picks=sorted(clean, key=lambda z: -z['edge'])[:30], parlay_pool=kalshi.parlay_pool(clean_all, MIN_OPEN_INTEREST), parlay=parlay,
                 games=sorted(games.values(), key=lambda g: (g.get('start') or '', g['home'])), notes=notes,
                 settings=dict(pick_price=PICK_PRICE, top_picks=TOP_PICKS, parlay_target=PARLAY_TARGET, parlay_leg_price=PARLAY_LEG_PRICE,
                               parlay_max_legs=PARLAY_MAX_LEGS, min_open_interest=MIN_OPEN_INTEREST, max_book_gap=MAX_SPREAD),
