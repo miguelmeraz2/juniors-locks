@@ -1,4 +1,4 @@
-// v0.21.30: when the page re-reads ESPN's scoreboard, and what happens when a read fails.
+// v0.21.31: when the page re-reads ESPN's scoreboard, and what happens when a read fails.
 const assert = require("node:assert/strict");
 const L = require("../live_scores.js");
 

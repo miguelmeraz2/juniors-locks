@@ -14,7 +14,7 @@ h,a=z['teams'][:2]; date=(dt.date.fromisoformat(games[-1]['date'])+dt.timedelta(
 for neutral in (False,True):
     g=dict(id=999999,date=date,season=2026,home=h['team'],away=a['team'],home_id=int(h['team_id']),away_id=int(a['team_id']),home_conf=h['conference'],away_conf=a['conference'],hp=30,ap=20,neutral=neutral)
     x=np.array(features(games+[g])[-1][2]); expected=np.asarray(z['coef'])@((x-z['mean'])/z['scale'])+z['intercept']
-    source=__import__('re').split(r"""\$\(['"]date['"]\)\.value\s*=\s*today\(\);""",(pathlib.Path(__file__).resolve().parents[1]/'slate.js').read_text())[0]
+    source=__import__('re').split(r"""\nfunction boot\(\)""",(pathlib.Path(__file__).resolve().parents[1]/'slate.js').read_text())[0]
     payload=dict(date=date+'T20:00:00Z',seasonType=2,seasonYear=2026,venueKnown=True,neutral=neutral,home=dict(team=dict(id=h['team_id'],location=h['team'])),away=dict(team=dict(id=a['team_id'],location=a['team'])))
     js=source+'\nconst g='+json.dumps(payload)+',m='+json.dumps(dict(forecast_state=z,latest_completed_game=games[-1]['date']))+'; const f=cfbForecast(g,m); if(!f)throw Error("missing forecast"); console.log(JSON.stringify(f)); if(cfbForecast({...g,venueKnown:false},m)||cfbForecast({...g,seasonType:1},m)||cfbForecast({...g,cached:true},m))throw Error("guard failed"); const late=new Date(Date.parse(g.date)+20*864e5).toISOString(); if(cfbForecast({...g,date:late},m)||!cfbForecast({...g,seasonType:3,date:late},m))throw Error("postseason horizon guard failed");'
     out=json.loads(subprocess.check_output(['node','-e',js],text=True)); assert np.allclose([out['home_score']-out['away_score'],out['home_score']+out['away_score']],expected)

@@ -1,4 +1,4 @@
-/* v0.21.30 Live scores: re-reads the scoreboard while games are on, so scores change without a reload.
+/* v0.21.31 Live scores: re-reads the scoreboard while games are on, so scores change without a reload.
 
    JLLive.watch({
      games: () => [{date, state, completed}]  what the page shows now (ESPN's kickoff time and state)

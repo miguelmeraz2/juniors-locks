@@ -1,0 +1,328 @@
+"use strict";
+/* v0.21.30 Today page: every sport's games for the day with our pick, on one page.
+   Nothing is worked out here that a sport's own page works out differently. The picks come from the
+   same functions as the game cards:
+     NFL, NBA, college football  slate.js (schedule, forecast), prediction.js, results.js (saved picks, grades)
+     La Liga, Premier League     soccer_lines.js; scores from the same ESPN scoreboard
+     CDL                         cdl_pick.js
+   Soccer and CDL picks on started matches come from the Pick tracker, which locked them before the start.
+   window.JLToday.refresh(days) re-reads the scores and redraws; it rejects if a scoreboard can't be read. */
+(function () {
+  const SPORTS = [
+    { id: "NFL", label: "NFL", page: "slate.html?sport=NFL", espn: true },
+    { id: "NBA", label: "NBA", page: "slate.html?sport=NBA", espn: true },
+    { id: "NCAAF", label: "College football", page: "slate.html?sport=NCAAF", espn: true },
+    { id: "CDL", label: "CDL", page: "cdl.html", file: "cdl" },
+    { id: "LALIGA", label: "La Liga", page: "laliga.html", espn: true, file: "laliga" },
+    { id: "EPL", label: "Premier League", page: "epl.html", espn: true, file: "epl" },
+  ];
+  Object.assign(routes, { LALIGA: "soccer/esp.1", EPL: "soccer/eng.1" }); // read by getDay() in slate.js
+  const LOOKAHEAD = 7; // days searched for a sport's next games when it has none today
+  const MARK = { hit: "✓", miss: "✗", push: "Push" };
+  const SAID = { hit: "right", miss: "wrong", push: "push" };
+  const L = window.JLSoccerLines,
+    P = window.JLPrediction,
+    RES = window.JLResults;
+  const days = new Map(); // sport|day -> {games, warning}
+  const files = {}; // file name -> promise
+  const next = {}; // sport -> start (ms) of its next game, null if none was found
+  let token = 0;
+
+  const file = (name) => (files[name] ??= json("model/" + name + "_results.json").catch(() => null));
+  const pct = (x) => (Number.isFinite(x) ? Math.round(x * 100) + "%" : "");
+  // ESPN files each game under its Eastern date, so one local day can cover two of them.
+  const eastern = (ms) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(ms);
+  function easternDays(day) {
+    const start = new Date(day + "T00:00:00").getTime(),
+      end = new Date(shift(day, 1) + "T00:00:00").getTime() - 1;
+    return [...new Set([eastern(start), eastern(end)])];
+  }
+  async function readDays(sports, list) {
+    await Promise.all(sports.flatMap((s) => list.map(async (d) => days.set(s.id + "|" + d, await getDay(s.id, d)))));
+  }
+  function gamesOn(id, day) {
+    const all = easternDays(day).flatMap((d) => days.get(id + "|" + d)?.games || []);
+    return [...new Map(all.filter((g) => localDate(new Date(g.date)) === day).map((g) => [g.id, g])).values()];
+  }
+
+  // ------------------------------------------------------------ one row per game
+  // {start, timed, state, status, teams: [{name, logo, score}], pick: {text, prob, result, note}, spread, total}
+  const upcoming = (g) => g.state === "pre" && Date.parse(g.date) > Date.now();
+  const teamName = (id, t) => (id === "NCAAF" ? t.team.location : t.team.shortDisplayName) || t.team.displayName;
+  function espnRow(id, g) {
+    const pre = g.state === "pre";
+    const team = (t, name) => ({ name: name || teamName(id, t), code: t.team.abbreviation, logo: t.team.logo, score: pre ? "" : (t.score ?? "") });
+    return { start: Date.parse(g.date), timed: true, state: g.state, status: g.status === "FT" ? "Final" : g.status, completed: g.completed, teams: [team(g.away), team(g.home)], team };
+  }
+  function slateRow(id, g, model) {
+    const row = espnRow(id, g);
+    const side = (home) => teamName(id, home ? g.home : g.away) + " to win";
+    if (upcoming(g)) {
+      // forecast() reads these from slate.js; each sport has its own model file.
+      teamData = model;
+      forecasts = model?.forecasts || [];
+      modelDate = model?.latest_completed_game || "";
+      const p = P.forSlate(g, id, forecast(g, id));
+      if (!p) return row;
+      const posted = P.lines(p, g, id);
+      row.pick = p.even ? { text: "Too close to call", prob: 0.5 } : { text: side(p.swapped ? !p.homeFav : p.homeFav), prob: p.prob };
+      if (p.source === "model") row.pick.note = "Early read";
+      row.spread = posted.spread && { text: posted.spread };
+      row.total = posted.total && { text: posted.total };
+      return row;
+    }
+    let storage = null;
+    try { storage = localStorage; } catch {}
+    const rec = RES.saved(id, g) || RES.local(id, g, storage);
+    if (!rec) return row;
+    for (const x of RES.grade(rec, RES.finalScore(g))) {
+      if (x.market === "winner") row.pick = { text: side(x.side === "home"), prob: x.model_prob, result: x.result };
+      else row[x.market] = { text: x.label, result: x.result };
+    }
+    return row;
+  }
+
+  // Soccer and CDL: the pick the tracker locked before the start.
+  function locked(ledger, sport, names, start) {
+    const x = (ledger || []).find(
+      (r) => r.sport === sport && r.category === "model_pick" && names.includes(r.game) && Math.abs(Date.parse(r.starts) - start) < 36 * 36e5,
+    );
+    return x ? { text: x.label.replace(/ wins$/, " to win"), prob: x.model_prob } : null;
+  }
+  function gradeLocked(pick, winner) {
+    if (pick && winner) pick.result = pick.text === (winner === "Draw" ? "Draw" : winner + " to win") ? "hit" : "miss";
+    return pick;
+  }
+  function soccerNumbers(row, u) {
+    const n = L.numbers(u);
+    row.pick = { text: n.pick.who === "draw" ? "Draw" : n.pick.name + " to win", prob: n.pick.prob };
+    row.spread = { text: n.spread.team + " " + n.spread.line };
+    row.total = { text: n.total.side + " " + n.total.line };
+    return row;
+  }
+  const clubOf = (d, t) => {
+    const full = Object.keys(L.ESPN_IDS).find((k) => String(L.ESPN_IDS[k]) === String(t.team.id));
+    const known = d?.teams.find((x) => x.team === full);
+    return { full, short: known?.short || t.team.shortDisplayName || t.team.displayName };
+  };
+  function soccerRows(sport, day, d, ledger) {
+    const list = d?.upcoming || [];
+    const games = gamesOn(sport.id, day);
+    if (!games.length && sport.failed) {
+      // No scoreboard: the matches in our own file still have times and picks.
+      return list.filter((u) => (u.kickoff ? localDate(new Date(u.kickoff)) : u.date) === day).map((u) => {
+        const start = Date.parse(u.kickoff || u.date + "T12:00:00");
+        const team = (full, name) => ({ name, code: name.slice(0, 3).toUpperCase(), logo: L.logoUrl(full), score: "" });
+        const row = { start, timed: !!u.kickoff, state: "pre", status: "", teams: [team(u.home, u.home_short), team(u.away, u.away_short)] };
+        if (start > Date.now()) return soccerNumbers(row, u);
+        row.status = "Started";
+        row.pick = locked(ledger, sport.file, [u.home_short + " vs " + u.away_short], start);
+        return row;
+      });
+    }
+    return games.map((g) => {
+      const row = espnRow(sport.id, g),
+        home = clubOf(d, g.home),
+        away = clubOf(d, g.away);
+      row.teams = [row.team(g.home, home.short), row.team(g.away, away.short)]; // soccer lists the home side first
+      const u = list.find((x) => x.home === home.full && x.away === away.full && Math.abs(Date.parse(x.kickoff || x.date) - row.start) < 36 * 36e5);
+      if (upcoming(g)) return u ? soccerNumbers(row, u) : row;
+      const f = RES.finalScore(g);
+      row.pick = gradeLocked(
+        locked(ledger, sport.file, [home.short + " vs " + away.short], row.start),
+        f && (f.home === f.away ? "Draw" : f.home > f.away ? home.short : away.short),
+      );
+      return row;
+    });
+  }
+  function cdlRows(day, d, ledger) {
+    if (!d) return [];
+    const make = (m, score) => {
+      const team = (name, i) => ({ name, code: name.slice(0, 3).toUpperCase(), logo: null, score: score ? score[i] : "" });
+      return { start: Date.parse(m.date), timed: true, state: "pre", status: "", teams: [team(m.team1, 0), team(m.team2, 1)] };
+    };
+    const on = (m) => localDate(new Date(m.date)) === day;
+    const names = (m) => [m.team1 + " vs " + m.team2, m.team2 + " vs " + m.team1];
+    const done = d.recent.filter(on).map((m) => {
+      const row = make(m, m.score);
+      row.state = "post";
+      row.status = "Final";
+      row.completed = true;
+      row.pick = gradeLocked(locked(ledger, "cdl", names(m), row.start), m.score[0] > m.score[1] ? m.team1 : m.team2);
+      return row;
+    });
+    const open = d.upcoming.filter((m) => on(m) && m.date > d.data_through).map((m) => {
+      const row = make(m);
+      if (row.start <= Date.now()) {
+        row.status = "Started";
+        row.pick = locked(ledger, "cdl", names(m), row.start);
+        return row;
+      }
+      const k = window.JLCdlPick.ourPick(m, CDLModel.forecast(d, m.team1, m.team2, m.season, m.best_of));
+      row.pick = k.even ? { text: "Too close to call", prob: 0.5 } : { text: k.fav + " to win", prob: k.pFav };
+      row.spread = { text: k.spread.label + " maps" };
+      if (k.total) row.total = { text: (k.total.over >= 0.5 ? "Over " : "Under ") + k.total.line + " maps" };
+      return row;
+    });
+    return [...done, ...open];
+  }
+
+  async function rowsFor(sport, day) {
+    sport.failed = !!sport.espn && easternDays(day).some((d) => days.get(sport.id + "|" + d)?.warning);
+    if (sport.file) {
+      const d = await file(sport.file);
+      const starts = sport.espn ? gamesOn(sport.id, day).map((g) => Date.parse(g.date)) : [];
+      for (const m of d ? [...d.upcoming, ...(d.recent || [])] : []) starts.push(Date.parse(m.kickoff || m.date));
+      const now = Date.now();
+      const begun = starts.some((t) => t <= now && localDate(new Date(t)) === day);
+      const ledger = begun ? (await file("tracker"))?.ledger : null;
+      if (sport.id === "CDL") {
+        await window.JLMarket.ready();
+        return cdlRows(day, d, ledger);
+      }
+      return soccerRows(sport, day, d, ledger);
+    }
+    const games = gamesOn(sport.id, day);
+    if (!games.length) return [];
+    const name = { NFL: "nfl", NBA: "nba", NCAAF: "cfb" }[sport.id];
+    const [model] = await Promise.all([games.some(upcoming) ? file(name) : null, predReady(sport.id), RES.load()]);
+    return games.map((g) => slateRow(sport.id, g, model));
+  }
+
+  // ------------------------------------------------------------ page
+  const time = (ms) => new Date(ms).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  const plural = (n, one) => n + " " + one + (n === 1 ? "" : "s");
+  function bet(tr, label, x) {
+    const td = el("div", null, tr, "td-bet" + (x?.result ? " td-" + x.result : ""));
+    el("span", label, td, "td-k");
+    const v = el("span", null, td, "td-v");
+    el("b", x ? x.text : "—", v);
+    if (x && Number.isFinite(x.prob)) el("span", " " + pct(x.prob), v, "td-prob");
+    if (x?.note) el("small", x.note, v);
+    if (MARK[x?.result]) el("span", " " + MARK[x.result], v, "td-mark").setAttribute("aria-label", SAID[x.result]);
+  }
+  function drawRow(box, r) {
+    const live = r.state === "in";
+    const tr = el("article", null, box, "td-row" + (live ? " td-live" : ""));
+    const when = el("div", null, tr, "td-when");
+    if (live) el("span", "LIVE", when, "td-tag");
+    el("span", r.state === "pre" && !r.status.match(/^(started|postponed|canceled|delayed)/i) ? (r.timed ? time(r.start) : "Time not set") : r.status, when);
+    const teams = el("div", null, tr, "td-teams");
+    const nums = r.teams.map((t) => (t.score === "" ? NaN : Number(t.score)));
+    r.teams.forEach((t, i) => {
+      const d = el("div", null, teams, "td-team" + (r.completed && nums[i] > nums[1 - i] ? " td-won" : ""));
+      logo({ team: { logo: t.logo, abbreviation: t.code } }, d);
+      el("span", t.name, d, "td-name");
+      if (t.score !== "") el("b", String(t.score), d, "td-score");
+    });
+    if (!r.pick && !r.spread && !r.total) {
+      el("div", r.state === "pre" && r.start > Date.now() ? "No pick yet" : "No pick was saved", tr, "td-none");
+      return;
+    }
+    bet(tr, "Our pick", r.pick);
+    bet(tr, "Spread", r.spread);
+    bet(tr, "Total", r.total);
+  }
+  function draw(day, results) {
+    const all = results.flatMap((r) => r.rows);
+    const count = (f) => all.filter(f).length;
+    const live = count((r) => r.state === "in"),
+      done = count((r) => r.completed);
+    const right = count((r) => r.pick?.result === "hit"),
+      wrong = count((r) => r.pick?.result === "miss");
+    $("td-date").textContent = new Date(day + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+    $("td-summary").textContent = [
+      all.length || !results.some((r) => r.sport.failed) ? plural(all.length, "game") : "",
+      live ? live + " live" : "",
+      done ? done + " final" : "",
+      right + wrong ? "our winners: " + right + " right, " + wrong + " wrong" : "",
+    ].filter(Boolean).join(" · ");
+    const list = $("td-list");
+    list.replaceChildren();
+    for (const { sport, rows } of results) {
+      if (!rows.length) continue;
+      const sec = el("section", null, list, "td-sport");
+      const head = el("div", null, sec, "dayhead");
+      el("h2", sport.label, head);
+      el("a", "All " + sport.label + " picks →", head, "td-more").href = sport.page;
+      const box = el("div", null, sec, "td-rows");
+      rows.sort((a, b) => a.start - b.start);
+      for (const r of rows) drawRow(box, r);
+    }
+    if (!all.length) el("p", results.some((r) => r.sport.failed) ? "The schedule can’t be read right now. Try again in a minute." : "No games today.", list, "empty");
+    drawIdle(results);
+    const bad = results.filter((r) => r.sport.failed).map((r) => r.sport.label);
+    $("td-status").textContent = bad.length ? "Couldn’t update scores for " + bad.join(", ") + ", so they may be old." : "";
+  }
+  // Sports without a game today, with the day they play next.
+  function drawIdle(results) {
+    const box = $("td-idle");
+    box.replaceChildren();
+    const idle = results.filter((r) => !r.rows.length && !r.sport.failed);
+    if (!idle.length) return;
+    el("h2", "No games today", box);
+    const ul = el("ul", null, box);
+    for (const { sport } of idle) {
+      const li = el("li", null, ul);
+      el("a", sport.label, li).href = sport.page;
+      const t = next[sport.id];
+      if (t !== undefined)
+        el("span", t ? "Next: " + new Date(t).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) : "None in the next week", li);
+    }
+  }
+  async function findNext(sport, day) {
+    const later = (ms) => Number.isFinite(ms) && localDate(new Date(ms)) > day;
+    let starts = [];
+    if (sport.file) starts = ((await file(sport.file))?.upcoming || []).map((m) => Date.parse(m.kickoff || (m.date.length > 10 ? m.date : m.date + "T12:00:00")));
+    else {
+      const ahead = await Promise.all(Array.from({ length: LOOKAHEAD }, (_, i) => getDay(sport.id, shift(day, i + 1))));
+      if (ahead.some((r) => r.warning)) return;
+      starts = ahead.flatMap((r) => r.games).map((g) => Date.parse(g.date));
+    }
+    starts = starts.filter(later);
+    next[sport.id] = starts.length ? Math.min(...starts) : null;
+  }
+
+  let shownDay = null;
+  async function show() {
+    const mine = ++token,
+      day = today();
+    const results = await Promise.all(SPORTS.map(async (sport) => ({ sport, rows: await rowsFor(sport, day) })));
+    if (mine !== token) return;
+    draw(day, results);
+    if (shownDay !== day) {
+      shownDay = day;
+      for (const k of Object.keys(next)) delete next[k];
+      Promise.all(results.filter((r) => !r.rows.length).map((r) => findNext(r.sport, day).catch(() => {}))).then(() => {
+        if (mine === token) drawIdle(results);
+      });
+    }
+  }
+  // list: the ESPN (Eastern) days to read again; every day on the page when left out.
+  async function refresh(list) {
+    const want = easternDays(today());
+    const read = list ? want.filter((d) => list.includes(d) || !days.has("NFL|" + d)) : want;
+    await readDays(SPORTS.filter((s) => s.espn), read);
+    await show();
+    if (SPORTS.some((s) => s.failed)) throw Error("Some scores could not be read");
+  }
+  // The ESPN games on the page now, for the live score timer.
+  const games = () => SPORTS.filter((s) => s.espn).flatMap((s) => gamesOn(s.id, today()));
+
+  window.JLToday = { refresh, games };
+  // v0.21.31 live scores: read again on its own while a game is on (live_scores.js).
+  async function readLive(list) {
+    const states = () => games().map((g) => g.id + g.state).join();
+    const was = states();
+    await refresh(list);
+    if (was === states()) return;
+    await window.JLResults.reload(); // a game started or ended: use the pick saved at kickoff
+    await show();
+  }
+  $("td-reload").onclick = () => refresh().catch(() => {});
+  refresh().catch((e) => {
+    if (!$("td-list").children.length) $("td-status").textContent = "Today’s games can’t be loaded right now. Try again in a minute.";
+    console.warn(e.message);
+  });
+  if (window.JLLive) window.JLLive.watch({ games, fetch: readLive, note: $("td-live") });
+})();
