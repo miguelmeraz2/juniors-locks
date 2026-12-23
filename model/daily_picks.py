@@ -615,11 +615,11 @@ def _play_key(kind: str, game: str, label: str) -> tuple:
     return ('p', str(label).split(':')[0]) if kind == 'prop' else ('g', game, kind)
 
 
-def shown_plays(ledger: list, date: str) -> dict:
-    """NFL best plays the Pick tracker already holds for this date: key -> (ticker, side) first shown."""
+def shown_plays(ledger: list, date: str, sport: str = 'nfl') -> dict:
+    """One sport's best plays the Pick tracker already holds for this date: key -> (ticker, side) first shown."""
     out = {}
     for e in ledger or []:
-        if e.get('category') == 'best_play' and e.get('sport') == 'nfl' and e.get('date') == date:
+        if e.get('category') == 'best_play' and e.get('sport') == sport and e.get('date') == date:
             out.setdefault(_play_key(e.get('kind'), e.get('game'), e.get('label')), (e['ticker'], e['side']))
     return out
 

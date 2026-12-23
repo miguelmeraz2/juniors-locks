@@ -282,17 +282,19 @@
       return null;
     }
     // v0.21.14: the NFL-style "Best plays today" box that leads the Kalshi picks page.
-    // The model's top leans (fair-price view), one per game, each with its stake and Open link.
+    // Player props from a tested player model come first (data.best_plays, one per player), then the
+    // model's top leans (fair-price view), one per game, each with its stake and Open link.
     function bestPlays(root) {
       const F = window.JLFair;
       const band = pickBand(data);
       const lo = Math.round(band[0] * 100),
         hi = Math.round(band[1] * 100);
-      const rows = (F ? F.leans(data, band, 5) : (data.top_picks || []).slice(0, 5)).filter(inBand(band));
+      const props = (data.best_plays || []).filter((l) => l.kind === "prop").filter(inBand(band));
+      const rows = props.concat((F ? F.leans(data, band, 5) : (data.top_picks || []).slice(0, 5)).filter(inBand(band)));
       const box = el("div", null, root, "dp-best");
       const h = el("div", null, box, "picks-head");
       el("h2", "Best plays today", h);
-      el("span", "Top plays priced " + lo + "–" + hi + "¢, one per game", h);
+      el("span", "Top plays priced " + lo + "–" + hi + "¢, one per game" + (props.length ? " and per player" : ""), h);
       if (!rows.length) el("p", "Nothing is priced " + lo + "–" + hi + "¢ with clean data right now. That is a real answer: no bet is better than a bad one.", box, "picks-note");
       else {
         const ol = el("ol", null, box, "dp-bestlist");

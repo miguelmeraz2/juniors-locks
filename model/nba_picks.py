@@ -47,6 +47,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
 import kalshi  # noqa: E402
+from daily_picks import choose_best_plays, shown_plays  # noqa: E402
 from nba import REQUIRED  # noqa: E402
 from nba_research import KEYS  # noqa: E402
 
@@ -56,6 +57,11 @@ SERIES = {'KXNBAGAME': 'moneyline', 'KXNBASPREAD': 'spread', 'KXNBATOTAL': 'tota
 # claimed) and props never enter the picks, leans or parlay of the day.
 PROP_SERIES = {'KXNBAPTS': 'points', 'KXNBAREB': 'rebounds', 'KXNBAAST': 'assists', 'KXNBA3PT': 'threes',
                'KXNBAPRA': 'points + rebounds + assists'}
+# Player props in Best plays: only from a player model that beat Kalshi's past prices. The model's own
+# test decides that and writes PROP_MODEL (see load_prop_model). Without a passing file, props stay
+# in the Bet Builder at Kalshi's price.
+PROP_MODEL = 'nba_prop_model_results.json'
+PROP_PLAYS = 3                 # most player props in Best plays
 PICK_PRICE = (0.35, 0.60)      # v0.21.12: model picks priced 35-60c (about +185 to -150; was 40-60c)
 TOP_PICKS = 4
 PARLAY_TARGET = (1.90, 2.25)   # payout multiple (1 / product of asks)
@@ -274,6 +280,32 @@ def readable(m: dict, side: str, names: dict) -> str:
     return f'{team} win' if side == 'yes' else f'{team} do not win'
 
 
+def load_prop_model(path: Path, target: str) -> dict | None:
+    """The player model's chances for `target`, or None unless its test against Kalshi passed.
+
+    {passed: true, date, weight: 0-1 on the model, min_edge: needed after the fee,
+     probs: {Kalshi ticker: chance that YES wins}}"""
+    try:
+        d = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return None
+    if not isinstance(d, dict) or d.get('passed') is not True or d.get('date') != target:
+        return None
+    w, edge, probs = d.get('weight'), d.get('min_edge', MIN_EDGE), d.get('probs')
+    number = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+    if not number(w) or not 0 < w <= 1 or not number(edge) or not isinstance(probs, dict):
+        return None
+    return dict(weight=float(w), min_edge=max(MIN_EDGE, float(edge)), probs={t: float(p) for t, p in probs.items() if number(p) and 0 < p < 1})
+
+
+def choose_prop_plays(legs: list[dict], min_edge: float, shown: dict | None = None) -> list[dict]:
+    """Player props for Best plays: priced like the other picks, clear of the fee by min_edge, one per
+    player. A player already in the pick record today keeps that first bet."""
+    pool = [lg for lg in legs if lg['kind'] == 'prop' and lg.get('own_model') and not lg['flags']
+            and PICK_PRICE[0] <= lg['ask'] <= PICK_PRICE[1] and lg['edge'] > min_edge]
+    return choose_best_plays(sorted(pool, key=lambda z: -z['edge']), shown, PROP_PLAYS)
+
+
 def contract_prob(m: dict, g: dict) -> float | None:
     """Model chance that YES wins, from the score forecast."""
     if m['kind'] == 'prop':
@@ -296,8 +328,11 @@ def mid(m: dict):
     return (m['yes_bid'] + m['yes_ask']) / 2
 
 
-def make_leg(m: dict, side: str, g: dict, w: float, names: dict) -> dict | None:
+def make_leg(m: dict, side: str, g: dict, w: float, names: dict, prop_model: dict | None = None) -> dict | None:
     p_yes = contract_prob(m, g); q_yes = mid(m)
+    own = prop_model['probs'].get(m['ticker']) if prop_model and m['kind'] == 'prop' else None
+    if own is not None:
+        p_yes, w = own, prop_model['weight']
     ask = m['yes_ask'] if side == 'yes' else m['no_ask']
     bid = m['yes_bid'] if side == 'yes' else m['no_bid']
     if p_yes is None or q_yes is None or ask is None or not 0 < ask < 1 or bid is None or bid <= 0:
@@ -311,7 +346,7 @@ def make_leg(m: dict, side: str, g: dict, w: float, names: dict) -> dict | None:
                 occurs=m['occurs'], strike=m.get('strike'), team=prop_team(m, g) if m['kind'] == 'prop' else m.get('team'), ask=r4(ask), bid=r4(bid), fee=r4(fee),
                 cost=r4(ask + fee), market_prob=r4(q), model_raw=r4(pm), model_prob=r4(p), edge=r4(p - ask - fee),
                 ev_per_dollar=r4(p / (ask + fee) - 1), open_interest=m.get('open_interest'), book_gap=r4(ask - bid), flags=[],
-                **({'player': m['player'], 'stat': m['stat']} if m['kind'] == 'prop' else {}))
+                **({'player': m['player'], 'stat': m['stat']} if m['kind'] == 'prop' else {}), **({'own_model': True} if own is not None else {}))
 
 
 def prop_team(m: dict, g: dict):
@@ -368,7 +403,7 @@ def choose_parlay(legs: list[dict], mode: str = 'edge'):
                 note='Combined chance assumes the games are independent. Kalshi prices a combo with its own quote; check it in the app.')
 
 
-def build(target: str, snap: dict, p: pd.DataFrame, backtest: dict | None) -> dict:
+def build(target: str, snap: dict, p: pd.DataFrame, backtest: dict | None, prop_model: dict | None = None, ledger: list | None = None) -> dict:
     rows, state = features(p)
     m = fit(rows)
     w = float((backtest or {}).get('w', DEFAULT_W))
@@ -416,7 +451,7 @@ def build(target: str, snap: dict, p: pd.DataFrame, backtest: dict | None) -> di
         for side in ('yes', 'no'):
             if x['kind'] == 'moneyline' and side == 'no':
                 continue  # "A do not win" is the same bet as "B win", which has its own market
-            lg = make_leg(x, side, g, w, TEAM_NAMES)
+            lg = make_leg(x, side, g, w, TEAM_NAMES, prop_model)
             if not lg:
                 continue
             if (x['open_interest'] or 0) < MIN_OPEN_INTEREST:
@@ -427,7 +462,7 @@ def build(target: str, snap: dict, p: pd.DataFrame, backtest: dict | None) -> di
                 lg['flags'].append('started')
             legs.append(lg)
     clean_all = [lg for lg in legs if not lg['flags']]
-    clean = [lg for lg in clean_all if lg['kind'] != 'prop']  # props are for the Bet Builder pool only
+    clean = [lg for lg in clean_all if lg['kind'] != 'prop']  # props only go to the Bet Builder pool and best_plays
     # Main lines: every winner market, and the spread/total strike closest to 50/50 in each game.
     main = {}
     for x in markets:
@@ -470,6 +505,7 @@ def build(target: str, snap: dict, p: pd.DataFrame, backtest: dict | None) -> di
             top.append(lg); seen.add(lg['game_key'])
         if len(top) == TOP_PICKS:
             break
+    prop_plays = choose_prop_plays(clean_all, prop_model['min_edge'], shown_plays(ledger, target, 'nba')) if prop_model else []
     mode = 'edge' if w > 0 else 'consensus'
     parlay = choose_parlay(clean, mode)
     if w == 0:
@@ -488,7 +524,7 @@ def build(target: str, snap: dict, p: pd.DataFrame, backtest: dict | None) -> di
                 props_priced=len(legs) - len(legs_game),
                 model=dict(name='NBA Ridge 100 (site model)', train_games=m['train_games'], calibration_games=m['calibration_games'],
                            calibration_start=m['calibration_start'], sd_margin=r4(m['sd_margin']), sd_total=r4(m['sd_total']), w=w),
-                backtest=backtest, top_picks=top, leans=kalshi.model_leans(clean, PICK_PRICE, TOP_PICKS), picks=sorted(clean, key=lambda z: -z['edge'])[:30], parlay_pool=kalshi.parlay_pool(clean_all, MIN_OPEN_INTEREST), parlay=parlay,
+                backtest=backtest, best_plays=prop_plays, top_picks=top, leans=kalshi.model_leans(clean, PICK_PRICE, TOP_PICKS), picks=sorted(clean, key=lambda z: -z['edge'])[:30], parlay_pool=kalshi.parlay_pool(clean_all, MIN_OPEN_INTEREST), parlay=parlay,
                 games=sorted(games.values(), key=lambda g: (g.get('start') or '', g['home'])), notes=notes,
                 settings=dict(pick_price=PICK_PRICE, top_picks=TOP_PICKS, parlay_target=PARLAY_TARGET, parlay_leg_price=PARLAY_LEG_PRICE,
                               parlay_max_legs=PARLAY_MAX_LEGS, min_open_interest=MIN_OPEN_INTEREST, max_book_gap=MAX_SPREAD),
@@ -751,7 +787,11 @@ def main():
     target = a.date or pick_date(snap)
     if not (a.snapshot or a.offline):
         (cache / f'nba_kalshi_{target}.json').write_text(json.dumps(snap))
-    out = build(target, snap, p, bt)
+    try:
+        ledger = json.loads((ROOT / 'tracker_results.json').read_text()).get('ledger')
+    except (OSError, ValueError):
+        ledger = None   # no pick record yet
+    out = build(target, snap, p, bt, load_prop_model(ROOT / PROP_MODEL, target), ledger)
     tmp = a.output.with_suffix('.tmp'); tmp.write_text(json.dumps(out, indent=1, allow_nan=False)); tmp.replace(a.output)
     print(f"Saved {a.output.name}: {len(out['games'])} games on {target}, {len(out['top_picks'])} model picks, data through {out['data_through']}.")
     pr = out['parlay']

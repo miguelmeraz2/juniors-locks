@@ -186,3 +186,44 @@ def test_player_props_reach_the_bet_builder_pool_only(logs, frozen):
     assert not any(lg['kind'] == 'prop' for lg in out['picks'] + out['leans'] + out['top_picks'])
     assert out['parlay'] is None or not any(lg['kind'] == 'prop' for lg in out['parlay']['legs'])
     assert out['props_priced'] == 18
+
+
+def _props_snapshot():
+    snap = _snapshot([('GSW', 'MEM', .5), ('NYK', 'HOU', .6), ('ATL', 'PHX', .45)])
+    for away, home, player, code in (('GSW', 'MEM', 'Stephen Curry', 'GSWSCURRY30'), ('NYK', 'HOU', 'Alperen Sengun', 'HOUASENGUN28')):
+        ev = f'KXNBAPTS-26JUN18{away}{home}'
+        for n, (yb, ya) in ((20, (.62, .64)), (25, (.44, .46)), (30, (.40, .42))):
+            snap['markets'].append(_market('KXNBAPTS', 'prop', ev, f'{code}-{n}', f'{player}: {n}+ points', n - .5, yb, ya))
+    return snap
+
+
+CURRY, SENGUN = 'KXNBAPTS-26JUN18GSWMEM-GSWSCURRY30-', 'KXNBAPTS-26JUN18NYKHOU-HOUASENGUN28-'
+
+
+def test_tested_player_model_puts_props_in_best_plays(logs, frozen):
+    model = dict(weight=.5, min_edge=.02, probs={CURRY + '20': .95, CURRY + '25': .75, CURRY + '30': .60, SENGUN + '25': .47})
+    out = npk.build('2026-06-18', _props_snapshot(), logs, {'w': 0.0, 'games': 0}, model)
+    # 20+ costs 64c (out of the price range); 25+ and 30+ are the same player; Sengun has no edge.
+    assert [lg['ticker'] for lg in out['best_plays']] == [CURRY + '25']
+    lg = out['best_plays'][0]
+    assert lg['side'] == 'yes' and lg['model_raw'] == .75 and lg['model_prob'] == pytest.approx(.6)  # halfway from 45c to 75%
+    assert lg['edge'] == pytest.approx(.6 - .46 - lg['fee'], abs=1e-4)
+    assert not any(x['kind'] == 'prop' for x in out['picks'] + out['leans'] + out['top_picks'])
+    # A player already in today's record keeps that first bet.
+    rec = dict(category='best_play', sport='nba', date='2026-06-18', kind='prop', game=lg['game'], label='Stephen Curry: 30+ points', ticker=CURRY + '30', side='yes')
+    again = npk.build('2026-06-18', _props_snapshot(), logs, {'w': 0.0, 'games': 0}, model, [rec])
+    assert [x['ticker'] for x in again['best_plays']] == [CURRY + '30']
+
+
+def test_untested_player_model_changes_nothing(logs, frozen, tmp_path):
+    import json
+    f = tmp_path / npk.PROP_MODEL
+    good = dict(passed=True, date='2026-06-18', weight=.5, min_edge=.02, probs={CURRY + '25': .75, CURRY + '30': None})
+    assert npk.load_prop_model(f, '2026-06-18') is None  # no file
+    for bad in (dict(good, passed=False), dict(good, passed='yes'), dict(good, date='2026-06-17'), dict(good, weight=0), dict(good, probs=[]), []):
+        f.write_text(json.dumps(bad))
+        assert npk.load_prop_model(f, '2026-06-18') is None
+    f.write_text(json.dumps(good))
+    assert npk.load_prop_model(f, '2026-06-18') == dict(weight=.5, min_edge=.02, probs={CURRY + '25': .75})
+    out = npk.build('2026-06-18', _props_snapshot(), logs, {'w': 0.0, 'games': 0})
+    assert out['best_plays'] == []
