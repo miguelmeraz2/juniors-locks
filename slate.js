@@ -379,7 +379,7 @@ async function nbaAnalyzer(g, box) {
     a.href = "player_forecast.html?sport=NBA" + (keys.home ? "&team=" + keys.home : "") + (keys.away ? "&opp=" + keys.away : "") + (g.neutral ? "" : "&home=1");
   } catch (e) {
     box.replaceChildren();
-    el("p", "NBA projections unavailable. Run: bash refresh_all.command --only nba-player-forecast --offline", box);
+    el("p", "NBA projections are not available right now.", box);
   }
 }
 async function players(g, k, box) {
@@ -612,7 +612,8 @@ function summaryPanel(g, f, card) {
   // spread, total) and its confidence, and nothing else. The team model's own numbers are an
   // input to the pick, so they are no longer shown next to it.
   if (window.JLPrediction) mountPick(el("div", null, panel, "pred-slot"), g, f, card);
-  if (window.JLConfidence) {
+  // v0.21.30: no confidence box for college football; its season check against Kalshi lost money.
+  if (window.JLConfidence && sport !== "NCAAF") {
     const slot = el("div", null, panel, "conf-slot conf-under-pick");
     slot.hidden = !!slot.previousElementSibling?.querySelector(".outlook.unavailable");
     window.JLConfidence.mount(slot, sport, g, { noBet: true });
@@ -806,8 +807,8 @@ function renderPicks(games) {
     el(
       "p",
       sport === "NFL"
-        ? "Picks appear for upcoming games that match the local NFL model file (run bash refresh_all.command --sport nfl). Completed and in-progress games are not picked."
-        : "Picks appear for upcoming games once the local " + (sport === "NBA" ? "NBA" : "college football") + " model file covers both teams (run bash refresh_all.command). Completed and in-progress games are not picked.",
+        ? "Picks appear for upcoming games that match our NFL model. Completed and in-progress games are not picked."
+        : "Picks appear for upcoming games once our " + (sport === "NBA" ? "NBA" : "college football") + " model covers both teams. Completed and in-progress games are not picked.",
       box,
       "picks-note",
     );
@@ -906,7 +907,7 @@ function renderTopEdges(games, box) {
     hi = Math.round(band[1] * 100);
   el("span", !loaded ? "Waiting for Kalshi prices" : rows.length ? (rows.length === 1 ? "The model’s top lean priced " : "The model’s top " + rows.length + " leans priced ") + lo + "–" + hi + "¢, with Kalshi’s fair price" : "No side or total priced " + lo + "–" + hi + "¢ today", head);
   if (!loaded) {
-    el("p", "Kalshi prices are not loaded yet. If this stays empty, run bash refresh_picks.command and reload.", box, "picks-note");
+    el("p", "Kalshi prices are not available right now. Check back soon.", box, "picks-note");
     return;
   }
   if (!rows.length) {

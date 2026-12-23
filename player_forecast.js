@@ -145,7 +145,7 @@ function nbaValidation() {
   make("p", "Ranges are fit on the previous season and tested on the next one. The line test puts a half-point line just above each projection and scores P(over). Lower Brier is better. A result close to the base rate means a probability at a line near the projection is close to a coin flip. That is expected, and it is not evidence of an edge.", box, "pf-hint");
 }
 async function initNBA() {
-  const d = await getJSON("model/nba_player_forecast_results.json", "NBA projections not found. Run: bash refresh_all.command --only nba-player-forecast --offline");
+  const d = await getJSON("model/nba_player_forecast_results.json", "NBA projections are not available right now. Check back soon.");
   nba.data = d;
   const stat = $("nba-stat");
   for (const k of d.targets) stat.add(new Option(d.labels[k], k));
@@ -178,7 +178,7 @@ function nflDraw() {
   $("count").textContent = `Showing ${Math.min(100, a.length)} of ${a.length} records; search to narrow.`;
 }
 async function initNFL() {
-  nfl = await getJSON("model/nfl_player_forecast_results.json", "Run: bash refresh_player_forecast.command");
+  nfl = await getJSON("model/nfl_player_forecast_results.json", "NFL projections are not available right now. Check back soon.");
   statusBySport.NFL = nfl.note + " Generated " + new Date(nfl.generated_at).toLocaleString();
   for (const x of nfl.evaluation) {
     tableRow($("eval"), [x.metric.replaceAll("_", " "), x.n, fmt(x.mae, 2), fmt(x.baseline_mae, 2)]);

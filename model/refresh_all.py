@@ -3,6 +3,9 @@ import argparse, datetime as dt, fcntl, json, os, pathlib, shutil, subprocess, s
 ROOT=pathlib.Path(__file__).resolve().parent
 STATE=pathlib.Path.home()/ 'Library'/'Application Support'/'Edge Analytics'/ 'v18'
 JOBS={'nfl-team':('ensemble.py','nfl_results.json'), 'nfl-players':('nfl_players.py','nfl_players_results.json'), 'nfl-player-forecast':('nfl_player_forecast.py','nfl_player_forecast_results.json'), 'nba-team':('nba.py','nba_results.json'), 'nba-players':('nba_players.py','nba_players_results.json'), 'nba-player-forecast':('nba_player_forecast.py','nba_player_forecast_results.json'), 'nba-injuries':('nba_injuries.py','nba_injuries_results.json'), 'cfb-team':('cfb.py','cfb_results.json'), 'cfb-players':('cfb_players.py','cfb_players_results.json'), 'cdl-team':('cdl.py','cdl_results.json'), 'cdl-paper':('cdl_paper_trade.py','cdl_paper_results.json'), 'laliga-team':('laliga.py','laliga_results.json'), 'epl-team':('epl.py','epl_results.json'), 'picks-daily':('daily_picks.py','daily_picks_results.json'), 'picks-cfb':('cfb_picks.py','cfb_picks_results.json'), 'picks-nba':('nba_picks.py','nba_picks_results.json'), 'picks-results':('game_results.py','game_results.json'), 'picks-tracker':('tracker.py','tracker_results.json')}
+# Published files the NFL and college football picks read (Kalshi prices are downloaded live).
+# v0.21.30: the pick record is one of them, so a bet already shown is kept instead of re-picked.
+PICKS_INPUTS={'picks-daily':('nfl_players_results.json','cdl_results.json','tracker_results.json'), 'picks-cfb':('cfb_results.json','tracker_results.json')}
 # Forecast jobs read the published player history of the same sport; they run after it in JOBS order.
 FORECAST_JOBS={'nfl-player-forecast','nba-player-forecast'}
 def now(): return dt.datetime.now(dt.timezone.utc).isoformat()
@@ -162,13 +165,8 @@ def main():
                     for f in ROOT.glob('*.py'): shutil.copy2(f,stage/f.name)
                     for name in ('context_records.csv','prospective_v07.json','cdl_sources.json','cdl_aliases.csv'):
                         if (ROOT/name).exists(): shutil.copy2(ROOT/name,stage/name)
-                    if job=='picks-cfb':
-                        # v0.21.10: reads the CFB team model; Kalshi, schedule and lines are downloaded live.
-                        if (ROOT/'cfb_results.json').exists(): shutil.copy2(ROOT/'cfb_results.json',stage/'cfb_results.json')
-                    if job=='picks-daily':
-                        # Reads the published model outputs; Kalshi prices are downloaded live.
-                        for name in ('nfl_players_results.json','cdl_results.json'):
-                            if (ROOT/name).exists(): shutil.copy2(ROOT/name,stage/name)
+                    for name in PICKS_INPUTS.get(job,()):
+                        if (ROOT/name).exists(): shutil.copy2(ROOT/name,stage/name)
                     if job=='picks-nba' and (ROOT/'nba_kalshi_backtest.json').exists():
                         # v0.21.10: the model-vs-Kalshi backtest sets the model's weight in the blend.
                         shutil.copy2(ROOT/'nba_kalshi_backtest.json',stage/'nba_kalshi_backtest.json')

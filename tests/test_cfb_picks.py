@@ -175,7 +175,7 @@ def test_no_model_means_no_picks():
     snap, sched, lines, pairs = slate()
     out = cp.build(snap, '2026-12-19', [], {}, None, None, {}, now=NOW)
     assert out['games'] and not out['picks'] and not out['parlay'] and not out['top_picks']
-    assert any('refresh_cfb_picks.command' in n for n in out['notes'])
+    assert any('model file is missing' in n for n in out['notes'])
 
 
 def test_started_games_have_no_picks(world):
@@ -202,3 +202,58 @@ def test_refresh_all_knows_the_job():
     out = cp.build(snap, '2026-12-19', [], {}, None, None, {}, now=NOW)
     out['generated_at'] = 'x'
     assert refresh_all.validate(out, 'picks-cfb')['markets_seen'] == out['markets_seen']
+
+
+def _leg(ticker, side='yes', edge=0.03, ask=0.5, game='g1', oi=500):
+    return dict(ticker=ticker, side=side, edge=edge, ask=ask, game_key=game, open_interest=oi)
+
+
+def test_a_game_keeps_its_first_winner_spread_and_total():
+    # The Dec 22 case: Under 49.5 was shown first, then both Over 48.5 and Over 49.5 were recorded too.
+    tot, spr = 'KXNCAAFTOTAL-26DEC22ASUWASH-', 'KXNCAAFSPREAD-26DEC22ASUWASH-'
+    ledger = [dict(category='model_pick', sport='cfb', ticker=tot + '50', side='no'),
+              dict(category='model_pick', sport='cfb', ticker=tot + '49', side='yes'),
+              dict(category='parlay', sport='cfb', legs=[])]
+    shown = cp.shown_picks(ledger)
+    assert shown == {tot[:-1]: (tot + '50', 'no')}
+    pick = lambda legs: [(x['ticker'], x['side']) for x in cp.choose_top(legs, shown)]
+    assert pick([_leg(tot + '50', 'yes', 0.05), _leg(tot + '49', 'yes', 0.04)]) == []       # other side, other line
+    assert pick([_leg(tot + '49', 'yes', 0.05), _leg(tot + '50', 'no', 0.02)]) == [(tot + '50', 'no')]
+    assert pick([_leg(tot + '49', 'yes', 0.05), _leg(spr + 'WASH14', 'no', 0.02)]) == [(spr + 'WASH14', 'no')]
+    assert pick([_leg('KXNCAAFTOTAL-26DEC23ULLJVST-50', game='g2')])                         # other games are untouched
+    assert cp.choose_top([_leg(tot + '49')], None)
+
+
+def test_refreshes_as_prices_move_never_add_a_second_bet(world):
+    import random
+    import tracker
+    rng, ledger, repicks = random.Random(4), [], 0
+    for step in range(25):
+        snap, sched, lines, _ = slate()
+        for m in snap['markets']:
+            d = rng.choice((-0.06, -0.03, 0, 0.03, 0.06))
+            for k in ('yes_bid', 'yes_ask'):
+                m[k] = round(min(0.97, max(0.02, m[k] + d)), 2)
+            m['no_ask'], m['no_bid'] = round(1 - m['yes_bid'], 2), round(1 - m['yes_ask'], 2)
+        free = cp.build(snap, '2026-12-19', sched, lines, world['results'], world['cal'], {}, now=NOW)['top_picks']
+        out = cp.build(snap, '2026-12-19', sched, lines, world['results'], world['cal'], {}, now=NOW, ledger=ledger)
+        repicks += [x['ticker'] for x in free] != [x['ticker'] for x in out['top_picks']]
+        tracker.record(ledger, tracker.published(Path('cfb_picks_results.json'), out), NOW)
+        have = {(e['ticker'], e['side']) for e in ledger if e['category'] == 'model_pick'}
+        assert out['leans'] == out['top_picks']
+        assert {(x['ticker'], x['side']) for x in out['top_picks']} <= have   # shown = recorded
+    markets = [e['ticker'].rsplit('-', 1)[0] for e in ledger if e['category'] == 'model_pick']
+    assert markets and len(markets) == len(set(markets))
+    assert repicks, 'prices should have moved enough to tempt a re-pick'
+
+
+def test_picks_jobs_get_every_file_they_read():
+    # The NFL picks read the pick record since v0.21.27, but the refresh never handed it to them.
+    import re
+    import refresh_all
+    for job, files in refresh_all.PICKS_INPUTS.items():
+        script, own = refresh_all.JOBS[job]
+        src = (Path(refresh_all.__file__).parent / script).read_text(encoding='utf-8')
+        read = set(re.findall(r"ROOT / '([a-z_]+\.json)'", src)) - {own}
+        assert read <= set(files), (job, read - set(files))
+        assert 'tracker_results.json' in files

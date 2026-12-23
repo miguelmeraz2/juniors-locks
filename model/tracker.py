@@ -55,6 +55,11 @@ What it does, in order:
     A soccer "Best plays" bet is recorded the same way. A match Kalshi has
     not priced cannot be recorded or graded.
 
+13. v0.21.30 College football: a game's winner, spread and total each keep
+    the first Model pick shown. Another line or the other side of the same
+    market later is not shown or recorded. Re-picks recorded before this
+    stay in the record and still count.
+
 Nothing here changes a model or a pick. Kalshi prices and results are real
 downloads; if Kalshi cannot be reached, pending picks stay pending.
 """
@@ -374,10 +379,16 @@ def luck(xs: list[float]) -> dict:
                 needed_at_ref=math.ceil((T_CONFIRM * sd / REFERENCE_EDGE) ** 2), verdict=verdict)
 
 
+def cfb_market(e: dict):
+    """v0.21.30: a college football Model pick's market (one game's winner, spread or total), else None."""
+    return e['ticker'].rsplit('-', 1)[0] if e['category'] == 'model_pick' and e.get('sport') == 'cfb' else None
+
+
 def record(ledger: list[dict], candidates: list[dict], at: datetime) -> int:
     """Append picks not yet in the ledger. Picks whose game has started are not recorded."""
     have = {e['id'] for e in ledger}
     matches = {(e['category'], e['match']) for e in ledger if e.get('match')}
+    cfb = {cfb_market(e) for e in ledger} - {None}
     added = 0
     for c in candidates:
         start = parse_time(c.get('starts'))
@@ -387,6 +398,8 @@ def record(ledger: list[dict], candidates: list[dict], at: datetime) -> int:
         pid = pick_id(c)
         if pid in have or (c.get('match') and (c['category'], c['match']) in matches):
             continue  # already recorded (soccer and CDL: one pick per match, even if the card's pick changes later)
+        if cfb_market(c) in cfb:
+            continue  # this game's winner, spread or total already has its one pick
         e = dict(c, id=pid, recorded_at=iso(at), result=PENDING, payout=None, settled_at=None)
         e['stake_share'] = r4(suggested_share(e['model_prob'], e['cost'], parlay=e['category'] == 'parlay'))
         if e['category'] != 'parlay':
@@ -395,6 +408,8 @@ def record(ledger: list[dict], candidates: list[dict], at: datetime) -> int:
         have.add(pid)
         if c.get('match'):
             matches.add((c['category'], c['match']))
+        if cfb_market(c):
+            cfb.add(cfb_market(c))
         added += 1
     return added
 

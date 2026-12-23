@@ -294,15 +294,45 @@ def find_cfbd(sched: list, date: str, a_name: str, h_name: str):
     return best, best_score < 3, best_swap
 
 
+def _market_of(ticker: str) -> str:
+    """One game's winner, spread or total: Kalshi's event ticker, shared by every line of that market."""
+    return str(ticker).rsplit('-', 1)[0]
+
+
+def shown_picks(ledger: list) -> dict:
+    """Model picks the Pick tracker already holds: market -> (ticker, side) first shown."""
+    out = {}
+    for e in ledger or []:
+        if e.get('category') == 'model_pick' and e.get('sport') == 'cfb':
+            out.setdefault(_market_of(e['ticker']), (e['ticker'], e['side']))
+    return out
+
+
+def choose_top(legs: list, shown: dict | None = None) -> list:
+    """Model picks (legs sorted by edge): near even money, one per game. v0.21.30: a game's winner,
+    spread or total keeps the first bet shown. Another line or side of it later is skipped, so one
+    game never holds both the over and the under."""
+    top, used = [], set()
+    for lg in legs:
+        bet = (lg['ticker'], lg['side'])
+        if (not TOP_PRICE[0] <= lg['ask'] <= TOP_PRICE[1] or (lg['open_interest'] or 0) < TOP_MIN_OI or lg['game_key'] in used
+                or (shown or {}).get(_market_of(lg['ticker']), bet) != bet):
+            continue
+        top.append(lg); used.add(lg['game_key'])
+        if len(top) == TOP_N:
+            break
+    return top
+
+
 def build(snap: dict, target: str, sched: list, cur_lines: dict, results: dict | None, cal: dict | None,
-          data_info: dict, now: datetime | None = None) -> dict:
+          data_info: dict, now: datetime | None = None, ledger: list | None = None) -> dict:
     now = now or now_utc()
     last_day = (datetime.fromisoformat(target) + timedelta(days=DAYS_AHEAD)).date().isoformat()
     markets = [m for m in snap['markets'] if m['sport'] == 'cfb' and target <= m['date'] <= last_day]
     state = (results or {}).get('forecast_state')
     notes = []
     if not results or not state:
-        notes.append('No college football model file yet: run bash refresh_cfb_picks.command on your Mac (it needs the CFBD key). '
+        notes.append('The college football model file is missing. '
                      'Kalshi prices are shown, but no picks or parlay are made without the model and sportsbook lines.')
     elif not cal:
         notes.append('No line backtest yet (needs CFBD lines for past seasons), so picks use the sportsbook line only with a pooled spread of outcomes.')
@@ -455,17 +485,12 @@ def build(snap: dict, target: str, sched: list, cur_lines: dict, results: dict |
         even = [lg for lg in mine if TOP_PRICE[0] <= lg['ask'] <= TOP_PRICE[1]]
         g['best_even_leg'] = even[0] if even else None
     day = [lg for lg in picks if lg['date'] == target]
-    top, used = [], set()
-    for lg in day:
-        if TOP_PRICE[0] <= lg['ask'] <= TOP_PRICE[1] and (lg['open_interest'] or 0) >= TOP_MIN_OI and lg['game_key'] not in used:
-            top.append(lg); used.add(lg['game_key'])
-        if len(top) == TOP_N:
-            break
+    top = choose_top(day, shown_picks(ledger))
     parlay = make_parlay(day, PARLAY_BAND, 'College football parlay', 'Aims for about 2x your money. Every leg has the model above Kalshi\'s price after fees.')
     alt = make_parlay(day, ALT_BAND, 'Bigger-payout version', 'About 3x. Hits less often.')
     parlay_note = None
     if not state:
-        parlay_note = 'No parlay yet: the college football model file is missing. On the Mac, run bash refresh_cfb_picks.command (needs the CFBD key).'
+        parlay_note = 'No parlay yet: the college football model file is missing.'
     elif not parlay:
         parlay_note = f'No parlay for {target}: no set of 2-4 legs that each beat Kalshi pays about 2x. No bet is better than a forced one.'
     if state and not parlay:
@@ -489,7 +514,7 @@ def build(snap: dict, target: str, sched: list, cur_lines: dict, results: dict |
                 data=data_info,
                 calibration=None if not cal else dict(games=cal['games'], seasons=cal['seasons'], weights={k: r4(v) for k, v in cal['weights'].items()},
                                                       folds=cal['folds'], resid_sd=cal['resid_sd']),
-                games=games, picks=picks[:40], parlay_pool=kalshi.parlay_pool([lg for lg in clean if lg['date'] == target], LEG_MIN_OI), top_picks=top, leans=kalshi.model_leans(clean, TOP_PRICE), parlay=parlay, parlay_alt=alt, parlay_note=parlay_note, notes=notes,
+                games=games, picks=picks[:40], parlay_pool=kalshi.parlay_pool([lg for lg in clean if lg['date'] == target], LEG_MIN_OI), top_picks=top, leans=top, parlay=parlay, parlay_alt=alt, parlay_note=parlay_note, notes=notes,
                 data_through=(results or {}).get('latest_completed_game'), model=(state or {}).get('model'),
                 settings=dict(pick_price=TOP_PRICE, top_price=TOP_PRICE, parlay_band=PARLAY_BAND, alt_band=ALT_BAND, leg_price=LEG_PRICE, leg_min_oi=LEG_MIN_OI, max_legs=MAX_LEGS),
                 disclaimer='Model estimates, not guarantees. Edges of a few cents are small, and a parlay that pays 2x loses about half the time.')
@@ -654,7 +679,11 @@ def main():
         print(f'CollegeFootballData step failed ({type(e).__name__}: {e}); picks need it.', file=sys.stderr)
     results_path = ROOT / 'cfb_results.json'
     results = json.loads(results_path.read_text()) if results_path.exists() else None
-    out = build(snap, target, sched, cur_lines, results, cal, info)
+    try:
+        ledger = json.loads((ROOT / 'tracker_results.json').read_text()).get('ledger')
+    except (OSError, ValueError):
+        ledger = None   # no pick record yet
+    out = build(snap, target, sched, cur_lines, results, cal, info, ledger=ledger)
     tmp = a.output.with_suffix('.tmp'); tmp.write_text(json.dumps(out, indent=1, allow_nan=False)); tmp.replace(a.output)
     print(f"Saved {a.output}: {len(out['games'])} games from {target}, {len(out['picks'])} picks with an edge, {out['legs_flagged']} legs left out.")
     if out['calibration']:
