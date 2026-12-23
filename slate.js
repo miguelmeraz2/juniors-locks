@@ -1133,15 +1133,6 @@ async function load() {
       $("status").textContent += " · Forecast journal unavailable";
   }
 }
-$("date").value = today();
-const requested = new URLSearchParams(location.search).get("sport");
-if (routes[requested]) sport = requested;
-for (const b of document.querySelectorAll("[data-sport]"))
-  b.onclick = () => {
-    sport = b.dataset.sport;
-    load();
-  };
-$("date").onchange = load;
 // The arrows jump to the closest earlier or later date that has games for the
 // current sport (in either the 1-day or 7-day view), instead of a fixed step.
 // Days are checked a week at a time, up to GAME_DAY_SEARCH_DAYS away; if none
@@ -1177,16 +1168,29 @@ async function stepGameDay(dir) {
   $("date").value = target || shift(from, dir);
   load();
 }
-$("prev").onclick = () => stepGameDay(-1);
-$("next").onclick = () => stepGameDay(1);
-$("today").onclick = () => {
+// today.html reuses the schedule and forecast functions above, so only the slate page itself starts up.
+function boot() {
   $("date").value = today();
+  const requested = new URLSearchParams(location.search).get("sport");
+  if (routes[requested]) sport = requested;
+  for (const b of document.querySelectorAll("[data-sport]"))
+    b.onclick = () => {
+      sport = b.dataset.sport;
+      load();
+    };
+  $("date").onchange = load;
+  $("prev").onclick = () => stepGameDay(-1);
+  $("next").onclick = () => stepGameDay(1);
+  $("today").onclick = () => {
+    $("date").value = today();
+    load();
+  };
+  $("week").onclick = () => {
+    week = !week;
+    load();
+  };
+  $("reload").onclick = load;
+  $("search").oninput = render;
   load();
-};
-$("week").onclick = () => {
-  week = !week;
-  load();
-};
-$("reload").onclick = load;
-$("search").oninput = render;
-load();
+}
+if ($("games")) boot();
