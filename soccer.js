@@ -305,7 +305,7 @@ function show(view) {
 async function load() {
   try {
     const r = await fetch("model/" + LEAGUE + "_results.json", { cache: "no-store" });
-    if (!r.ok) throw Error("No " + LEAGUE_NAME + " results yet. Run bash refresh_" + LEAGUE + ".command, then reload.");
+    if (!r.ok) throw Error("No " + LEAGUE_NAME + " results right now. Check back soon.");
     const d = await r.json();
     if (d.schema_version !== 1 || !Array.isArray(d.teams) || !Array.isArray(d.upcoming) || !d.evaluation) throw Error("Invalid " + LEAGUE_NAME + " results file.");
     R = d;
@@ -330,7 +330,7 @@ function renderParlay() {
   PB.mount(root, {
     sport: LEAGUE_NAME,
     legs: () => PB.fromSoccer(R),
-    empty: "No upcoming " + LEAGUE_NAME + " matches with Kalshi prices. Run bash refresh_" + LEAGUE + ".command.",
+    empty: "No upcoming " + LEAGUE_NAME + " matches with Kalshi prices.",
     note: "Each leg’s chance is Kalshi’s price nudged 10% toward the goals model, because Kalshi beat every model we backtested. Both sides of each market are used (for example Under 2.5 goals).",
   });
 }

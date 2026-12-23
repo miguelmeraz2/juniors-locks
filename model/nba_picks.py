@@ -444,7 +444,7 @@ def build(target: str, snap: dict, p: pd.DataFrame, backtest: dict | None) -> di
     if not parlay:
         notes.append('No combination of legs passed the parlay rules at about 2x today.')
     if any(g.get('flags_soft') for g in games.values()):
-        notes.append('Some games played yesterday are not in the downloaded game logs yet. Run bash refresh_nba.command in the morning to add them.')
+        notes.append('Some games played yesterday are not in the downloaded game logs yet.')
     started = sum(1 for lg in legs if 'started' in lg['flags'])
     if legs and started == len(legs):
         notes.append('Every game on this date has started; no picks.')

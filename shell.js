@@ -45,22 +45,20 @@
   // Site-wide tools in the top bar. A tool with sections gets its own row of sub-tabs.
   // v0.21.18: model performance, model research and player history moved here from the
   // NFL, NBA and college football tabs; each page has its own sport picker.
-  // v0.21.24: Data status and Reference data share one "Data" tool, and the Pick tracker
+  // v0.21.24: the Pick tracker
   // moved into Model performance, so the top bar is just Data, Model performance and Dark mode.
+  // v0.21.30: Reference data and Models are hidden; old links to them open Data
+  // and Model performance.
   const UTIL = [
-    ["data", "Data", "overview.html", [
-      ["status", "Data status", "overview.html"],
-      ["references", "Reference data", "references.html"],
-    ]],
+    ["data", "Data", "overview.html"],
     ["models", "Model performance", "performance.html", [
       ["performance", "Performance", "performance.html"],
       ["tracker", "Pick tracker", "tracker.html"], // v0.21.10
-      ["research", "Models", "research.html"],
       ["players", "Player history", "explorer.html"],
     ]],
   ];
-  const MOVED = { tracker: { util: "models", section: "tracker" }, references: { util: "data", section: "references" } };
-  const LEGACY = { performance: "performance", models: "research", players: "players" }; // old sport sections -> models tool
+  const MOVED = { tracker: { util: "models", section: "tracker" }, references: { util: "data", section: null } };
+  const LEGACY = { performance: "performance", models: "performance", players: "players" }; // old sport sections -> models tool
   const VERSION = "0.21.30"; // also added to frame URLs so an upgrade never shows cached pages
   const MAX_FRAMES = 12;
   const STORE = "jl-shell-v0217:sport";
@@ -224,7 +222,7 @@
       case "research.html":
       case "performance.html": {
         const k = sp && !["cdl", "laliga", "epl"].includes(sp.id) ? sp.key : null;
-        const section = { "explorer.html": "players", "research.html": "research", "performance.html": "performance" }[file];
+        const section = { "explorer.html": "players", "research.html": "performance", "performance.html": "performance" }[file];
         return { util: "models", section, query: (k ? "sport=" + k : "") + (k && query ? "&" : "") + query };
       }
       case "kalshi_picks.html":
@@ -234,9 +232,8 @@
       case "nba_kalshi.html":
         return { sport: "nba", section: "kalshi", query: "" };
       case "overview.html":
-        return { util: "data", section: "status", query: "" };
       case "references.html":
-        return { util: "data", section: "references", query: "" };
+        return { util: "data", section: null, query: "" };
       case "tracker.html":
         return { util: "models", section: "tracker", query: "" };
       default:

@@ -421,7 +421,7 @@ function renderPaper(P, err) {
   el("h2", "Forward test: CDL model vs Kalshi", intro);
   el("p", "The backtest (277 matches, Dec 2025 to Dec 2026) found Kalshi’s pre-match price more accurate than this model: log loss 0.545 vs 0.608, and betting the model’s disagreements lost money. This page tracks the same question on matches the model has never seen. Two model versions and two betting rules were frozen on 13 Dec 2026, before any of these matches; each settled Kalshi CDL match is scored automatically after the daily refresh. No money is placed.", intro);
   if (!P) {
-    el("div", err || "No paper-trade results yet. They appear after the next daily refresh (or run bash refresh_cdl.command).", host, "empty");
+    el("div", err || "No paper-trade results yet. They appear after the next daily refresh.", host, "empty");
     return;
   }
   const S = P.summary, F = S.forecasts;
@@ -522,7 +522,7 @@ function show(view) {
 async function load() {
   try {
     const r = await fetch("model/cdl_results.json", { cache: "no-store" });
-    if (!r.ok) throw Error("No CDL results yet. Run bash refresh_cdl.command (or bash refresh_all.command --sport cdl), then reload.");
+    if (!r.ok) throw Error("CDL results are not available right now. Check back soon.");
     const d = await r.json();
     if (d.schema_version !== 1 || !d.ratings || !d.params || !Array.isArray(d.upcoming)) throw Error("Invalid CDL results file.");
     R = d;
