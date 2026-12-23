@@ -4,7 +4,7 @@
 // model/tracker_results.json (built by model/tracker.py; 1 unit = $1 on every pick). No maths
 // here beyond adding up the days shown in the chart: the file has the totals.
 (function () {
-  const SPORT = { all: "All sports", nfl: "NFL", nba: "NBA", cfb: "College football", cdl: "CDL", laliga: "La Liga", epl: "Premier League", mixed: "Mixed parlay", soccer: "Soccer" };
+  const SPORT = { all: "All sports", nfl: "NFL", nba: "NBA", cfb: "College football", cdl: "CDL", laliga: "La Liga", epl: "Premier League", mixed: "Today’s parlay", soccer: "Soccer" };
   const PAGE_SPORT = { NFL: "nfl", NBA: "nba", NCAAF: "cfb" }; // the Performance page's own sport picker
   const STORE = "jl-units-v02125";
   const signed = (x, d = 2) => (x == null || !Number.isFinite(x) ? "—" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(d));

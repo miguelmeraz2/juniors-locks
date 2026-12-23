@@ -1,18 +1,22 @@
-"""v0.21.33 Mixed parlay of the day: one parlay across sports, shown on the Today page.
+"""v0.21.37 Today's parlay: the best parlay from all of today's games, from one sport or several.
 
 Runs after game_results.py and reads the games it saved, so a leg is always our own pick to win
-on the game card. The rule was fixed before it went on the site, from past NFL, NBA and college
-football games since August 2025 (it would have made 35 parlays; 19 hit, 54%, against 53% from
-the prices, which is about break-even after fees):
-  - a leg is our pick to win, with our own model at or above the sport's "Take it" cutoff for a pick
-    to win (confidence.json), priced from 50c to 92c with a small gap between bid and ask
-  - 2 to 4 legs from at least two sports, today's games only (Pacific time), none started yet
-  - all legs together cost 44c to 54c, so it pays about 2x
-  - of the sets that fit, the one most likely to hit; no set, no parlay
-CDL and soccer are left out: they were not in that test.
+on the game card. Today's NFL, NBA and college football games only (Pacific time), none started
+yet, 2 to 4 legs priced from 50c to 92c with a small gap between bid and ask. The first step that
+finds a parlay is used, and within a step the set most likely to hit:
+  usual    our own model at or above the sport's "Take it" cutoff for a pick to win on every leg
+           (confidence.json), and all legs together cost 44c to 54c, so it pays about 2x
+  payout   the same strong legs, but together they cost 36c to 70c
+  legs     any of our picks our own model agrees with (50% or higher), at 44c to 54c together
+  thin     the same picks at 25c to 75c together: whatever the day has
+Everything after "usual" is marked as below our usual standard. TESTED is how each step did on past
+games since August 2025 (scripts in the project's mixed-parlay folder). Until v0.21.36 a parlay had
+to mix two sports. CDL and soccer are left out: they were not in the test.
 
-The first parlay found stays for the day, at the price it had then, so what the page shows is what
-the Pick tracker records and grades. Later runs only update today's price and say when our pick has changed.
+A parlay stays for the day, at the price it had when it was picked, so what the page shows is what the
+Pick tracker records and grades. One exception: a below-standard parlay gives way to a usual one that
+turns up before its first game starts. The two have different names, so the tracker counts both.
+Later runs only update today's price and say when our pick on a leg has changed.
 
 Reads  game_results.json, confidence.json, mixed_picks_results.json (its own last file)
 Writes mixed_picks_results.json
@@ -36,12 +40,15 @@ SITE_TZ = ZoneInfo('America/Los_Angeles')
 SPORTS = {'nfl': 'NFL', 'nba': 'NBA', 'cfb': 'NCAAF'}   # game_results.json name -> confidence.json name
 LEG_PRICE = (0.50, 0.92)
 LEG_GAP = 0.05                      # widest bid-ask gap for a leg
-PARLAY_PRICE = (0.44, 0.54)         # all legs together: pays about 1.9x to 2.3x
 MAX_LEGS = 4
 POOL = 14                           # most likely legs tried, as in the test
 FRESH = timedelta(hours=3)          # a price older than this is not used
-TESTED = dict(since='2025-08', parlays=35, hits=19, expected=0.53)
-NONE = 'No mixed parlay today. It needs 2 to 4 strong picks from at least two sports that pay about 2x together.'
+LEAST_OWN = 0.50                    # our own model has to agree with every leg, even on a weak day
+# (step, strong legs only, lowest and highest price of all legs together)
+STEPS = (('usual', True, 0.44, 0.54), ('payout', True, 0.36, 0.70), ('legs', False, 0.44, 0.54), ('thin', False, 0.25, 0.75))
+TESTED = {'usual': dict(parlays=85, hits=48), 'payout': dict(parlays=11, hits=7), 'legs': dict(parlays=16, hits=8), 'thin': dict(parlays=18, hits=3)}
+NAME, WEAK_NAME = 'Today’s parlay', 'Today’s parlay (below our usual standard)'
+NONE = 'No parlay right now. It needs at least two of today’s games with a Kalshi price and a pick our own data agrees with.'
 
 
 def now_utc() -> datetime:
@@ -84,32 +91,36 @@ def leg_for(rec: dict, conf: dict, now: datetime) -> dict | None:
         return None
     own = home_win if win['side'] == 'home' else 1 - home_win
     # Whole percents, as confidence.js compares them.
-    if round(own * 100) < round(cutoff * 100) or not LEG_PRICE[0] <= quote['ask'] <= LEG_PRICE[1] or quote['ask'] - quote['bid'] > LEG_GAP + 1e-9:
+    if round(own * 100) < round(LEAST_OWN * 100) or not LEG_PRICE[0] <= quote['ask'] <= LEG_PRICE[1] or quote['ask'] - quote['bid'] > LEG_GAP + 1e-9:
         return None
     team = rec.get(win['side'] + '_name') or rec[win['side']]
     fee = quote.get('fee') if quote.get('fee') is not None else kalshi.fee_per_contract(quote['ask'])
     return dict(ticker=quote['ticker'], url=quote.get('url'), side='yes', kind='moneyline', label=team + ' to win', sport=rec['sport'],
                 game=f"{rec['away']} @ {rec['home']}", key=rec['key'], team=rec[win['side']], starts=rec['kickoff'],
                 ask=r4(quote['ask']), fee=r4(fee), cost=r4(quote['ask'] + fee), model_prob=r4(win['model_prob']),
-                market_prob=r4((quote['ask'] + quote['bid']) / 2), own=r4(own))
+                market_prob=r4((quote['ask'] + quote['bid']) / 2), own=r4(own), strong=round(own * 100) >= round(cutoff * 100))
 
 
-def choose(legs: list[dict]) -> list[dict] | None:
-    """The set most likely to hit (highest price) that fits the rule, or None."""
-    best = None
-    pool = sorted(legs, key=lambda x: (-x['ask'], x['ticker']))[:POOL]
-    for n in range(2, MAX_LEGS + 1):
-        for c in itertools.combinations(pool, n):
-            price = math.prod(x['ask'] for x in c)
-            if len({x['sport'] for x in c}) > 1 and PARLAY_PRICE[0] - 1e-9 <= price <= PARLAY_PRICE[1] + 1e-9 and (best is None or price > best[0]):
-                best = (price, c)
-    return sorted(best[1], key=lambda x: (x['starts'], x['ticker'])) if best else None
+def choose(legs: list[dict]) -> tuple[str, list[dict]] | None:
+    """The first step that finds a parlay, and its set most likely to hit (highest price)."""
+    for step, strong, low, high in STEPS:
+        pool = sorted((x for x in legs if x['strong'] or not strong), key=lambda x: (-x['ask'], x['ticker']))[:POOL]
+        best = None
+        for n in range(2, MAX_LEGS + 1):
+            for c in itertools.combinations(pool, n):
+                price = math.prod(x['ask'] for x in c)
+                if low - 1e-9 <= price <= high + 1e-9 and (best is None or price > best[0]):
+                    best = (price, c)
+        if best:
+            return step, sorted(best[1], key=lambda x: (x['starts'], x['ticker']))
+    return None
 
 
-def make(legs: list[dict], at: str) -> dict:
+def make(step: str, legs: list[dict], at: str) -> dict:
     price, cost = math.prod(x['ask'] for x in legs), math.prod(x['cost'] for x in legs)
     prob = math.prod(x['model_prob'] for x in legs)
-    return dict(name='Mixed parlay', legs=legs, picked_at=at, combined_model_prob=r4(prob), combined_market_prob=r4(math.prod(x['market_prob'] for x in legs)),
+    return dict(name=NAME if step == 'usual' else WEAK_NAME, step=step, legs=legs, picked_at=at, tested=TESTED[step],
+                combined_model_prob=r4(prob), combined_market_prob=r4(math.prod(x['market_prob'] for x in legs)),
                 price_product=r4(price), price_with_fees=r4(cost), payout_multiple=r4(1 / price), ev_per_dollar=r4(prob / cost - 1))
 
 
@@ -135,11 +146,15 @@ def build(results: dict, conf: dict, old: dict | None, now: datetime | None = No
     games = {r['key']: r for r in results.get('games') or []}
     legs = [x for x in (leg_for(r, conf, now) for r in games.values()) if x]
     parlay = old['parlay'] if old and old.get('date') == date and old.get('parlay') else None
-    if not parlay:
+    if parlay and 'step' not in parlay:   # saved by v0.21.36 or older, which only made usual ones
+        parlay = dict(parlay, step='usual', tested=TESTED['usual'])
+    waiting = parlay and parlay['step'] != 'usual' and all(parse_time(x['starts']) > now for x in parlay['legs'])
+    if not parlay or waiting:
         best = choose(legs)
-        parlay = make(best, at) if best else None
+        if best and (not parlay or best[0] == 'usual'):
+            parlay = make(*best, at)
     return dict(schema_version=1, sport='mixed', generated_at=at, kalshi_retrieved_at=at, date=date, markets_seen=len(games), picks=[], top_picks=[],
-                eligible=len(legs), parlay=refresh(parlay, games, now) if parlay else None, parlay_note=None if parlay else NONE, tested=TESTED)
+                eligible=sum(x['strong'] for x in legs), parlay=refresh(parlay, games, now) if parlay else None, parlay_note=None if parlay else NONE)
 
 
 def main(argv=None) -> int:
@@ -153,7 +168,7 @@ def main(argv=None) -> int:
     d = build(results, conf, read(ROOT / OUTPUT))
     (ROOT / OUTPUT).write_text(json.dumps(d, indent=1))
     p = d['parlay']
-    print(f"Mixed parlay {d['date']}: {d['eligible']} strong picks; " + (', '.join(x['label'] for x in p['legs']) + f" pays about {p['payout_multiple']:.2f}x" if p else 'none today'))
+    print(f"Today's parlay {d['date']}: {d['eligible']} strong picks; " + (', '.join(x['label'] for x in p['legs']) + f" pays about {p['payout_multiple']:.2f}x ({p['step']})" if p else 'none today'))
     return 0
 
 

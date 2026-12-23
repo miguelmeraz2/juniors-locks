@@ -1,19 +1,69 @@
 {
  "schema_version": 1,
  "sport": "mixed",
- "generated_at": "2026-12-23T01:15:04+00:00",
- "kalshi_retrieved_at": "2026-12-23T01:15:04+00:00",
- "date": "2026-12-22",
- "markets_seen": 116,
+ "generated_at": "2026-12-23T18:44:02+00:00",
+ "kalshi_retrieved_at": "2026-12-23T18:44:02+00:00",
+ "date": "2026-12-23",
+ "markets_seen": 134,
  "picks": [],
  "top_picks": [],
- "eligible": 1,
- "parlay": null,
- "parlay_note": "No mixed parlay today. It needs 2 to 4 strong picks from at least two sports that pay about 2x together.",
- "tested": {
-  "since": "2025-08",
-  "parlays": 35,
-  "hits": 19,
-  "expected": 0.53
- }
+ "eligible": 9,
+ "parlay": {
+  "name": "Today\u2019s parlay",
+  "step": "usual",
+  "legs": [
+   {
+    "ticker": "KXNBAGAME-26DEC23CHIMIA-MIA",
+    "url": "https://kalshi.com/markets/kxnbagame/event/kxnbagame-26dec23chimia",
+    "side": "yes",
+    "kind": "moneyline",
+    "label": "Miami Heat to win",
+    "sport": "nba",
+    "game": "CHI @ MIA",
+    "key": "nba:2026-12-23:CHI@MIA",
+    "team": "MIA",
+    "starts": "2026-12-24T00:30:00+00:00",
+    "ask": 0.77,
+    "fee": 0.013,
+    "cost": 0.783,
+    "model_prob": 0.7574,
+    "market_prob": 0.765,
+    "own": 0.7362,
+    "strong": true
+   },
+   {
+    "ticker": "KXNBAGAME-26DEC23UTANYK-NYK",
+    "url": "https://kalshi.com/markets/kxnbagame/event/kxnbagame-26dec23utanyk",
+    "side": "yes",
+    "kind": "moneyline",
+    "label": "New York Knicks to win",
+    "sport": "nba",
+    "game": "UTA @ NYK",
+    "key": "nba:2026-12-23:UTA@NYK",
+    "team": "NYK",
+    "starts": "2026-12-24T00:30:00+00:00",
+    "ask": 0.7,
+    "fee": 0.015,
+    "cost": 0.715,
+    "model_prob": 0.6881,
+    "market_prob": 0.695,
+    "own": 0.7627,
+    "strong": true
+   }
+  ],
+  "picked_at": "2026-12-23T18:44:02+00:00",
+  "tested": {
+   "parlays": 85,
+   "hits": 48
+  },
+  "combined_model_prob": 0.5212,
+  "combined_market_prob": 0.5317,
+  "price_product": 0.539,
+  "price_with_fees": 0.5598,
+  "payout_multiple": 1.8553,
+  "ev_per_dollar": -0.0691,
+  "price_now": 0.539,
+  "changed": []
+ },
+ "parlay_note": null
 }

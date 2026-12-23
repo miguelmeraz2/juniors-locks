@@ -34,6 +34,7 @@
 .td-leg:first-child{border-top:0}
 .td-leg small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 .td-parlaynote,.td-noparlay{font-size:13px;color:var(--muted);margin:8px 0 0}
+.td-weak{font-size:13px;font-weight:650;color:var(--jl-warn);margin:0 0 8px}
 .td-noparlay{margin-top:16px}
 .td-idle{margin-top:28px}
 .td-idle h2{font-size:15px;margin:0 0 6px}

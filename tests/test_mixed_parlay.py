@@ -1,4 +1,4 @@
-"""v0.21.33: the mixed parlay follows its fixed rule, stays put for the day, and is graded by the Pick tracker."""
+"""v0.21.37: today's parlay follows its fixed steps, stays put for the day, and is graded by the Pick tracker."""
 import json
 import re
 import subprocess
@@ -33,32 +33,61 @@ def build(*games, old=None, now=NOW):
     return M.build(dict(games=list(games)), CONF, old, now)
 
 
-def test_takes_the_most_likely_set_across_sports():
+def labels(d):
+    return [x['label'] for x in d['parlay']['legs']]
+
+
+def test_takes_the_most_likely_usual_set_from_one_sport_or_several():
     d = build(game('nba', 'AAA', 0.70, 0.71), game('nba', 'BBB', 0.74, 0.8), game('cfb', 'CCC', 0.72, 0.75, side='away'), game('nfl', 'DDD', 0.62, 0.72))
     p = d['parlay']
-    assert [x['label'] for x in p['legs']] == ['BBB Town to win', 'CCCX City to win']   # .74 x .72 = .533
+    assert labels(d) == ['BBB Town to win', 'CCCX City to win']   # .74 x .72 = .533
+    assert p['step'] == 'usual' and p['name'] == M.NAME and p['tested'] == M.TESTED['usual']
     assert p['price_product'] == pytest.approx(0.5328) and p['payout_multiple'] == pytest.approx(1 / 0.5328, abs=1e-3)
     assert p['price_with_fees'] == pytest.approx(0.75 * 0.73) and p['combined_model_prob'] == pytest.approx(0.73 * 0.71)
     assert d['date'] == '2026-12-19' and d['parlay_note'] is None and p['price_now'] == p['price_product'] and p['changed'] == []
+    one = build(game('nba', 'AAA', 0.70, 0.71), game('nba', 'BBB', 0.74, 0.8))
+    assert labels(one) == ['AAA Town to win', 'BBB Town to win'] and one['parlay']['step'] == 'usual'
+
+
+@pytest.mark.parametrize('step,games', [
+    ('payout', [game('nba', 'AAA', 0.80, 0.85), game('nba', 'BBB', 0.85, 0.9)]),                       # strong, pays 1.5x
+    ('legs', [game('nba', 'AAA', 0.70, 0.71), game('cfb', 'BBB', 0.72, 0.69)]),                         # one leg under its cutoff
+    ('thin', [game('nba', 'AAA', 0.55, 0.52), game('cfb', 'BBB', 0.60, 0.55)]),                         # pays 3x
+])
+def test_weak_days_are_marked(step, games):
+    p = build(*games)['parlay']
+    assert p['step'] == step and p['name'] == M.WEAK_NAME and p['tested'] == M.TESTED[step]
+    strong = build(*games, game('nba', 'SSS', 0.72, 0.8), game('nfl', 'TTT', 0.72, 0.8))['parlay']
+    assert strong['step'] == 'usual', 'a usual parlay always comes first'
 
 
 @pytest.mark.parametrize('why,bad', [
-    ('one sport only', game('nba', 'BBB', 0.72, 0.8)),
-    ('our confidence is under the cutoff', game('cfb', 'BBB', 0.72, 0.69)),
+    ('our own data leans the other way', game('cfb', 'BBB', 0.72, 0.45)),
     ('already started', game('cfb', 'BBB', 0.72, 0.8, start=NOW - timedelta(minutes=1))),
     ('tomorrow in Pacific time', game('cfb', 'BBB', 0.72, 0.8, start=NOW + timedelta(hours=16))),
     ('wide bid-ask gap', game('cfb', 'BBB', 0.72, 0.8, gap=0.08)),
     ('old price', game('cfb', 'BBB', 0.72, 0.8, age=4)),
-    ('pays too little', game('cfb', 'BBB', 0.90, 0.95)),
-    ('pays too much', game('cfb', 'BBB', 0.55, 0.8)),
     ('leg too expensive', game('cfb', 'BBB', 0.95, 0.97)),
     ('sport not in the test', dict(game('cfb', 'BBB', 0.72, 0.8), sport='cdl')),
 ])
-def test_no_parlay_unless_every_rule_is_met(why, bad):
+def test_a_leg_that_breaks_a_rule_is_never_used(why, bad):
     good = game('nba', 'AAA', 0.70, 0.71)
     d = build(good, bad)
     assert d['parlay'] is None and d['parlay_note'] == M.NONE, why
     assert build(good, game('cfb', 'BBB', 0.72, 0.8))['parlay'], 'the same day with a good second leg has one'
+
+
+def test_only_a_weak_parlay_gives_way_and_only_before_it_starts():
+    weak = [game('nba', 'AAA', 0.55, 0.52), game('cfb', 'BBB', 0.60, 0.55)]
+    first = build(*weak)
+    better_weak = weak + [game('nfl', 'CCC', 0.80, 0.55)]
+    assert labels(build(*better_weak, old=first)) == labels(first)
+    strong = weak + [game('nba', 'SSS', 0.72, 0.8, start=NOW + timedelta(hours=9)), game('nfl', 'TTT', 0.72, 0.8, start=NOW + timedelta(hours=9))]
+    assert labels(build(*strong, old=first)) == ['SSS Town to win', 'TTT Town to win']
+    later = NOW + timedelta(hours=6)
+    for g in strong:
+        g['market']['lines_at'] = later.isoformat()
+    assert labels(build(*strong, old=first, now=later)) == labels(first)
 
 
 def test_stays_for_the_day_and_says_when_a_pick_changes():
@@ -83,7 +112,7 @@ def test_tracker_records_and_grades_it_once(tmp_path):
     fetch = lambda t: dict(ticker=t, status='finalized' if t in result else 'active', result=result.get(t, ''), yes_bid_dollars='0.70', yes_ask_dollars='0.71')
     led = T.build(tmp_path, None, fetch=fetch, candles=lambda *a, **k: [], at=NOW)
     (e,) = led['ledger']
-    assert (e['category'], e['sport'], e['name'], e['date']) == ('parlay', 'mixed', 'Mixed parlay', '2026-12-19')
+    assert (e['category'], e['sport'], e['name'], e['date']) == ('parlay', 'mixed', M.NAME, '2026-12-19')
     assert [x['sport'] for x in e['legs']] == ['cfb', 'nba'] or [x['sport'] for x in e['legs']] == ['nba', 'cfb']
     assert e['cost'] == d['parlay']['price_with_fees']
     (tmp_path / M.OUTPUT).write_text(json.dumps(build(game('nba', 'AAA', 0.60, 0.71), game('cfb', 'BBB', 0.72, 0.8), old=d, now=NOW + timedelta(minutes=30))))
@@ -110,5 +139,7 @@ def test_page_shows_the_file_and_the_tested_record():
     js = (ROOT / 'today.js').read_text(encoding='utf-8')
     assert 'file("mixed_picks")' in js and 'id="td-parlay"' in (ROOT / 'today.html').read_text(encoding='utf-8')
     for f in ('tracker.js', 'units.js'):
-        assert 'mixed: "Mixed parlay"' in (ROOT / f).read_text(encoding='utf-8')
-    assert build()['tested']['hits'] <= build()['tested']['parlays']
+        assert 'mixed: "Today’s parlay"' in (ROOT / f).read_text(encoding='utf-8')
+    assert [s[0] for s in M.STEPS] == list(M.TESTED)
+    for step in list(M.TESTED)[1:]:   # every step below the usual one says so on the page
+        assert re.search(rf'^    {step}: "', js, re.M), step
