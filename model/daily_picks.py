@@ -47,6 +47,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
 import kalshi  # noqa: E402
+import nfl_yards  # noqa: E402
 
 GAMES_URL = 'https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv'
 INJURY_URL = 'https://github.com/nflverse/nflverse-data/releases/download/injuries/injuries_{}.csv'
@@ -301,7 +302,7 @@ def leg(m: dict, side: str, p: float, why: dict) -> dict | None:
 
 def build(target_date: str, snap: dict, games_csv, cache: Path, players_path: Path, cdl_path: Path,
           injuries: pd.DataFrame | None, injuries_updated: str | None, skip_team_model=False,
-          ledger: list | None = None) -> dict:
+          ledger: list | None = None, yards: dict | None = None) -> dict:
     markets = [m for m in snap['markets'] if m['date'] == target_date]
     legs, games, notes = [], {}, []
     calibration = {}
@@ -436,6 +437,13 @@ def build(target_date: str, snap: dict, games_csv, cache: Path, players_path: Pa
         if players_path.exists():
             players = json.loads(players_path.read_text())
             pm = player_model(players)
+            # v0.21.34: rushing and passing yards come from nfl_yards.py when it covers this week.
+            week_now = int(sched.week.max()) if len(sched) else None
+            season_now = int(target_date[:4]) - (int(target_date[5:7]) <= 6)
+            better = nfl_yards.overrides(yards, season_now, week_now)
+            better_pool = {k: dict(pred=np.array(yards['models'][k]['pred']), resid=np.array(yards['models'][k]['resid'])) for k in better}
+            calibration['nfl_yards'] = dict(used=bool(better), season=(yards or {}).get('season'), week=(yards or {}).get('week'),
+                                            players={k: len(v) for k, v in better.items()})
             calibration['nfl_props'] = dict(weight_on_model=PROP_WEIGHT, weight_note='Fitted walk-forward on 11,471 settled 2026 Kalshi prop markets; Kalshi was more accurate.', team_weight_on_model=TEAM_WEIGHT,
                                             oos_samples={k: v['oos'] for k, v in pm.items()})
             by_name = defaultdict(list)
@@ -463,8 +471,10 @@ def build(target_date: str, snap: dict, games_csv, cache: Path, players_path: Pa
                     continue
                 if m['yes_bid'] is None or m['yes_ask'] is None:
                     continue
-                resid = neighbour_resid(pm[m['stat']], info['estimate'])
-                p_model = prob_above(info['estimate'], resid, m['strike'])
+                new = better.get(m['stat'], {}).get(pl['id'])
+                estimate = new['estimate'] if new else info['estimate']
+                resid = neighbour_resid(better_pool[m['stat']] if new else pm[m['stat']], estimate)
+                p_model = prob_above(estimate, resid, m['strike'])
                 p_mkt = (m['yes_bid'] + m['yes_ask']) / 2
                 p = PROP_WEIGHT * p_model + (1 - PROP_WEIGHT) * p_mkt
                 status = inj_status.get((norm_name(m['player']), m['team']))
@@ -482,7 +492,7 @@ def build(target_date: str, snap: dict, games_csv, cache: Path, players_path: Pa
                 outs = [o for o in out_by_team_pos.get((m['team'], pos), []) if o != norm_name(m['player'])]
                 if outs:
                     pflags.append(f"Role may change: {len(outs)} other {pos} on {m['team']} listed Out/Doubtful.")
-                why = dict(position=pos, player_model_prob=r4(p_model), kalshi_mid=r4(p_mkt), estimate=r4(info['estimate']),
+                why = dict(position=pos, player_model_prob=r4(p_model), kalshi_mid=r4(p_mkt), estimate=r4(estimate),
                            season_avg=r4(info['season_avg']), last5=[r4(v) for v in info['last5']], games=info['games'],
                            last_week=info['last_week'], injury=status)
                 for side, pp in (('yes', p), ('no', 1 - p)):
@@ -768,7 +778,11 @@ def main():
         ledger = json.loads((ROOT / 'tracker_results.json').read_text()).get('ledger')
     except (OSError, ValueError):
         ledger = None   # no pick record yet
-    out = build(target, snap, games_csv, cache, ROOT / 'nfl_players_results.json', ROOT / 'cdl_results.json', inj, inj_time, ledger=ledger)
+    try:
+        yards = json.loads((ROOT / 'nfl_yards_results.json').read_text())
+    except (OSError, ValueError):
+        yards = None   # not built yet: the older estimate is used
+    out = build(target, snap, games_csv, cache, ROOT / 'nfl_players_results.json', ROOT / 'cdl_results.json', inj, inj_time, ledger=ledger, yards=yards)
     tmp = a.output.with_suffix('.tmp'); tmp.write_text(json.dumps(out, indent=1, allow_nan=False)); tmp.replace(a.output)
     p = out['parlay']
     print(f"Saved {a.output}: {len(out['picks'])} picks, {out['legs_flagged']} flagged legs left out.")
