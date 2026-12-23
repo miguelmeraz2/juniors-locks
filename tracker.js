@@ -190,9 +190,34 @@
       "picks-note",
     );
   }
+  // v0.21.34 NBA opening prices: a paper test (model/nba_open_paper.py). Not real bets, and not in the record above.
+  function openSection(root, d) {
+    if (!d || !d.summary) return;
+    const s = d.summary, r = d.rule;
+    const signed = (x) => (x == null ? "—" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x * 100).toFixed(1) + "¢");
+    const h = el("div", null, root, "picks-head");
+    el("h2", "NBA opening prices (paper test)", h);
+    el("span", s.picks + " picks from " + s.games + " games", h);
+    el("p", "Can we get a better price by picking when Kalshi first opens an NBA game, about 4 days early? No money is bet, and these don't count in the record above. A pick is made when our chance beats the price plus fee by more than " + Math.round(r.min_edge * 100) + "¢.", root, "picks-note");
+    const verdict = s.verdict === "passed" ? "Passed: on average the price moved our way by more than the fee." : s.verdict === "failed" ? "Failed: on average we paid more than the later price." : "Decided after " + s.judge_after + " picks (" + s.priced + " so far).";
+    el("p", verdict + (s.avg_gain == null ? "" : " Average gain " + signed(s.avg_gain) + (s.gain_low == null ? "" : ", likely between " + signed(s.gain_low) + " and " + signed(s.gain_high)) + ". Picks are " + record(s) + ", " + usd(s.profit) + " at $1 each.") + (s.typical_offered == null ? "" : " Kalshi typically had " + Math.round(s.typical_offered) + " contracts for sale at our price."), root, "picks-note");
+    const rows = d.ledger.filter((e) => e.pick).sort((a, b) => (a.starts < b.starts ? 1 : -1)).slice(0, 30).map((e) => {
+      const pick = document.createElement("div");
+      const a = el("a", e.pick.label, pick, "dp-link");
+      a.href = e.pick.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+      el("small", e.game + " · picked " + Math.round(e.hours_before) + " hours early", pick);
+      const g = document.createElement("span");
+      g.textContent = e.gain == null ? (e.later_missing ? "n/a" : "at tip-off") : signed(e.gain);
+      g.className = e.gain == null ? "muted" : e.gain > 0 ? "dp-pos" : e.gain < 0 ? "dp-neg" : "";
+      return [e.date, pick, cents(e.pick.cost), pct(e.pick.chance), e.pick.offered == null ? "—" : Math.round(e.pick.offered), cents(e.later_price), g, result(e)];
+    });
+    if (rows.length) table(root, [["Date", ""], ["Pick", ""], ["Cost", "num"], ["Our chance", "num"], ["For sale", "num"], ["Later price", "num"], ["Gain", "num"], ["Result", ""]], rows);
+    else el("p", "No picks yet. The first ones appear when Kalshi opens new games.", root, "picks-note");
+    if (rows.length) el("p", "Cost includes Kalshi's fee. Later price = the middle of Kalshi's bid and ask 1 hour before tip-off. Gain = later price minus cost." + (s.picks > 30 ? " Latest 30 picks shown." : ""), root, "picks-note");
+  }
   const SUMHEAD = [["", ""], ["Picks", "num"], ["W–L", "num"], ["Open", "num"], ["Win rate", "num"], ["Model said", "num"], ["$1 per pick", "num"], ["ROI", "num"], ["Suggested stakes", "num"]];
 
-  function render(root, d) {
+  function render(root, d, open) {
     root.replaceChildren();
     if (!d) {
       el("div", "The pick tracker is not available right now. Check back soon.", root, "dp-banner dp-stale");
@@ -252,6 +277,8 @@
           return [m.label, m.game, cents(m.since === "pick" ? m.price_first : m.price_24h), cents(m.price_now), sp, pct(m.model_prob)];
         }),
       );
+
+    openSection(root, open);
 
     const h3 = el("div", null, root, "picks-head");
     el("h2", "Day by day", h3);
@@ -322,8 +349,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     const root = document.getElementById("tracker");
     el("p", "Loading the pick record…", root, "picks-note");
-    X()
-      .tracker()
-      .then((d) => render(root, d));
+    const open = fetch("model/nba_open_results.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    Promise.all([X().tracker(), open]).then(([d, o]) => render(root, d, o));
   });
 })();

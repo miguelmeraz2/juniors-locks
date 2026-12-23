@@ -1,0 +1,268 @@
+{
+ "schema_version": 1,
+ "generated_at": "2026-12-23T18:09:52+00:00",
+ "frozen": "2026-12-23T18:00:00+00:00",
+ "summary": {
+  "games": 6,
+  "picks": 4,
+  "priced": 0,
+  "judge_after": 150,
+  "avg_gain": null,
+  "gain_low": null,
+  "gain_high": null,
+  "won": 0,
+  "lost": 0,
+  "void": 0,
+  "profit": 0.0,
+  "typical_offered": 7.92,
+  "verdict": null
+ },
+ "ledger": [
+  {
+   "id": "KXNBAGAME-26DEC27ATLSAS",
+   "game": "ATL @ SAS",
+   "date": "2026-12-27",
+   "home": "SAS",
+   "away": "ATL",
+   "starts": "2026-12-28T00:00:00+00:00",
+   "looked_at": "2026-12-23T18:09:43+00:00",
+   "hours_before": 101.8,
+   "home_chance": 0.8006,
+   "quotes": {
+    "SAS": {
+     "ticker": "KXNBAGAME-26DEC27ATLSAS-SAS",
+     "bid": 0.62,
+     "ask": 0.7,
+     "offered": 2.0,
+     "traded": 52.05
+    },
+    "ATL": {
+     "ticker": "KXNBAGAME-26DEC27ATLSAS-ATL",
+     "bid": 0.27,
+     "ask": 0.36,
+     "offered": 1.0,
+     "traded": 0.0
+    }
+   },
+   "data_through": "2026-12-22",
+   "pick": {
+    "team": "SAS",
+    "label": "San Antonio Spurs win",
+    "ticker": "KXNBAGAME-26DEC27ATLSAS-SAS",
+    "url": "https://kalshi.com/markets/kxnbagame/event/kxnbagame-26dec27atlsas",
+    "ask": 0.7,
+    "cost": 0.715,
+    "chance": 0.8006,
+    "edge": 0.0856,
+    "offered": 2.0
+   },
+   "later_price": null,
+   "gain": null,
+   "result": "pending",
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC27BKNNYK",
+   "game": "BKN @ NYK",
+   "date": "2026-12-27",
+   "home": "NYK",
+   "away": "BKN",
+   "starts": "2026-12-27T23:00:00+00:00",
+   "looked_at": "2026-12-23T18:09:43+00:00",
+   "hours_before": 100.8,
+   "home_chance": 0.6548,
+   "quotes": {
+    "NYK": {
+     "ticker": "KXNBAGAME-26DEC27BKNNYK-NYK",
+     "bid": 0.67,
+     "ask": 0.7,
+     "offered": 3.0,
+     "traded": 98.0
+    },
+    "BKN": {
+     "ticker": "KXNBAGAME-26DEC27BKNNYK-BKN",
+     "bid": 0.25,
+     "ask": 0.34,
+     "offered": 5.0,
+     "traded": 0.0
+    }
+   },
+   "data_through": "2026-12-22",
+   "pick": null,
+   "later_price": null,
+   "gain": null,
+   "result": null,
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC27MILORL",
+   "game": "MIL @ ORL",
+   "date": "2026-12-27",
+   "home": "ORL",
+   "away": "MIL",
+   "starts": "2026-12-27T23:00:00+00:00",
+   "looked_at": "2026-12-23T18:09:43+00:00",
+   "hours_before": 100.8,
+   "home_chance": 0.8226,
+   "quotes": {
+    "ORL": {
+     "ticker": "KXNBAGAME-26DEC27MILORL-ORL",
+     "bid": 0.69,
+     "ask": 0.72,
+     "offered": 7.92,
+     "traded": 389.46
+    },
+    "MIL": {
+     "ticker": "KXNBAGAME-26DEC27MILORL-MIL",
+     "bid": 0.27,
+     "ask": 0.31,
+     "offered": 767.9,
+     "traded": 0.1
+    }
+   },
+   "data_through": "2026-12-22",
+   "pick": {
+    "team": "ORL",
+    "label": "Orlando Magic win",
+    "ticker": "KXNBAGAME-26DEC27MILORL-ORL",
+    "url": "https://kalshi.com/markets/kxnbagame/event/kxnbagame-26dec27milorl",
+    "ask": 0.72,
+    "cost": 0.735,
+    "chance": 0.8226,
+    "edge": 0.0876,
+    "offered": 7.92
+   },
+   "later_price": null,
+   "gain": null,
+   "result": "pending",
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC27OKCHOU",
+   "game": "OKC @ HOU",
+   "date": "2026-12-27",
+   "home": "HOU",
+   "away": "OKC",
+   "starts": "2026-12-27T20:30:00+00:00",
+   "looked_at": "2026-12-23T18:09:43+00:00",
+   "hours_before": 98.3,
+   "home_chance": 0.6194,
+   "quotes": {
+    "OKC": {
+     "ticker": "KXNBAGAME-26DEC27OKCHOU-OKC",
+     "bid": 0.27,
+     "ask": 0.31,
+     "offered": 18.0,
+     "traded": 56.0
+    },
+    "HOU": {
+     "ticker": "KXNBAGAME-26DEC27OKCHOU-HOU",
+     "bid": 0.71,
+     "ask": 0.72,
+     "offered": 98.92,
+     "traded": 208.14
+    }
+   },
+   "data_through": "2026-12-22",
+   "pick": {
+    "team": "OKC",
+    "label": "Oklahoma City Thunder win",
+    "ticker": "KXNBAGAME-26DEC27OKCHOU-OKC",
+    "url": "https://kalshi.com/markets/kxnbagame/event/kxnbagame-26dec27okchou",
+    "ask": 0.31,
+    "cost": 0.325,
+    "chance": 0.3806,
+    "edge": 0.0556,
+    "offered": 18.0
+   },
+   "later_price": null,
+   "gain": null,
+   "result": "pending",
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC27UTASAC",
+   "game": "UTA @ SAC",
+   "date": "2026-12-27",
+   "home": "SAC",
+   "away": "UTA",
+   "starts": "2026-12-27T23:00:00+00:00",
+   "looked_at": "2026-12-23T18:09:43+00:00",
+   "hours_before": 100.8,
+   "home_chance": 0.5508,
+   "quotes": {
+    "UTA": {
+     "ticker": "KXNBAGAME-26DEC27UTASAC-UTA",
+     "bid": 0.48,
+     "ask": 0.52,
+     "offered": 1.0,
+     "traded": 102.97
+    },
+    "SAC": {
+     "ticker": "KXNBAGAME-26DEC27UTASAC-SAC",
+     "bid": 0.46,
+     "ask": 0.48,
+     "offered": 3.0,
+     "traded": 65.0
+    }
+   },
+   "data_through": "2026-12-22",
+   "pick": {
+    "team": "SAC",
+    "label": "Sacramento Kings win",
+    "ticker": "KXNBAGAME-26DEC27UTASAC-SAC",
+    "url": "https://kalshi.com/markets/kxnbagame/event/kxnbagame-26dec27utasac",
+    "ask": 0.48,
+    "cost": 0.498,
+    "chance": 0.5508,
+    "edge": 0.0528,
+    "offered": 3.0
+   },
+   "later_price": null,
+   "gain": null,
+   "result": "pending",
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC27WASCLE",
+   "game": "WAS @ CLE",
+   "date": "2026-12-27",
+   "home": "CLE",
+   "away": "WAS",
+   "starts": "2026-12-27T23:00:00+00:00",
+   "looked_at": "2026-12-23T18:09:43+00:00",
+   "hours_before": 100.8,
+   "home_chance": 0.7507,
+   "quotes": {
+    "WAS": {
+     "ticker": "KXNBAGAME-26DEC27WASCLE-WAS",
+     "bid": 0.27,
+     "ask": 0.3,
+     "offered": 18.4,
+     "traded": 154.55
+    },
+    "CLE": {
+     "ticker": "KXNBAGAME-26DEC27WASCLE-CLE",
+     "bid": 0.71,
+     "ask": 0.72,
+     "offered": 115.64,
+     "traded": 259.26
+    }
+   },
+   "data_through": "2026-12-22",
+   "pick": null,
+   "later_price": null,
+   "gain": null,
+   "result": null,
+   "payout": null
+  }
+ ],
+ "errors": [],
+ "rule": {
+  "min_hours": 84.0,
+  "max_gap": 0.1,
+  "min_edge": 0.03,
+  "later_hours": 1.0,
+  "judge_after": 150
+ }
+}
