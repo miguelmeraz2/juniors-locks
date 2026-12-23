@@ -1,6 +1,7 @@
 "use strict";
 /* v0.21.30 Today page: every sport's games for the day with our pick, on one page.
    v0.21.32: "Our pick" is the main pick from −150 to +150, with its confidence meter (confidence.js).
+   v0.21.33: the mixed parlay of the day (model/mixed_parlay.py), its legs graded from the rows here.
    Nothing is worked out here that a sport's own page works out differently. The picks come from the
    same functions as the game cards:
      NFL, NBA, college football  slate.js (schedule, forecast), prediction.js, results.js (saved picks, grades)
@@ -69,6 +70,11 @@
   function slateRow(id, g, model) {
     const row = espnRow(id, g);
     const side = (home) => teamName(id, home ? g.home : g.away) + " to win";
+    const kept = RES.saved(id, g);
+    if (kept) {
+      row.key = kept.key; // how a parlay leg finds its game
+      row.names = { [kept.home]: teamName(id, g.home), [kept.away]: teamName(id, g.away) };
+    }
     if (upcoming(g)) {
       // forecast() reads these from slate.js; each sport has its own model file.
       teamData = model;
@@ -89,9 +95,11 @@
     }
     let storage = null;
     try { storage = localStorage; } catch {}
-    const rec = RES.saved(id, g) || RES.local(id, g, storage);
+    const rec = kept || RES.local(id, g, storage);
     if (!rec) return row;
-    for (const x of RES.grade(rec, RES.finalScore(g))) {
+    const final = RES.finalScore(g);
+    if (final && final.home !== final.away) row.wonBy = final.home > final.away ? rec.home : rec.away;
+    for (const x of RES.grade(rec, final)) {
       if (x.market === "winner") row.winner = { text: side(x.side === "home"), prob: x.model_prob, result: x.result };
       else row[x.market] = { text: x.label, result: x.result };
       if (x.main) {
@@ -258,6 +266,41 @@
     else bet(tr, "Spread", r.spread);
     bet(tr, "Total", r.total);
   }
+  // One parlay across sports, or a line that says there isn't one. Shown only for the file's own day.
+  function drawParlay(day, d, rows) {
+    const box = $("td-parlay");
+    box.replaceChildren();
+    if (!d || d.date !== day) return;
+    const p = d.parlay;
+    if (!p) {
+      if (rows.length) el("p", d.parlay_note, box, "td-noparlay");
+      return;
+    }
+    const games = p.legs.map((l) => rows.find((r) => r.key === l.key));
+    const legs = p.legs.map((l, i) => (games[i]?.wonBy ? (games[i].wonBy === l.team ? "hit" : "miss") : ""));
+    const result = legs.includes("miss") ? "miss" : legs.every((x) => x === "hit") ? "hit" : "";
+    const head = el("div", null, box, "dayhead");
+    el("h2", "Mixed parlay", head);
+    const sum = el("span", "Pays about " + p.payout_multiple.toFixed(1) + "x · " + pct(p.combined_model_prob) + " to hit", head, "td-paysum" + (result ? " td-" + result : ""));
+    if (result) el("span", " " + MARK[result], sum, "td-mark").setAttribute("aria-label", SAID[result]);
+    const list = el("div", null, box, "td-rows");
+    p.legs.forEach((l, i) => {
+      const tr = el("div", null, list, "td-leg" + (legs[i] ? " td-" + legs[i] : ""));
+      const name = el("div", null, tr);
+      el("b", games[i]?.names ? games[i].names[l.team] + " to win" : l.label, name);
+      el("span", " at " + L.american(l.ask), name, "td-prob");
+      if (legs[i]) el("span", " " + MARK[legs[i]], name, "td-mark").setAttribute("aria-label", SAID[legs[i]]);
+      el("small", (SPORTS.find((x) => x.id === { nfl: "NFL", nba: "NBA", cfb: "NCAAF" }[l.sport])?.label || l.sport) + " · " + (games[i]?.state === "in" ? "Live" : legs[i] ? "Final" : time(Date.parse(l.starts))) + " · our confidence " + pct(l.own), name);
+      const link = /^https:\/\/kalshi\.com\//.test(l.url || "") && el("a", "Kalshi ↗", tr, "td-more");
+      if (link) Object.assign(link, { href: l.url, target: "_blank", rel: "noopener noreferrer" });
+    });
+    const notes = ["Each leg is that team to win, at the price when we picked it."];
+    if (p.price_now && Math.abs(p.price_now - p.price_product) >= 0.02) notes.push("At today’s latest prices it pays about " + (1 / p.price_now).toFixed(1) + "x.");
+    if (!result && p.changed.length) notes.push("Our pick has changed since: " + p.changed.join(", ") + ". We would skip it now.");
+    const t = d.tested;
+    notes.push(t.hits + " of " + t.parlays + " past parlays picked this way hit (" + pct(t.hits / t.parlays) + "), about break-even after fees.");
+    el("p", notes.join(" "), box, "td-parlaynote");
+  }
   function draw(day, results) {
     const all = results.flatMap((r) => r.rows);
     const count = (f) => all.filter(f).length;
@@ -322,9 +365,11 @@
   async function show() {
     const mine = ++token,
       day = today();
-    const results = await Promise.all(SPORTS.map(async (sport) => ({ sport, rows: await rowsFor(sport, day) })));
+    await RES.load(); // the saved games, for parlay legs too
+    const [parlay, ...results] = await Promise.all([file("mixed_picks"), ...SPORTS.map(async (sport) => ({ sport, rows: await rowsFor(sport, day) }))]);
     if (mine !== token) return;
     draw(day, results);
+    drawParlay(day, parlay, results.flatMap((r) => r.rows));
     if (shownDay !== day) {
       shownDay = day;
       for (const k of Object.keys(next)) delete next[k];

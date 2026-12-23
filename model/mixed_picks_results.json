@@ -1,0 +1,19 @@
+{
+ "schema_version": 1,
+ "sport": "mixed",
+ "generated_at": "2026-12-23T01:15:04+00:00",
+ "kalshi_retrieved_at": "2026-12-23T01:15:04+00:00",
+ "date": "2026-12-22",
+ "markets_seen": 116,
+ "picks": [],
+ "top_picks": [],
+ "eligible": 1,
+ "parlay": null,
+ "parlay_note": "No mixed parlay today. It needs 2 to 4 strong picks from at least two sports that pay about 2x together.",
+ "tested": {
+  "since": "2025-08",
+  "parlays": 35,
+  "hits": 19,
+  "expected": 0.53
+ }
+}
