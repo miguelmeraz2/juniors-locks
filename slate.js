@@ -569,14 +569,16 @@ function mountPick(slot, g, f, card) {
     const p = window.JLPrediction.forSlate(g, k, f);
     slot.replaceChildren();
     const cap = card.querySelector(".caption");
-    const conf = card.querySelector(".conf-under-pick");
-    if (conf) conf.hidden = !p;
     if (!p) {
       if (cap) cap.textContent = "";
       el("div", "No pick yet. It appears once a betting line is posted and the site refreshes.", slot, "outlook unavailable");
       return;
     }
-    window.JLPrediction.banner(slot, p, window.JLPrediction.lines(p, g, k));
+    const box = window.JLPrediction.banner(slot, p, window.JLPrediction.lines(p, g, k));
+    // v0.21.30: take it or skip it, from our own model, right under the pick it is about.
+    const C = window.JLConfidence,
+      call = C && C.drawCall(box, C.callForPick(k, p));
+    if (call) box.insertBefore(call, box.querySelector(".jl-pred-lines"));
     // The big projected scores always show our pick, so the card has one set of numbers.
     const sc = card.querySelectorAll(".team .score");
     if (Number.isFinite(p.awayScore) && Number.isFinite(p.homeScore) && sc.length === 2) {
@@ -589,7 +591,7 @@ function mountPick(slot, g, f, card) {
     }
   };
   draw();
-  predReady(k).then(() => {
+  Promise.all([predReady(k), window.JLConfidence && window.JLConfidence.ready()]).then(() => {
     if (k === sport) draw();
   });
 }
@@ -609,14 +611,9 @@ function summaryPanel(g, f, card) {
     return;
   }
   // v0.21.19: one prediction per game. The card shows our pick (winner, chance, moneyline,
-  // spread, total) and its confidence, and nothing else. The team model's own numbers are an
+  // spread, total) with a take it or skip it call, and nothing else. The team model's own numbers are an
   // input to the pick, so they are no longer shown next to it.
   if (window.JLPrediction) mountPick(el("div", null, panel, "pred-slot"), g, f, card);
-  if (window.JLConfidence) {
-    const slot = el("div", null, panel, "conf-slot conf-under-pick");
-    slot.hidden = !!slot.previousElementSibling?.querySelector(".outlook.unavailable");
-    window.JLConfidence.mount(slot, sport, g, { noBet: true });
-  }
 }
 function compareTable(box, g, rows) {
   const t = el("table", null, box, "compare");

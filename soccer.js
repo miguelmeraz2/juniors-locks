@@ -99,6 +99,8 @@ function card(parent, u) {
   el("div", "OUR PICK", box, "ll-pick-label");
   el("div", pickText(n), box, "ll-pick");
   el("div", pct(n.pick.prob) + " chance · fair odds " + L.american(n.pick.prob), box, "ll-pick-sub");
+  const C = window.JLConfidence;
+  if (C) C.drawCall(box, C.callForSoccer(u, n)); // v0.21.30: from the goals model, not Kalshi's price
 
   const t = el("table", null, body, "ll-lines");
   const line = (k, v, sub) => { const tr = el("tr", null, t); el("th", k, tr); const td = el("td", v, tr); if (sub) el("small", sub, td); };
@@ -141,7 +143,7 @@ function renderBest(list) {
     if (top) rows.push({ u, r: top });
   }
   if (!rows.length) {
-    el("p", "No bet right now: no market priced from −150 to +150 beats Kalshi’s price by " + Math.round(LEAN * 100) + "¢ after the fee. Each card below has our pick and our lines.", box, "pf-hint");
+    el("p", "No best play right now: no market priced from −150 to +150 beats Kalshi’s price by " + Math.round(LEAN * 100) + "¢ after the fee. Each card below has our pick and our lines.", box, "pf-hint");
     return;
   }
   rows.sort((a, b) => b.r.edge - a.r.edge);
@@ -311,6 +313,7 @@ async function load() {
     $("status").textContent = e.message;
     return;
   }
+  if (window.JLConfidence) await window.JLConfidence.ready();
   const ev = R.evaluation.all;
   $("status").textContent = `${R.games.toLocaleString()} matches · results through ${shortDay(R.data_through)} · walk-forward log loss ${ev.logloss.toFixed(3)} (no model ${ev.base_logloss.toFixed(3)}) · built ${new Date(R.generated_at).toLocaleString()}`;
   $("ll-search").oninput = renderMatches;

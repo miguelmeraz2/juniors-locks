@@ -175,8 +175,9 @@
       const head = el("div", null, box, "picks-head");
       el("h2", "Our picks", head);
       const span = el("span", "Waiting for Kalshi prices", head);
-      const body = el("div", null, box);
-      ready().then(() => {
+      const body = el("div", null, box),
+        C = window.JLConfidence;
+      Promise.all([ready(), C && C.ready()]).then(() => {
         if (!data) {
           span.textContent = "No picks file";
           return noFile(body, "Our picks");
@@ -202,7 +203,7 @@
         const wrap = el("div", null, body, "picks-wrap");
         const t = el("table", null, wrap, "picks-table our-picks");
         const hr = el("tr", null, el("thead", null, t));
-        for (const [x, c] of [["Game", ""], ["Our pick", ""], ["Chance", "num"], ["Fair odds", "num"], ["Spread", "num"], ["Total", "num"]]) el("th", x, hr, c);
+        for (const [x, c] of [["Game", ""], ["Our pick", ""], ["Call", ""], ["Chance", "num"], ["Fair odds", "num"], ["Spread", "num"], ["Total", "num"]]) el("th", x, hr, c);
         const tb = el("tbody", null, t);
         for (const [g, p] of rows) {
           const tr = el("tr", null, tb);
@@ -213,6 +214,8 @@
           el("small", new Date(g.date).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" }), gtd);
           const t = (p.homeFav ? g.home : g.away).team;
           el("td", t.displayName, tr, "picks-side");
+          const call = el("td", null, tr);
+          if (C) C.drawCall(call, C.callForPick(sport, p), true);
           el("td", pct(p.prob), tr, "num");
           el("td", american(p.prob) || "—", tr, "num");
           // The same posted lines as the game card.

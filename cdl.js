@@ -78,7 +78,7 @@ function shiftTo(f, bestOf, target) {
 function ourPick(m, ratingsForecast) {
   const k = kalshiFor(m);
   const f = k ? shiftTo(ratingsForecast, m.best_of, k.p1) : ratingsForecast;
-  const t1 = f.p_win >= 0.5, fav = t1 ? m.team1 : m.team2, dog = t1 ? m.team2 : m.team1;
+  const t1 = f.p_win >= 0.5, own = t1 ? ratingsForecast.p_win : 1 - ratingsForecast.p_win, fav = t1 ? m.team1 : m.team2, dog = t1 ? m.team2 : m.team1;
   const pFav = t1 ? f.p_win : 1 - f.p_win;
   const need = (m.best_of + 1) / 2;
   let cover = 0; // favourite wins by two or more maps
@@ -95,7 +95,7 @@ function ourPick(m, ratingsForecast) {
   }
   // Map spread: the side of the ±1.5 maps line we think is more likely.
   const spread = cover >= 0.5 ? { label: nick(fav) + " −1.5", p: cover } : { label: nick(dog) + " +1.5", p: 1 - cover };
-  return { f, kalshi: k, even: Math.abs(f.p_win - 0.5) < 1e-9, fav, dog, pFav, cover, spread, total };
+  return { f, kalshi: k, even: Math.abs(f.p_win - 0.5) < 1e-9, fav, dog, pFav, own, cover, spread, total };
 }
 
 function pickBox(parent, m, pk) {
@@ -104,6 +104,8 @@ function pickBox(parent, m, pk) {
   const head = el("div", null, box, "cdl-pick-main");
   if (pk.even) head.textContent = "No pick: dead even";
   else { nameWithLogo(head, pk.fav, " to win"); el("span", pct(pk.pFav), head, "cdl-pick-pct"); }
+  const C = window.JLConfidence;
+  if (C) C.drawCall(box, C.callForCdl(pk)); // v0.21.30: from our map ratings, not Kalshi's price
   const lines = el("div", null, box, "cdl-lines");
   const line = (k, bet, p) => {
     const d = el("div", null, lines);
@@ -123,8 +125,8 @@ function pickBox(parent, m, pk) {
     src.append("Win chance follows ");
     const a = el(pk.kalshi.url ? "a" : "span", "Kalshi", src);
     if (pk.kalshi.url) { a.href = pk.kalshi.url; a.target = "_blank"; a.rel = "noopener noreferrer"; }
-    src.append(" (" + (pk.even ? nick(m.team1) : nick(pk.fav)) + " " + Math.round(kp * 100) + "¢), which has been more accurate than our ratings. No edge on the moneyline, so no bet. Spread and total use our map ratings.");
-  } else src.textContent = "No Kalshi price yet, so this uses our map ratings only. Kalshi has been more accurate on past matches: treat this as an estimate, not a bet.";
+    src.append(" (" + (pk.even ? nick(m.team1) : nick(pk.fav)) + " " + Math.round(kp * 100) + "¢), which has been more accurate than our ratings. Spread and total use our map ratings.");
+  } else src.textContent = "No Kalshi price yet, so this uses our map ratings only. Kalshi has been more accurate on past matches.";
   box.title = "Fair = the American odds that match our chance, with no bookmaker margin. A price better than fair is value; worse is not.";
   return box;
 }
@@ -187,7 +189,7 @@ function renderPicks(rows) {
   // cards and this table switch to the Kalshi-based win chance together.
   if (!marketHooked && window.JLMarket && window.JLMarket.ready) {
     marketHooked = true;
-    window.JLMarket.ready().then(() => { if (R) renderUpcoming(); });
+    Promise.all([window.JLMarket.ready(), window.JLConfidence && window.JLConfidence.ready()]).then(() => { if (R) renderUpcoming(); });
   }
   box.replaceChildren();
   if (!rows.length) return;
@@ -203,7 +205,7 @@ function renderPicks(rows) {
     const wrap = el("div", null, box, "picks-wrap");
     const t = el("table", null, wrap, "picks-table");
     const hr = el("tr", null, el("thead", null, t));
-    for (const [x, c] of [["Match", ""], ["Our pick", ""], ["Our chance", "num"], ["Fair odds", "num"]]) el("th", x, hr, c);
+    for (const [x, c] of [["Match", ""], ["Our pick", ""], ["Call", ""], ["Our chance", "num"], ["Fair odds", "num"]]) el("th", x, hr, c);
     const body = el("tbody", null, t);
     for (const { m, id, pk } of picked) {
       const tr = el("tr", null, body);
@@ -222,6 +224,8 @@ function renderPicks(rows) {
       el("small", (m.date ? localTime(m.date) + " · " : "") + "Bo" + m.best_of, game);
       const ps = el("td", null, tr, "picks-side");
       nameWithLogo(ps, pk.fav, " to win");
+      const call = el("td", null, tr);
+      if (window.JLConfidence) window.JLConfidence.drawCall(call, window.JLConfidence.callForCdl(pk), true);
       el("td", pct(pk.pFav), tr, "num");
       el("td", american(pk.pFav), tr, "num");
     }

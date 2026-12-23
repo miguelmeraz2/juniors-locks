@@ -1,141 +1,60 @@
 {
- "schema_version": 1,
- "rules": {
-  "max_price": 0.6,
-  "min_price": 0.2,
-  "min_edge": 0.01,
-  "strong_min_bets": 100,
-  "text": "Only spreads, totals and moneylines priced between -150 and +400 count. Strong: the best one clears Kalshi after fees by 1c or more and backtested bets at that edge size made money (95% interval above zero, 100+ bets). Lean: it clears Kalshi by 1c or more but the backtest cannot tell it from luck. Pass: nothing at -150 or better clears Kalshi, the game is flagged, or backtested bets at that edge size lost money."
- },
+ "schema_version": 2,
  "sports": {
-  "NFL": [
-   {
-    "kinds": [
-     "spread",
-     "total",
-     "moneyline"
-    ],
-    "summary": "2026 weeks 6-14, 4,489 settled Kalshi sides, totals and moneylines: Kalshi was more accurate than the model (log loss 0.574 vs 0.579). Betting the model-plus-Kalshi blend, refit weekly, returned between -6% and +1% at every edge size, and every 95% interval included zero.",
-    "source": "model-tuning-2026-12-14/REPORT.md (Dec 15 follow-up)",
-    "buckets": [
-     {
-      "min_edge": 0.0,
-      "bets": null,
-      "roi": null,
-      "lo": -0.06,
-      "hi": 0.01,
-      "note": "blend, refit weekly"
-     }
-    ]
+  "NFL": {
+   "take_at": 0.7,
+   "take": {
+    "picks": 431,
+    "hits": 328
    },
-   {
-    "kinds": [
-     "prop"
-    ],
-    "summary": "2026 weeks 6-14, 11,471 settled receptions and receiving-yards markets: the site's prop picks returned -4% (95% interval -12% to +4%). No edge threshold was profitable.",
-    "source": "model-tuning-2026-12-14/REPORT.md",
-    "buckets": [
-     {
-      "min_edge": 0.0,
-      "bets": null,
-      "roi": -0.04,
-      "lo": -0.12,
-      "hi": 0.04
-     }
-    ]
+   "skip": {
+    "picks": 875,
+    "hits": 505
    }
-  ],
-  "NBA": [
-   {
-    "kinds": [
-     "spread",
-     "total",
-     "moneyline"
-    ],
-    "buckets": [
-     {
-      "min_edge": 0.0,
-      "bets": 948,
-      "roi": -0.0837,
-      "lo": -0.1513,
-      "hi": -0.0161
-     },
-     {
-      "min_edge": 0.03,
-      "bets": 677,
-      "roi": -0.0928,
-      "lo": -0.1743,
-      "hi": -0.0113
-     },
-     {
-      "min_edge": 0.05,
-      "bets": 533,
-      "roi": -0.0783,
-      "lo": -0.1728,
-      "hi": 0.0162
-     }
-    ],
-    "summary": "1,181 NBA games (2025-10-21 to 2026-12-12): Kalshi was more accurate (Brier 0.2131 vs 0.2276 for the model), so the site gives the model weight 0.0. Betting every model edge returned -8.4% on 948 bets (95% interval -15.1% to -1.6%).",
-    "source": "model/nba_kalshi_backtest.json"
+  },
+  "NBA": {
+   "take_at": 0.65,
+   "take": {
+    "picks": 1421,
+    "hits": 1065
+   },
+   "skip": {
+    "picks": 1462,
+    "hits": 849
    }
-  ],
-  "NCAAF": [
-   {
-    "kinds": [
-     "spread",
-     "total",
-     "moneyline"
-    ],
-    "summary": "No Kalshi backtest for college football yet, so a pick here can be Lean at most.",
-    "source": "model/cfb_picks.py (no line or Kalshi backtest)",
-    "buckets": []
+  },
+  "NCAAF": {
+   "take_at": 0.7,
+   "take": {
+    "picks": 500,
+    "hits": 415
+   },
+   "skip": {
+    "picks": 462,
+    "hits": 262
    }
-  ],
-  "CDL": [
-   {
-    "kinds": [
-     "moneyline"
-    ],
-    "summary": "277 CDL matches vs Kalshi's pre-match price: Kalshi was more accurate (log loss 0.545 vs 0.608). Betting the model's edges lost money, and the bigger the disagreement, the worse: edges over 5 points lost 29% on 139 bets.",
-    "source": "cdl-backtest/BACKTEST_kalshi_vs_model.md",
-    "buckets": [
-     {
-      "min_edge": 0.0,
-      "bets": 238,
-      "roi": -0.051,
-      "lo": -0.28,
-      "hi": 0.21
-     },
-     {
-      "min_edge": 0.03,
-      "bets": 183,
-      "roi": -0.102,
-      "lo": -0.37,
-      "hi": 0.23
-     },
-     {
-      "min_edge": 0.05,
-      "bets": 139,
-      "roi": -0.288,
-      "lo": -0.51,
-      "hi": -0.03
-     },
-     {
-      "min_edge": 0.08,
-      "bets": 108,
-      "roi": -0.311,
-      "lo": -0.58,
-      "hi": 0.03
-     },
-     {
-      "min_edge": 0.1,
-      "bets": 90,
-      "roi": -0.411,
-      "lo": -0.65,
-      "hi": -0.12
-     }
-    ]
+  },
+  "CDL": {
+   "take_at": 0.7,
+   "take": {
+    "picks": 406,
+    "hits": 322
+   },
+   "skip": {
+    "picks": 488,
+    "hits": 269
    }
-  ]
+  },
+  "SOCCER": {
+   "take_at": 0.6,
+   "take": {
+    "picks": 223,
+    "hits": 168
+   },
+   "skip": {
+    "picks": 252,
+    "hits": 146
+   }
+  }
  }
 }
