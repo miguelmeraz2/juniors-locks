@@ -168,13 +168,17 @@ async function initNBA() {
   nbaValidation();
 }
 
-/* ---------------- NFL (v0.21 research output, unchanged) ---------------- */
+/* ---------------- NFL (v0.21.34: rushing and passing are for the coming week) ---------------- */
 let nfl;
 function nflDraw() {
   const q = $("search").value.toLowerCase(), k = $("metric").value;
   const a = nfl.profiles.filter((p) => p.metric === k && (p.name + " " + p.team).toLowerCase().includes(q)).sort((a, b) => a.name.localeCompare(b.name));
+  const up = nfl.upcoming && nfl.upcoming.metrics.includes(k) ? nfl.upcoming : null;
+  if (up) a.sort((x, y) => y.estimate - x.estimate);
+  $("nfl-hint").textContent = up ? `Week ${up.week} projections. ${up.note}` : "Next recorded game, from box scores only. No opponent, injury or role information.";
+  $("nfl-opp-head").hidden = !up;
   $("profiles").replaceChildren();
-  for (const p of a.slice(0, 100)) tableRow($("profiles"), [p.name, p.team, p.season + " W" + p.week, fmt(p.estimate, 2), fmt(p.last5, 2)]);
+  for (const p of a.slice(0, 100)) tableRow($("profiles"), [p.name, p.team, ...(up ? [p.opponent] : []), p.season + " W" + p.week, fmt(p.estimate, 1), fmt(p.last5, 1)]);
   $("count").textContent = `Showing ${Math.min(100, a.length)} of ${a.length} records; search to narrow.`;
 }
 async function initNFL() {
@@ -196,8 +200,8 @@ async function show(sport) {
   $("nba").hidden = sport !== "NBA";
   $("nfl").hidden = sport !== "NFL";
   $("eyebrow").textContent = sport + " / PLAYER PROJECTIONS";
-  $("title").textContent = sport === "NBA" ? "NBA player projections" : "NFL player research";
-  $("subtitle").textContent = sport === "NBA" ? "Points, rebounds, assists, combos, threes, stocks and minutes, assuming the player appears." : "Next recorded appearance, conditional on a record existing. Research output from v0.21.";
+  $("title").textContent = sport === "NBA" ? "NBA player projections" : "NFL player projections";
+  $("subtitle").textContent = sport === "NBA" ? "Points, rebounds, assists, combos, threes, stocks and minutes, assuming the player appears." : "Rushing and passing yards for the coming week; receiving from recent games. All assume the player plays.";
   const u = new URL(location.href);
   u.searchParams.set("sport", sport);
   history.replaceState(null, "", u);
