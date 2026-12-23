@@ -67,16 +67,57 @@ function teamLogo(full, short, parent, cls) {
 const L = window.JLSoccerLines;
 const pickText = (n) => (n.pick.who === "draw" ? "Draw" : n.pick.name + " to win");
 
+const cardId = (u) => "m-" + (u.event_ticker || u.date + u.home).replace(/[^A-Za-z0-9-]/g, "");
+
+// v0.21.30 live scores from ESPN's scoreboard, matched on ESPN's team ids (ESPN_IDS).
+const ESPN_LEAGUE = { laliga: "esp.1", epl: "eng.1" };
+async function readLive(days) {
+  const byTeams = new Map();
+  await Promise.all(days.map(async (d) => {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
+    try {
+      const r = await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/" + ESPN_LEAGUE[LEAGUE] + "/scoreboard?dates=" + d.replaceAll("-", "") + "&limit=300", { cache: "no-store", signal: c.signal });
+      if (!r.ok) throw Error("HTTP " + r.status);
+      for (const e of (await r.json()).events) {
+        const cs = e.competitions?.[0]?.competitors || [], h = cs.find((x) => x.homeAway === "home"), a = cs.find((x) => x.homeAway === "away");
+        const s = e.status?.type;
+        if (h?.team && a?.team && s) byTeams.set(h.team.id + "-" + a.team.id, { at: Date.parse(e.date), state: s.state, completed: s.completed === true, status: s.shortDetail || s.description || "", home: h.score, away: a.score });
+      }
+    } finally { clearTimeout(t); }
+  }));
+  let started = false;
+  for (const u of R.upcoming) {
+    const n = byTeams.get(ESPN_IDS[u.home] + "-" + ESPN_IDS[u.away]), was = u.live;
+    if (!n || !u.kickoff || Math.abs(n.at - Date.parse(u.kickoff)) > 36 * 36e5) continue;
+    if (was?.completed && !n.completed) continue; // ESPN's servers can briefly send an older copy
+    u.live = n;
+    if (!u.started && (n.state === "in" || n.completed)) started = u.started = true;
+    if (was && ["state", "status", "home", "away"].every((f) => was[f] === n[f])) continue;
+    const old = document.getElementById(cardId(u));
+    if (old) old.replaceWith(card(null, u));
+  }
+  if (started) renderBest(searched()); // a match that has kicked off is no longer a play
+}
+function liveBar(u, parent) {
+  const v = u.live;
+  if (!v || v.state === "pre") return;
+  const on = v.state === "in", played = on || v.completed;
+  const bar = el("div", null, parent, "ll-live" + (on ? " live" : ""));
+  el("span", (on ? "LIVE · " : "") + v.status, bar);
+  if (played) el("b", u.home_short + " " + v.home + " – " + v.away + " " + u.away_short, bar);
+}
+
 function card(parent, u) {
   const n = L.numbers(u);
   const c = el("article", null, parent, "game ll-card");
-  c.id = "m-" + (u.event_ticker || u.date + u.home).replace(/[^A-Za-z0-9-]/g, "");
+  c.id = cardId(u);
   const meta = el("div", null, c, "meta");
   el("span", (u.kickoff ? kickoffTxt(u.kickoff) : day(u.date)) + (u.round ? " · " + u.round : ""), meta);
   if (u.event_ticker) {
     const a = el("a", "Kalshi ↗", meta);
     a.href = u.url; a.target = "_blank"; a.rel = "noopener";
   } else el("span", "Not listed on Kalshi yet", meta);
+  liveBar(u, c);
   const fav = Math.max(n.home, n.draw, n.away);
   const row = (full, name, p, tag) => {
     const r = el("div", null, c, "team");
@@ -168,9 +209,12 @@ function renderBest(list) {
   el("p", "One play per match. Team news (lineups, injuries) isn’t in our numbers, so check it before kickoff and size bets small.", box, "picks-note");
 }
 
-function renderMatches() {
+function searched() {
   const q = $("ll-search").value.trim().toLowerCase();
-  const list = R.upcoming.filter((u) => !q || (u.home + " " + u.away + " " + u.home_short + " " + u.away_short).toLowerCase().includes(q));
+  return R.upcoming.filter((u) => !q || (u.home + " " + u.away + " " + u.home_short + " " + u.away_short).toLowerCase().includes(q));
+}
+function renderMatches() {
+  const list = searched();
   renderBest(list);
   const box = $("ll-list");
   box.replaceChildren();
@@ -315,6 +359,15 @@ async function load() {
   $("status").textContent = `${R.games.toLocaleString()} matches · results through ${shortDay(R.data_through)} · walk-forward log loss ${ev.logloss.toFixed(3)} (no model ${ev.base_logloss.toFixed(3)}) · built ${new Date(R.generated_at).toLocaleString()}`;
   $("ll-search").oninput = renderMatches;
   renderMatches(); renderRatings(); renderResults(); renderValidation(); renderParlay();
+  if (window.JLLive) {
+    const note = el("p", null, null, "live-note");
+    note.hidden = true;
+    $("ll-list").before(note);
+    window.JLLive.watch({
+      games: () => R.upcoming.filter((u) => u.kickoff).map((u) => ({ date: u.kickoff, state: u.live?.state || "pre", completed: u.live?.completed })),
+      fetch: readLive, note,
+    });
+  }
 }
 
 // v0.21.18: parlay builder over every Kalshi market listed for upcoming matches (result,
