@@ -116,8 +116,22 @@ def finished(games: list[dict]) -> list[dict]:
         f, m, k = g.get('final'), g.get('model') or {}, g.get('market') or {}
         if f and m.get('home_win') is not None and k.get('kalshi_home_win') is not None and f['home'] != f['away']:
             out.append(dict(sport=g['sport'], key=g['key'], ours=m['home_win'], market=k['kalshi_home_win'], home=int(f['home'] > f['away']),
-                            margin=f['home'] - f['away'], our_margin=m.get('home_margin'), line=k.get('spread_home')))
+                            margin=f['home'] - f['away'], our_margin=m.get('home_margin'), line=k.get('spread_home'),
+                            version=g.get('model_version'), kickoff=g.get('kickoff') or g['date']))
     return out
+
+
+def newest_model(rows: list[dict], games: list[dict]) -> tuple:
+    """Our numbers should describe the model in use. (its finished games, note), or every game while it has too few."""
+    now = {}
+    for g in sorted(games, key=lambda g: g.get('kickoff') or g['date']):
+        now[g['sport']] = g.get('model_version')         # the version behind each sport's latest saved game
+    new = [r for r in rows if r['version'] == now[r['sport']]]
+    if len(new) == len(rows):
+        return rows, None
+    if len(new) >= MIN_GAMES:
+        return new, f'Only games forecast by the models in use now. {len(rows) - len(new)} earlier games used older ones.'
+    return rows, f'{len(rows) - len(new)} of these {len(rows)} games were forecast by our older models. Once the new ones have {MIN_GAMES} finished games, only those are shown.'
 
 
 def benchmarks(rows: list[dict]) -> dict:
@@ -177,12 +191,12 @@ def days(entries: list[dict]) -> list[dict]:
 def view(singles, parlays, games, calls, forecasts) -> dict:
     """Everything the page shows for one sport and one time span."""
     group = lambda pick: cell([e for e in singles if pick(e)])
-    done = finished(games)
+    done, model_note = newest_model(finished(games), games)
     return dict(
         singles=cell(singles), parlays=cell(parlays), clv=clv(singles),
         markets=[dict(name=n, **group(lambda e: e.get('kind') == k), clv=clv([e for e in singles if e.get('kind') == k])) for k, n in MARKETS],
         ranges=[dict(name=n, **group(lambda e: lo <= round(e['model_prob'], 2) < hi)) for lo, hi, n in RANGES],
-        on_picks=on_picks(singles), benchmarks=benchmarks(done), calibration=calibration(done), timing=timing(forecasts, games), days=days(singles),
+        on_picks=on_picks(singles), benchmarks=dict(benchmarks(done), models=model_note), calibration=calibration(done), timing=timing(forecasts, games), days=days(singles),
         calls=[dict(name=n, call=k, made=sum(e['counts']['call'] == k for e in calls),
                     **cell([b for b in calls_bets(calls) if b['call'] == k])) for k, n in CALLS])
 
@@ -191,7 +205,7 @@ def calls_bets(log: list[dict]) -> list[dict]:
     return [dict(e['counts'], stake_share=0.0) for e in log if e['counts'].get('ticker')]
 
 
-# ------------------------------------------------------------------ paper tests and backtests
+# ------------------------------------------------------------------ paper tests
 def paper(root: Path) -> list[dict]:
     out = []
     d = read(root, 'nba_open_results.json')
@@ -215,25 +229,6 @@ def paper(root: Path) -> list[dict]:
                             picks=x['bets'], won=x['won'], lost=x['bets'] - x['won'], push=0, units=x['units'] if x['bets'] else None,
                             roi=x['roi'] if x['bets'] else None,
                             status=('Passed' if x['passes'] else 'Failed') if s['ready'] else f"Decided after {s['needed']} matches ({s['scored']} so far)"))
-    return out
-
-
-def backtests(root: Path) -> list[dict]:
-    """Our models on past games. `right`: how often the side it favoured won."""
-    out = []
-    def row(name, period, n, right, ours, market=None):
-        if n and right is not None:
-            out.append(dict(name=name, period=period, games=n, right=T.r4(right), ours=T.r4(ours), market=T.r4(market)))
-    d = read(root, 'nfl_results.json') or {}
-    m = d.get('model') or {}
-    row('NFL winners', f"{d.get('test_season')} season", d.get('test_games'), m.get('winner_accuracy'), m.get('brier'))
-    d = read(root, 'nba_kalshi_backtest.json')
-    if d:
-        row('NBA winners', f"{d['first'][:4]} to {when(d['last'])}, {d['last'][:4]}", d['games'], d['model']['hit_rate'], d['model']['brier'], d['kalshi']['brier'])
-    d = ((read(root, 'cfb_results.json') or {}).get('research_v151') or {}).get('aggregate') or []
-    m = next((x for x in d if x.get('model') == 'Ridge 100'), None)
-    if m:
-        row('College football winners', 'Earlier seasons', m.get('games'), m.get('winner_accuracy'), m.get('brier'))
     return out
 
 
@@ -271,7 +266,7 @@ def build(root: Path, at: datetime | None = None) -> dict:
         notes.append('No Best Pick has been graded yet. Those are recorded from ' + (when(T.site_date(T.parse_time(log['since']))) if log.get('since') else 'the next refresh') + ' on.')
     return dict(schema_version=1, generated_at=T.iso(at), through=today, since=since, spans=spans, sports=sports, views=views,
                 calls_since=T.site_date(T.parse_time(log['since'])) if log.get('since') else None,
-                saved_late=sum(T.saved_late(e) for e in ledger), paper=paper(root), backtests=backtests(root), past=read(root, 'benchmarks.json'),
+                saved_late=sum(T.saved_late(e) for e in ledger), paper=paper(root), past=read(root, 'benchmarks.json'),
                 headline=dict(since=since, through=today, record=short(s), units=s['units'] if s['graded'] else None, roi=None if s['few'] else s['roi'],
                               clv={k: None if top['clv']['few'] and k != 'picks' else top['clv'][k] for k in ('picks', 'avg', 'beat_rate')},
                               calls={k: short(best[k]) for k in ('best', 'lean')}, note=' '.join(notes) or None))

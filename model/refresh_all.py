@@ -230,7 +230,7 @@ def main():
                         for name in ('recommendations_results.json','game_results.json','call_log_results.json'):
                             if (ROOT/name).exists(): shutil.copy2(ROOT/name,stage/name)
                     if job=='picks-performance':
-                        for name in ('tracker_results.json','call_log_results.json','game_results.json','nba_open_results.json','nba_early_results.json','cdl_paper_results.json','nfl_results.json','cfb_results.json','nba_kalshi_backtest.json','benchmarks.json'):
+                        for name in ('tracker_results.json','call_log_results.json','game_results.json','nba_open_results.json','nba_early_results.json','cdl_paper_results.json','benchmarks.json'):
                             if (ROOT/name).exists(): shutil.copy2(ROOT/name,stage/name)
                     if job=='cdl-paper' and (ROOT/'cdl_paper_results.json').exists():
                         # v0.21.13: the existing ledger; already-scored matches are kept as they are.
