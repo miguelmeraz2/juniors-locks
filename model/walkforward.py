@@ -2,8 +2,10 @@
 
 Weighted ridge regression, opponent-adjusted ratings, and a walk-forward loop: every game is forecast
 by a model fitted only on games that finished before that game's week started. The research behind the
-settings is in the project files (model-features-2026-12-24/REPORT.md).
+settings is in the project files (model-features-2026-12-24/PREREG.md).
 """
+import time
+
 import numpy as np
 
 
@@ -77,3 +79,15 @@ def logistic(x, won):
 
 def win_chance(curve, margin):
     return 1 / (1 + np.exp(-np.clip(curve[0] + curve[1] * np.asarray(margin), -30, 30)))
+
+
+def again(get, tries: int = 4, wait: float = 5):
+    """Run a download, and try again when the server is busy: 5, 10 and 15 seconds apart."""
+    for attempt in range(1, tries + 1):
+        try:
+            return get()
+        except OSError as e:   # HTTP errors and timeouts included
+            if attempt == tries or getattr(e, 'code', None) in (403, 404):
+                raise
+            print(f'Download failed ({e}); trying again', flush=True)
+            time.sleep(wait * attempt)

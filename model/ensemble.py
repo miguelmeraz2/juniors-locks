@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 from advanced import load
 from nfl import URL, features, run
+from walkforward import again
 from compare import candidates, arrays, compare
 
 MEMBERS=('Ridge 10','Ridge 100','Random forest')
@@ -74,7 +75,7 @@ def aggregate(folds):
 
 def main():
     root=Path(__file__).parent;ap=argparse.ArgumentParser();ap.add_argument('--csv',default=URL);ap.add_argument('--cache',default=str(root/'cache'));ap.add_argument('--output',default=str(root/'nfl_results.json'));ap.add_argument('--archive',default=str(root/'prospective_v07.json'));a=ap.parse_args()
-    now=datetime.now(timezone.utc);schedule=pd.read_csv(a.csv);df=schedule.copy();df['gameday']=pd.to_datetime(df.gameday,errors='raise');df=df[(df.game_type=='REG')&(df.season>=2019)].drop_duplicates('game_id').copy()
+    now=datetime.now(timezone.utc);schedule=again(lambda:pd.read_csv(a.csv));df=schedule.copy();df['gameday']=pd.to_datetime(df.gameday,errors='raise');df=df[(df.game_type=='REG')&(df.season>=2019)].drop_duplicates('game_id').copy()
     # Reject future-dated completed outcomes instead of accidentally using them.
     if ((df.gameday.dt.date>now.date()) & df.home_score.notna() & df.away_score.notna()).any():raise ValueError('Future-dated completed games in source')
     adv=load(sorted(df.loc[df.home_score.notna(),'season'].unique().astype(int).tolist()),Path(a.cache));rows=features(df,adv)

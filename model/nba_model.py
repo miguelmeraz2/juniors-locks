@@ -27,7 +27,7 @@ import pandas as pd
 import nba_picks as N
 from nba import MIRROR, normalize
 from nba_players import URL as PLAYER_URL
-from walkforward import logistic, ratings, walk, win_chance
+from walkforward import again, logistic, ratings, walk, win_chance
 
 VERSION = 'NBA v0.3 injuries and ratings'
 SEASONS_BACK, WINDOW = 5, 5
@@ -46,7 +46,7 @@ def _season(path: Path, url: str, tidy, current: bool, offline: bool) -> pd.Data
     if not fresh:
         try:
             print(f'Downloading {path.name}', flush=True)
-            d = tidy(pd.read_csv(url, dtype=str))
+            d = tidy(again(lambda: pd.read_csv(url, dtype=str)))
             tmp = path.with_suffix('.tmp'); d.to_csv(tmp, index=False); tmp.replace(path)
         except (OSError, ValueError) as e:
             if not path.exists():

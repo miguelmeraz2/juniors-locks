@@ -27,7 +27,7 @@ import pandas as pd
 from advanced import BASE, NAMES
 from advanced import summarize as team_efficiency
 from nfl import features
-from walkforward import ratings, walk
+from walkforward import again, ratings, walk
 
 VERSION = 'v0.6 quarterback, ratings and wind'
 FIRST_SEASON = 2009
@@ -63,7 +63,7 @@ def history(seasons, cache: Path):
         if year == max(seasons) or not all(f.exists() for f in files):
             print(f'Downloading NFL play-by-play {year}', flush=True)
             try:
-                got = summarize(pd.read_csv(BASE.format(year), usecols=COLS, compression='gzip', low_memory=False))
+                got = summarize(again(lambda: pd.read_csv(BASE.format(year), usecols=COLS, compression='gzip', low_memory=False)))
                 for f, d in zip(files, got):
                     tmp = f.with_suffix('.tmp'); d.to_csv(tmp, index=False); tmp.replace(f)
             except OSError as e:
