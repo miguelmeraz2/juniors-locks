@@ -497,68 +497,6 @@ function marketReferences(c) {
 function marketReference(c) {
   return marketReferences(c).find((o) => o.line) || null;
 }
-function moneyText(v) {
-  return Number.isFinite(v) ? (v > 0 ? "+" : "") + v : "—";
-}
-function referencePanel(g, box) {
-  const pre = g.state === "pre" && Date.parse(g.date) > Date.now();
-  el("h3", "Reference market snapshots", box);
-  el(
-    "p",
-    "Source: ESPN scoreboard · single feed; named providers are not independent connections.",
-    box,
-  );
-  if (!pre || g.cached) {
-    el("p", "Current reference data unavailable for this game.", box);
-    return;
-  }
-  const rows = Array.isArray(g.references)
-    ? g.references
-    : g.reference
-      ? [g.reference]
-      : [];
-  if (!rows.length) {
-    el("p", "The schedule feed supplied no reference market data.", box);
-    return;
-  }
-  const cov = JLReference.coverage(rows);
-  el(
-    "p",
-    `${cov.providers} named provider(s) · spread ${cov.fields.line}/${cov.rows} · total ${cov.fields.total}/${cov.rows} · away ML ${cov.fields.awayML}/${cov.rows} · home ML ${cov.fields.homeML}/${cov.rows}`,
-    box,
-  );
-  const t = el("table", null, box, "markettable"),
-    hr = el("tr", null, el("thead", null, t));
-  for (const v of [
-    "Provider",
-    "Spread",
-    "Total",
-    g.away.team.abbreviation + " ML",
-    g.home.team.abbreviation + " ML",
-  ])
-    el("th", v, hr);
-  const body = el("tbody", null, t);
-  for (const o of [...rows].sort((a, b) =>
-    a.provider.localeCompare(b.provider),
-  )) {
-    const r = el("tr", null, body);
-    for (const v of [
-      o.provider,
-      o.line || "—",
-      o.total ?? "—",
-      moneyText(o.awayML),
-      moneyText(o.homeML),
-    ])
-      el("td", String(v), r);
-  }
-  el(
-    "p",
-    "Retrieved " +
-      (g.retrievedAt ? new Date(g.retrievedAt).toLocaleString() : "unknown") +
-      " via ESPN. Provider update time is not verified; prices and availability may change. Missing fields are not inferred.",
-    box,
-  );
-}
 function predReady(k) {
   if (k === "NFL" && window.JLMarket && window.JLMarket.ready) return window.JLMarket.ready();
   if (k === "NCAAF" && window.JLCfb && window.JLCfb.ready) return window.JLCfb.ready();
@@ -1102,10 +1040,10 @@ function render() {
           () => players(g, k, history),
         ],
         [
-          "Market comparison",
+          "Kalshi prices",
           marketDetail,
           marketBox,
-          () => referencePanel(g, marketBox),
+          () => window.JLPrices.render(marketBox, g, k),
         ],
       ]) {
         panel.hidden = true;

@@ -8,16 +8,19 @@
     { id: "nfl", label: "NFL", key: "NFL", sections: [
       ["picks", "Games & picks", "slate.html?sport=NFL"],
       ["kalshi", "Kalshi picks & parlay", "kalshi_picks.html"],
+      ["prices", "Kalshi prices", "kalshi_prices.html?sport=NFL"], // v0.21.38
       ["projections", "Player projections", "player_forecast.html?sport=NFL"],
     ] },
     { id: "nba", label: "NBA", key: "NBA", sections: [
       ["picks", "Games & picks", "slate.html?sport=NBA"],
       ["kalshi", "Kalshi picks & parlay", "nba_kalshi.html"],
+      ["prices", "Kalshi prices", "kalshi_prices.html?sport=NBA"],
       ["projections", "Player projections", "player_forecast.html?sport=NBA"],
     ] },
     { id: "cfb", label: "College football", key: "NCAAF", sections: [
       ["picks", "Games & picks", "slate.html?sport=NCAAF"],
       ["kalshi", "Kalshi picks & parlay", "cfb_picks.html"],
+      ["prices", "Kalshi prices", "kalshi_prices.html?sport=NCAAF"],
     ] },
     { id: "cdl", label: "CDL", key: "CDL", sections: [
       ["picks", "Matches", "cdl.html#upcoming"],
@@ -61,7 +64,7 @@
   const TOOLS = [TODAY, ...UTIL];
   const MOVED = { tracker: { util: "models", section: "tracker" }, references: { util: "data", section: null } };
   const LEGACY = { performance: "performance", models: "performance", players: "players" }; // old sport sections -> models tool
-  const VERSION = "0.21.37"; // also added to frame URLs so an upgrade never shows cached pages
+  const VERSION = "0.21.38"; // also added to frame URLs so an upgrade never shows cached pages
   const MAX_FRAMES = 12;
   const STORE = "jl-shell-v0217:sport";
   const byId = Object.fromEntries(SPORTS.map((s) => [s.id, s]));
