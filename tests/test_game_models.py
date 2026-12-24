@@ -191,3 +191,11 @@ def test_benchmarks_score_every_row_on_the_same_games():
     for s in ('nfl', 'nba', 'cfb'):
         assert {r['games'] for r in d['sports'][s]['benchmarks']} == {d['sports'][s]['games']}
         assert sum(b['n'] for b in d['sports'][s]['calibration']) == d['sports'][s]['calibration_games']
+
+
+def test_benchmarks_are_shares_not_counts():
+    """The Performance page multiplies `right` by 100."""
+    data = json.loads((ROOT / 'model/benchmarks.json').read_text())
+    for sport in data['sports'].values():
+        assert {r['games'] for r in sport['benchmarks']} == {sport['games']}   # all on the same games
+        assert all(0.4 < r['right'] < 1 for r in sport['benchmarks'])

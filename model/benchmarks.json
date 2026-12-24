@@ -13,7 +13,7 @@
     {
      "name": "Junior's Locks",
      "games": 491,
-     "right": 318,
+     "right": 0.6477,
      "brier": 0.2168,
      "log_loss": 0.6224,
      "margin_mae": 9.86,
@@ -23,7 +23,7 @@
     {
      "name": "Previous model",
      "games": 491,
-     "right": 313,
+     "right": 0.6375,
      "brier": 0.2192,
      "log_loss": 0.6265,
      "margin_mae": 10.05,
@@ -33,7 +33,7 @@
     {
      "name": "Sportsbook line",
      "games": 491,
-     "right": 325,
+     "right": 0.6619,
      "brier": 0.2124,
      "log_loss": 0.6114,
      "margin_mae": 9.6,
@@ -43,7 +43,7 @@
     {
      "name": "Kalshi",
      "games": 491,
-     "right": 321,
+     "right": 0.6538,
      "brier": 0.2128,
      "log_loss": 0.6122,
      "margin_mae": null,
@@ -53,7 +53,7 @@
     {
      "name": "Always the favorite",
      "games": 491,
-     "right": 325,
+     "right": 0.6619,
      "brier": null,
      "log_loss": null,
      "margin_mae": null,
@@ -63,7 +63,7 @@
     {
      "name": "Elo",
      "games": 491,
-     "right": 303,
+     "right": 0.6171,
      "brier": 0.2303,
      "log_loss": 0.6525,
      "margin_mae": 10.31,
@@ -267,7 +267,7 @@
     {
      "name": "Junior's Locks",
      "games": 1406,
-     "right": 953,
+     "right": 0.6778,
      "brier": 0.2089,
      "log_loss": 0.6047,
      "margin_mae": 11.31,
@@ -277,7 +277,7 @@
     {
      "name": "Previous model",
      "games": 1406,
-     "right": 927,
+     "right": 0.6593,
      "brier": 0.2128,
      "log_loss": 0.6129,
      "margin_mae": 11.47,
@@ -287,7 +287,7 @@
     {
      "name": "Sportsbook line",
      "games": 1406,
-     "right": 961,
+     "right": 0.6835,
      "brier": 0.2007,
      "log_loss": 0.5851,
      "margin_mae": 10.94,
@@ -297,7 +297,7 @@
     {
      "name": "Kalshi",
      "games": 1406,
-     "right": 956,
+     "right": 0.6799,
      "brier": 0.2002,
      "log_loss": 0.5826,
      "margin_mae": null,
@@ -307,7 +307,7 @@
     {
      "name": "Always the favorite",
      "games": 1406,
-     "right": 961,
+     "right": 0.6835,
      "brier": null,
      "log_loss": null,
      "margin_mae": null,
@@ -317,7 +317,7 @@
     {
      "name": "Elo",
      "games": 1406,
-     "right": 933,
+     "right": 0.6636,
      "brier": 0.2168,
      "log_loss": 0.624,
      "margin_mae": 11.65,
@@ -539,7 +539,7 @@
     {
      "name": "Junior's Locks",
      "games": 960,
-     "right": 681,
+     "right": 0.7094,
      "brier": 0.1887,
      "log_loss": 0.5577,
      "margin_mae": 12.32,
@@ -549,7 +549,7 @@
     {
      "name": "Previous model",
      "games": 960,
-     "right": 678,
+     "right": 0.7063,
      "brier": 0.1896,
      "log_loss": 0.5613,
      "margin_mae": 12.38,
@@ -559,7 +559,7 @@
     {
      "name": "Sportsbook line",
      "games": 960,
-     "right": 691,
+     "right": 0.7198,
      "brier": 0.1847,
      "log_loss": 0.5473,
      "margin_mae": 11.88,
@@ -569,7 +569,7 @@
     {
      "name": "Kalshi",
      "games": 960,
-     "right": 693,
+     "right": 0.7219,
      "brier": 0.184,
      "log_loss": 0.5461,
      "margin_mae": null,
@@ -579,7 +579,7 @@
     {
      "name": "Always the favorite",
      "games": 960,
-     "right": 691,
+     "right": 0.7198,
      "brier": null,
      "log_loss": null,
      "margin_mae": null,
@@ -589,7 +589,7 @@
     {
      "name": "Elo",
      "games": 960,
-     "right": 666,
+     "right": 0.6937,
      "brier": 0.1984,
      "log_loss": 0.5818,
      "margin_mae": 13.0,

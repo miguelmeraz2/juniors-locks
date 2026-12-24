@@ -11,6 +11,7 @@
 | NBA | 451 | 11.24 (11.38) | 14.78 (14.92) |
 | College | 569 | 12.26 (12.34) | 12.89 (12.97) |
 
+- **College note:** the bigger college mix we had planned to use picked winners slightly worse on the 2026 games, so it was dropped. The site uses the single best addition from the earlier seasons instead.
 - **They still don't beat the sportsbook line or Kalshi on their own.** How much the picks lean on our model against Kalshi's price is worked out the same way as before; for NBA it is still zero.
 - **Past games under the Best Pick rule, new models:** NFL 299 of 486 (61.5%), college 154 of 257 (59.9%), NBA 110 of 208 (52.9%). College is just under the 60% rule, so college games are a Lean at most until that record improves.
 - `model/benchmarks.json` has our past results next to the line, Kalshi, the favorite and Elo on the same games.
