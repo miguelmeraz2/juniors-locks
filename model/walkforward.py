@@ -1,4 +1,4 @@
-"""Shared pieces of the NFL, NBA and college game models (v0.21.42).
+"""Shared pieces of the NFL, NBA and college game models (v0.21.46).
 
 Weighted ridge regression, opponent-adjusted ratings, and a walk-forward loop: every game is forecast
 by a model fitted only on games that finished before that game's week started. The research behind the

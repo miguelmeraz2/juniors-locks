@@ -379,13 +379,13 @@
   }
   function nbaInjuries(card, g) {
     if (g.state === "post") return; // finished game: the report no longer matters
-    const slot = el("div", null, card, "jl-injuries");
+    const slot = el("details", null, card, "jl-injuries gc-fold");
     nbaInjuryData().then((d) => {
       if (!d || !Array.isArray(d.teams)) return;
       const away = nbaTeam(d, g.away.team),
         home = nbaTeam(d, g.home.team);
-      const head = el("div", null, slot, "jl-inj-head");
-      el("span", "INJURY REPORT", head, "sectionlabel");
+      const head = el("summary", null, slot, "jl-inj-head");
+      el("span", "Injury report", head);
       if (d.generated_at) el("small", "ESPN, read " + new Date(d.generated_at).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }), head, "muted");
       const k = nbaInjuryRow(slot, away, g.away.team.abbreviation || "Away").concat(nbaInjuryRow(slot, home, g.home.team.abbreviation || "Home"));
       if (k.some((x) => /^(out|doubtful)$/i.test(x.status))) el("div", "Our pick may not fully reflect injuries. Check who is out before betting.", slot, "jl-inj-warn");
@@ -394,7 +394,7 @@
   function injuries(card, g, sport) {
     if (sport === "NBA" && card && g && g.away && g.home) return nbaInjuries(card, g);
     if (sport !== "NFL" || !card || !g || !window.JLMarket || !window.JLMarket.ready) return;
-    const slot = el("div", null, card, "jl-injuries");
+    const slot = el("details", null, card, "jl-injuries gc-fold");
     window.JLMarket.ready().then(() => {
       const d = window.JLMarket.data && window.JLMarket.data();
       if (!d) return;
@@ -403,8 +403,8 @@
         home = code(g.home.team.abbreviation);
       const x = (d.games || []).find((y) => y.away === away && y.home === home);
       if (!x || (!x.away_injuries && !x.home_injuries)) return;
-      const head = el("div", null, slot, "jl-inj-head");
-      el("span", "INJURY REPORT", head, "sectionlabel");
+      const head = el("summary", null, slot, "jl-inj-head");
+      el("span", "Injury report", head);
       const upd = ((d.calibration || {}).nfl_data || {}).injuries_updated;
       if (upd) el("small", "read " + (Date.parse(upd) ? new Date(upd).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : upd), head, "muted");
       const k = injuryList(slot, x.away_injuries, away).concat(injuryList(slot, x.home_injuries, home));

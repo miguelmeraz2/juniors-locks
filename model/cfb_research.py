@@ -63,7 +63,7 @@ def evaluate(games):
     return dict(folds=folds,aggregate=aggregate,features=32,note='Historical only. Earlier seasons train; final 20% by date calibrates. Same-season rolling 3/5/8 scoring, win fraction and opponent pregame Elo; Elo shrinks at season boundaries. Neutral venues have no Elo home adjustment. No EPA, player availability or independent prospective test.')
 
 
-# v0.21.42: the published model adds opponent-adjusted scoring ratings to the 32 columns above. Games against
+# v0.21.46: the published model adds opponent-adjusted scoring ratings to the 32 columns above. Games against
 # FCS teams count, with every FCS team treated as one opponent. This was the best single addition in our tests.
 REST_CAP=14; WINDOW=4; ALPHA=100
 def scoring_ratings(played,teams,when):

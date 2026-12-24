@@ -1,4 +1,4 @@
-"""NFL game model (v0.21.42): starting quarterback, opponent-adjusted ratings and wind.
+"""NFL game model (v0.21.46): starting quarterback, opponent-adjusted ratings and wind.
 
 The forecast is the average of two ridge models, refitted every week on the last five seasons:
   A  the older model's 33 columns (scoring form, Elo, rest, play efficiency) plus the quarterback
@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 import re
 import sys
-import urllib.parse
+import time
 import urllib.request
 from collections import defaultdict, deque
 from datetime import datetime, timedelta
@@ -74,21 +74,30 @@ def history(seasons, cache: Path):
     return [pd.concat(x, ignore_index=True) for x in zip(*parts)]
 
 
-def wind_forecasts(games: pd.DataFrame, now: datetime) -> dict:
-    """Forecast wind in mph at kickoff for outdoor games in the next 7 days. No forecast, no entry."""
+def _weather(url: str) -> dict:
+    req = urllib.request.Request(url, headers={'User-Agent': 'nfl-model/1.0', 'Accept': 'application/geo+json'})
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                return json.load(resp)['properties']
+        except OSError:
+            if attempt == 2:
+                raise
+            time.sleep(2 * (attempt + 1))
+
+
+def wind_forecasts(games: pd.DataFrame, now: datetime, get=_weather) -> dict:
+    """National Weather Service wind in mph at kickoff for outdoor games in the next 6 days. No forecast, no entry."""
     out = {}
     for r in games.itertuples():
-        kick = datetime.fromisoformat(f'{r.gameday:%Y-%m-%d}T{r.gametime if isinstance(r.gametime, str) else "13:00"}')
-        if roofed(r) or getattr(r, 'location', 'Home') == 'Neutral' or not timedelta(days=-1) < kick - now.replace(tzinfo=None) < timedelta(days=7):
+        kick = pd.Timestamp(f'{r.gameday:%Y-%m-%d} {r.gametime if isinstance(r.gametime, str) else "13:00"}', tz='America/New_York')
+        if roofed(r) or getattr(r, 'location', 'Home') == 'Neutral' or not timedelta(0) < kick - now < timedelta(days=6):
             continue
         lat, lon = PLACES[r.home_team]
-        q = dict(latitude=lat, longitude=lon, hourly='wind_speed_10m', wind_speed_unit='mph', timezone='America/New_York',
-                 start_date=f'{kick:%Y-%m-%d}', end_date=f'{kick:%Y-%m-%d}')
         try:
-            req = urllib.request.Request('https://api.open-meteo.com/v1/forecast?' + urllib.parse.urlencode(q), headers={'User-Agent': 'nfl-model/1.0'})
-            with urllib.request.urlopen(req, timeout=20) as resp:
-                h = json.load(resp)['hourly']
-            out[r.game_id] = float(h['wind_speed_10m'][h['time'].index(f'{kick:%Y-%m-%dT%H}:00')])
+            for hour in get(get(f'https://api.weather.gov/points/{lat},{lon}')['forecastHourly'])['periods']:
+                if pd.Timestamp(hour['startTime']) <= kick < pd.Timestamp(hour['endTime']):
+                    out[r.game_id] = float(re.findall(r'\d+', hour['windSpeed'])[-1])
         except (OSError, ValueError, KeyError, TypeError, IndexError) as e:
             print(f'No wind forecast for {r.game_id}: {type(e).__name__}', file=sys.stderr)
     return out

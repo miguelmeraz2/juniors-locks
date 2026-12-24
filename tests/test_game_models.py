@@ -1,4 +1,4 @@
-"""v0.21.42: the NFL, NBA and college game models. Offline, made-up data only."""
+"""v0.21.46: the NFL, NBA and college game models. Offline, made-up data only."""
 import json
 import sys
 from datetime import datetime, timezone
@@ -116,6 +116,19 @@ def test_nfl_backup_quarterback_and_wind_move_the_forecast(nfl):
     assert pick(run(out)).home_qb_change < 0 and pick(run(out)).margin != pick(f).margin
     assert pick(run(games, {gid: 25.})).wind == 25 and pick(run(games, {gid: 25.})).total < pick(f).total
     assert pick(f).wind == F.WIND_UNKNOWN
+
+
+def test_nfl_wind_comes_from_the_kickoff_hour(nfl):
+    games, _, _ = nfl
+    df = F.prepare(games)
+    ahead = df[df.home_score.isna()].head(3).assign(gameday=pd.Timestamp('2026-12-03'), roof=['outdoors', 'dome', np.nan], home_team=['BUF', 'NO', 'ATL'])
+    hour = lambda h, w: dict(startTime=f'2026-12-03T{h}:00:00-05:00', endTime=f'2026-12-03T{h + 1}:00:00-05:00', windSpeed=w)
+    asked = []
+    def get(url):
+        asked.append(url)
+        return dict(forecastHourly='hourly') if 'points' in url else dict(periods=[hour(12, '5 mph'), hour(13, '15 to 20 mph'), hour(14, '3 mph')])
+    assert F.wind_forecasts(ahead, NOW, get) == {ahead.game_id.iloc[0]: 20.} and len(asked) == 2   # nothing asked for domes
+    assert F.wind_forecasts(ahead, datetime(2026, 11, 1, tzinfo=timezone.utc), get) == {}
 
 
 def test_nfl_files_from_the_older_model_are_refreshed_first(tmp_path, monkeypatch):

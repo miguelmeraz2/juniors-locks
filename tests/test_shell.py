@@ -27,7 +27,7 @@ def test_shell_routes_point_to_existing_pages():
 def test_shell_has_no_invented_sports():
     js = (ROOT / 'shell.js').read_text(encoding='utf-8')
     ids = re.findall(r'\{ id: "([a-z]+)", label:', js)
-    assert ids == ['nfl', 'nba', 'cfb', 'cdl', 'laliga', 'epl']
+    assert ids == ['nfl', 'nba', 'cfb', 'cdl', 'epl', 'laliga']
 
 
 def test_stylesheets_use_theme_variables():
@@ -40,10 +40,31 @@ def test_stylesheets_use_theme_variables():
             assert not re.search(r'#[0-9a-fA-F]{6}\b', block), p.name
 
 
-def test_theme_has_both_modes_and_dodger_blue():
+def test_theme_has_both_modes_and_the_brand_palette():
     css = (ROOT / 'theme.css').read_text(encoding='utf-8').lower()
     assert ':root[data-theme=dark]' in css and ':root[data-theme=light]' in css
-    assert '#005a9c' in css and '#ef3e42' in css
+    dark = css[css.index(':root[data-theme=dark]'):]
+    dark = dark[:dark.index('}')]
+    for name, value in {'bg': '#080f1c', 'panel': '#111d30', 'primary': '#3b82f6', 'best': '#22c55e',
+                        'lean': '#f59e0b', 'pass': '#94a3b8', 'text': '#f8fafc'}.items():
+        assert f'--jl-{name}:{value};' in dark, name
+    assert (ROOT / 'fonts' / 'inter-latin.woff2').exists() and (ROOT / 'logo.svg').exists()
+
+
+def test_dark_mode_is_the_default():
+    js = (ROOT / 'theme.js').read_text(encoding='utf-8')
+    assert 'prefers-color-scheme' not in js and 'return "dark";' in js
+
+
+def test_home_page_has_the_five_sections():
+    js = (ROOT / 'shell.js').read_text(encoding='utf-8')
+    today = js[js.index('const TODAY'):js.index('const BOTTOM')]
+    names = re.findall(r'\["([a-z]+)", "[^"]+", "today\.html"\]', today)
+    assert names == ['locks', 'games', 'props', 'builder', 'record']
+    html = (ROOT / 'today.html').read_text(encoding='utf-8')
+    assert re.findall(r'<section id="([a-z]+)"', html) == names
+    bottom = js[js.index('const BOTTOM'):js.index('const UTIL')]
+    assert re.findall(r'^    ([a-z]+): \[', bottom, re.M) == names  # the bar at the bottom on phones
 
 
 def test_no_hard_coded_colours_in_scripts_or_markup():
@@ -133,16 +154,21 @@ def test_pages_have_no_terminal_instructions():
             assert not re.search(r'bash [a-z_" +]+[A-Z]*[" +]*\.command', line) or line.lstrip().startswith(('//', '`', '/*')), (p.name, line[:120])
 
 
-def test_today_page_shares_the_card_code():
-    # v0.21.30: Today is the first tab, and its picks come from the same functions as each sport's cards.
+def test_today_page_shares_the_result_and_the_card():
+    # Every page draws the result from recommend.js with game_card.js, so no two pages can disagree.
     js = (ROOT / 'shell.js').read_text(encoding='utf-8')
-    assert '["today", "Today", "today.html"]' in js and 'case "today.html":' in js
+    assert '["today", "Today", "today.html"' in js and 'case "today.html":' in js
+    for page in ('today.html', 'slate.html', 'cdl.html', 'epl.html', 'laliga.html'):
+        html = (ROOT / page).read_text(encoding='utf-8')
+        for f in ('recommend.js', 'game_card.js', 'game_card.css'):
+            assert f'"{f}?v=' in html, (page, f)
     html = (ROOT / 'today.html').read_text(encoding='utf-8')
-    for f in ('slate.js', 'prediction.js', 'results.js', 'soccer_lines.js', 'recommend.js', 'cdl_pick.js', 'today.js'):
+    for f in ('slate.js', 'results.js', 'soccer_lines.js', 'parlay_builder.js', 'today.js'):
         assert f'src="{f}?v=' in html, f
-    assert 'id="games"' not in html  # slate.js starts its own page only where this exists
+    assert 'id="date"' not in html  # slate.js starts its own page only where this exists
     today = (ROOT / 'today.js').read_text(encoding='utf-8')
-    for call in ('P.forSlate(', 'P.lines(', 'RES.grade(', 'L.numbers(', 'JLCdlPick.ourPick(',
-                 'R.ready(', 'R.forGame(', 'R.forSoccer(', 'R.forCdl(', 'R.draw('):  # v0.21.39: the shared result
+    for call in ('forGame(', 'forSoccer(', 'forCdl(', 'props(', 'RES.grade(', 'K.draw('):
         assert call in today, call
-    assert 'cdl_pick.js?v=' in (ROOT / 'cdl.html').read_text(encoding='utf-8')
+    for page, call in (('slate.js', 'forGame('), ('soccer.js', 'forSoccer('), ('cdl.js', 'forCdl(')):
+        s = (ROOT / page).read_text(encoding='utf-8')
+        assert call in s and 'JLCard.verdict(' in s, page

@@ -1,20 +1,26 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><script src="theme.js?v=0.21.42"></script><link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><script src="theme.js?v=0.21.46"></script><link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Junior’s Locks</title>
-<link rel="stylesheet" href="shell.css?v=0.21.42">
-<script src="shell.js?v=0.21.42" defer></script>
-<link rel="stylesheet" href="theme.css?v=0.21.42"></head>
+<link rel="stylesheet" href="shell.css?v=0.21.46">
+<script src="shell.js?v=0.21.46" defer></script>
+<link rel="stylesheet" href="theme.css?v=0.21.46"></head>
 <body>
 <header class="shell-top">
-  <a class="brand" href="#/" id="home-link"><span class="mark">J</span> JUNIOR’S <span class="accent">LOCKS</span></a>
+  <a class="brand" href="#/today" id="home-link"><span class="mark">J</span> JUNIOR’S <span class="accent">LOCKS</span></a>
   <nav class="shell-tabs" id="sport-tabs" aria-label="Sports"></nav>
-  <div class="shell-right"><nav class="shell-util" id="util-links" aria-label="Site tools"></nav><button type="button" class="theme-toggle" id="theme-toggle"></button></div>
+  <button type="button" class="shell-menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu"><span aria-hidden="true">☰</span> Menu</button>
+  <div class="shell-menu" id="menu" hidden>
+    <nav id="util-links" aria-label="Site tools"></nav>
+    <form class="shell-bank" id="bank-form"><label for="bank">Bankroll for bet sizes</label><div>$ <input id="bank" type="number" min="1" step="1" inputmode="decimal"><button>Save</button></div><small id="bank-note" role="status">Saved on this device only.</small></form>
+    <button type="button" class="theme-toggle" id="theme-toggle"></button>
+  </div>
 </header>
 <nav class="shell-sub" id="sub-tabs" aria-label="Sections"></nav>
 <main id="frames" class="shell-frames"></main>
+<nav class="shell-bottom" id="bottom-tabs" aria-label="Home sections"></nav>
 <noscript><p style="padding:20px">Junior’s Locks needs JavaScript. Turn it on in your browser and reload.</p></noscript>
 </body>
 </html>

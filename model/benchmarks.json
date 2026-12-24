@@ -2,7 +2,7 @@
  "schema_version": 1,
  "generated_at": "2026-12-24T20:30:00+00:00",
  "made_by": "Project files: model-features-2026-12-24/scripts/bench.py",
- "model_version": "v0.21.42",
+ "model_version": "v0.21.46",
  "sports": {
   "nfl": {
    "period": "2025 and 2026 seasons, to Dec 21, 2026",
