@@ -1,14 +1,15 @@
 "use strict";
 /* v0.21.30 Today page: every sport's games for the day with our pick, on one page.
-   v0.21.32: "Our pick" is the main pick from −150 to +150, with its confidence meter (confidence.js).
+   v0.21.32: "Our pick" is the main pick from −150 to +150, with its confidence meter (recommend.js).
    v0.21.37: the best parlay from today's games, one sport or several (model/mixed_parlay.py), its legs graded from the rows here.
    Nothing is worked out here that a sport's own page works out differently. The picks come from the
    same functions as the game cards:
      NFL, NBA, college football  slate.js (schedule, forecast), prediction.js, results.js (saved picks, grades)
      La Liga, Premier League     soccer_lines.js; scores from the same ESPN scoreboard
      CDL                         cdl_pick.js
-     Main pick, Take it, Skip it confidence.js
-   Soccer and CDL picks on started matches come from the Pick tracker, which locked them before the start.
+     Best Pick, Lean or Pass     recommend.js
+   Started games keep the result they had before the start. Soccer and CDL matches from before v0.21.38 fall
+   back to the pick the Pick tracker locked.
    window.JLToday.refresh(days) re-reads the scores and redraws; it rejects if a scoreboard can't be read. */
 (function () {
   const SPORTS = [
@@ -25,7 +26,7 @@
   const SAID = { hit: "right", miss: "wrong", push: "push" };
   const L = window.JLSoccerLines,
     P = window.JLPrediction,
-    C = window.JLConfidence,
+    R = window.JLRecommend,
     RES = window.JLResults;
   const days = new Map(); // sport|day -> {games, warning}
   const files = {}; // file name -> promise
@@ -60,20 +61,20 @@
     const team = (t, name) => ({ name: name || teamName(id, t), code: t.team.abbreviation, logo: t.team.logo, score: pre ? "" : (t.score ?? "") });
     return { start: Date.parse(g.date), timed: true, state: g.state, status: g.status === "FT" ? "Final" : g.status, completed: g.completed, teams: [team(g.away), team(g.home)], team };
   }
-  // main: from JLConfidence, for the team shown as name; waiting: its answer when there is no main pick.
-  function setMain(row, main, name, waiting) {
-    row.call = main || waiting;
-    if (!main) return;
-    const text = main.market === "winner" ? (name === "Draw" ? name : name + " to win") : name + main.label.slice(main.label.lastIndexOf(" "));
-    row.main = { market: main.market, text, price: main.price, prob: main.chance, note: row.winner?.note };
+  // v0.21.38: r is the game's one result. Its bet is the row's pick, shown with this page's short team name.
+  function setResult(row, r, name) {
+    row.call = r;
+    const p = r.pick;
+    if (!p || (r.call === "pass" && !(p.ask >= 0.4 && p.ask <= 0.6))) return;
+    row.main = { market: p.market === "moneyline" ? "winner" : p.market, text: p.team_side === "draw" ? p.label : (name || p.team) + (p.market === "moneyline" ? " to win" : p.label.slice(p.label.lastIndexOf(" "))), price: p.ask, prob: p.chance };
   }
   function slateRow(id, g, model) {
     const row = espnRow(id, g);
     const side = (home) => teamName(id, home ? g.home : g.away) + " to win";
-    const kept = RES.saved(id, g);
-    if (kept) {
-      row.key = kept.key; // how a parlay leg finds its game
-      row.names = { [kept.home]: teamName(id, g.home), [kept.away]: teamName(id, g.away) };
+    const saved = RES.saved(id, g);
+    if (saved) {
+      row.key = saved.key; // how a parlay leg finds its game
+      row.names = { [saved.home]: teamName(id, g.home), [saved.away]: teamName(id, g.away) };
     }
     if (upcoming(g)) {
       // forecast() reads these from slate.js; each sport has its own model file.
@@ -81,22 +82,26 @@
       forecasts = model?.forecasts || [];
       modelDate = model?.latest_completed_game || "";
       const p = P.forSlate(g, id, forecast(g, id));
-      if (!p) return row;
+      if (!p) {
+        row.call = R.forGame(id, g);
+        return row;
+      }
       const posted = P.lines(p, g, id);
       const favHome = p.swapped ? !p.homeFav : p.homeFav;
       row.winner = p.even ? { text: "Too close to call", prob: 0.5 } : { text: side(favHome), prob: p.prob };
       if (p.source === "model") row.winner.note = "Early read";
-      const main = C.mainPick(id, p);
-      const onFav = !p.main || (p.main.side === "home") === p.homeFav;
-      setMain(row, main, main && teamName(id, (onFav ? favHome : !favHome) ? g.home : g.away), C.waiting(id, p));
+      const r = R.forGame(id, g);
+      setResult(row, r, r.pick && teamName(id, r.pick.team_side === "home" ? g.home : g.away));
       row.spread = posted.spread && { text: posted.spread };
       row.total = posted.total && { text: posted.total };
       return row;
     }
     let storage = null;
     try { storage = localStorage; } catch {}
-    const rec = kept || RES.local(id, g, storage);
+    const rec = saved || RES.local(id, g, storage);
     if (!rec) return row;
+    const r = R.forGame(id, g);
+    if (r.key) row.call = r; // the result it had before the start
     const final = RES.finalScore(g);
     if (final && final.home !== final.away) row.wonBy = final.home > final.away ? rec.home : rec.away;
     for (const x of RES.grade(rec, final)) {
@@ -110,7 +115,17 @@
     return row;
   }
 
-  // Soccer and CDL: the pick the tracker locked before the start.
+  // Soccer and CDL: the bet as it stood before the start. r is the match's saved result (recommend.js); shown
+  // gives this page's name for each side.
+  function kept(r, shown) {
+    if (!r.key) return null;
+    const p = r.pick;
+    if (!p) return { call: r };
+    const team = p.team_side === "draw" ? "Draw" : shown[p.team_side],
+      line = p.line || 0;
+    return { call: r, team, line, market: line ? "spread" : "winner", text: team === "Draw" ? team : team + (line ? " −" + Math.abs(line) : " to win"), prob: p.chance, price: p.ask };
+  }
+  // The same from the Pick tracker, for matches that started before their result was saved.
   function locked(ledger, sport, names, start) {
     const x = (ledger || []).find(
       (r) => r.sport === sport && r.category === "model_pick" && names.includes(r.game) && Math.abs(Date.parse(r.starts) - start) < 36 * 36e5,
@@ -118,24 +133,25 @@
     if (!x) return null;
     const by2 = / wins by 2\+$/.test(x.label);
     const team = x.label === "Draw" ? "Draw" : x.label.replace(/ (wins( by 2\+)?|to win)$/, "");
-    return { team, by2, market: by2 ? "spread" : "winner", text: team === "Draw" ? team : team + (by2 ? " −1.5" : " to win"), prob: x.model_prob, price: x.ask };
+    return { team, line: by2 ? -1.5 : 0, market: by2 ? "spread" : "winner", text: team === "Draw" ? team : team + (by2 ? " −1.5" : " to win"), prob: x.model_prob, price: x.ask };
   }
   // score: {team name: goals or maps}, or null before the end.
   function setLocked(row, pick, score) {
     if (!pick) return;
+    row.call = pick.call;
+    if (!pick.team) return;
     if (score) {
       const lead = pick.team === "Draw" ? null : score[pick.team] - Math.max(...Object.keys(score).filter((k) => k !== pick.team).map((k) => score[k]));
       const [a, b] = Object.values(score);
-      if (lead === null || Number.isFinite(lead)) pick.result = (lead === null ? a === b : lead >= (pick.by2 ? 2 : 1)) ? "hit" : "miss";
+      if (lead === null || Number.isFinite(lead)) pick.result = (lead === null ? a === b : lead + pick.line > 0) ? "hit" : "miss";
     }
-    if (C.inRange(pick.price)) row.main = pick;
+    if (pick.price >= 0.4 && pick.price <= 0.6) row.main = pick;
     row[pick.market] = pick;
   }
   function soccerNumbers(row, u) {
     const n = L.numbers(u);
     row.winner = { text: n.pick.who === "draw" ? "Draw" : n.pick.name + " to win", prob: n.pick.prob };
-    const main = C.mainSoccer(u, n);
-    setMain(row, main, main && main.label.replace(/ (to win|−1\.5)$/, ""), C.waitingSoccer(u, n));
+    setResult(row, R.forSoccer(u));
     row.spread = { text: n.spread.team + " " + n.spread.line };
     row.total = { text: n.total.side + " " + n.total.line };
     return row;
@@ -156,7 +172,7 @@
         const row = { start, timed: !!u.kickoff, state: "pre", status: "", teams: [team(u.home, u.home_short), team(u.away, u.away_short)] };
         if (start > Date.now()) return soccerNumbers(row, u);
         row.status = "Started";
-        setLocked(row, locked(ledger, sport.file, [u.home_short + " vs " + u.away_short], start));
+        setLocked(row, kept(R.forSoccer(u), { home: u.home_short, away: u.away_short }) || locked(ledger, sport.file, [u.home_short + " vs " + u.away_short], start));
         return row;
       });
     }
@@ -168,7 +184,8 @@
       const u = list.find((x) => x.home === home.full && x.away === away.full && Math.abs(Date.parse(x.kickoff || x.date) - row.start) < 36 * 36e5);
       if (upcoming(g)) return u ? soccerNumbers(row, u) : row;
       const f = RES.finalScore(g);
-      setLocked(row, locked(ledger, sport.file, [home.short + " vs " + away.short], row.start), f && { [home.short]: f.home, [away.short]: f.away });
+      const r = R.forSoccer({ home: home.full, away: away.full, kickoff: g.date });
+      setLocked(row, kept(r, { home: home.short, away: away.short }) || locked(ledger, sport.file, [home.short + " vs " + away.short], row.start), f && { [home.short]: f.home, [away.short]: f.away });
       return row;
     });
   }
@@ -180,24 +197,28 @@
     };
     const on = (m) => localDate(new Date(m.date)) === day;
     const names = (m) => [m.team1 + " vs " + m.team2, m.team2 + " vs " + m.team1];
+    const cdlKept = (m) => {
+      const r = R.forCdl(m);
+      return kept(r, { away: r.away_name, home: r.home_name });
+    };
     const done = d.recent.filter(on).map((m) => {
       const row = make(m, m.score);
       row.state = "post";
       row.status = "Final";
       row.completed = true;
-      setLocked(row, locked(ledger, "cdl", names(m), row.start), { [m.team1]: m.score[0], [m.team2]: m.score[1] });
+      setLocked(row, cdlKept(m) || locked(ledger, "cdl", names(m), row.start), { [m.team1]: m.score[0], [m.team2]: m.score[1] });
       return row;
     });
     const open = d.upcoming.filter((m) => on(m) && m.date > d.data_through).map((m) => {
       const row = make(m);
       if (row.start <= Date.now()) {
         row.status = "Started";
-        setLocked(row, locked(ledger, "cdl", names(m), row.start));
+        setLocked(row, cdlKept(m) || locked(ledger, "cdl", names(m), row.start));
         return row;
       }
       const k = window.JLCdlPick.ourPick(m, CDLModel.forecast(d, m.team1, m.team2, m.season, m.best_of));
       row.winner = k.even ? { text: "Too close to call", prob: 0.5 } : { text: k.fav + " to win", prob: k.pFav };
-      setMain(row, C.mainCdl(k), k.fav, C.waitingCdl(k));
+      setResult(row, R.forCdl(m));
       row.spread = { text: k.spread.label + " maps" };
       if (k.total) row.total = { text: (k.total.over >= 0.5 ? "Over " : "Under ") + k.total.line + " maps" };
       return row;
@@ -206,7 +227,7 @@
   }
 
   async function rowsFor(sport, day) {
-    await C.ready();
+    await R.ready();
     sport.failed = !!sport.espn && easternDays(day).some((d) => days.get(sport.id + "|" + d)?.warning);
     if (sport.file) {
       const d = await file(sport.file);
@@ -236,11 +257,11 @@
     el("span", label, td, "td-k");
     const v = el("span", null, td, "td-v");
     el("b", x ? x.text : "—", v);
-    if (x && Number.isFinite(x.price)) el("span", " at " + L.american(x.price), v, "td-prob");
+    if (x && Number.isFinite(x.price)) el("span", " at " + R.american(x.price), v, "td-prob");
     else if (x && Number.isFinite(x.prob)) el("span", " " + pct(x.prob), v, "td-prob");
     if (MARK[x?.result]) el("span", " " + MARK[x.result], v, "td-mark").setAttribute("aria-label", SAID[x.result]);
     if (x?.note) el("small", x.note, v);
-    if (call) C.drawCall(td, call, "line");
+    if (call) R.draw(td, call, "line");
   }
   function drawRow(box, r) {
     const live = r.state === "in";
@@ -256,11 +277,11 @@
       el("span", t.name, d, "td-name");
       if (t.score !== "") el("b", String(t.score), d, "td-score");
     });
-    if (!r.main && !r.winner && !r.spread && !r.total) {
+    if (!r.call && !r.main && !r.winner && !r.spread && !r.total) {
       el("div", r.state === "pre" && r.start > Date.now() ? "No pick yet" : "No pick was saved", tr, "td-none");
       return;
     }
-    if (r.main) bet(tr, "Our pick", r.main, r.call);
+    if (r.main) bet(tr, r.call ? { best: "Our pick", lean: "Our lean", pass: "Model lean" }[r.call.call] : "Our pick", r.main, r.call);
     else bet(tr, "To win", r.winner && { ...r.winner, price: null, note: r.call?.reason || r.winner.note }, r.call);
     if (r.main?.market === "spread") bet(tr, "To win", r.winner && { ...r.winner, note: "" });
     else bet(tr, "Spread", r.spread);
@@ -269,8 +290,8 @@
   // Today's parlay, or a line that says there isn't one. Shown only for the file's own day.
   const WEAK = {
     payout: "today’s strong picks don’t add up to about 2x.",
-    legs: "at least one leg is under our Take it cutoff.",
-    thin: "it’s the best of a thin day. We would skip it.",
+    legs: "at least one leg is under our usual cutoff.",
+    thin: "it’s the best of a thin day.",
   };
   function drawParlay(day, d, rows) {
     const box = $("td-parlay");
@@ -288,19 +309,25 @@
     el("h2", "Today’s parlay", head);
     const sum = el("span", "Pays about " + p.payout_multiple.toFixed(1) + "x · " + pct(p.combined_model_prob) + " to hit", head, "td-paysum" + (result ? " td-" + result : ""));
     if (result) el("span", " " + MARK[result], sum, "td-mark").setAttribute("aria-label", SAID[result]);
+    const c = R.parlay("mixed");
+    if (c && !result) {
+      const said = el("p", null, box, "td-parlaycall");
+      R.draw(said, c, "tag");
+      el("span", " " + c.reason, said);
+    }
     if (WEAK[p.step]) el("p", "Below our usual standard: " + WEAK[p.step], box, "td-weak");
     const list = el("div", null, box, "td-rows");
     p.legs.forEach((l, i) => {
       const tr = el("div", null, list, "td-leg" + (legs[i] ? " td-" + legs[i] : ""));
       const name = el("div", null, tr);
       el("b", games[i]?.names ? games[i].names[l.team] + " to win" : l.label, name);
-      el("span", " at " + L.american(l.ask), name, "td-prob");
+      el("span", " at " + R.american(l.ask), name, "td-prob");
       if (legs[i]) el("span", " " + MARK[legs[i]], name, "td-mark").setAttribute("aria-label", SAID[legs[i]]);
       el("small", (SPORTS.find((x) => x.id === { nfl: "NFL", nba: "NBA", cfb: "NCAAF" }[l.sport])?.label || l.sport) + " · " + (games[i]?.state === "in" ? "Live" : legs[i] ? "Final" : time(Date.parse(l.starts))) + " · our confidence " + pct(l.own), name);
       const link = /^https:\/\/kalshi\.com\//.test(l.url || "") && el("a", "Kalshi ↗", tr, "td-more");
       if (link) Object.assign(link, { href: l.url, target: "_blank", rel: "noopener noreferrer" });
     });
-    const notes = ["Each leg is that team to win, at the price when we picked it."];
+    const notes = ["Each leg is that team to win, at the price when we picked it. It can come from a game we pass on as a single bet."];
     if (p.price_now && Math.abs(p.price_now - p.price_product) >= 0.02) notes.push("At today’s latest prices it pays about " + (1 / p.price_now).toFixed(1) + "x.");
     if (!result && p.changed.length) notes.push("Our pick has changed since: " + p.changed.join(", ") + ". We would skip it now.");
     const t = p.tested;
@@ -312,8 +339,9 @@
     const count = (f) => all.filter(f).length;
     const live = count((r) => r.state === "in"),
       done = count((r) => r.completed);
-    const right = count((r) => r.main?.result === "hit"),
-      wrong = count((r) => r.main?.result === "miss");
+    // A game we passed on isn’t one of our picks.
+    const right = count((r) => r.main?.result === "hit" && r.call?.call !== "pass"),
+      wrong = count((r) => r.main?.result === "miss" && r.call?.call !== "pass");
     $("td-date").textContent = new Date(day + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
     $("td-summary").textContent = [
       all.length || !results.some((r) => r.sport.failed) ? plural(all.length, "game") : "",
@@ -402,7 +430,7 @@
     const was = states();
     await refresh(list);
     if (was === states()) return;
-    await window.JLResults.reload(); // a game started or ended: use the pick saved at kickoff
+    await Promise.all([window.JLResults.reload(), R.reload()]); // a game started or ended: use the pick saved at kickoff
     await show();
   }
   $("td-reload").onclick = () => refresh().catch(() => {});

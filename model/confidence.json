@@ -63,45 +63,45 @@
   "NFL": {
    "proven": true,
    "take": {
-    "picks": 476,
+    "picks": 479,
     "hits": 294
    },
    "skip": {
-    "picks": 830,
+    "picks": 827,
     "hits": 494
    }
   },
   "NBA": {
    "proven": false,
    "take": {
-    "picks": 217,
-    "hits": 114
+    "picks": 218,
+    "hits": 115
    },
    "skip": {
-    "picks": 196,
-    "hits": 111
+    "picks": 195,
+    "hits": 110
    }
   },
   "NCAAF": {
    "proven": true,
    "take": {
     "picks": 282,
-    "hits": 175
+    "hits": 176
    },
    "skip": {
     "picks": 680,
-    "hits": 387
+    "hits": 386
    }
   },
   "CDL": {
    "proven": false,
    "take": {
-    "picks": 16,
-    "hits": 8
+    "picks": 17,
+    "hits": 9
    },
    "skip": {
-    "picks": 38,
-    "hits": 25
+    "picks": 37,
+    "hits": 24
    }
   },
   "SOCCER": {

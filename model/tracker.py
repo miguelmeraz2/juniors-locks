@@ -108,7 +108,7 @@ MATCH_WINDOW = timedelta(hours=24)   # a match pick is recorded on the first ref
 SOCCER_FILES = {'laliga_results.json': 'laliga', 'epl_results.json': 'epl'}
 CDL_FILE, CDL_PRICES = 'cdl_results.json', 'daily_picks_results.json'
 SOCCER_MODEL_WEIGHT = 0.1            # same as MODEL_WEIGHT in soccer_lines.js (tests check they match)
-MAIN_PRICE = (0.4, 0.6)              # v0.21.32: +150 to -150, the main pick's range (also in game_results.py, confidence.js)
+MAIN_PRICE = (0.4, 0.6)              # v0.21.32: +150 to -150, the main pick's range (also in game_results.py)
 SOCCER_PLAY = (0.4, 0.6, 0.03)       # soccer.js Best plays: lowest and highest cost, smallest edge after the fee
 # v0.21.25 units by time span: (key, label, days; None = the whole record)
 UNIT_SPANS = (('7d', 'Last 7 days', 7), ('14d', 'Last 2 weeks', 14), ('30d', 'Last 30 days', 30), ('all', 'All recorded', None))
