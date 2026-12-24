@@ -215,3 +215,11 @@ def test_every_engine_has_a_cutoff():
     assert f(dict(generated_at=AT, coverage=[dict(season=2026, latest_week=15)])) == '2026 week 15'
     assert f(dict(generated_at=AT, coverage=[dict(latest_date='2026-12-12')])) == '2026-12-12'
     assert f(dict(generated_at=AT, kalshi_retrieved_at='K')) == 'K' and f(dict(generated_at=AT)) == AT
+
+
+def test_kalshi_errors_read_plainly_under_the_right_sport(data):
+    url = 'Kalshi request failed: https://api.elections.kalshi.com/trade-api/v2/markets?x=1: HTTP Error '
+    f = dict(kalshi_errors=[dict(series='KXCODGAME', error=url + '429: Too Many Requests'), dict(series='KXNFLGAME', error=url + '502: Bad Gateway')])
+    assert C.kalshi_errors(f, cdl=True) == ["Kalshi didn't send KXCODGAME prices (too many requests)"]
+    assert C.kalshi_errors(f, cdl=False) == ["Kalshi didn't send KXNFLGAME prices (Bad Gateway)"]
+    assert C.kalshi_errors({}, cdl=False) == []

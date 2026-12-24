@@ -331,6 +331,16 @@ def check_injuries(r, sport, d, upcoming, now):
         r.add(sport, 'Injury report', 'none', 'No free injury source is connected.')
 
 
+def kalshi_errors(f, cdl):
+    """Price lists Kalshi did not send, in plain words. The NFL and CDL prices come in one file (daily_picks)."""
+    out = []
+    for e in f.get('kalshi_errors') or []:
+        series, why = (str(e.get('series') or 'a market'), str(e.get('error') or '')) if isinstance(e, dict) else ('a market', str(e))
+        if ('KXCOD' in series + why) == cdl:
+            out.append(f"Kalshi didn't send {series} prices ({'too many requests' if '429' in why else why.split(': ')[-1] or 'no reason given'})")
+    return [some(out)] if out else []
+
+
 def check_prices(r, sport, f, upcoming, now):
     age = hours(now, f.get('kalshi_retrieved_at') or f.get('generated_at'))
     if age is None or age > PRICE_MAX_HOURS:
@@ -351,7 +361,7 @@ def check_prices(r, sport, f, upcoming, now):
             no_line += 1
             r.game(g, 'blocked', 'No sportsbook line is available for this game.', 'Market prices')
     bits = [t for n, t in ((broken, f'{count(broken, "game")} with prices that don’t add up'), (no_line, f'{count(no_line, "game")} without a sportsbook line'),
-                           (empty, f'{count(empty, "game")} without a winner price')) if n] + (['Kalshi errors: ' + some(map(str, f['kalshi_errors']))] if f.get('kalshi_errors') else [])
+                           (empty, f'{count(empty, "game")} without a winner price')) if n] + kalshi_errors(f, cdl=False)
     r.add(sport, 'Market prices', 'warn' if bits else 'ok', '; '.join(bits) + '.' if bits else f'Prices are current for {count(len(upcoming), "coming game")}.')
 
 
@@ -447,6 +457,9 @@ def build(d, status, now=None, fetch=fetch_json, offline=False):
         run(s, 'Market prices', check_prices, s, picks[s], up, now)
         run(s, 'Season type', check_season, s, d, due[s], up)
     run('cdl', 'Missing games', check_missing_cdl, d, now)
+    if d.get('daily_picks'):
+        bits = kalshi_errors(d['daily_picks'], cdl=True)
+        r.add('cdl', 'Market prices', 'warn' if bits else 'ok', '; '.join(bits) + '.' if bits else 'Kalshi sent its CDL prices.')
     for s in ('laliga', 'epl'):
         run(s, 'Missing games', check_missing_soccer, s, due[s], d)
         soccer = [g for g in (d.get(s) or {}).get('upcoming') or [] if not g.get('started')]
