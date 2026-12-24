@@ -1,4 +1,4 @@
-# v0.21.45: Better NFL receiving yards and receptions
+# v0.21.48: Better NFL receiving yards and receptions
 
 - **New projections for the coming week's receiving yards and receptions.** They use recent targets and snaps, who is on the active roster and how targets split among them, the starting quarterback's form, the defence's record against that position, the injury report, and the game's spread and total. Before, they used only a player's recent box scores, with all positions pooled.
 - **By position.** Wide receivers have their own receiving-yards model. Tight ends and running backs share one that knows the position, because fully separate models were no more accurate. Tight end receptions keep the older model: the new one was not clearly better.

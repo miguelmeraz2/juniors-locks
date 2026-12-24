@@ -63,17 +63,53 @@ def evaluate(games):
     return dict(folds=folds,aggregate=aggregate,features=32,note='Historical only. Earlier seasons train; final 20% by date calibrates. Same-season rolling 3/5/8 scoring, win fraction and opponent pregame Elo; Elo shrinks at season boundaries. Neutral venues have no Elo home adjustment. No EPA, player availability or independent prospective test.')
 
 
-def forecast_state(games):
-    """Export fixed Ridge margin/total model and strictly observed team state."""
-    rows,hist,elo,year=features(games,return_state=True)
+# v0.21.46: the published model adds opponent-adjusted scoring ratings to the 32 columns above. Games against
+# FCS teams count, with every FCS team treated as one opponent. This was the best single addition in our tests.
+REST_CAP=14; WINDOW=4; ALPHA=100
+def scoring_ratings(played,teams,when):
+    """{team id: (offence, defence)} in points against an average FBS schedule, from games before week `when`."""
+    from walkforward import ratings
+    index={t:i for i,t in enumerate(teams)}; fcs=len(teams); rows=[]
+    for g in played:
+        h=index.get(g['home_id'],fcs) if g['home_fbs'] else fcs; a=index.get(g['away_id'],fcs) if g['away_fbs'] else fcs; n=0 if g['neutral'] else 1
+        rows+=[(g['week'],h,a,n,g['hp']),(g['week'],a,h,-n,g['ap'])]
+    rows=np.array(rows,float); out={}
+    for w in when:
+        fit=ratings(rows,len(teams)+1,w,half_life=10,span=44,shrink=2)
+        out[w]={t:(float(fit[0][i]),float(fit[1][i])) for t,i in index.items()} if fit else {}
+    return out
+
+def with_weeks(played,first):
+    """Adds a running week number: 28 for each season, weeks counted from the season's first game."""
+    start={}
+    for g in played: start[g['season']]=min(start.get(g['season'],g['date']),g['date'])
+    day=lambda d:__import__('datetime').date.fromisoformat(d)
+    return [dict(g,week=(g['season']-first)*28+(day(g['date'])-day(start[g['season']])).days//7) for g in played]
+
+def walk_forward(games,played):
+    """Every game forecast by a model refitted for its week: (rows of features(), X, Y, predictions, week numbers, ratings input)."""
+    from walkforward import walk
+    import pandas as pd
+    first=min(g['season'] for g in games); played=with_weeks(played,first); week={g['id']:g['week'] for g in played}
+    rows=[r for r in features(games) if r[5] in week]
     if len(rows)<500: return None
-    dates=np.array([r[1] for r in rows]); X=np.asarray([r[2] for r in rows],float); Y=np.asarray([r[3] for r in rows],float)
-    cutoff=dates[int(.8*len(rows))]; train=dates<cutoff; cal=~train
-    if train.sum()<300 or cal.sum()<100: return None
-    model=make_pipeline(StandardScaler(),Ridge(alpha=100)).fit(X[train],Y[train]); cp=model.predict(X[cal]); wins=Y[cal,0]>0
-    if len(set(wins))<2: return None
-    lr=LogisticRegression().fit(cp[:,0:1],wins); scaler,ridge=model.steps[0][1],model.steps[1][1]
-    names={}
+    by={g['id']:g for g in games}; teams=sorted({g[s] for g in games for s in ('home_id','away_id')}); block=np.array([week[r[5]] for r in rows])
+    rated=scoring_ratings(played,teams,sorted(set(block.tolist())))
+    none=(0.,0.)
+    X=np.array([list(r[2])+[*rated[w].get(by[r[5]]['home_id'],none),*rated[w].get(by[r[5]]['away_id'],none)] for r,w in zip(rows,block)],float)
+    Y=np.array([r[3] for r in rows],float); day=pd.to_datetime([r[1] for r in rows]).to_numpy().astype('datetime64[D]').astype(int); season=np.array([r[0] for r in rows])
+    return rows,X,Y,walk(X,Y,day,season,block,ALPHA,WINDOW,first+1),season,teams,played
+
+def forecast_state(games,played):
+    """Export the fitted model and each team's current numbers. Win chances come from its week-by-week forecasts of past games."""
+    from walkforward import logistic, ridge_fit
+    w=walk_forward(games,played)
+    if w is None: return None
+    rows,X,Y,P,season,teams,played=w; year=int(season.max()); _,hist,elo,_=features(games,return_state=True)
+    ok=np.isfinite(P[:,0]); train=season>=year-WINDOW; wins=Y[ok,0]>0
+    if train.sum()<300 or ok.sum()<100 or len(set(wins))<2: return None
+    mean,scale,coef,intercept=ridge_fit(X[train],Y[train],ALPHA); b,a=logistic(P[ok,0],wins.astype(float))
+    now=max(g['week'] for g in played)+1; rated=scoring_ratings(played,teams,[now])[now]; names={}
     for g in sorted(games,key=lambda g:(g['date'],g['id'])):
         if g['season']==year:
             for side in ('home','away'): names[g[side+'_id']]=(g[side],g[side+'_conf'])
@@ -81,6 +117,9 @@ def forecast_state(games):
     for tid,(name,conf) in names.items():
         h=hist[year,tid]
         if len(h)<3: continue
-        vec=np.concatenate([np.mean([x[:4] for x in h[-w:]],axis=0) for w in (3,5,8)]).tolist()+[float(elo[tid])]
-        states.append(dict(team=name,team_id=str(tid),conference=conf,features=vec,games=len(h),last_date=h[-1][4]))
-    return dict(margin_residual_q80=np.quantile(Y[cal,0]-cp[:,0],[.1,.9]).tolist(),total_residual_q80=np.quantile(Y[cal,1]-cp[:,1],[.1,.9]).tolist(),model='NCAAF Ridge 100',season=year,train_games=int(train.sum()),calibration_games=int(cal.sum()),calibration_start=str(cutoff),mean=scaler.mean_.tolist(),scale=scaler.scale_.tolist(),coef=ridge.coef_.tolist(),intercept=ridge.intercept_.tolist(),logit_coef=float(lr.coef_[0,0]),logit_intercept=float(lr.intercept_[0]),teams=states,note='Experimental forecasts using completed regular-season FBS games only; neutral-site indicator included. Rest is measured from last observed FBS game. No future intervening games, injuries, roster changes or independent prospective validation. Postseason excluded.')
+        vec=np.concatenate([np.mean([x[:4] for x in h[-n:]],axis=0) for n in (3,5,8)]).tolist()+[float(elo[tid])]
+        states.append(dict(team=name,team_id=str(tid),conference=conf,features=vec,ratings=list(rated[tid]),games=len(h),last_date=h[-1][4]))
+    miss=Y[ok]-P[ok]
+    return dict(margin_residual_q80=np.quantile(miss[:,0],[.1,.9]).tolist(),total_residual_q80=np.quantile(miss[:,1],[.1,.9]).tolist(),model='NCAAF v0.3 scoring ratings',season=year,
+        train_games=int(train.sum()),calibration_games=int(ok.sum()),calibration_start=min(r[1] for r,k in zip(rows,ok) if k),mean=mean.tolist(),scale=scale.tolist(),coef=coef.T.tolist(),intercept=intercept.tolist(),
+        logit_coef=a,logit_intercept=b,teams=states,note='Trained on completed regular-season FBS games of the last four seasons and this one. The scoring ratings also count games against FCS teams. Rest is measured from the last FBS game. No injuries, opt-outs or transfers. Bowl games are forecast from regular-season numbers.')

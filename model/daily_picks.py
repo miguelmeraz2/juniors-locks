@@ -3,11 +3,11 @@
 What it does, in order:
  1. Downloads Kalshi's open markets (model/kalshi.py) and keeps those for the
     target date that the site has a model for.
- 2. NFL sides and totals: refits the site's v0.5 NFL score model season by
-    season (2022-2026, each season predicted only from earlier seasons), then
+ 2. NFL sides and totals: reads the NFL game model (nfl_model.py), which forecasts
+    each week since 2022 only from the games before it, then
     fits how much of the gap between model and closing line is worth keeping
     (w). The published probability is the line moved w of the way towards the
-    model, with that season-forward error distribution around it. w is fitted,
+    model, with that walk-forward error distribution around it. w is fitted,
     not chosen, and it is small because the closing line has been more
     accurate than the model every season.
  3. NFL player props: the site's player forecast (Ridge on recent games), with
@@ -112,29 +112,16 @@ def nfl_frame(csv: str | Path) -> pd.DataFrame:
     return df[(df.game_type == 'REG') & (df.season >= 2006)].drop_duplicates('game_id').copy()
 
 
-def nfl_team_backtest(df: pd.DataFrame, cache: Path) -> dict:
-    """Season-forward refits of the v0.5 score model plus line blending."""
-    from advanced import load
-    from nfl import features
-    adv = load(sorted(df.loc[df.home_score.notna() & (df.season >= 2019), 'season'].unique().astype(int).tolist()), cache)
-    rows = features(df[df.season >= 2019], adv)
-    fit = lambda rs: make_pipeline(StandardScaler(), Ridge(alpha=10)).fit([r['x'] for r in rs], [r['y'] for r in rs])
-    lines = df.set_index('game_id')
-    recs = []
-    seasons = sorted({r['season'] for r in rows if r['y'] is not None})
-    for year in [y for y in seasons if y >= 2022]:
-        tr = [r for r in rows if r['y'] is not None and 2020 <= r['season'] < year]
-        te = [r for r in rows if r['y'] is not None and r['season'] == year]
-        if len(tr) < 200 or not te:
-            continue
-        p = fit(tr).predict([r['x'] for r in te])
-        for r, (h, a) in zip(te, p):
-            s = lines.loc[r['game_id']]
-            if pd.isna(s.spread_line) or pd.isna(s.total_line):
-                continue
-            recs.append(dict(season=year, pm=h - a, pt=h + a, ref_m=float(s.spread_line), ref_t=float(s.total_line),
-                             m=r['y'][0] - r['y'][1], t=r['y'][0] + r['y'][1]))
-    bt = pd.DataFrame(recs)
+def nfl_team_backtest(df: pd.DataFrame, results: Path = ROOT / 'nfl_results.json') -> dict:
+    """The NFL game model's week-by-week forecasts of past games (nfl_model.py) next to the closing line,
+    and its forecasts of coming games. Both are read from nfl_results.json, so every page shows one model."""
+    model = json.loads(Path(results).read_text())
+    if not model.get('walk_forward'):
+        raise SystemExit('nfl_results.json was made by an older model. Refresh nfl-team first.')
+    lines = df[df.home_score.notna() & df.spread_line.notna() & df.total_line.notna()].set_index('game_id')
+    past = pd.DataFrame(model['walk_forward']).set_index('game_id').join(lines, how='inner', rsuffix='_model')
+    bt = pd.DataFrame(dict(season=past.season.astype(int), pm=past.margin, pt=past.total, ref_m=past.spread_line, ref_t=past.total_line,
+                           m=past.home_score - past.away_score, t=past.home_score + past.away_score)).reset_index(drop=True)
 
     def fit_w(target, pred, ref):
         x = (bt[pred] - bt[ref]).to_numpy(); y = (bt[target] - bt[ref]).to_numpy()
@@ -178,13 +165,11 @@ def nfl_team_backtest(df: pd.DataFrame, cache: Path) -> dict:
     hm = pd.DataFrame(dict(line=np.r_[h.spread_line, -h.spread_line], margin=np.r_[h.home_score - h.away_score, h.away_score - h.home_score]))
     ht = h[h.total_line.notna() & (h.season >= 2015)]
     ht = pd.DataFrame(dict(line=ht.total_line, total=ht.home_score + ht.away_score))
-    final = fit([r for r in rows if r['y'] is not None and r['season'] >= 2020])
-    upcoming = {r['game_id']: r for r in rows if r['y'] is None}
-    preds = {}
-    if upcoming:
-        p = final.predict([r['x'] for r in upcoming.values()])
-        for (gid, r), (h, a) in zip(upcoming.items(), p):
-            preds[gid] = dict(home_margin=float(h - a), total=float(h + a), home_pts=float(h), away_pts=float(a), x=r['x'])
+    names = ['off_epa', 'def_epa_allowed', 'off_success', 'def_success_allowed', 'dropback_epa', 'redzone_epa', 'games']
+    preds = {f['game_id']: dict(home_margin=f['home_score'] - f['away_score'], total=f['home_score'] + f['away_score'],
+                                home_pts=f['home_score'], away_pts=f['away_score'],
+                                efficiency={side: {n: f['efficiency'][f'{side}_{n}'] for n in names} for side in ('home', 'away')})
+             for f in model['forecasts']}
     return dict(hist_margin=hm, hist_total=ht, weights=dict(margin=wm, total=wt), resid_m=res_m, resid_t=res_t, games=len(bt), folds=folds,
                 lean_spread=lean, lean_total=lean_t, preds=preds,
                 seasons=[int(s) for s in sorted(bt.season.unique())])
@@ -312,7 +297,7 @@ def build(target_date: str, snap: dict, games_csv, cache: Path, players_path: Pa
     if nfl_m:
         df = nfl_frame(games_csv)
         latest_done = str(df.loc[df.home_score.notna(), 'gameday'].max().date())
-        bt = None if skip_team_model else nfl_team_backtest(df, cache)
+        bt = None if skip_team_model else nfl_team_backtest(df)
         if bt:
             calibration['nfl_team'] = dict(weights=bt['weights'], games=bt['games'], seasons=bt['seasons'], folds=bt['folds'],
                                            lean_spread=bt['lean_spread'], lean_total=bt['lean_total'],
@@ -329,9 +314,9 @@ def build(target_date: str, snap: dict, games_csv, cache: Path, players_path: Pa
                 team = s.home_team if side == 'home' else s.away_team
                 last_qb = form[-1]['qb'] if form else None
                 if isinstance(qb, str) and last_qb and norm_name(qb) != norm_name(last_qb):
-                    flags.append(f'{team} QB change: {qb} listed, {last_qb} started last game. Our pick may not reflect this yet.')
-            eff = pred['x'][19:33] if pred else None
-            if eff is not None and min(eff[6], eff[13]) < 4:
+                    flags.append(f'{team} QB change: {qb} listed, {last_qb} started last game. Our model’s forecast uses {qb}.')
+            eff = pred['efficiency'] if pred else None
+            if eff and min(eff['home']['games'], eff['away']['games']) < 4:
                 flags.append('Fewer than 4 games of efficiency data for a team.')
             hinj, ainj = injuries_for(injuries, s.home_team, week), injuries_for(injuries, s.away_team, week)
             g = dict(game_id=gid, sport='nfl', date=target_date, kickoff_et=str(s.gametime), home=s.home_team, away=s.away_team,
@@ -346,8 +331,7 @@ def build(target_date: str, snap: dict, games_csv, cache: Path, players_path: Pa
                      home_form=hf, away_form=af, home_injuries=hinj, away_injuries=ainj, flags=flags)
             if pred:
                 g['model'] = dict(home_margin=r4(pred['home_margin']), total=r4(pred['total']), home_pts=r4(pred['home_pts']), away_pts=r4(pred['away_pts']))
-                names = ['off_epa', 'def_epa_allowed', 'off_success', 'def_success_allowed', 'dropback_epa', 'redzone_epa', 'games']
-                g['efficiency'] = dict(home={n: r4(v) for n, v in zip(names, eff[:7])}, away={n: r4(v) for n, v in zip(names, eff[7:14])})
+                g['efficiency'] = {side: {n: r4(v) for n, v in eff[side].items()} for side in ('home', 'away')}
                 if g['line_spread_home'] is not None:
                     wm, wt = bt['weights']['margin'], bt['weights']['total']
                     g['blend'] = dict(home_margin=r4(g['line_spread_home'] + wm * (pred['home_margin'] - g['line_spread_home'])),

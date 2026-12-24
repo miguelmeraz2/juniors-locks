@@ -17,14 +17,14 @@ def test_committed_json_matches_builder():
 
 def test_cutoffs_follow_past_results():
     assert {s: v['take_at'] for s, v in CONF['sports'].items()} == {
-        'NFL': 0.70, 'NBA': 0.65, 'NCAAF': 0.70, 'CDL': 0.70, 'SOCCER': 0.60}
+        'NFL': 0.65, 'NBA': 0.65, 'NCAAF': 0.70, 'CDL': 0.70, 'SOCCER': 0.60}
     for sport, v in CONF['sports'].items():
         take, skip = (v[k]['hits'] / v[k]['picks'] for k in ('take', 'skip'))
         assert v['take']['picks'] >= 200 and take >= C.TARGET > skip, sport
 
 
 def test_main_calls_need_a_record():
-    assert {s: v['proven'] for s, v in CONF['main'].items()} == {'NFL': True, 'NCAAF': True, 'NBA': False, 'CDL': False, 'SOCCER': False}
+    assert {s: v['proven'] for s, v in CONF['main'].items()} == {'NFL': True, 'NCAAF': False, 'NBA': False, 'CDL': False, 'SOCCER': False}
     assert not C.main_record((99, 99, 0, 0))['proven']      # too few
     assert C.main_record((100, 60, 0, 0))['proven'] and not C.main_record((1000, 599, 0, 0))['proven']
 

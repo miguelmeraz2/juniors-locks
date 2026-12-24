@@ -223,3 +223,9 @@ def test_kalshi_errors_read_plainly_under_the_right_sport(data):
     assert C.kalshi_errors(f, cdl=True) == ["Kalshi didn't send KXCODGAME prices (too many requests)"]
     assert C.kalshi_errors(f, cdl=False) == ["Kalshi didn't send KXNFLGAME prices (Bad Gateway)"]
     assert C.kalshi_errors({}, cdl=False) == []
+
+
+def test_the_publish_step_needs_no_model_packages():
+    """site.yml publishes a merged change with plain python3; -S hides every installed package."""
+    p = subprocess.run([sys.executable, '-S', str(ROOT / 'model' / 'recommend.py'), '--help'], capture_output=True, text=True)
+    assert p.returncode == 0, p.stderr
