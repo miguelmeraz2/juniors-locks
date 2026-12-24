@@ -215,6 +215,21 @@
       result: m && { text: m.text, price: Number.isFinite(m.price) ? L.american(m.price) : "", result: m.result, note: m.note },
     });
   }
+  // One bet on one line: its label, game, odds, our chance and result.
+  const PAGES = Object.fromEntries([["nfl", "NFL"], ["nba", "NBA"], ["cfb", "NCAAF"], ["cdl", "CDL"], ["epl", "EPL"], ["laliga", "LALIGA"]].map(([k, id]) => [k, SPORTS.find((s) => s.id === id).page]));
+  function betRow(ol, x, href, where) {
+    const p = x.pick, li = el("li", null, ol, "td-prop");
+    el("span", String(ol.children.length), li, "td-n");
+    const name = el("div", null, li);
+    const b = el(href ? "a" : "b", p.label, name);
+    if (href) b.href = href;
+    el("small", [where, x.start && K.when(Date.parse(x.start))].filter(Boolean).join(" · "), name);
+    const nums = el("div", null, li, "td-pnums");
+    el("b", p.odds || "—", nums);
+    if (Number.isFinite(p.own)) el("small", pct(p.own) + " our chance", nums);
+    el("span", K.TIER[x.call], li, "gc-tag gc-" + x.call).title = x.reason || "";
+    return li;
+  }
   // Today's Locks: every Best Pick still to start, strongest first. With none, say so and show the closest leans.
   function drawLocks(results, games) {
     const box = $("td-locks");
@@ -226,7 +241,13 @@
       const leans = by("lean").slice(0, 2);
       const none = el("div", null, box, "td-nolock");
       el("b", !games ? "No games today" : open.length ? "No Best Pick right now" : "No Best Pick left today", none);
+      const next = R ? ["nfl", "nba", "cfb", "epl", "laliga", "cdl"].flatMap((k) => R.games(k)).filter((x) => x.call === "best" && localDate(new Date(x.start)) > today()).sort((a, b) => a.start.localeCompare(b.start) || b.pick.own - a.pick.own) : [];
       el("p", !games ? "The next game day for each sport is below." : !open.length ? "Every game with a result has started." : leans.length ? "Nothing meets every rule, so we wouldn’t bet. These come closest." : "Nothing meets every rule, so we wouldn’t bet. Passing is a real answer.", none);
+      if (next.length) {
+        el("h3", "Next Best Picks", box, "td-next");
+        const ol = el("ol", null, box, "td-props");
+        for (const x of next.slice(0, 5)) betRow(ol, x, PAGES[x.sport], x.away_name + " at " + x.home_name);
+      }
       if (!leans.length) return;
       best.push(...leans);
     }
@@ -333,33 +354,34 @@
   }
 
   // ------------------------------------------------------------ player props
+  // recommend.js lists the props that beat Kalshi's price. The rest of the priced props are a Pass, closest to
+  // beating the price first, one line per player.
   const PROPS_SHOWN = 8;
-  const rankOf = { best: 0, lean: 1, pass: 2 };
   async function drawProps() {
     const box = $("td-props");
-    await R?.ready();
-    const now = Date.now();
-    const list = [["nfl", "NFL"], ["nba", "NBA"]].flatMap(([k, label]) => (R?.props(k) || []).map((x) => ({ ...x, label })))
-      .filter((x) => x.pick && !(Date.parse(x.start) <= now))
-      .sort((a, b) => rankOf[a.call] - rankOf[b.call] || (b.pick.own ?? 0) - (a.pick.own ?? 0));
+    const [nfl, nba] = await Promise.all([file("daily_picks"), file("nba_picks"), R?.ready()]);
+    const now = Date.now(), seen = new Set(), list = [];
+    const add = (sport, x) => {
+      const who = sport + "|" + x.player;
+      if (Date.parse(x.start) <= now || seen.has(who)) return;
+      seen.add(who);
+      list.push({ ...x, sport });
+    };
+    const pool = [["nfl", "NFL", nfl], ["nba", "NBA", nba]].flatMap(([k, sport, d]) => {
+      const props = (d?.parlay_pool || []).filter((l) => l.kind === "prop");
+      const byTicker = new Map(props.map((l) => [l.ticker, l]));
+      for (const x of [...(R?.props(k) || [])].sort((a, b) => b.pick.own - a.pick.own)) add(sport, { ...x, player: x.player || byTicker.get(x.pick.ticker)?.player || x.pick.label });
+      return props.map((l) => ({ sport, gap: l.model_prob - l.cost, call: "pass", reason: "Our number doesn’t beat the price after Kalshi’s fee.", player: l.player || l.label, game: l.game, start: l.starts, pick: { label: l.label, odds: L.american(l.ask), own: l.model_prob } }));
+    });
+    for (const x of pool.sort((a, b) => b.gap - a.gap)) add(x.sport, x);
     box.replaceChildren();
     if (!list.length) {
       el("p", "No player props are priced for the next games yet.", box, "empty");
       return;
     }
+    if (!list.some((x) => x.call !== "pass")) el("p", "No prop beats Kalshi’s price after the fee right now. The closest come first.", box, "td-parlaynote");
     const ol = el("ol", null, box, "td-props");
-    list.forEach((x, i) => {
-      const p = x.pick, li = el("li", null, ol, "td-prop");
-      li.hidden = i >= PROPS_SHOWN;
-      el("span", String(i + 1), li, "td-n");
-      const name = el("div", null, li);
-      el("b", p.label, name);
-      el("small", [x.label, x.game, x.start && K.when(Date.parse(x.start))].filter(Boolean).join(" · "), name);
-      const nums = el("div", null, li, "td-pnums");
-      el("b", p.odds || "—", nums);
-      if (Number.isFinite(p.own)) el("small", pct(p.own) + " to hit", nums);
-      el("span", K.TIER[x.call], li, "gc-tag gc-" + x.call).title = x.reason || "";
-    });
+    list.forEach((x, i) => (betRow(ol, x, null, x.sport + " · " + x.game).hidden = i >= PROPS_SHOWN));
     if (list.length > PROPS_SHOWN) {
       const b = el("button", "Show all " + list.length, box, "td-all");
       b.type = "button";

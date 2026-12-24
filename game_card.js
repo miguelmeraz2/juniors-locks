@@ -128,7 +128,7 @@
       el("h4", WHY[call], box);
       el("p", row.reason, box, "gc-why");
     }
-    for (const note of row.review || []) el("p", note, compact ? body : box, "gc-review");
+    for (const note of (row.review || []).filter((x) => !(row.reason || "").includes(x))) el("p", note, compact ? body : box, "gc-review");
     return box;
   }
 

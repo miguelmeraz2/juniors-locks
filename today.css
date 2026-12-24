@@ -14,18 +14,21 @@
 .td-nolock{padding:16px 18px;border-radius:16px;background:var(--jl-pass-soft);margin-bottom:14px}
 .td-nolock b{font-size:18px}
 .td-nolock p{margin:2px 0 0}
+.td-sec .td-next{margin:20px 0 10px}
+#td-props .td-parlaynote{margin:0 0 10px}
 .td-more{font-size:14px;font-weight:600;color:var(--mint);white-space:nowrap}
 .td-more:hover{text-decoration:underline}
 .td-rows,.td-props{border-radius:16px;border:1px solid var(--line);background:var(--panel);overflow:hidden}
 .td-props{list-style:none;margin:0;padding:0}
-.td-prop{display:grid;grid-template-columns:22px minmax(0,1fr) auto 86px;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.td-prop{display:grid;grid-template-columns:22px minmax(0,1fr) auto 92px;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
 .td-prop[hidden]{display:none}
 .td-prop:first-child{border-top:0}
-.td-prop b{font-weight:700}
+.td-prop b,.td-prop a{font-weight:700}
+.td-prop a:hover{text-decoration:underline}
 .td-prop small{display:block;color:var(--muted);font-size:12.5px}
 .td-n{color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
 .td-pnums{text-align:right;font-variant-numeric:tabular-nums}
-.gc-tag{justify-self:end;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;white-space:nowrap;color:var(--jl-pass);background:var(--jl-pass-soft)}
+.gc-tag{justify-self:end;border-radius:999px;padding:3px 9px;font-size:12.5px;font-weight:700;white-space:nowrap;color:var(--jl-pass);background:var(--jl-pass-soft)}
 .gc-tag.gc-lean{color:var(--jl-lean);background:var(--jl-lean-soft)}
 .gc-tag.gc-best{color:var(--jl-best);background:var(--jl-best-soft)}
 .td-all{margin-top:10px}
@@ -56,7 +59,7 @@
 @media(max-width:760px){
   .td-sec{padding-top:18px}
   .td-top h1{font-size:26px}
-  .td-prop{grid-template-columns:minmax(0,1fr) auto 58px;gap:10px;padding:11px 12px}
+  .td-prop{grid-template-columns:minmax(0,1fr) auto 74px;gap:10px;padding:11px 12px}
   .td-n{display:none}
   .td-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
