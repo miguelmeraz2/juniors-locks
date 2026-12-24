@@ -31,7 +31,11 @@ The bet on a game doesn't change once it is set (game_results.py; for soccer and
 the start). Its price does, and the result with it. A game that has started keeps its last pregame row for
 KEEP days, with started: true.
 
-Reads  game_results.json, the picks files, the soccer and CDL files, confidence.json, its own last file
+A game, prop or parlay whose data failed its checks (data_checks.py) is a Pass with the headline "Data problem"
+and no pick, whatever the rule above says.
+
+Reads  game_results.json, the picks files, the soccer and CDL files, confidence.json, data_health_results.json,
+       its own last file
 Writes recommendations_results.json
 """
 from __future__ import annotations
@@ -43,6 +47,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import data_checks
 import game_results as GR
 import kalshi
 
@@ -67,6 +72,7 @@ NFL_TEAMS = {
     'PHI': 'Philadelphia Eagles', 'PIT': 'Pittsburgh Steelers', 'SEA': 'Seattle Seahawks', 'SF': 'San Francisco 49ers',
     'TB': 'Tampa Bay Buccaneers', 'TEN': 'Tennessee Titans', 'WAS': 'Washington Commanders'}
 NO_PICK = 'No qualifying pick'
+DATA_PROBLEM = 'Data problem'
 
 num, r4, iso, parse_time, read = GR.num, GR.r4, GR.iso, GR.parse_time, GR.read
 
@@ -236,7 +242,7 @@ def saved_game(rec: dict, files: dict, conf: dict, now: datetime) -> dict:
 # ------------------------------------------------------------------ soccer and CDL
 def keep_bet(old: dict | None, start: datetime, now: datetime) -> dict | None:
     """The bet this match already had, once the match is a day away."""
-    p = (old or {}).get('pick')
+    p = (old or {}).get('pick') or (old or {}).get('held_pick')
     seen = parse_time((old or {}).get('at'))
     return p if p and p.get('ticker') and p.get('ask') is not None and seen and start - seen <= LOCK and in_range(p['ask']) else None
 
@@ -322,9 +328,22 @@ def prop_rows(sport: str, d: dict) -> list:
     return out
 
 
+def withhold(row: dict, why: str) -> dict:
+    """v0.21.44: the data behind this game failed its checks (data_checks.py), so nothing is recommended.
+    The bet is kept aside, so a soccer or CDL match gets the same one back when the data is fixed."""
+    row.update(call=PASS, headline=DATA_PROBLEM, reason=why, held_pick=row.get('pick'), pick=None, projected=None, data_problem=True)
+    row['markets'] = [dict(m, call=PASS, reason=why) for m in row['markets']]
+    return row
+
+
+def game_of(leg: dict, games: dict) -> dict | None:
+    """The game a prop or parlay leg belongs to."""
+    return games.get(leg.get('key')) or next((x for x in games.values() if not x['started'] and x['sport'] == leg.get('sport') and f"{x['away']} @ {x['home']}" == leg.get('game')), None)
+
+
 def against(leg: dict, games: dict) -> bool:
     """True when a parlay leg bets against our pick on its game."""
-    g = games.get(leg.get('key')) or next((x for x in games.values() if x['sport'] == leg.get('sport') and f"{x['away']} @ {x['home']}" == leg.get('game')), None)
+    g = game_of(leg, games)
     if not g or not g.get('win'):
         return False
     ours = (g.get('pick') or {}).get('team_side') or g['win']['side']
@@ -334,6 +353,9 @@ def against(leg: dict, games: dict) -> bool:
 def parlay_row(name: str, p: dict | None, games: dict) -> dict | None:
     if not p or not p.get('legs'):
         return None
+    broken = next((g for g in (game_of(x, games) for x in p['legs']) if g and g.get('data_problem')), None)
+    if broken:
+        return dict(call=PASS, reason=f"{DATA_PROBLEM} in {broken['away_name']} at {broken['home_name']}: {broken['reason']}")
     if any(against(x, games) for x in p['legs']):
         return dict(call=PASS, reason='One leg now goes against our pick on that game, so we would skip it.')
     if name == 'mixed' and p.get('step') == 'usual':
@@ -370,8 +392,12 @@ def build(folder: Path, now: datetime | None = None) -> dict:
         if t and t > now and u.get('team1') and u.get('team2'):
             key = cdl_key(u, t)
             rows.append(cdl_game(u, prices, prices.get('kalshi_retrieved_at'), before.get(key), conf, now))
+    health = read(folder / data_checks.OUTPUT)
     for r in rows:
         r['at'] = iso(now)
+        why = data_checks.block_reason(health, r['sport'], r['key'], now)
+        if why:
+            withhold(r, why)
     have = {r['key'] for r in rows}
     for key, g in before.items():            # started: the last row from before the start, unchanged
         t = parse_time(g.get('start'))
@@ -381,8 +407,14 @@ def build(folder: Path, now: datetime | None = None) -> dict:
     games = {r['key']: r for r in rows}
     d = {n: read(folder / f) or {} for n, f in (('nfl', 'daily_picks_results.json'), ('nba', 'nba_picks_results.json'), ('cfb', 'cfb_picks_results.json'), ('mixed', 'mixed_picks_results.json'))}
     live = [r for r in rows if not r['started']]
+    props = [p for n in ('nfl', 'nba') for p in prop_rows(n, d[n]) if not parse_time(p['start']) or parse_time(p['start']) > now]
+    for p in props:
+        g = game_of(p, games)
+        why = data_checks.block_reason(health, p['sport'], g and g['key'], now, player=p.get('player'))
+        if why:
+            p.update(call=PASS, headline=DATA_PROBLEM, reason=why, pick=None, data_problem=True)
     return dict(schema_version=1, engine_version=ENGINE, generated_at=iso(now), games=rows,
-                props=[p for n in ('nfl', 'nba') for p in prop_rows(n, d[n]) if not parse_time(p['start']) or parse_time(p['start']) > now],
+                props=props,
                 parlays={n: parlay_row(n, d[n].get('parlay'), games) for n in d},
                 counts={c: sum(r['call'] == c for r in live) for c in (BEST, LEAN, PASS)},
                 rules=dict(required=conf['main_at'], price=[LOW, HIGH], past={s: v['take'] for s, v in conf['main'].items()}))
