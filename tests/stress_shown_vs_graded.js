@@ -40,7 +40,8 @@ for (const step of JSON.parse(require("node:fs").readFileSync(0, "utf8"))) {
       if (p) {
         const card = window.JLCard.verdict(new Node("div"), JR.forGame(sport, g));
         const box = P.banner(new Node("div"), p, P.lines(p, g, sport));
-        row.call = card.all("gc-call")[0].kids[0].textContent;
+        const head = card.all("gc-call")[0];
+        row.call = (head.kids[0] || head).textContent; // a game with no result has only the words "No result yet"
         const bet = card.all("gc-pick")[0];
         row.main = bet ? bet.kids[0].kids[1].textContent : null;
         for (const cell of box.all("jl-pred-cell")) row[cell.all("jl-pred-k")[0].textContent] = cell.all("jl-pred-v")[0].textContent;

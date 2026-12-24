@@ -101,7 +101,7 @@ def decide(sport: str, bet: dict | None, review: list, conf: dict, now: datetime
     own, ask = bet.get('own'), bet.get('ask')
     note = f' {review[0]}' if review else ''
     if ask is None:
-        return PASS, 'Kalshi has no price on this game yet. We decide once it does.' + note
+        return PASS, 'We don’t have a Kalshi price for this game yet. We decide once we do.' + note
     need = bet['required']
     if not in_range(ask):
         if bet.get('moved'):

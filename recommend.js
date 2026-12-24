@@ -15,7 +15,7 @@
      list(parent, rows, opts)          Best Picks, then Leans. opts: {open(row) -> href or click handler, props, limit}
      american(price)                   "−133"
    A row: see the top of model/recommend.py. forGame(), forSoccer() and forCdl() always return one: a game
-   that isn't in the file yet is a Pass that says so. */
+   that isn't in the file yet has call null and says so. */
 (function () {
   const LABEL = { best: "Best Pick", lean: "Lean", pass: "Pass" };
   let data = null,
@@ -40,8 +40,9 @@
   const ready = () => (loading ??= read());
   const reload = () => (loading = read());
 
-  const none = (reason) => ({ key: null, call: "pass", headline: "No qualifying pick", reason, pick: null, win: null, projected: null, review: [], markets: [], started: false });
-  const missing = () => none(data ? "Kalshi has no price on this game yet. We decide once it does." : "Our picks can’t be loaded right now. Try again in a minute.");
+  // A game that isn’t in the file has no result: call is null, which is not a Pass.
+  const none = (reason) => ({ key: null, call: null, headline: "No result yet", reason, pick: null, win: null, projected: null, review: [], markets: [], started: false });
+  const missing = () => none(data ? "We haven’t checked Kalshi’s price for this game yet. Our result appears once we have." : "Our picks can’t be loaded right now. Try again in a minute.");
 
   // ESPN lists some neutral-site games the other way round: the same row with home and away exchanged.
   function flip(r) {
@@ -130,7 +131,7 @@
     el("h2", "Best Picks", head);
     const n = (k, one) => k + " " + one + (k === 1 ? "" : "s");
     el("span", rows.length ? n(rows.length, "bet") + " checked: " + best.length + " Best, " + n(leans.length, "Lean") + ", " + (rows.length - best.length - leans.length) + " Pass" : "", head);
-    if (!best.length) el("p", rows.length ? "No Best Pick right now. Nothing meets our tested rules, so we pass." : "No games with a Kalshi price yet.", box, "picks-note");
+    if (!best.length) el("p", rows.length ? "No Best Pick right now. Nothing meets our tested rules, so we pass." : "We haven’t checked any Kalshi prices for these games yet.", box, "picks-note");
     const draw1 = (r, ol) => {
       const li = el("li", null, ol, "call-row"),
         go = o.open && o.open(r);
