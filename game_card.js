@@ -129,6 +129,7 @@
       el("p", row.reason, box, "gc-why");
     }
     for (const note of (row.review || []).filter((x) => !(row.reason || "").includes(x))) el("p", note, compact ? body : box, "gc-review");
+    if (compact && body.children.length < 2) body.remove();
     return box;
   }
 
