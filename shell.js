@@ -8,16 +8,19 @@
     { id: "nfl", label: "NFL", key: "NFL", sections: [
       ["picks", "Games & picks", "slate.html?sport=NFL"],
       ["kalshi", "Kalshi picks & parlay", "kalshi_picks.html"],
+      ["prices", "Kalshi prices", "kalshi_prices.html?sport=NFL"], // v0.21.38
       ["projections", "Player projections", "player_forecast.html?sport=NFL"],
     ] },
     { id: "nba", label: "NBA", key: "NBA", sections: [
       ["picks", "Games & picks", "slate.html?sport=NBA"],
       ["kalshi", "Kalshi picks & parlay", "nba_kalshi.html"],
+      ["prices", "Kalshi prices", "kalshi_prices.html?sport=NBA"],
       ["projections", "Player projections", "player_forecast.html?sport=NBA"],
     ] },
     { id: "cfb", label: "NCAAF", key: "NCAAF", sections: [
       ["picks", "Games & picks", "slate.html?sport=NCAAF"],
       ["kalshi", "Kalshi picks & parlay", "cfb_picks.html"],
+      ["prices", "Kalshi prices", "kalshi_prices.html?sport=NCAAF"],
     ] },
     { id: "cdl", label: "CDL", key: "CDL", sections: [
       ["picks", "Matches", "cdl.html#upcoming"],
