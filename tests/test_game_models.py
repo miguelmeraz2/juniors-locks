@@ -199,3 +199,15 @@ def test_benchmarks_are_shares_not_counts():
     for sport in data['sports'].values():
         assert {r['games'] for r in sport['benchmarks']} == {sport['games']}   # all on the same games
         assert all(0.4 < r['right'] < 1 for r in sport['benchmarks'])
+
+
+def test_a_busy_download_server_is_tried_again():
+    calls = []
+    def get():
+        calls.append(1)
+        if len(calls) < 3:
+            raise OSError('HTTP Error 503')
+        return 'data'
+    assert W.again(get, wait=0) == 'data' and len(calls) == 3
+    with pytest.raises(OSError):
+        W.again(lambda: (_ for _ in ()).throw(OSError('down')), wait=0)
