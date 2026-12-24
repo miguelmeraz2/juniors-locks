@@ -201,6 +201,12 @@ def paper(root: Path) -> list[dict]:
         out.append(dict(name='NBA opening prices', since=d['frozen'][:10], picks=s['picks'], won=s['won'], lost=s['lost'], push=s['void'],
                         units=s['profit'] if n else None, roi=T.r4(s['profit'] / n) if n else None,
                         status={'passed': 'Passed', 'failed': 'Failed'}.get(s['verdict'], f"Decided after {s['judge_after']} picks")))
+    d = read(root, 'nba_early_results.json')
+    if d and d.get('summary'):
+        s = d['summary']
+        out.append(dict(name='NBA player bets, 8 hours early', since=d['frozen'][:10], picks=s['picks'], won=s['won'], lost=s['lost'], push=s['void'],
+                        units=None, roi=s['ret'],
+                        status={'passed': 'Passed', 'failed': 'Failed'}.get(s['verdict'], f"Decided after {s['judge_games']} games ({s['games']} so far)")))
     d = read(root, 'cdl_paper_results.json')
     if d and d.get('summary'):
         s = d['summary']
