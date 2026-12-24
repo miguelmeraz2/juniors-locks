@@ -1,5 +1,5 @@
 """Descriptive historical FBS player box scores, joined to completed game cache."""
-import argparse, collections, datetime as dt, getpass, json, os, time, urllib.request, urllib.parse, urllib.error, math
+import argparse, cfbd, collections, datetime as dt, getpass, json, os, math
 from cfb import ROOT, atomic, normalize
 METRICS={'passing':{'YDS':'passing_yards','TD':'passing_tds','INT':'interceptions'},'rushing':{'YDS':'rushing_yards','TD':'rushing_tds','CAR':'carries'},'receiving':{'YDS':'receiving_yards','TD':'receiving_tds','REC':'receptions'}}
 FIELDS=['passing_yards','passing_tds','interceptions','completions','attempts','rushing_yards','rushing_tds','carries','receiving_yards','receiving_tds','receptions']
@@ -36,17 +36,15 @@ def parse(raw,games):
                             r[f]=v
     return list(out.values()),matched
 
-def fetch(year,week,key):
-    url='https://api.collegefootballdata.com/games/players?'+urllib.parse.urlencode(dict(year=year,week=week,seasonType='regular'))
-    req=urllib.request.Request(url,headers={'Authorization':'Bearer '+key,'Accept':'application/json','User-Agent':'EdgeAnalytics/0.16.2'})
-    for attempt in range(2):
-        try:
-            with urllib.request.urlopen(req,timeout=90) as resp: return json.load(resp)
-        except urllib.error.HTTPError as e:
-            if e.code<500 or attempt: raise
-        except (OSError,TimeoutError):
-            if attempt: raise
-        time.sleep(2)
+def fetch(year,week,key): return cfbd.get('/games/players',dict(year=year,week=week,seasonType='regular'),key,cache=ROOT/'cache')
+def saved_week(path,subset):
+    """(rows, seen, settled) from the saved week, or None unless it covers every finished game.
+    Settled = saved three or more days after the week's last game, when stat corrections are in."""
+    if not path.exists(): return None
+    rows,seen=parse(json.loads(path.read_text()),subset)
+    if {r['game_id'] for r in rows}!=set(subset): return None
+    last=dt.datetime.fromisoformat(max(g['date'] for g in subset.values())).replace(tzinfo=dt.timezone.utc)
+    return rows,seen,cfbd.fetched_at(path)>=last+dt.timedelta(days=4)
 
 def main():
     p=argparse.ArgumentParser(); p.add_argument('--year',nargs='+',type=int,default=[2023,2024,2025,2026]); p.add_argument('--offline',action='store_true'); args=p.parse_args(); key=os.getenv('CFBD_API_KEY'); players={}; coverage=[]
@@ -61,11 +59,19 @@ def main():
                 if path.exists() and (args.offline or year<dt.datetime.now().year): payload=json.loads(path.read_text()); rows,seen=parse(payload,subset)
                 elif args.offline: raise ValueError(f'Missing player cache {year} week {week}')
                 else:
-                    if not key: key=getpass.getpass('CFBD API key (hidden): ')
-                    if not key: raise ValueError('API key required')
-                    print(f'Fetching CFB player stats {year} week {week}',flush=True); payload=fetch(year,week,key); rows,seen=parse(payload,subset)
-                    if not rows: raise ValueError(f'No matching offensive player stats {year} week {week}')
-                    atomic(path,payload)
+                    saved=saved_week(path,subset)
+                    if saved and saved[2]: rows,seen=saved[:2]
+                    else:
+                        if not key: key=getpass.getpass('CFBD API key (hidden): ')
+                        if not key: raise ValueError('API key required')
+                        print(f'Fetching CFB player stats {year} week {week}',flush=True)
+                        try:
+                            payload=fetch(year,week,key); rows,seen=parse(payload,subset)
+                            if not rows: raise ValueError(f'No matching offensive player stats {year} week {week}')
+                            atomic(path,payload)
+                        except (OSError,ValueError) as e:
+                            if not saved: raise
+                            print(f'Using the saved week {week}, which has every game: {e}',flush=True); rows,seen=saved[:2]
                 if not rows: raise ValueError(f'No matching offensive player stats {year} week {week}')
                 matched.update(seen); with_stats.update(r['game_id'] for r in rows); count+=len(rows)
                 for r in rows:
