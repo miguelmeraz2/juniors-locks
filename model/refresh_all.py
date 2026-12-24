@@ -6,7 +6,7 @@ JOBS={'nfl-team':('ensemble.py','nfl_results.json'), 'nfl-players':('nfl_players
 # Published files the NFL and college football picks read (Kalshi prices are downloaded live).
 # v0.21.30: the pick record is one of them, so a bet already shown is kept instead of re-picked.
 PICKS_INPUTS={'picks-daily':('nfl_players_results.json','nfl_yards_results.json','cdl_results.json','tracker_results.json'), 'picks-cfb':('cfb_results.json','tracker_results.json')}
-# v0.21.38: the pick record, the call log and the Performance page's numbers, in that order.
+# v0.21.39: the pick record, the call log and the Performance page's numbers, in that order.
 RECORD_JOBS=('picks-tracker','picks-calls','picks-performance')
 # Forecast jobs read the published player history of the same sport; they run after it in JOBS order.
 FORECAST_JOBS={'nfl-player-forecast','nba-player-forecast'}
@@ -68,13 +68,13 @@ def validate_tracker(d,old=None):
     return {'picks':len(d['ledger']),'new':d.get('added'),'settled':s['settled'],'won':s['won'],'lost':s['lost'],'open_moves':len(d.get('line_moves',[]))}
 
 def validate_calls(d,old=None):
-    # v0.21.38: every Best Pick, Lean and Pass; append-only like the pick record.
+    # v0.21.39: every Best Pick, Lean and Pass; append-only like the pick record.
     import call_log
     call_log.validate(d,old)
     return {'games_and_props':len(d['log']),'new':d['saved'],'forecasts':len(d['forecasts'])}
 
 def validate_performance(d):
-    import performance  # v0.21.38: the Performance page's numbers, counted from the records above
+    import performance  # v0.21.39: the Performance page's numbers, counted from the records above
     performance.validate(d)
     return d['headline']['record']
 

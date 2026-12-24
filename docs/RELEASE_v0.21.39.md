@@ -1,4 +1,4 @@
-# v0.21.38: The record, all in one place
+# v0.21.39: The record, all in one place
 
 - **Model performance is rebuilt around the recorded picks.** It shows won–lost, units, return and closing line value for 7 days, 2 weeks, 30 days, 90 days or the site's lifetime, for every sport together or one at a time.
 - **It breaks the record down** by sport, by bet type and by the confidence we gave, with a range showing how much a small sample leaves open. Results from fewer than 30 picks are grey.
@@ -11,4 +11,4 @@
 - **Average closing line value has two decimals** on the Pick tracker too.
 - Once the site makes one call per game, the Pick tracker records Best Picks in place of the Model picks and Best plays lists. The old rows stay.
 
-Files: `performance.html`, `track_record.js`, `track_record.css`, `tracker.js`, `model/performance.py`, `model/call_log.py`, `model/tracker.py`, `model/refresh_all.py`, tests, all pages (version stamps 0.21.38). Removed: `performance.js`, `units.js`.
+Files: `performance.html`, `track_record.js`, `track_record.css`, `tracker.js`, `model/performance.py`, `model/call_log.py`, `model/tracker.py`, `model/refresh_all.py`, tests, all pages (version stamps 0.21.39). Removed: `performance.js`, `units.js`.

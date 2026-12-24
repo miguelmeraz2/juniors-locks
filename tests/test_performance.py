@@ -1,4 +1,4 @@
-"""v0.21.38: the call log, picks saved in time, and the Performance page's numbers (offline, made-up games)."""
+"""v0.21.39: the call log, picks saved in time, and the Performance page's numbers (offline, made-up games)."""
 import copy
 import json
 import sys
@@ -134,6 +134,7 @@ def test_tracker_records_the_first_best_pick_and_stops_the_old_lists(tmp_path):
     write(tmp_path, [game('best'), game('lean', ticker='KX-B', key='nfl:2')], props=[game('best', ticker='KX-P', key=None)])
     a = T.build(tmp_path, None, at=AT, **net)
     assert sorted((e['category'], e['ticker'], e['ask']) for e in a['ledger']) == [('best_pick', 'KX-A', .5), ('best_pick', 'KX-P', .5)]
+    assert {(e['model_prob'], e['market_prob']) for e in a['ledger']} == {(.62, .5)}   # our model's own chance, and Kalshi's
     write(tmp_path, [game('best', ticker='KX-A2', ask=.58)], AT + timedelta(hours=1))
     b = T.build(tmp_path, a, at=AT + timedelta(hours=1), **net)
     assert len(b['ledger']) == 2                                             # one Best Pick per game: the first

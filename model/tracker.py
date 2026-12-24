@@ -40,7 +40,7 @@ What it does, in order:
     record, the profit, the luck check and the recap. Later versions get
     `repeat_of` (the id of the counted one). Choosing the first version uses
     time only, never the result, so the record cannot be flattered.
-11. v0.21.25 Units by time span: moved to performance.py in v0.21.38.
+11. v0.21.25 Units by time span: moved to performance.py in v0.21.39.
 
 12. v0.21.28 Soccer and CDL: the pick on each La Liga, Premier League and CDL
     match card (who wins, or the draw) is recorded once per match, on the
@@ -59,11 +59,11 @@ What it does, in order:
     recorded pick is that club to win by 2 or more, if Kalshi sells it from
     -150 to +150. It is the same bet the match card shows.
 
-15. v0.21.38 Saved in time: a pick only enters the record if it is saved here before its
+15. v0.21.39 Saved in time: a pick only enters the record if it is saved here before its
     game starts. The first 11 rows were shown before their games on Dec 13 but saved
     that night, after them. They stay in the ledger, marked `late`, and no longer count.
 
-16. v0.21.38 Best Picks: the site now makes one call per game (recommend.py: Best Pick, Lean
+16. v0.21.39 Best Picks: the site now makes one call per game (recommend.py: Best Pick, Lean
     or Pass), so the old Model picks, Best plays and soccer/CDL match lists are no longer
     recorded. Their rows stay as history. A game's first Best Pick is recorded instead, at
     Kalshi's price then, and it counts even if the call changes before the start. Every
@@ -112,8 +112,8 @@ SITE_TZ = ZoneInfo('America/Los_Angeles')
 MATCH_WINDOW = timedelta(hours=24)   # a match pick is recorded on the first refresh this close to the start
 SOCCER_FILES = {'laliga_results.json': 'laliga', 'epl_results.json': 'epl'}
 CDL_FILE, CDL_PRICES = 'cdl_results.json', 'daily_picks_results.json'
-RECOMMENDATIONS = 'recommendations_results.json'   # v0.21.38: one call per game, from recommend.py
-SINGLES = ('best_pick', 'model_pick', 'best_play')  # single-pick lists; the last two ended with v0.21.38
+RECOMMENDATIONS = 'recommendations_results.json'   # v0.21.39: one call per game, from recommend.py
+SINGLES = ('best_pick', 'model_pick', 'best_play')  # single-pick lists; the last two ended with v0.21.39
 SOCCER_MODEL_WEIGHT = 0.1            # same as MODEL_WEIGHT in soccer_lines.js (tests check they match)
 MAIN_PRICE = (0.4, 0.6)              # v0.21.32: +150 to -150, the main pick's range (also in game_results.py, confidence.js)
 SOCCER_PLAY = (0.4, 0.6, 0.03)       # soccer.js Best plays: lowest and highest cost, smallest edge after the fee
@@ -194,19 +194,19 @@ def model_picks(d: dict) -> list[dict]:
 
 
 def recommended(d: dict | None, calls=('best',)) -> list[dict]:
-    """v0.21.38: the calls in recommendations_results.json that have a Kalshi price, as ledger candidates."""
+    """v0.21.39: the calls in recommendations_results.json that have a Kalshi price, as ledger candidates."""
     out = []
     for g in [*((d or {}).get('games') or []), *((d or {}).get('props') or [])]:
         p = g.get('pick') or {}
         start = parse_time(g.get('start') or p.get('starts'))
         if g.get('call') not in calls or g.get('started') or start is None:
             continue
-        # The chance we show; a pick without one falls back to our own model's.
-        f = leg_fields(dict(p, kind=p.get('market'), model_prob=p.get('chance') if p.get('chance') is not None else p.get('own'),
+        # Our own model's chance decides the call, so it is the one on record. market_prob is Kalshi's.
+        f = leg_fields(dict(p, kind=p.get('market'), model_prob=p.get('own') if p.get('own') is not None else p.get('chance'),
                             starts=iso(start), game=f"{g['away']} @ {g['home']}" if g.get('away') and g.get('home') else g.get('game')), g['sport'])
         if f:
             out.append(dict(f, category='best_pick', date=g.get('date') or site_date(start), shown_at=d.get('generated_at'),
-                            source=RECOMMENDATIONS, match=g.get('key') or f"{f['ticker']}:{f['side']}", own_prob=r4(p.get('own'))))
+                            source=RECOMMENDATIONS, match=g.get('key') or f"{f['ticker']}:{f['side']}"))
     return out
 
 
@@ -391,7 +391,7 @@ def mark_repeats(ledger: list[dict]) -> int:
 
 
 def saved_late(e: dict) -> bool:
-    """v0.21.38: saved here at or after the start of its game (a parlay: its first game)."""
+    """v0.21.39: saved here at or after the start of its game (a parlay: its first game)."""
     start, saved = parse_time(e.get('starts')), parse_time(e.get('recorded_at'))
     return start is not None and saved is not None and saved >= start
 

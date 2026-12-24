@@ -1,4 +1,4 @@
-"""v0.21.38 Call log: every Best Pick, Lean and Pass the site made, saved before the game starts.
+"""v0.21.39 Call log: every Best Pick, Lean and Pass the site made, saved before the game starts.
 
 The site makes one call per game (recommend.py writes recommendations_results.json). On every refresh this
 saves the first call on each game and prop, and each later change of call or bet, with Kalshi's price and
@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parent
 OUT = 'call_log_results.json'
 CALLS = ('best', 'lean', 'pass')      # strongest first
 MARKS = (72, 24, 6, 1)           # hours before the start
-BET = ('ticker', 'side', 'label', 'kind', 'url', 'ask', 'fee', 'cost', 'model_prob', 'market_prob', 'own_prob')
+BET = ('ticker', 'side', 'label', 'kind', 'url', 'ask', 'fee', 'cost', 'model_prob', 'market_prob')
 
 
 def rows(d: dict | None) -> list[dict]:
