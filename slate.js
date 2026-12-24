@@ -576,7 +576,7 @@ function mountPick(slot, g, f, card) {
       window.JLRecommend.draw(slot, window.JLRecommend.forGame(k, g));
       return;
     }
-    // v0.21.38: the game's one result (Best Pick, Lean or Pass) leads; the same row every other page reads.
+    // v0.21.39: the game's one result (Best Pick, Lean or Pass) leads; the same row every other page reads.
     window.JLPrediction.banner(slot, p, window.JLPrediction.lines(p, g, k), window.JLRecommend.forGame(k, g));
     // The big projected scores always show our pick, so the card has one set of numbers.
     const sc = card.querySelectorAll(".team .score");
@@ -761,7 +761,7 @@ function renderPicks(games) {
   const box = $("picks");
   if (!box) return;
   renderParlay();
-  // v0.21.38: the Best Picks and Leans among these games, from the same results as the cards.
+  // v0.21.39: the Best Picks and Leans among these games, from the same results as the cards.
   const k = sport,
     mine = ++picksToken;
   Promise.all([window.JLRecommend.ready(), window.JLResults && window.JLResults.load()]).then(() => {

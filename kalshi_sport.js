@@ -98,7 +98,7 @@
     function noFile(root, what) {
       el("p", what + ": " + sport + " picks are not available right now. Check back soon.", root, "picks-note");
     }
-    // v0.21.38: the parlay's own Lean or Pass, from model/recommend.py.
+    // v0.21.39: the parlay's own Lean or Pass, from model/recommend.py.
     function parlayCall(card) {
       const JR = window.JLRecommend;
       if (!JR) return;
@@ -177,7 +177,7 @@
           body,
           "dp-banner" + (stale() ? " dp-stale" : ""),
         );
-        window.JLRecommend.list(body, window.JLRecommend.games(FILE[sport] || sport)); // v0.21.38: the same results as the game cards
+        window.JLRecommend.list(body, window.JLRecommend.games(FILE[sport] || sport)); // v0.21.39: the same results as the game cards
         // v0.21.18: everything else on this tab was replaced by the Bet Builder (v0.21.20 name).
         if (window.JLParlayBuilder) {
           const PB = window.JLParlayBuilder;

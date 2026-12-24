@@ -544,7 +544,7 @@ def build(snap: dict, target: str, sched: list, cur_lines: dict, results: dict |
         g['best_even_leg'] = even[0] if even else None
     day = [lg for lg in picks if lg['date'] == target]
     top = choose_top(day, shown_picks(ledger))
-    # v0.21.38: a parlay never bets against our pick on the same game.
+    # v0.21.39: a parlay never bets against our pick on the same game.
     ours = {g['key']: kalshi.favourite(g.get('kalshi_win')) for g in games}
     agree = [lg for lg in day if not kalshi.against_pick(lg, ours.get(lg['game_key']))]
     parlay = make_parlay(agree, PARLAY_BAND, 'College football parlay', 'Aims for about 2x your money. Every leg has the model above Kalshi\'s price after fees.')

@@ -1,4 +1,4 @@
-"""v0.21.39: the automatic data checks, and how a failed one turns a game into a Pass."""
+"""v0.21.40: the automatic data checks, and how a failed one turns a game into a Pass."""
 import copy
 import json
 import subprocess

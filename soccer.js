@@ -111,7 +111,7 @@ function card(parent, u) {
   el("span", null, bar).style.width = pct(n.away, 2);
 
   const box = el("div", null, body, "ll-pickbox");
-  // v0.21.38: the match's one result (recommend.py), then what we expect from it.
+  // v0.21.39: the match's one result (recommend.py), then what we expect from it.
   window.JLRecommend.draw(box, window.JLRecommend.forSoccer(u));
   el("div", "WHAT WE EXPECT", box, "ll-pick-label");
   el("div", pickText(n) + " · " + pct(n.pick.prob), box, "ll-pick-sub");

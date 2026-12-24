@@ -265,7 +265,7 @@
         body,
         "dp-banner" + (stale ? " dp-stale" : ""),
       );
-      window.JLRecommend.list(body, window.JLRecommend.games("cfb")); // v0.21.38: the same results as the game cards
+      window.JLRecommend.list(body, window.JLRecommend.games("cfb")); // v0.21.39: the same results as the game cards
       // v0.21.18: everything else on this tab was replaced by the Bet Builder (v0.21.20 name).
       if (window.JLParlayBuilder) {
         const PB = window.JLParlayBuilder;
