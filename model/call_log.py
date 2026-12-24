@@ -1,4 +1,4 @@
-"""v0.21.39 Call log: every Best Pick, Lean and Pass the site made, saved before the game starts.
+"""v0.21.41 Call log: every Best Pick, Lean and Pass the site made, saved before the game starts.
 
 The site makes one call per game (recommend.py writes recommendations_results.json). On every refresh this
 saves the first call on each game and prop, and each later change of call or bet, with Kalshi's price and

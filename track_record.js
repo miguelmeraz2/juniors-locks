@@ -1,5 +1,5 @@
 "use strict";
-// v0.21.39 Performance page. Shows model/performance_results.json (built by model/performance.py on every
+// v0.21.41 Performance page. Shows model/performance_results.json (built by model/performance.py on every
 // refresh) and does no maths of its own. Live results, paper tests and past-game tests stay in separate parts.
 (function () {
   const SPORT = { all: "All sports", nfl: "NFL", nba: "NBA", cfb: "College football", cdl: "CDL", epl: "Premier League", laliga: "La Liga", mixed: "Today’s parlay" };

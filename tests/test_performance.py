@@ -1,4 +1,4 @@
-"""v0.21.39: the call log, picks saved in time, and the Performance page's numbers (offline, made-up games)."""
+"""v0.21.41: the call log, picks saved in time, and the Performance page's numbers (offline, made-up games)."""
 import copy
 import json
 import sys
