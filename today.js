@@ -21,7 +21,6 @@
   const MARK = { hit: "✓", miss: "✗", push: "Push" };
   const SAID = { hit: "right", miss: "wrong", push: "push" };
   const L = window.JLSoccerLines,
-    C = window.JLConfidence,
     R = window.JLRecommend,
     K = window.JLCard,
     PB = window.JLParlayBuilder,
@@ -75,6 +74,8 @@
       row.names = { [kept.home]: teamName(id, g.home), [kept.away]: teamName(id, g.away) };
     }
     if (upcoming(g)) return setResult(row, R?.forGame(id, g));
+    const early = R?.forGame(id, g);
+    if (early?.key) row.rec = early; // its result before the start
     let storage = null;
     try { storage = localStorage; } catch {}
     const rec = kept || RES.local(id, g, storage);
@@ -89,25 +90,35 @@
     return row;
   }
 
-  // Soccer and CDL: the pick the tracker locked before the start.
+  // Soccer and CDL: the bet as it stood before the start. rec is the match's saved result (recommend.js);
+  // names gives this page's name for each side.
+  function kept(rec, names) {
+    const p = rec?.key && rec.pick;
+    if (!p) return null;
+    const team = p.team_side === "draw" ? "Draw" : names[p.team_side],
+      line = p.line || 0;
+    return { team, line, text: team === "Draw" ? team : team + (line ? " −" + Math.abs(line) : " to win"), price: p.ask };
+  }
+  // The same from the Pick tracker, for matches that started before their result was saved.
   function locked(ledger, sport, names, start) {
     const x = (ledger || []).find(
       (r) => r.sport === sport && r.category === "model_pick" && names.includes(r.game) && Math.abs(Date.parse(r.starts) - start) < 36 * 36e5,
     );
     if (!x) return null;
-    const by2 = / wins by 2\+$/.test(x.label);
+    const line = / wins by 2\+$/.test(x.label) ? -1.5 : 0;
     const team = x.label === "Draw" ? "Draw" : x.label.replace(/ (wins( by 2\+)?|to win)$/, "");
-    return { team, by2, text: team === "Draw" ? team : team + (by2 ? " −1.5" : " to win"), price: x.ask };
+    return { team, line, text: team === "Draw" ? team : team + (line ? " −1.5" : " to win"), price: x.ask };
   }
   // score: {team name: goals or maps}, or null before the end.
-  function setLocked(row, pick, score) {
+  function setLocked(row, rec, pick, score) {
+    row.rec = rec?.key ? rec : null;
     if (!pick) return;
     if (score) {
       const lead = pick.team === "Draw" ? null : score[pick.team] - Math.max(...Object.keys(score).filter((k) => k !== pick.team).map((k) => score[k]));
       const [a, b] = Object.values(score);
-      if (lead === null || Number.isFinite(lead)) pick.result = (lead === null ? a === b : lead >= (pick.by2 ? 2 : 1)) ? "hit" : "miss";
+      if (lead === null || Number.isFinite(lead)) pick.result = (lead === null ? a === b : lead + pick.line > 0) ? "hit" : "miss";
     }
-    if (C.inRange(pick.price)) row.main = pick;
+    row.main = pick;
   }
   const clubOf = (d, t) => {
     const full = Object.keys(L.ESPN_IDS).find((k) => String(L.ESPN_IDS[k]) === String(t.team.id));
@@ -125,7 +136,8 @@
         const row = { start, timed: !!u.kickoff, state: "pre", status: "", teams: [team(u.home, u.home_short), team(u.away, u.away_short)] };
         if (start > Date.now()) return setResult(row, R?.forSoccer(u), true);
         row.status = "Started";
-        setLocked(row, locked(ledger, sport.file, [u.home_short + " vs " + u.away_short], start));
+        const rec = R?.forSoccer(u);
+        setLocked(row, rec, kept(rec, { home: u.home_short, away: u.away_short }) || locked(ledger, sport.file, [u.home_short + " vs " + u.away_short], start));
         return row;
       });
     }
@@ -137,10 +149,12 @@
       const u = list.find((x) => x.home === home.full && x.away === away.full && Math.abs(Date.parse(x.kickoff || x.date) - row.start) < 36 * 36e5);
       if (upcoming(g)) return setResult(row, u && R?.forSoccer(u), true);
       const f = RES.finalScore(g);
-      setLocked(row, locked(ledger, sport.file, [home.short + " vs " + away.short], row.start), f && { [home.short]: f.home, [away.short]: f.away });
+      const rec = u && R?.forSoccer(u);
+      setLocked(row, rec, kept(rec, { home: home.short, away: away.short }) || locked(ledger, sport.file, [home.short + " vs " + away.short], row.start), f && { [home.short]: f.home, [away.short]: f.away });
       return row;
     });
   }
+  const cdlSides = (rec) => ({ home: rec?.home_name, away: rec?.away_name });
   function cdlRows(day, d, ledger) {
     if (!d) return [];
     const make = (m, score) => {
@@ -154,14 +168,16 @@
       row.state = "post";
       row.status = "Final";
       row.completed = true;
-      setLocked(row, locked(ledger, "cdl", names(m), row.start), { [m.team1]: m.score[0], [m.team2]: m.score[1] });
+      const rec = R?.forCdl(m);
+      setLocked(row, rec, kept(rec, cdlSides(rec)) || locked(ledger, "cdl", names(m), row.start), { [m.team1]: m.score[0], [m.team2]: m.score[1] });
       return row;
     });
     const open = d.upcoming.filter((m) => on(m) && m.date > d.data_through).map((m) => {
       const row = make(m);
       if (row.start <= Date.now()) {
         row.status = "Started";
-        setLocked(row, locked(ledger, "cdl", names(m), row.start));
+        const rec = R?.forCdl(m);
+        setLocked(row, rec, kept(rec, cdlSides(rec)) || locked(ledger, "cdl", names(m), row.start));
         return row;
       }
       setResult(row, R?.forCdl(m), true);
@@ -439,7 +455,7 @@
     const was = states();
     await refresh(list);
     if (was === states()) return;
-    await window.JLResults.reload(); // a game started or ended: use the pick saved at kickoff
+    await Promise.all([RES.reload(), R?.reload()]); // a game started or ended: use the pick saved at kickoff
     await show();
   }
   $("td-reload").onclick = () => refresh().catch(() => {});

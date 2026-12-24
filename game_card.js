@@ -100,7 +100,7 @@
     const p = row.pick;
     const head = el("div", null, box, "gc-call");
     el("strong", TIER[call], head);
-    if (row.headline && row.headline !== p?.label) el("span", row.headline, head);
+    if (row.headline && call === "pass") el("span", row.headline, head);
     if (p) {
       const line = el("div", null, box, "gc-pick");
       const a = el("div", null, line);
@@ -161,7 +161,7 @@
       const x = v.result;
       const line = el("div", null, box, "gc-pick");
       const a = el("div", null, line);
-      el("span", x ? "Our pregame pick" : "Our pick", a);
+      el("span", x ? { best: "Our Best Pick", lean: "Our lean", pass: "We passed · model lean" }[v.row?.call] || "Our pregame pick" : "Our pick", a);
       el("b", x ? x.text : "None was saved for this game", a);
       if (x && x.price) { const o = el("div", null, line); el("span", "Kalshi odds", o); el("b", x.price, o); }
       if (MARK[x?.result]) el("b", MARK[x.result], line, "gc-res gc-res-" + x.result);

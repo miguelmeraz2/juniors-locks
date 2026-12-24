@@ -123,7 +123,7 @@ html{transition:none}
   .dp-table tr.dp-why td{display:block;padding:0!important;background:none}
   .jl-tracker-table td[data-label=""]::before{content:none}
 }
-/* v0.21.12 confidence tiers next to the model outlook (confidence.js). Lives here because
+/* v0.21.12 confidence tiers next to the model outlook (recommend.js). Lives here because
    theme.css loads on every page, after slate.css. */
 .outlookrow{display:flex;gap:12px;align-items:flex-start;margin-top:4px}
 .outlookmain{flex:1 1 auto;min-width:0}
@@ -131,17 +131,27 @@ html{transition:none}
 .outlookrow .facts{font-size:12px}
 @media(max-width:480px){.outlookrow{flex-direction:column}.outlookrow .outlook{font-size:15px}}
 .dp-outlook p{font-size:12.5px}
-/* v0.21.30 take it / skip it (confidence.js) */
+/* v0.21.38 Best Pick, Lean or Pass (recommend.js) */
 .call{margin:8px 0}
 .call-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .call-tag{display:inline-block;border-radius:999px;padding:2px 11px;font-size:13px;font-weight:800;white-space:nowrap;border:1px solid var(--jl-line);background:var(--jl-panel);color:var(--jl-muted)}
-.call-tag.call-take{background:var(--jl-fill);border-color:var(--jl-fill);color:var(--jl-onfill)}
+.call-tag.call-best{background:var(--jl-best,var(--jl-fill));border-color:var(--jl-best,var(--jl-fill));color:var(--jl-onfill)}
+.call-tag.call-lean{border-color:var(--jl-lean,#b7791f);color:var(--jl-lean,var(--jl-text))}
+.call-headline{font-size:18px;line-height:1.25;color:var(--jl-text)}
+.call-bet{margin-top:4px;font-size:13px;color:var(--jl-muted);font-variant-numeric:tabular-nums}
 .call-conf{font-size:13px;font-weight:700;color:var(--jl-text);font-variant-numeric:tabular-nums}
 .call-meter{position:relative;height:6px;border-radius:3px;margin:7px 0 5px;background:var(--jl-line)}
 .call-meter span{display:block;height:100%;border-radius:3px;background:var(--jl-muted)}
-.call-meter.call-take span{background:var(--jl-accent)}
+.call-meter.call-best span{background:var(--jl-best,var(--jl-accent))}
+.call-meter.call-lean span{background:var(--jl-lean,#b7791f)}
 .call-meter i{position:absolute;top:-3px;width:2px;height:12px;background:var(--jl-text)}
 .call-why{font-size:12.5px;line-height:1.4;color:var(--jl-muted)}
 .call-line{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
 .call-line .call-meter{display:inline-block;width:64px;margin:0}
 .call-line b{font-size:13px;color:var(--jl-text);font-variant-numeric:tabular-nums}
+.call-rows{list-style:none;margin:6px 0 8px;padding:0}
+.call-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:8px 0;border-top:1px solid var(--jl-line);font-size:14px}
+.call-row-bet{font-weight:700}
+.call-row small{flex-basis:100%;color:var(--jl-muted)}
+.call-list h3{font-size:15px;margin:10px 0 2px}
+.td-parlaycall{margin:6px 0;font-size:13px}

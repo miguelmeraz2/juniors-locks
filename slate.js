@@ -750,7 +750,7 @@ async function readLive(days) {
   if (token !== request) return; // the sport or date changed while reading
   if (!applyLive(fresh)) return;
   // A game started or ended: pick up the pick saved at kickoff, then redraw the grades.
-  if (window.JLResults) await window.JLResults.reload();
+  await Promise.all([window.JLResults && window.JLResults.reload(), window.JLRecommend && window.JLRecommend.reload()]);
   if (token !== request) return;
   for (const g of slate) if (g.state !== "pre") updateCard(g, true, false);
 }
