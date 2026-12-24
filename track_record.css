@@ -1,0 +1,46 @@
+/* v0.21.39 Performance page. Colors come from theme.css. */
+.tr{padding-bottom:40px}
+.tr-filters{display:flex;flex-wrap:wrap;gap:10px 22px;margin:0 0 14px}
+.tr-group{display:flex;flex-wrap:wrap;gap:6px}
+.tr-chip{font:inherit;font-size:13px;min-height:36px;padding:5px 13px;border-radius:999px;border:1px solid var(--jl-line);background:var(--jl-panel);color:var(--jl-text);cursor:pointer}
+.tr-chip[aria-pressed=true]{background:var(--jl-fill);border-color:var(--jl-fill);color:var(--jl-onfill);font-weight:650}
+.tr-kind{margin:34px 0 4px;font-size:22px}
+.tr-kind:first-child{margin-top:0}
+.tr-lead,.tr-note{color:var(--jl-muted);max-width:70ch;margin:0 0 14px;line-height:1.5}
+.tr-note{font-size:13px;margin:10px 0 0}
+.tr-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tr-tile{padding:14px 16px;border:1px solid var(--jl-line);border-radius:12px;background:var(--jl-panel)}
+.tr-tile span{display:block;font-size:13px;color:var(--jl-muted)}
+.tr-tile strong{display:block;font-size:28px;line-height:1.25;margin:2px 0}
+.tr-panel{padding:16px 18px;margin:14px 0 0;border:1px solid var(--jl-line);border-radius:12px;background:var(--jl-panel)}
+.tr-panel h3{margin:0 0 8px;font-size:16px}
+.tr-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tr-pair>.tr-panel{min-width:0}
+.tr-scroll{overflow-x:auto}
+.tr table{width:100%;border-collapse:collapse;font-size:14px}
+.tr th{font-size:12px;font-weight:600;color:var(--jl-muted);text-align:left;text-transform:none;letter-spacing:0}
+.tr th,.tr td{padding:8px 10px;border-bottom:1px solid var(--jl-line);white-space:nowrap}
+.tr tbody tr:last-child td{border-bottom:0}
+.tr th:first-child,.tr td:first-child{padding-left:0}
+.tr td:first-child{white-space:normal}
+.tr th:not(:first-child),.tr td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.tr td small{display:block;color:var(--jl-muted);font-size:12px}
+.tr-up{color:var(--jl-accent);font-weight:650}
+.tr-down{color:var(--jl-neg);font-weight:650}
+.tr-few{color:var(--jl-muted);font-weight:400}
+.tr-now td{background:var(--jl-soft)}
+.tr-now td:first-child{padding-left:8px}
+.tr-chart{position:relative}
+.tr-chart svg{display:block;width:100%;height:auto;outline-offset:4px}
+.tr-grid{stroke:var(--jl-line);stroke-width:1}
+.tr-line{fill:none;stroke:var(--jl-accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.tr-dot{fill:var(--jl-accent);stroke:var(--jl-panel);stroke-width:2}
+.tr-cross{stroke:var(--jl-muted);stroke-width:1}
+.tr-chart text{fill:var(--jl-muted);font-size:12px}
+.tr-chart text.tr-end{fill:var(--jl-text);font-weight:650}
+.tr-tip{position:absolute;top:0;pointer-events:none;padding:7px 10px;border-radius:8px;border:1px solid var(--jl-line);background:var(--jl-raised);font-size:12px;color:var(--jl-muted);white-space:nowrap}
+.tr-tip b{display:block;font-size:14px;color:var(--jl-text)}
+@media(max-width:820px){.tr-pair{grid-template-columns:minmax(0,1fr)}.tr-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.tr-panel{padding:14px 12px}.tr table{font-size:13px}.tr th,.tr td{padding:8px 4px}.tr th{white-space:normal;vertical-align:bottom;font-size:11px}.tr-tile{padding:12px}.tr-tile strong{font-size:22px}}
+.tr-more{margin-top:12px}
+.tr-more summary{cursor:pointer;color:var(--jl-accent);font-size:14px;padding:6px 0}

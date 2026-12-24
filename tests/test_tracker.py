@@ -174,7 +174,7 @@ def test_line_moves_use_candles_and_ledger(tmp_path):
 def test_refresh_all_lists_tracker_last():
     src = (ROOT / 'model' / 'refresh_all.py').read_text()
     jobs = re.findall(r"'([a-z0-9-]+)'\s*:\s*\(", re.search(r'^JOBS\s*=\s*\{(.*?)\}\s*$', src, re.M | re.S).group(1))
-    assert jobs[-1] == 'picks-tracker'
+    assert jobs[-3:] == ['picks-tracker', 'picks-calls', 'picks-performance']
     assert "'picks-tracker':('tracker.py','tracker_results.json')" in src
 
 

@@ -61,7 +61,7 @@ def test_soccer_pick_is_recorded_once_on_match_day_and_graded(tmp_path):
     out = build(tmp_path, soccer_file(done, started=True), done, out,
                 lambda t: dict(status='finalized', result='yes' if t.endswith('LIV') else 'no'))
     assert out['ledger'][0]['result'] == 'won'
-    assert out['units']['by_sport']['epl']['7d']['singles']['won'] == 1
+    assert out['summary']['by_sport']['epl']['model_pick']['won'] == 1
 
 
 def test_soccer_favourite_over_minus_150_is_recorded_as_a_spread():
