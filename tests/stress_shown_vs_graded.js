@@ -4,7 +4,10 @@ class Node {
   constructor(tag) { this.tag = tag; this.kids = []; this.style = {}; this.dataset = {}; this.className = ""; this.own = ""; }
   set textContent(t) { this.own = String(t); this.kids = []; }
   get textContent() { return this.own + this.kids.map((k) => k.textContent).join(" "); }
-  appendChild(k) { this.kids.push(k); return k; }
+  appendChild(k) { this.append(k); return k; }
+  append(...ks) { for (const k of ks) { k.remove(); this.kids.push(k); k.up = this; } }
+  remove() { if (this.up) this.up.kids = this.up.kids.filter((x) => x !== this); this.up = null; }
+  get children() { return this.kids; }
   replaceChildren(...k) { this.own = ""; this.kids = k; }
   setAttribute() {}
   all(cls, out = []) { for (const k of this.kids) { if (k.className.split(" ").includes(cls)) out.push(k); k.all(cls, out); } return out; }
@@ -14,14 +17,13 @@ global.document = { createElement: (t) => new Node(t) };
 const R = require("../results.js");
 window.JLResults = R;
 require("../prediction.js");
-require("../confidence.js");
-const conf = require("../model/confidence.json");
-global.fetch = () => Promise.resolve({ ok: true, json: () => conf });
-const P = window.JLPrediction;
+require("../recommend.js");
+require("../game_card.js");
+const P = window.JLPrediction, JR = window.JLRecommend;
 const byKey = (d) => new Map(((d && d.games) || []).map((x) => [x.away + "@" + x.home, x]));
 const out = [];
-const run = () => {
 for (const step of JSON.parse(require("node:fs").readFileSync(0, "utf8"))) {
+  if (step.results) JR.use(step.results);
   const f = step.files, nfl = byKey(f.nfl), nba = byKey(f.nba), cfb = byKey(f.cfb);
   const at = (m, g) => m.get(g.away.team.abbreviation + "@" + g.home.team.abbreviation) || m.get(g.home.team.abbreviation + "@" + g.away.team.abbreviation);
   window.JLMarket = { data: () => f.nfl };
@@ -36,8 +38,11 @@ for (const step of JSON.parse(require("node:fs").readFileSync(0, "utf8"))) {
     if (g.state === "pre") {
       const p = P.forSlate(g, sport, forecast);
       if (p) {
-        const box = P.banner(new Node("div"), p, P.lines(p, g, sport), window.JLConfidence.mainPick(sport, p));
-        row.main = box.all("jl-pred-main")[0].textContent;
+        const card = window.JLCard.verdict(new Node("div"), JR.forGame(sport, g));
+        const box = P.banner(new Node("div"), p, P.lines(p, g, sport));
+        row.call = card.all("gc-call")[0].kids[0].textContent;
+        const bet = card.all("gc-pick")[0];
+        row.main = bet ? bet.kids[0].kids[1].textContent : null;
         for (const cell of box.all("jl-pred-cell")) row[cell.all("jl-pred-k")[0].textContent] = cell.all("jl-pred-v")[0].textContent;
       }
     } else {
@@ -49,5 +54,3 @@ for (const step of JSON.parse(require("node:fs").readFileSync(0, "utf8"))) {
   }
 }
 console.log(JSON.stringify(out));
-};
-window.JLConfidence.ready().then(run).catch((e) => { console.error(e); process.exit(1); });
