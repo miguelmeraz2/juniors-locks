@@ -1,13 +1,12 @@
 """NBA daily picks and a ~2x parlay, priced on Kalshi (v0.21.10).
 
 What it does, in order:
- 1. Reads the NBA team game logs that refresh_nba.command caches
-    (model/cache/nba_mirror_*.csv) and builds the same strictly-prior features
-    as the site's NBA score model (model/nba_research.py: rolling 5/10/20-game
-    form, Elo, rest).
- 2. Fits that Ridge score model on the earliest 80% of games and calibrates on
-    the latest 20%: a logistic curve for win chance, and the spread of the
-    margin and total errors (normal approximation) for spreads and totals.
+ 1. Forecasts the coming games with the NBA game model (nba_model.py): form, Elo,
+    rest, opponent-adjusted ratings, pace, and who is out on the injury report.
+ 2. The win chance comes from how its past week-by-week forecasts turned out, and
+    the spread of its margin and total misses (normal approximation) prices
+    spreads and totals. The older ridge model (features, fit, predict) stays here
+    for the frozen paper test (nba_open_paper.py) and as a fallback.
  3. Downloads Kalshi's open NBA markets (game winner, spread, total) for the
     target date.
  4. Blends the model with Kalshi's own price:  p = q + w * (model - q).
@@ -23,7 +22,7 @@ What it does, in order:
     giving about a 2x payout. Among those, the combination most likely to hit.
 
 Nothing here is guaranteed. Kalshi prices are live: run it again close to
-tip-off. Injuries and late scratches are not in the model.
+tip-off. A scratch after the last refresh is not in the model.
 """
 from __future__ import annotations
 
@@ -64,6 +63,7 @@ PARLAY_MAX_LEGS = 4
 MIN_EDGE = 0.0                 # every leg must beat Kalshi's price after the fee
 MIN_OPEN_INTEREST = 20         # contracts; thinner books are skipped
 MAX_SPREAD = 0.05              # bid/ask gap; wider books are skipped
+DAYS_AHEAD = 3                 # coming games forecast for the game cards
 DEFAULT_W = 0.0                # weight on the model when there is no backtest
 AGREE_GAP = 0.10               # consensus parlay: model and Kalshi within 10 points on each leg
 KALSHI_CODE = {'GS': 'GSW', 'NY': 'NYK', 'NO': 'NOP', 'SA': 'SAS', 'UTAH': 'UTA', 'WSH': 'WAS', 'BK': 'BKN', 'PHO': 'PHX'}
@@ -368,9 +368,37 @@ def choose_parlay(legs: list[dict], mode: str = 'edge'):
                 note='Combined chance assumes the games are independent. Kalshi prices a combo with its own quote; check it in the app.')
 
 
-def build(target: str, snap: dict, p: pd.DataFrame, backtest: dict | None) -> dict:
-    rows, state = features(p)
-    m = fit(rows)
+def rest_days(last: dict, played: dict, date: str, team: str) -> int:
+    """Days since the team's last game, from the game logs and Kalshi's own schedule (which has no gaps)."""
+    before = [last[team]] + [pd.Timestamp(d) for d, teams in (played or {}).items() if d < date and team in teams]
+    return (pd.Timestamp(date) - max(before)).days
+
+
+def games_ahead(snap: dict, last: dict, target: str) -> list[dict]:
+    """Every game Kalshi lists from the target date on, up to DAYS_AHEAD days later, with each team's rest."""
+    end = (pd.Timestamp(target) + pd.Timedelta(days=DAYS_AHEAD)).strftime('%Y-%m-%d')
+    out = {}
+    for x in snap['markets']:
+        pair = split_event(x['event_teams'], set(TEAM_NAMES)) if target <= x['date'] <= end else None
+        if pair and pair[0] in last and pair[1] in last:
+            rest = {side: rest_days(last, snap.get('played'), x['date'], t) for side, t in zip(('away', 'home'), pair)}
+            if min(rest.values()) >= 1:
+                out[x['date'], *pair] = dict(date=x['date'], away=pair[0], home=pair[1], rest=rest)
+    return [out[k] for k in sorted(out)]
+
+
+def build(target: str, snap: dict, p: pd.DataFrame, backtest: dict | None, model=None) -> dict:
+    """model: takes games_ahead() and returns ({(date, away, home): forecast}, info), as in new_model().
+    Without it the older ridge model (features, fit, predict above) is used."""
+    if model:
+        last = p.groupby('code').date.max().to_dict()
+        state = {c: dict(last=d) for c, d in last.items()}
+        ahead = games_ahead(snap, last, target)
+        ahead_f, m = model(ahead)
+    else:
+        rows, state = features(p)
+        m = fit(rows)
+        ahead, ahead_f = [], {}
     w = float((backtest or {}).get('w', DEFAULT_W))
     data_through = p.date.max().strftime('%Y-%m-%d')
     markets = [x for x in snap['markets'] if x['date'] == target]
@@ -400,8 +428,13 @@ def build(target: str, snap: dict, p: pd.DataFrame, backtest: dict | None) -> di
             if c in played_before:
                 days = 1
             rest[side] = days
-        x_vec = team_vector(state[home], t, rest['home']) + team_vector(state[away], t, rest['away'])
-        f = predict(m, x_vec)
+        if model:
+            f = ahead_f.get((target, away, home))
+            if f is None:
+                g['flags'].append('No forecast for this game.')
+                games[key] = g; continue
+        else:
+            f = predict(m, team_vector(state[home], t, rest['home']) + team_vector(state[away], t, rest['away']))
         g.update(model_raw=f, sd_margin=m['sd_margin'], sd_total=m['sd_total'], rest=rest,
                  back_to_back=[c for c, s in ((home, 'home'), (away, 'away')) if rest[s] == 1])
         stale = [c for c in (home, away) if (t - state[c]['last']).days > 1 and c in played_before]
@@ -488,38 +521,31 @@ def build(target: str, snap: dict, p: pd.DataFrame, backtest: dict | None) -> di
                 kalshi_retrieved_at=snap['retrieved_at'], kalshi_errors=snap.get('errors', []), data_through=data_through,
                 markets_seen=len(markets), legs_priced=len(legs_game), legs_flagged=len(legs_game) - len(clean),
                 props_priced=len(legs) - len(legs_game),
-                model=dict(name='NBA Ridge 100 (site model)', train_games=m['train_games'], calibration_games=m['calibration_games'],
+                model=dict(name=m.get('name', 'NBA Ridge 100 (older model)'), injuries=m.get('injuries'), train_games=m['train_games'], calibration_games=m['calibration_games'],
                            calibration_start=m['calibration_start'], sd_margin=r4(m['sd_margin']), sd_total=r4(m['sd_total']), w=w),
                 backtest=backtest, top_picks=top, leans=kalshi.model_leans(clean, PICK_PRICE, TOP_PICKS), picks=sorted(clean, key=lambda z: -z['edge'])[:30], parlay_pool=kalshi.parlay_pool(clean_all, MIN_OPEN_INTEREST), parlay=parlay,
                 games=sorted(games.values(), key=lambda g: (g.get('start') or '', g['home'])), notes=notes,
+                upcoming=[dict(date=a['date'], away=a['away'], home=a['home'], **{k: r4(ahead_f[k0][k]) for k in ('home_score', 'away_score', 'home_win')})
+                          for a in ahead if (k0 := (a['date'], a['away'], a['home'])) in ahead_f],
                 settings=dict(pick_price=PICK_PRICE, top_picks=TOP_PICKS, parlay_target=PARLAY_TARGET, parlay_leg_price=PARLAY_LEG_PRICE,
                               parlay_max_legs=PARLAY_MAX_LEGS, min_open_interest=MIN_OPEN_INTEREST, max_book_gap=MAX_SPREAD),
                 disclaimer='Model estimates, not guarantees. The model is blended with Kalshi because Kalshi has been the more accurate '
-                           'of the two; the edges are small and these bets lose often. Injuries and late scratches are not in the model.')
+                           'of the two; the edges are small and these bets lose often. ' + (
+                               'The injury report is in the model; a scratch after the last refresh is not.' if m.get('injuries') == 'injury report'
+                               else 'Today’s injury report is not in the model.'))
 
 
 # ------------------------------------------------------------- backtest
-def backtest(p: pd.DataFrame, prices: dict) -> dict:
-    """Season-forward test of the model against Kalshi pre-game prices.
+def backtest(past: pd.DataFrame, prices: dict) -> dict:
+    """Test of the model's week-by-week forecasts (nba_model.forecast) against Kalshi pre-game prices.
 
-    prices: {'YYYY-MM-DD:AWAYHOME': home_win_mid}. For each season the model is
-    fitted only on earlier seasons (as fit() does). w is fitted the same way
-    as the NFL picks: least squares of (outcome - market) on (model - market)."""
-    rows, _ = features(p)
+    prices: {'YYYY-MM-DD:AWAYHOME': home_win_mid}. w is fitted the same way as
+    the NFL picks: least squares of (outcome - market) on (model - market)."""
     recs = []
-    for season in sorted({r['season'] for r in rows}):
-        past = [r for r in rows if r['season'] < season]
-        cur = [r for r in rows if r['season'] == season]
-        if len(past) < 1500 or not cur:
-            continue
-        m = fit(past)
-        for r in cur:
-            q = prices.get(f"{r['date'].strftime('%Y-%m-%d')}:{r['away']}{r['home']}")
-            if q is None:
-                continue
-            f = predict(m, r['x'])
-            recs.append(dict(season=season, date=r['date'].strftime('%Y-%m-%d'), game=f"{r['away']} @ {r['home']}",
-                             model=f['home_win'], market=q, won=float(r['y'][0] > r['y'][1])))
+    for r in past[past.home_win.notna()].itertuples():
+        q = prices.get(f'{r.date:%Y-%m-%d}:{r.away}{r.home}')
+        if q is not None:
+            recs.append(dict(season=r.season - 1, date=f'{r.date:%Y-%m-%d}', game=f'{r.away} @ {r.home}', model=r.home_win, market=q, won=float(r.act_margin > 0)))
     if len(recs) < 100:
         return dict(games=len(recs), w=DEFAULT_W, note='Too few matched games for a backtest; model weight set to 0.')
     bt = pd.DataFrame(recs)
@@ -709,6 +735,18 @@ def played_by_date(cache: Path, snap_markets: list[dict]) -> dict:
     return {k: sorted(v) for k, v in out.items()}
 
 
+def new_model(p: pd.DataFrame, players: pd.DataFrame, report: dict | None):
+    """nba_model.py as build() wants it."""
+    import nba_model
+
+    def run(ahead: list[dict]):
+        _, coming, info = nba_model.forecast(p, players, ahead, report)
+        out = {(f'{r.date:%Y-%m-%d}', r.away, r.home): dict(home_score=(r.total + r.margin) / 2, away_score=(r.total - r.margin) / 2, margin=r.margin,
+                                                             total=r.total, home_win=r.home_win) for r in coming.itertuples()}
+        return out, dict(info, name=nba_model.VERSION)
+    return run
+
+
 def pick_date(snap: dict) -> str:
     """Today in US Pacific time; if every game today has started, the next day with games."""
     today = (now_utc() - timedelta(hours=8)).date()
@@ -728,11 +766,26 @@ def main():
     ap.add_argument('--output', type=Path, default=ROOT / 'nba_picks_results.json')
     a = ap.parse_args()
     cache = ROOT / 'cache'; cache.mkdir(exist_ok=True)
-    p = load_logs(cache)
+    import nba_model
+    report = None
+    try:
+        report = nba_model.injury_report(json.loads((ROOT / 'nba_injuries_results.json').read_text()), now_utc())
+    except (OSError, ValueError):
+        pass
+    if report is None:
+        print('No fresh injury report: using who missed each team’s last game.', file=sys.stderr)
+    try:
+        p, players = nba_model.load(cache, nba_model.season_of(now_utc()), a.offline)
+        model = new_model(p, players, report)
+    except (OSError, ValueError, KeyError) as e:   # keep prices moving on the older model, and say so in the file
+        print(f'NBA model data is not available ({type(e).__name__}: {e}); using the older model.', file=sys.stderr)
+        p, model = load_logs(cache), None
     bt_path = ROOT / 'nba_kalshi_backtest.json'
     if a.backtest:
+        if not model:
+            raise SystemExit('The backtest needs the NBA model data.')
         print('Backtesting the NBA model against Kalshi pre-game prices…', flush=True)
-        bt = backtest(p, fetch_prices(cache))
+        bt = backtest(nba_model.forecast(p, players, [])[0], fetch_prices(cache))
         bt_path.write_text(json.dumps(bt, indent=1, allow_nan=False))
         print(f"Backtest: {bt['games']} games, model weight w = {bt['w']}")
     bt = json.loads(bt_path.read_text()) if bt_path.exists() else None
@@ -753,7 +806,7 @@ def main():
     target = a.date or pick_date(snap)
     if not (a.snapshot or a.offline):
         (cache / f'nba_kalshi_{target}.json').write_text(json.dumps(snap))
-    out = build(target, snap, p, bt)
+    out = build(target, snap, p, bt, model)
     tmp = a.output.with_suffix('.tmp'); tmp.write_text(json.dumps(out, indent=1, allow_nan=False)); tmp.replace(a.output)
     print(f"Saved {a.output.name}: {len(out['games'])} games on {target}, {len(out['top_picks'])} model picks, data through {out['data_through']}.")
     pr = out['parlay']

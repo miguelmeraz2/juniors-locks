@@ -5,7 +5,7 @@ STATE=pathlib.Path.home()/ 'Library'/'Application Support'/'Edge Analytics'/ 'v1
 JOBS={'nfl-team':('ensemble.py','nfl_results.json'), 'nfl-players':('nfl_players.py','nfl_players_results.json'), 'nfl-yards':('nfl_yards.py','nfl_yards_results.json'), 'nfl-player-forecast':('nfl_player_forecast.py','nfl_player_forecast_results.json'), 'nba-team':('nba.py','nba_results.json'), 'nba-players':('nba_players.py','nba_players_results.json'), 'nba-player-forecast':('nba_player_forecast.py','nba_player_forecast_results.json'), 'nba-injuries':('nba_injuries.py','nba_injuries_results.json'), 'nba-lineup-projections':('nba_next_forecast.py','nba_next_results.json'), 'nba-open-picks':('nba_open_paper.py','nba_open_results.json'), 'nba-early-picks':('nba_early_paper.py','nba_early_results.json'), 'cfb-team':('cfb.py','cfb_results.json'), 'cfb-players':('cfb_players.py','cfb_players_results.json'), 'cdl-team':('cdl.py','cdl_results.json'), 'cdl-paper':('cdl_paper_trade.py','cdl_paper_results.json'), 'laliga-team':('laliga.py','laliga_results.json'), 'epl-team':('epl.py','epl_results.json'), 'kalshi-prices':('kalshi_prices.py','kalshi_prices_results.json'), 'picks-daily':('daily_picks.py','daily_picks_results.json'), 'picks-cfb':('cfb_picks.py','cfb_picks_results.json'), 'picks-nba':('nba_picks.py','nba_picks_results.json'), 'picks-results':('game_results.py','game_results.json'), 'picks-mixed':('mixed_parlay.py','mixed_picks_results.json'), 'picks-data-check':('data_checks.py','data_health_results.json'), 'picks-recommend':('recommend.py','recommendations_results.json'), 'picks-tracker':('tracker.py','tracker_results.json'), 'picks-calls':('call_log.py','call_log_results.json'), 'picks-performance':('performance.py','performance_results.json')}
 # Published files the NFL and college football picks read (Kalshi prices are downloaded live).
 # v0.21.30: the pick record is one of them, so a bet already shown is kept instead of re-picked.
-PICKS_INPUTS={'picks-daily':('nfl_players_results.json','nfl_yards_results.json','cdl_results.json','tracker_results.json'), 'picks-cfb':('cfb_results.json','tracker_results.json')}
+PICKS_INPUTS={'picks-daily':('nfl_results.json','nfl_players_results.json','nfl_yards_results.json','cdl_results.json','tracker_results.json'), 'picks-nba':('nba_injuries_results.json','nba_kalshi_backtest.json'), 'picks-cfb':('cfb_results.json','tracker_results.json')}
 # v0.21.41: the pick record, the call log and the Performance page's numbers, in that order.
 RECORD_JOBS=('picks-tracker','picks-calls','picks-performance')
 # Forecast jobs read the published player history of the same sport; they run after it in JOBS order.
@@ -224,9 +224,6 @@ def main():
                         if (ROOT/name).exists(): shutil.copy2(ROOT/name,stage/name)
                     for name in PICKS_INPUTS.get(job,()):
                         if (ROOT/name).exists(): shutil.copy2(ROOT/name,stage/name)
-                    if job=='picks-nba' and (ROOT/'nba_kalshi_backtest.json').exists():
-                        # v0.21.10: the model-vs-Kalshi backtest sets the model's weight in the blend.
-                        shutil.copy2(ROOT/'nba_kalshi_backtest.json',stage/'nba_kalshi_backtest.json')
                     if job=='picks-results':
                         # v0.21.12: pregame predictions from the model and picks files; the archive itself.
                         for f in list(ROOT.glob('*picks*_results.json'))+[ROOT/'nfl_results.json',ROOT/'game_results.json']:
@@ -250,7 +247,7 @@ def main():
                         for name in ('recommendations_results.json','game_results.json','call_log_results.json'):
                             if (ROOT/name).exists(): shutil.copy2(ROOT/name,stage/name)
                     if job=='picks-performance':
-                        for name in ('tracker_results.json','call_log_results.json','game_results.json','nba_open_results.json','cdl_paper_results.json','nfl_results.json','cfb_results.json','nba_kalshi_backtest.json','benchmarks.json'):
+                        for name in ('tracker_results.json','call_log_results.json','game_results.json','nba_open_results.json','nba_early_results.json','cdl_paper_results.json','benchmarks.json'):
                             if (ROOT/name).exists(): shutil.copy2(ROOT/name,stage/name)
                     if job=='cdl-paper' and (ROOT/'cdl_paper_results.json').exists():
                         # v0.21.13: the existing ledger; already-scored matches are kept as they are.

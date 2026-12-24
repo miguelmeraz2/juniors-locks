@@ -1,23 +1,23 @@
 {
- "games": 1181,
+ "games": 1656,
  "model_alone_bets": [
   {
    "min_edge": 0.0,
-   "bets": 948,
-   "roi": -0.0837,
-   "roi_se": 0.0345
+   "bets": 1227,
+   "roi": -0.1185,
+   "roi_se": 0.036
   },
   {
    "min_edge": 0.03,
-   "bets": 677,
-   "roi": -0.0928,
-   "roi_se": 0.0416
+   "bets": 764,
+   "roi": -0.1103,
+   "roi_se": 0.0469
   },
   {
    "min_edge": 0.05,
-   "bets": 533,
-   "roi": -0.0783,
-   "roi_se": 0.0482
+   "bets": 552,
+   "roi": -0.1367,
+   "roi_se": 0.0539
   }
  ],
  "seasons": [
@@ -25,32 +25,32 @@
   "2026-27"
  ],
  "first": "2025-10-21",
- "last": "2026-12-12",
+ "last": "2026-12-22",
  "model": {
-  "brier": 0.2276,
-  "log_loss": 0.6507,
-  "hit_rate": 0.6376
+  "brier": 0.2068,
+  "log_loss": 0.6,
+  "hit_rate": 0.6842
  },
  "kalshi": {
-  "brier": 0.2131,
-  "log_loss": 0.614,
-  "hit_rate": 0.6545
+  "brier": 0.1996,
+  "log_loss": 0.5817,
+  "hit_rate": 0.6812
  },
  "blend": {
-  "brier": 0.2131,
-  "log_loss": 0.614,
-  "hit_rate": 0.6545
+  "brier": 0.1996,
+  "log_loss": 0.5817,
+  "hit_rate": 0.6812
  },
- "w_fitted": -0.0864,
- "w_se": 0.1207,
+ "w_fitted": 0.0278,
+ "w_se": 0.1264,
  "w": 0.0,
  "out_of_sample": [
   {
    "season": "2026-27",
-   "games": 356,
-   "w_from_earlier": 0.0,
-   "brier_blend": 0.2095,
-   "brier_market": 0.2095
+   "games": 435,
+   "w_from_earlier": 0.0336,
+   "brier_blend": 0.21,
+   "brier_market": 0.21
   }
  ],
  "flat_bets": {

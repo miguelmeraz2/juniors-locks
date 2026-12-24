@@ -309,10 +309,10 @@ def grade(rec: dict) -> dict:
 
 
 # ------------------------------------------------------------------ snapshots
-def snap(sport, away, home, away_name, home_name, kickoff, generated, source, model, market, pick=None, quotes=None):
+def snap(sport, away, home, away_name, home_name, kickoff, generated, source, model, market, pick=None, quotes=None, version=None):
     return dict(key=f'{sport}:{et_date(kickoff)}:{away}@{home}', sport=sport, date=et_date(kickoff),
                 away=away, home=home, away_name=away_name or away, home_name=home_name or home,
-                kickoff=iso(kickoff), snapshot_at=iso(generated), source=source,
+                kickoff=iso(kickoff), snapshot_at=iso(generated), source=source, model_version=version,
                 model={k: r4(v) for k, v in model.items()}, market=market,
                 pick=pick if pick is not None else blend(model, market), final=None, quotes=quotes)
 
@@ -360,7 +360,7 @@ def nfl_snapshots(results, picks):
         pick = blend(model, market, w_m, w_t)
         if market['kalshi_home_win'] is None and ln['outlook_home_win'] is not None:
             pick['home_win'] = r4(ln['outlook_home_win'])
-        out.append(snap('nfl', f['away'], f['home'], None, None, kick, gen, 'NFL team model', model, market, pick, ln['quotes']))
+        out.append(snap('nfl', f['away'], f['home'], None, None, kick, gen, 'NFL team model', model, market, pick, ln['quotes'], (results or {}).get('model_version')))
     return out
 
 
@@ -369,6 +369,7 @@ def kalshi_sport_snapshots(sport, picks):
     out = []
     gen = parse_time((picks or {}).get('generated_at'))
     meta = (picks or {}).get('model')
+    version = meta.get('name') if isinstance(meta, dict) else meta             # which model made these numbers
     w_nba = (num(meta.get('w')) if isinstance(meta, dict) else None) or 0.0   # NBA model weight (0 = follow Kalshi)
     for g in (picks or {}).get('games') or []:
         kick = parse_time(g.get('start'))
@@ -424,7 +425,7 @@ def kalshi_sport_snapshots(sport, picks):
             pick = dict(home_win=r4(num(hw)), home_margin=r2(num(b.get('home_margin'))), total=r2(num(b.get('total'))))
             if pick['home_win'] is None and pick['home_margin'] is None:
                 pick = blend(model, market)
-        out.append(snap(sport, g['away'], g['home'], g.get('away_name'), g.get('home_name'), kick, gen, src, model, market, pick, g.get('quotes')))
+        out.append(snap(sport, g['away'], g['home'], g.get('away_name'), g.get('home_name'), kick, gen, src, model, market, pick, g.get('quotes'), version))
     return out
 
 
@@ -448,7 +449,7 @@ def merge(archive: dict, cand: dict) -> bool:
                 if num(new_mk.get(k)) is None and num(mk.get(k)) is not None and num((old.get('pick') or {}).get(f)) is not None}
         cand = dict(cand, market=mk, pick=dict(cand.get('pick') or {}, **kept))
         if parse_time(old['snapshot_at']) > parse_time(cand['snapshot_at']):
-            cand = dict(cand, model=old['model'], snapshot_at=old['snapshot_at'], source=old['source'],
+            cand = dict(cand, model=old['model'], snapshot_at=old['snapshot_at'], source=old['source'], model_version=old.get('model_version'),
                         pick=old.get('pick') or blend(old['model'], mk))
     rec = {k: v for k, v in cand.items() if k != 'quotes'}
     set_main(rec, old, cand.get('quotes'), cand['market'].get('lines_at') or cand['snapshot_at'])
