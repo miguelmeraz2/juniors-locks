@@ -217,9 +217,31 @@
     else el("p", "No picks yet. The first ones appear when Kalshi opens new games.", root, "picks-note");
     if (rows.length) el("p", "Cost includes Kalshi's fee. Later price = the middle of Kalshi's bid and ask 1 hour before tip-off. Gain = later price minus cost." + (s.picks > 30 ? " Latest 30 picks shown." : ""), root, "picks-note");
   }
+  // v0.21.42 NBA player bets 8 hours early: a paper test (model/nba_early_paper.py). Not real bets, and not in the record above.
+  function earlySection(root, d) {
+    if (!d || !d.summary) return;
+    const s = d.summary, C = Object.fromEntries(d.columns.map((k, i) => [k, i]));
+    const STAT = { pts: "points", reb: "rebounds", ast: "assists", fg3m: "threes", pra: "points + rebounds + assists" };
+    const signedPct = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x * 100).toFixed(1) + "%";
+    const h = el("div", null, root, "picks-head");
+    el("h2", "NBA player bets, 8 hours early (paper test)", h);
+    el("span", s.picks + " picks from " + s.games + " games", h);
+    el("p", "Our player model doesn't beat Kalshi near tip-off. On past games it made a small profit 8 hours early, which could have been luck, so this checks it on new games. No money is bet, and these don't count in the record above.", root, "picks-note");
+    const verdict = s.verdict === "passed" ? "Passed: it made money after fees, by more than luck would explain." : s.verdict === "failed" ? "Failed: the profit isn't clearly above zero after fees." : "Decided after " + s.judge_games + " games (" + s.games + " so far).";
+    el("p", verdict + (s.ret == null ? "" : " Return after fees so far: " + signedPct(s.ret) + (s.ret_low == null ? "" : ", likely between " + signedPct(s.ret_low) + " and " + signedPct(s.ret_high)) + " on " + s.graded + " graded picks (" + record(s) + ")."), root, "picks-note");
+    const rows = d.ledger.flatMap((e) => e.picks.map((p) => ({ e, p }))).reverse().slice(0, 20).map(({ e, p }) => {
+      const pick = document.createElement("div"), n = p[C.line] + 0.5, pay = p[C.payout];
+      el("div", p[C.player] + (p[C.side] === "yes" ? ": " + n + "+ " : ": under " + n + " ") + STAT[p[C.stat]], pick);
+      el("small", e.game, pick);
+      return [e.date, pick, cents(p[C.cost]), pct(p[C.chance]), cents(p[C.later]), pay == null ? "Open" : pay === 1 ? "Won" : pay === 0 ? "Lost" : "Void"];
+    });
+    if (rows.length) table(root, [["Date", ""], ["Pick", ""], ["Cost", "num"], ["Our chance", "num"], ["At tip-off", "num"], ["Result", ""]], rows);
+    else el("p", "No picks yet. The first ones appear 8 hours before the next games.", root, "picks-note");
+    if (rows.length) el("p", "Cost includes Kalshi's fee. At tip-off = the middle of Kalshi's bid and ask when the game starts. Void = the player didn't play and Kalshi settled at a fair price." + (s.picks > 20 ? " Latest 20 picks shown." : ""), root, "picks-note");
+  }
   const SUMHEAD = [["", ""], ["Picks", "num"], ["W–L", "num"], ["Open", "num"], ["Win rate", "num"], ["Model said", "num"], ["$1 per pick", "num"], ["ROI", "num"], ["Suggested stakes", "num"]];
 
-  function render(root, d, open) {
+  function render(root, d, open, early) {
     root.replaceChildren();
     if (!d) {
       el("div", "The pick tracker is not available right now. Check back soon.", root, "dp-banner dp-stale");
@@ -282,6 +304,7 @@
       );
 
     openSection(root, open);
+    earlySection(root, early);
 
     const h3 = el("div", null, root, "picks-head");
     el("h2", "Day by day", h3);
@@ -352,7 +375,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     const root = document.getElementById("tracker");
     el("p", "Loading the pick record…", root, "picks-note");
-    const open = fetch("model/nba_open_results.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    Promise.all([X().tracker(), open]).then(([d, o]) => render(root, d, o));
+    const optional = (f) => fetch("model/" + f, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    Promise.all([X().tracker(), optional("nba_open_results.json"), optional("nba_early_results.json")]).then(([d, o, e]) => render(root, d, o, e));
   });
 })();
