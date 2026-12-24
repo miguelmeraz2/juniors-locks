@@ -11,7 +11,6 @@
 (function () {
   "use strict";
   const STALE_HOURS = 6;
-  const BEST_PRICE = [0.4, 0.6]; // v0.21.22: top plays priced 40–60¢, about +150 to −150
   let data = null,
     loading = null;
 
@@ -38,7 +37,6 @@
     return (v === "0.0" ? "" : x > 0 ? "+" : "−") + v + "¢";
   };
   const num = (x, d = 1) => (x == null || !Number.isFinite(+x) ? "—" : (+x).toFixed(d));
-  const sgn = (x, d = 1) => (x == null || !Number.isFinite(+x) ? "—" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(+x).toFixed(d));
   function el(tag, txt, parent, cls) {
     const n = document.createElement(tag);
     if (txt != null) n.textContent = txt;
@@ -240,43 +238,16 @@
             (data.parlay ? ": loses about " + Math.round((1 - data.parlay.combined_model_prob) * 10) + " times in 10" : "") + ". ",
         ),
       );
-      const jump = el("a", "Best plays and Bet Builder →", foot, "dp-link");
+      const jump = el("a", "Best Picks and Bet Builder →", foot, "dp-link");
       jump.href = "cfb_picks.html";
     });
-  }
-
-  // v0.21.14: the NFL-style "Best plays today" box that leads the page, each with its stake and Open
-  // link. v0.21.30: the file's Model picks, which are the bets the Pick tracker records.
-  function bestPlays(root) {
-    const rows = (data.top_picks || []).filter((p) => p.ask >= BEST_PRICE[0] && p.ask <= BEST_PRICE[1]); // about −150 to +150 only
-    const box = el("div", null, root, "dp-best");
-    const h = el("div", null, box, "picks-head");
-    el("h2", "Best plays today", h);
-    el("span", "Highest edge after Kalshi's fee, priced 40–60¢ (about +150 to −150), one per game", h);
-    if (!rows.length) el("p", "Nothing priced 40–60¢ clears Kalshi's prices with clean data right now. That is a real answer: no bet is better than a bad one.", box, "picks-note");
-    else {
-      const ol = el("ol", null, box, "dp-bestlist");
-      for (const p of rows) {
-        const li = el("li", null, ol);
-        el("strong", p.label, li);
-        li.appendChild(document.createTextNode(" · " + p.game + " · buy " + (p.side === "yes" ? "YES" : "NO") + " at " + cents(p.ask) + " · our chance " + pct(p.model_prob) + " vs Kalshi " + pct(p.market_prob) + " · edge " + signed(p.edge) + " "));
-        if (window.JLExtras && window.JLExtras.stakeCell) window.JLExtras.stakeCell(li, p.model_prob, p.cost != null ? p.cost : p.ask + (p.fee || 0), false, "span", p);
-        link(li, p.url);
-      }
-    }
-    el(
-      "p",
-      "None of these is a proven edge. Bet small.",
-      box,
-      "picks-note dp-warn",
-    );
   }
 
   function mountDetails(body) {
     if (!body) return;
     body.replaceChildren();
     el("p", "Loading college football Kalshi picks…", body, "picks-note");
-    load().then(() => {
+    Promise.all([load(), window.JLRecommend.ready()]).then(() => {
       body.replaceChildren();
       if (!data) {
         el("p", "College football picks are not available right now. Check back soon.", body, "picks-note");
@@ -294,7 +265,7 @@
         body,
         "dp-banner" + (stale ? " dp-stale" : ""),
       );
-      bestPlays(body);
+      window.JLRecommend.list(body, window.JLRecommend.games("cfb")); // v0.21.39: the same results as the game cards
       // v0.21.18: everything else on this tab was replaced by the Bet Builder (v0.21.20 name).
       if (window.JLParlayBuilder) {
         const PB = window.JLParlayBuilder;

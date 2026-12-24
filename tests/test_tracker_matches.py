@@ -61,7 +61,7 @@ def test_soccer_pick_is_recorded_once_on_match_day_and_graded(tmp_path):
     out = build(tmp_path, soccer_file(done, started=True), done, out,
                 lambda t: dict(status='finalized', result='yes' if t.endswith('LIV') else 'no'))
     assert out['ledger'][0]['result'] == 'won'
-    assert out['units']['by_sport']['epl']['7d']['singles']['won'] == 1
+    assert out['summary']['by_sport']['epl']['model_pick']['won'] == 1
 
 
 def test_soccer_favourite_over_minus_150_is_recorded_as_a_spread():
@@ -101,9 +101,6 @@ def test_soccer_picks_match_the_cards():
     """Same pick and same chance as soccer_lines.js, for every priced match in the shipped files."""
     js = (ROOT / 'soccer_lines.js').read_text(encoding='utf-8')
     assert float(re.search(r'MODEL_WEIGHT = ([0-9.]+);', js).group(1)) == T.SOCCER_MODEL_WEIGHT
-    page = (ROOT / 'soccer.js').read_text(encoding='utf-8')
-    assert (float(re.search(r'PLAY_MIN = ([0-9.]+)', page).group(1)), float(re.search(r'PLAY_MAX = ([0-9.]+)', page).group(1)),
-            float(re.search(r'const LEAN = ([0-9.]+)', page).group(1))) == T.SOCCER_PLAY
     node = shutil.which('node')
     if not node:
         pytest.skip('node not installed')

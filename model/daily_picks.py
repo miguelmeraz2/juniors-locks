@@ -592,8 +592,11 @@ def build(target_date: str, snap: dict, games_csv, cache: Path, players_path: Pa
                                 model_margin_home=(g.get('model') or {}).get('home_margin'), line_home=g['line_spread_home'],
                                 total_line=g['line_total'], total_blend=g['blend'].get('total'), total_model=(g.get('model') or {}).get('total'))
     games_left = len({lg['game_key'] for lg in clean if lg['sport'] == 'nfl'})
-    parlay = choose_parlay(clean, PARLAY_TARGET, 'Parlay of the day', 'Aims for about 2x your money: the most likely set of legs that pays about 2x.')
-    alt = choose_parlay(clean, ALT_TARGET, 'Bigger-payout version', 'Aims for about 3x: hits less often.')
+    # v0.21.39: a parlay never bets against our pick on the same game.
+    ours = {f"{g['away']} @ {g['home']}": kalshi.favourite(g.get('kalshi_win')) for g in games.values()}
+    agree = [lg for lg in clean if not kalshi.against_pick(lg, ours.get(lg['game']))]
+    parlay = choose_parlay(agree, PARLAY_TARGET, 'Parlay of the day', 'Aims for about 2x your money: the most likely set of legs that pays about 2x.')
+    alt = choose_parlay(agree, ALT_TARGET, 'Bigger-payout version', 'Aims for about 3x: hits less often.')
     parlay_note = None
     if not parlay:
         parlay_note = (f'No parlay today: no set of NFL legs on {target_date} pays about {PARLAY_TARGET[0]:.1f}-{PARLAY_TARGET[1]:.1f}x '

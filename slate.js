@@ -14,7 +14,8 @@ let sport = "NFL",
   forecasts = [],
   modelDate = "",
   teamData = null,
-  playerCache = {};
+  playerCache = {},
+  asked = true;
 const localDate = (d) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const shift = (s, n) => {
@@ -312,7 +313,8 @@ function row(t, p, value) {
   const r = el("div", null, p, "team");
   logo(t, r);
   const n = el("div", null, r, "teamname");
-  el("div", t.team.displayName || t.team.name || t.team.abbreviation, n);
+  const name = t.team.displayName || t.team.name || t.team.abbreviation;
+  window.JLCard.star(el("div", name, n), sport + ":" + t.team.id, name);
   el(
     "div",
     t.records?.find((x) => x.type === "total")?.summary || "",
@@ -491,124 +493,33 @@ async function players(g, k, box) {
 function fmt(v, n = 1) {
   return Number.isFinite(v) ? v.toFixed(n) : "—";
 }
-// Display-only rounding: calculations and detailed model output retain full precision.
-function half(v) {
-  return Number.isFinite(v)
-    ? (Math.sign(v) * Math.round(Math.abs(v) * 2)) / 2
-    : null;
-}
-function halfText(v) {
-  return Number.isFinite(v) ? String(half(v)) : "—";
-}
 function marketReferences(c) {
   return JLReference.parse(c);
 }
 function marketReference(c) {
   return marketReferences(c).find((o) => o.line) || null;
 }
-function moneyText(v) {
-  return Number.isFinite(v) ? (v > 0 ? "+" : "") + v : "—";
-}
-function referencePanel(g, box) {
-  const pre = g.state === "pre" && Date.parse(g.date) > Date.now();
-  el("h3", "Reference market snapshots", box);
-  el(
-    "p",
-    "Source: ESPN scoreboard · single feed; named providers are not independent connections.",
-    box,
-  );
-  if (!pre || g.cached) {
-    el("p", "Current reference data unavailable for this game.", box);
-    return;
-  }
-  const rows = Array.isArray(g.references)
-    ? g.references
-    : g.reference
-      ? [g.reference]
-      : [];
-  if (!rows.length) {
-    el("p", "The schedule feed supplied no reference market data.", box);
-    return;
-  }
-  const cov = JLReference.coverage(rows);
-  el(
-    "p",
-    `${cov.providers} named provider(s) · spread ${cov.fields.line}/${cov.rows} · total ${cov.fields.total}/${cov.rows} · away ML ${cov.fields.awayML}/${cov.rows} · home ML ${cov.fields.homeML}/${cov.rows}`,
-    box,
-  );
-  const t = el("table", null, box, "markettable"),
-    hr = el("tr", null, el("thead", null, t));
-  for (const v of [
-    "Provider",
-    "Spread",
-    "Total",
-    g.away.team.abbreviation + " ML",
-    g.home.team.abbreviation + " ML",
-  ])
-    el("th", v, hr);
-  const body = el("tbody", null, t);
-  for (const o of [...rows].sort((a, b) =>
-    a.provider.localeCompare(b.provider),
-  )) {
-    const r = el("tr", null, body);
-    for (const v of [
-      o.provider,
-      o.line || "—",
-      o.total ?? "—",
-      moneyText(o.awayML),
-      moneyText(o.homeML),
-    ])
-      el("td", String(v), r);
-  }
-  el(
-    "p",
-    "Retrieved " +
-      (g.retrievedAt ? new Date(g.retrievedAt).toLocaleString() : "unknown") +
-      " via ESPN. Provider update time is not verified; prices and availability may change. Missing fields are not inferred.",
-    box,
-  );
-}
-function predReady(k) {
-  if (k === "NFL" && window.JLMarket && window.JLMarket.ready) return window.JLMarket.ready();
-  if (k === "NCAAF" && window.JLCfb && window.JLCfb.ready) return window.JLCfb.ready();
-  const kx = window.JLKalshi && window.JLKalshi.get(k);
-  return kx ? kx.ready() : Promise.resolve();
-}
-function mountPick(slot, g, f, card) {
-  const k = sport;
+// The result (Best Pick, Lean or Pass) comes from recommend.js, the same one as on the home page.
+function mountPick(slot, g, card) {
+  const k = sport,
+    R = window.JLRecommend;
   const draw = () => {
-    const p = window.JLPrediction.forSlate(g, k, f);
+    const rec = (R && R.forGame(k, g)) || null;
     slot.replaceChildren();
-    const cap = card.querySelector(".caption");
-    if (!p) {
-      if (cap) cap.textContent = "";
-      el("div", "No pick yet. It appears once a betting line is posted and the site refreshes.", slot, "outlook unavailable");
-      return;
-    }
-    // v0.21.32: the main pick (the winner or the same team's spread, −150 to +150), then take it or skip it.
-    const C = window.JLConfidence,
-      main = C && C.mainPick(k, p),
-      box = window.JLPrediction.banner(slot, p, window.JLPrediction.lines(p, g, k), main),
-      call = C && C.drawCall(box, main || C.waiting(k, p));
-    if (call) box.insertBefore(call, box.querySelector(".jl-pred-lines"));
-    // The big projected scores always show our pick, so the card has one set of numbers.
-    const sc = card.querySelectorAll(".team .score");
-    if (Number.isFinite(p.awayScore) && Number.isFinite(p.homeScore) && sc.length === 2) {
-      sc[0].textContent = fmt(p.awayScore);
-      sc[1].textContent = fmt(p.homeScore);
-      if (cap) cap.textContent = "Projected score (our pick)";
-    } else {
-      for (const s of sc) s.textContent = "—"; // no margin or total yet, so no projected score
-      if (cap) cap.textContent = "Our pick";
-    }
+    window.JLCard.verdict(slot, rec);
+    const sc = card.querySelectorAll(".team .score"),
+      proj = rec && rec.projected;
+    [proj && proj.away, proj && proj.home].forEach((v, i) => (sc[i].textContent = proj ? fmt(v) : ""));
+    card.querySelector(".caption").textContent = proj ? "Projected" : "";
   };
   draw();
-  Promise.all([predReady(k), window.JLConfidence && window.JLConfidence.ready()]).then(() => {
-    if (k === sport && g.state === "pre") draw(); // the game may have started meanwhile
-  });
+  if (R)
+    R.ready().then(() => {
+      if (k === sport && g.state === "pre") draw(); // the game may have started meanwhile
+    });
 }
-function summaryPanel(g, f, card) {
-  const panel = el("div", null, card, "probpanel");
+function summaryPanel(g, card) {
+  const panel = el("div", null, card, "probpanel" + (g.state === "pre" ? " gc-panel" : ""));
   // v0.21.12: started or finished games show the final score and how our pick did.
   if (g.state !== "pre" && window.JLResults) {
     let storage = null;
@@ -622,10 +533,7 @@ function summaryPanel(g, f, card) {
     el("div", "Pick not shown once a game has started.", panel, "outlook unavailable");
     return;
   }
-  // v0.21.19: one prediction per game. The card shows our pick (winner, chance, moneyline,
-  // spread, total) with a take it or skip it call, and nothing else. The team model's own numbers are an
-  // input to the pick, so they are no longer shown next to it.
-  if (window.JLPrediction) mountPick(el("div", null, panel, "pred-slot"), g, f, card);
+  mountPick(el("div", null, panel, "pred-slot"), g, card);
 }
 function compareTable(box, g, rows) {
   const t = el("table", null, box, "compare");
@@ -655,7 +563,7 @@ function findTeam(m, t, k) {
   );
 }
 function breakdown(g, k, f, m, box) {
-  el("h3", "01 / Matchup overview", box);
+  el("h3", "Matchup", box);
   el(
     "p",
     new Date(g.date).toLocaleString() +
@@ -663,11 +571,25 @@ function breakdown(g, k, f, m, box) {
       (g.venue || "Venue unavailable"),
     box,
   );
+  const rec = window.JLRecommend && window.JLRecommend.forGame(k, g);
+  if (g.state === "pre" && rec && rec.markets && rec.markets.length) {
+    el("h3", "What we checked", box);
+    const t = el("table", null, box, "compare"),
+      hr = el("tr", null, el("thead", null, t)),
+      body = el("tbody", null, t);
+    for (const v of ["Bet", "Kalshi odds", "Result"]) el("th", v, hr);
+    for (const x of rec.markets) {
+      const tr = el("tr", null, body);
+      el("td", x.label, tr);
+      el("td", Number.isFinite(x.ask) ? window.JLPrediction.american(x.ask) : "—", tr);
+      el("td", window.JLCard.TIER[x.call], tr).title = x.reason || "";
+    }
+  }
   // v0.21.19: the breakdown no longer repeats the team model's own projected score and win
   // chance (the card's Our pick box is the one prediction). It shows the team stats behind it.
   if (f && !f.nba && !f.cfb) {
     const e = f.efficiency || {};
-    el("h3", "02 / Recent team efficiency", box);
+    el("h3", "Recent team efficiency", box);
     compareTable(box, g, [
       ["Offensive EPA/play", fmt(e.away_off_epa, 3), fmt(e.home_off_epa, 3)],
       [
@@ -706,7 +628,7 @@ function breakdown(g, k, f, m, box) {
   ) {
     const a = findTeam(m, g.away, k),
       h = findTeam(m, g.home, k);
-    el("h3", "02 / Recent team statistics", box);
+    el("h3", "Recent team stats", box);
     if (a && h) {
       const fields =
         k === "NBA"
@@ -745,25 +667,6 @@ function breakdown(g, k, f, m, box) {
     );
 }
 
-// v0.21.5: model picks summary. Display only: reads the same forecast() output as
-// the cards; no model calculation changes. Without sportsbook prices the "pick" is the
-// side the model favours and its win probability, not a claimed edge.
-function modelPick(g, f) {
-  const margin = f.home_score - f.away_score,
-    p = f.home_win_probability,
-    validP = Number.isFinite(p) && p >= 0 && p <= 1;
-  let side = null;
-  if (validP && p !== 0.5) side = p > 0.5 ? "home" : "away";
-  else if (Number.isFinite(margin) && half(margin) !== 0) side = margin > 0 ? "home" : "away";
-  const leader = margin > 0 ? g.home : g.away;
-  return {
-    team: side ? g[side].team : null,
-    prob: side && validP ? (side === "home" ? p : 1 - p) : null,
-    line: !Number.isFinite(margin) ? "—" : half(margin) === 0 ? "Even" : leader.team.abbreviation + " −" + halfText(Math.abs(margin)),
-    total: halfText(f.away_score + f.home_score),
-  };
-}
-let marketHooked = false;
 function renderParlay() {
   const box = $("parlay");
   if (!box) return;
@@ -785,183 +688,6 @@ function renderParlay() {
   box.dataset.mounted = "NFL";
   window.JLMarket.mountParlay(box);
 }
-function renderPicks(games) {
-  const box = $("picks");
-  if (!box) return;
-  renderParlay();
-  if (!marketHooked && window.JLMarket && window.JLMarket.ready) {
-    marketHooked = true;
-    window.JLMarket.ready().then(() => renderPicks(games));
-  }
-  box.replaceChildren();
-  if (sport === "NFL") return renderTopEdges(games, box);
-  const kx = window.JLKalshi ? window.JLKalshi.get(sport) : null;
-  if (kx) return kx.mountTop(box, games, jumpTo);
-  const rows = games.map((g) => [g, forecast(g, sport)]).filter(([, f]) => f);
-  const head = el("div", null, box, "picks-head");
-  el("h2", "Model picks", head);
-  el(
-    "span",
-    rows.length
-      ? rows.length + " of " + games.length + " games have a model estimate"
-      : games.length
-        ? "No model estimate for these games yet"
-        : "",
-    head,
-  );
-  if (!rows.length) {
-    el(
-      "p",
-      sport === "NFL"
-        ? "Picks appear for upcoming games that match our NFL model. Completed and in-progress games are not picked."
-        : "Picks appear for upcoming games once our " + (sport === "NBA" ? "NBA" : "college football") + " model covers both teams. Completed and in-progress games are not picked.",
-      box,
-      "picks-note",
-    );
-    return;
-  }
-  const wrap = el("div", null, box, "picks-wrap");
-  const t = el("table", null, wrap, "picks-table");
-  const hr = el("tr", null, el("thead", null, t));
-  for (const [x, c] of [
-    ["Game", ""],
-    ["Model pick", ""],
-    ["Win chance", "num"],
-    ["Model line", "num"],
-    ["Model total", "num"],
-    ["Market line", "num"],
-    ["Edge", "num"],
-  ])
-    el("th", x, hr, c);
-  const body = el("tbody", null, t);
-  for (const [g, f] of rows) {
-    const pk = modelPick(g, f);
-    const tr = el("tr", null, body);
-    const game = el("td", null, tr);
-    const a = el("a", g.away.team.abbreviation + " @ " + g.home.team.abbreviation, game, "picks-game");
-    a.href = "#game-" + g.id;
-    a.onclick = (e) => {
-      e.preventDefault();
-      const card = document.getElementById("game-" + g.id);
-      if (card) {
-        card.scrollIntoView({ behavior: "smooth", block: "start" });
-        card.classList.add("flash");
-        setTimeout(() => card.classList.remove("flash"), 1600);
-      }
-    };
-    el(
-      "small",
-      new Date(g.date).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" }),
-      game,
-    );
-    el("td", pk.team ? pk.team.displayName : "No lean (even)", tr, "picks-side");
-    el("td", pk.prob == null ? "—" : fmt(pk.prob * 100, 0) + "%", tr, "num");
-    el("td", pk.line, tr, "num");
-    el("td", pk.total, tr, "num");
-    const ref = !g.cached ? g.reference : null;
-    el("td", ref?.line ? ref.line + " (" + ref.provider + ")" : "—", tr, "num");
-    // Edge slot: Kalshi edge from daily_picks.js (v0.21.8) for NFL; blank otherwise.
-    const mk = sport === "NFL" && window.JLMarket && window.JLMarket.nfl ? window.JLMarket.nfl(g) : null;
-    const ec = el("td", mk ? mk.edge : "—", tr, "num" + (mk && !mk.flagged && mk.edge !== "None" ? "" : " muted"));
-    if (mk) {
-      ec.title = mk.source;
-      if (mk.label) el("small", mk.odds, ec);
-    }
-  }
-  el(
-    "p",
-    sport === "NFL"
-      ? "Model pick = the side the model gives the higher win chance. Model line and total are the model’s own projected margin and points, rounded to the half point; they are not sportsbook lines. Market line is ESPN’s reference line when supplied. Edge = the best Kalshi side or total for the game after fees (see Parlay of the day above); “None” means nothing clears Kalshi’s price, “Flagged” means the data has a problem. Tap a game to jump to its card."
-      : "Model pick = the side the model gives the higher win chance. Model line and total are the model’s own projected margin and points, rounded to the half point; they are not sportsbook lines. Market line is ESPN’s reference line when supplied. Edge is left blank: Kalshi edges are not computed for this sport yet, so no edge is claimed. Tap a game to jump to its card.",
-    box,
-    "picks-note",
-  );
-}
-// v0.21.9: NFL "Model picks" shows only the top games where the model's chance beats
-// Kalshi's price after fees (JLMarket.nfl edge), ranked by edge. Every game still has
-// its own card below; this table is not the full slate.
-const TOP_EDGES = 4;
-// v0.21.19: top picks priced 40–60¢ (+150 to −150), so nothing at the top reads as a long shot.
-// Same as PICK_PRICE in model/daily_picks.py. Older picks files that still say 35¢ are clamped here.
-const EVEN_MONEY = [0.40, 0.60];
-function jumpTo(g, a) {
-  a.href = "#game-" + g.id;
-  a.onclick = (e) => {
-    e.preventDefault();
-    const card = document.getElementById("game-" + g.id);
-    if (card) {
-      card.scrollIntoView({ behavior: "smooth", block: "start" });
-      card.classList.add("flash");
-      setTimeout(() => card.classList.remove("flash"), 1600);
-    }
-  };
-}
-function renderTopEdges(games, box) {
-  // v0.21.13 fair-price view: the season check found Kalshi more accurate than the NFL model, so
-  // these are the model's best-priced leans next to Kalshi's fair price, not claimed edges.
-  const head = el("div", null, box, "picks-head");
-  el("h2", "Model picks", head);
-  const M = window.JLMarket,
-    F = window.JLFair;
-  const loaded = M && M.data && M.data();
-  const fileBand = (loaded && loaded.settings && loaded.settings.pick_price) || EVEN_MONEY;
-  const band = [Math.max(EVEN_MONEY[0], fileBand[0]), Math.min(EVEN_MONEY[1], fileBand[1])];
-  const code = (a) => ({ LAR: "LA", WSH: "WAS", JAC: "JAX", LVR: "LV" })[a] || a;
-  const gameFor = (l) => games.find((g) => code(g.away.team.abbreviation) + " @ " + code(g.home.team.abbreviation) === l.game);
-  const rows = loaded && F ? F.leans(loaded, band, TOP_EDGES).map((l) => [gameFor(l), l]).filter(([g]) => g) : [];
-  const lo = Math.round(band[0] * 100),
-    hi = Math.round(band[1] * 100);
-  el("span", !loaded ? "Waiting for Kalshi prices" : rows.length ? (rows.length === 1 ? "The model’s top lean priced " : "The model’s top " + rows.length + " leans priced ") + lo + "–" + hi + "¢, with Kalshi’s fair price" : "No side or total priced " + lo + "–" + hi + "¢ today", head);
-  if (!loaded) {
-    el("p", "Kalshi prices are not available right now. Check back soon.", box, "picks-note");
-    return;
-  }
-  if (!rows.length) {
-    el("p", "No unflagged side or total is priced " + lo + "–" + hi + "¢ for these games. Every game still has its full breakdown below.", box, "picks-note");
-    return;
-  }
-  const wrap = el("div", null, box, "picks-wrap");
-  const t = el("table", null, wrap, "picks-table top-edges");
-  const hr = el("tr", null, el("thead", null, t));
-  for (const [x, c] of [
-    ["#", "num"],
-    ["Game", ""],
-    ["Bet on Kalshi", ""],
-    ["Kalshi price", "num"],
-    ["Pays", "num"],
-    ["Kalshi chance", "num"],
-    ["Model chance", "num"],
-    ["Model vs price", "num"],
-  ])
-    el("th", x, hr, c);
-  const X = window.JLExtras; // v0.21.10 stake + price move columns
-  if (X) X.headCells(hr);
-  const body = el("tbody", null, t);
-  rows.forEach(([g, l], i) => {
-    const tr = el("tr", null, body);
-    el("td", String(i + 1), tr, "num");
-    const game = el("td", null, tr);
-    jumpTo(g, el("a", g.away.team.abbreviation + " @ " + g.home.team.abbreviation, game, "picks-game"));
-    el("small", new Date(g.date).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" }), game);
-    const bet = el("td", null, tr, "picks-side");
-    if (l.url) {
-      const a = el("a", l.label, bet);
-      a.href = l.url;
-      a.target = "_blank";
-      a.rel = "noopener";
-    } else bet.textContent = l.label;
-    el("td", Math.round(l.ask * 100) + "¢", tr, "num");
-    el("td", F.payout(l.ask), tr, "num");
-    el("td", Math.round(l.market_prob * 100) + "%", tr, "num");
-    const lean = F.leanOf(l);
-    el("td", Math.round((lean + l.cost) * 100) + "%", tr, "num");
-    const ec = el("td", (lean >= 0 ? "+" : "−") + Math.abs(lean * 100).toFixed(1) + "¢", tr, "num");
-    ec.title = "Model chance minus Kalshi’s price plus fee (" + Math.round(l.fee * 1000) / 10 + "¢). The site’s own chance blends 10% model with 90% Kalshi, because Kalshi was more accurate.";
-    if (X) X.legCells(tr, l);
-  });
-  if (F) F.record(box, "NFL");
-  if (X) X.bankrollNote(box);
-}
 function searched() {
   const q = normalize($("search").value);
   return slate.filter(
@@ -976,7 +702,7 @@ function searched() {
   );
 }
 const metaText = (g) =>
-  new Date(g.date).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) + " · " + g.status;
+  window.JLCard.when(Date.parse(g.date)) + (/^(postponed|canceled|delayed)/i.test(g.status) ? " · " + g.status : "");
 // Shown once a game is no longer upcoming.
 function caption(g, e) {
   e.textContent = g.state === "pre" ? g.status : (g.state === "in" ? "LIVE · " : "Score · ") + g.status;
@@ -1022,7 +748,7 @@ function updateCard(g, turned, scored) {
   });
   if (!turned && !scored) return;
   const old = card.querySelector(".probpanel");
-  summaryPanel(g, forecast(g, sport), card);
+  summaryPanel(g, card);
   old.replaceWith(card.lastElementChild);
   if (g.state === "post") card.querySelector(".jl-injuries")?.remove();
 }
@@ -1032,19 +758,18 @@ async function readLive(days) {
   const fresh = (await Promise.all(days.map((d) => scoreboard(k, d).then(parse)))).flat();
   if (token !== request) return; // the sport or date changed while reading
   if (!applyLive(fresh)) return;
-  // A game started or ended: pick up the pick saved at kickoff, then redraw the picks list and grades.
-  if (window.JLResults) await window.JLResults.reload();
+  // A game started or ended: pick up the pick saved at kickoff, then redraw the grades.
+  await Promise.all([window.JLResults && window.JLResults.reload(), window.JLRecommend && window.JLRecommend.reload()]);
   if (token !== request) return;
   for (const g of slate) if (g.state !== "pre") updateCard(g, true, false);
-  renderPicks(searched());
 }
 function render() {
   const root = $("games");
   root.replaceChildren();
   const games = searched();
-  renderPicks(games);
+  renderParlay();
   $("status").textContent =
-    `${games.length} ${games.length === 1 ? "game" : "games"} shown · ${sport} · ${failures.length ? failures.join("; ") : "Schedule loaded from ESPN"}${modelDate ? " · Local model data through " + modelDate : ""}`;
+    `${games.length} ${games.length === 1 ? "game" : "games"}${failures.length ? " · " + failures.join("; ") : ""}${modelDate ? " · Team data through " + new Date(modelDate + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }) : ""}`;
   if (!games.length) {
     el(
       "div",
@@ -1075,22 +800,23 @@ function render() {
     el("span", gs.length + (gs.length === 1 ? " game" : " games"), head);
     const grid = el("div", null, root, "grid");
     for (const g of gs) {
-      const card = el("article", null, grid, "game"),
+      const card = el("article", null, grid, "game gs"),
         _cardId = (card.id = "game-" + g.id),
         meta = el("div", null, card, "meta");
+      window.JLCard.tint(card, [g.away.team.color, g.home.team.color]);
       el("span", metaText(g), meta);
       el("span", g.venue, meta);
       const f = forecast(g, sport),
         m = teamData;
       // v0.21.19: upcoming games show our pick's projected score (filled in by mountPick);
-      // started and finished games show the provider's score.
+      // started and finished games show the provider’s score.
       const pre = g.state === "pre",
         upcoming = pre && Date.parse(g.date) > Date.now();
-      row(g.away, card, pre ? "—" : (g.away.score ?? "—"));
-      row(g.home, card, pre ? "—" : (g.home.score ?? "—"));
-      const cap = el("div", "Projected score (our pick)", card, "caption");
+      const cap = el("div", "", card, "caption gc-col");
       if (!upcoming) caption(g, cap);
-      summaryPanel(g, f, card);
+      row(g.away, card, pre ? "" : (g.away.score ?? "—"));
+      row(g.home, card, pre ? "" : (g.home.score ?? "—"));
+      summaryPanel(g, card);
       if (window.JLExtras) window.JLExtras.injuries(card, g, sport); // v0.21.10 key-player injury flags (NFL)
       // v0.21.19: the "Model vs Kalshi" strip (kalshi_sport.js outlook) is no longer drawn on game
       // cards: it repeated the model's own numbers next to our pick.
@@ -1099,25 +825,21 @@ function render() {
         playerDetail = el("section", null, card, "cardpanel");
       const box = el("div", null, detail, "detail"),
         history = el("div", null, playerDetail, "detail");
-      const marketDetail = el("section", null, card, "cardpanel"),
-        marketBox = el("div", null, marketDetail, "detail");
+      const priceDetail = el("section", null, card, "cardpanel"),
+        priceBox = el("div", null, priceDetail, "detail");
       const k = sport;
       for (const [label, panel, content, init] of [
         ["Game breakdown", detail, box, () => breakdown(g, k, f, m, box)],
         [
-          "Player analyzer",
+          "Player props",
           playerDetail,
           history,
           () => players(g, k, history),
         ],
-        [
-          "Market comparison",
-          marketDetail,
-          marketBox,
-          () => referencePanel(g, marketBox),
-        ],
+        ["Kalshi prices", priceDetail, priceBox, () => window.JLPrices.render(priceBox, g, k)], // kalshi_prices.js
       ]) {
         panel.hidden = true;
+        if (panel === priceDetail && !window.JLPrices) continue;
         const b = el("button", label, actions);
         b.type = "button";
         b.setAttribute("aria-expanded", "false");
@@ -1131,7 +853,7 @@ function render() {
             ? "game"
             : panel === playerDetail
               ? "players"
-              : "market");
+              : "prices");
         panel.id = id;
         b.setAttribute("aria-controls", id);
         b.onclick = () => {
@@ -1151,7 +873,7 @@ async function load() {
   const token = ++request,
     k = sport,
     d = $("date").value || today();
-  $("heading").textContent = k + " game slate";
+  $("heading").textContent = ({ NCAAF: "College football" }[k] || k) + " games";
   $("playerlink").href = "explorer.html?sport=" + k;
   if ($("projlink")) $("projlink").href = "player_forecast.html?sport=" + (k === "NFL" ? "NFL" : "NBA");
   for (const b of document.querySelectorAll("[data-sport]"))
@@ -1194,9 +916,20 @@ async function load() {
       }
     }
     render();
+    showAsked();
     if (journalError)
       $("status").textContent += " · Forecast journal unavailable";
   }
+}
+// A link from the home page names a game (?game=<ESPN id>): bring its card into view, once.
+function showAsked() {
+  const id = new URLSearchParams(location.search).get("game"),
+    card = asked && id && document.getElementById("game-" + id);
+  asked = false;
+  if (!card) return;
+  card.scrollIntoView({ block: "start" });
+  card.classList.add("flash");
+  setTimeout(() => card.classList.remove("flash"), 1600);
 }
 // The arrows jump to the closest earlier or later date that has games for the
 // current sport (in either the 1-day or 7-day view), instead of a fixed step.
@@ -1264,4 +997,4 @@ function boot() {
     window.JLLive.watch({ games: () => slate, fetch: readLive, note });
   }
 }
-if ($("games")) boot();
+if ($("date")) boot();

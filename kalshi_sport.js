@@ -14,33 +14,15 @@
    api.ready()                    Promise, resolves once the file is read
    api.game(espnGame)             the file's game for an ESPN slate game, or null
    api.mountParlay(el)            small parlay card (top of the Games tab)
-   api.mountTop(el, games, jump)  NBA: "Our picks" (one per game); others: top even-money plays
    api.outlook(el, espnGame)      no-op since v0.21.21 (cards show one pick)
    api.mountDetails(el)           the full Kalshi picks & parlay tab
 */
 (function () {
   const registry = {};
+  const FILE = { NBA: "nba", NCAAF: "cfb" }; // names in recommendations_results.json
   const pct = (x, d = 0) => (x == null || !Number.isFinite(+x) ? "—" : (x * 100).toFixed(d) + "%");
   const cents = (x) => (x == null ? "—" : Math.round(x * 100) + "¢");
-  const signed = (x) => {
-    if (x == null) return "—";
-    const v = Math.abs(x * 100).toFixed(1);
-    return (v === "0.0" ? "" : x > 0 ? "+" : "−") + v + "¢";
-  };
-  // American odds from a Kalshi price: 50¢ = +100, 60¢ = −150, 40¢ = +150.
-  const american = (p) => {
-    if (!(p > 0 && p < 1)) return "";
-    const v = p >= 0.5 ? -Math.round((100 * p) / (1 - p)) : Math.round((100 * (1 - p)) / p);
-    return v > 0 ? "+" + v : "−" + Math.abs(v);
-  };
   const STALE_HOURS = 6;
-  // v0.21.21: top picks stay within −150 to +150 (40–60¢), whatever band an older picks file says.
-  const BAND = [0.4, 0.6];
-  const pickBand = (d) => {
-    const b = ((d && d.settings) || {}).pick_price || BAND;
-    return [Math.max(BAND[0], +b[0] || BAND[0]), Math.min(BAND[1], +b[1] || BAND[1])];
-  };
-  const inBand = (band) => (l) => l && Number.isFinite(l.ask) && l.ask >= band[0] && l.ask <= band[1];
   function el(tag, txt, parent, cls) {
     const n = document.createElement(tag);
     if (txt != null) n.textContent = txt;
@@ -116,6 +98,18 @@
     function noFile(root, what) {
       el("p", what + ": " + sport + " picks are not available right now. Check back soon.", root, "picks-note");
     }
+    // v0.21.39: the parlay's own Lean or Pass, from model/recommend.py.
+    function parlayCall(card) {
+      const JR = window.JLRecommend;
+      if (!JR) return;
+      JR.ready().then(() => {
+        const c = JR.parlay(FILE[sport]);
+        if (!c) return;
+        const box = el("div", null, card, "dp-mini-foot call-parlay");
+        JR.draw(box, c, "tag");
+        el("span", " " + c.reason, box);
+      });
+    }
     function mountParlay(root) {
       if (!root) return;
       root.replaceChildren();
@@ -152,128 +146,16 @@
           copy.onclick = () => copyText(parlayText(p), () => (msg.textContent = "Copied."));
           const ol = el("ol", null, card, "dp-mini-legs");
           for (const l of p.legs) legLine(el("li", null, ol), l);
+          parlayCall(card);
         } else el("span", data.parlay_note || "No combination of legs passed the parlay rules at about 2x today, so there is no parlay.", head, "dp-mini-sum");
         // v0.21.21: just the header, legs and payout. Only an old-prices warning and the link stay.
         const foot = el("div", null, card, "dp-mini-foot" + (stale() ? " dp-stale-text" : ""));
         if (stale())
           foot.appendChild(document.createTextNode("Kalshi prices are " + (data.date < today() ? "from an earlier day" : Math.round(ageHours()) + " h old") + ". "));
         if (o.details) {
-          const a = el("a", "Best plays and Bet Builder →", foot, "dp-link");
+          const a = el("a", "Best Picks and Bet Builder →", foot, "dp-link");
           a.href = o.details;
         }
-      });
-    }
-    // v0.21.21 (NBA): the same Our pick as the game card (winner, chance, fair moneyline, spread,
-    // total), listed only for games whose pick is priced −150 to +150 (40–60% chance), so the
-    // top of the tab never leads with a heavy favourite.
-    const OUR_PICKS_BAND = [0.4, 0.6];
-    function ourPicks(box, games, jump) {
-      const head = el("div", null, box, "picks-head");
-      el("h2", "Our picks", head);
-      const span = el("span", "Waiting for Kalshi prices", head);
-      const body = el("div", null, box),
-        C = window.JLConfidence;
-      Promise.all([ready(), C && C.ready()]).then(() => {
-        if (!data) {
-          span.textContent = "No picks file";
-          return noFile(body, "Our picks");
-        }
-        const P = window.JLPrediction;
-        const priced = (games || [])
-          .filter((g) => g.state === "pre" && Date.parse(g.date) > Date.now())
-          .map((g) => [g, P && game(g) ? P.forSlate(g, sport, null) : null]) // the same pick as the game card
-          .filter(([, p]) => p && !p.even && p.source === "blend" && Number.isFinite(p.prob));
-        const rows = priced.filter(([, p]) => p.prob >= OUR_PICKS_BAND[0] && p.prob <= OUR_PICKS_BAND[1]);
-        span.textContent = priced.length ? rows.length + " of " + priced.length + " games priced −150 to +150" : "No upcoming game has a Kalshi price yet";
-        if (!rows.length) {
-          el(
-            "p",
-            priced.length
-              ? "No pick today is priced between −150 and +150. Every game’s pick is still on its card below."
-              : "Our picks appear once Kalshi prices are loaded for upcoming games.",
-            body,
-            "picks-note",
-          );
-          return;
-        }
-        const wrap = el("div", null, body, "picks-wrap");
-        const t = el("table", null, wrap, "picks-table our-picks");
-        const hr = el("tr", null, el("thead", null, t));
-        for (const [x, c] of [["Game", ""], ["Our pick", ""], ["Call", ""], ["To win", "num"], ["Fair odds", "num"], ["Spread", "num"], ["Total", "num"]]) el("th", x, hr, c);
-        const tb = el("tbody", null, t);
-        for (const [g, p] of rows) {
-          const tr = el("tr", null, tb);
-          const gtd = el("td", null, tr);
-          const label = g.away.team.abbreviation + " @ " + g.home.team.abbreviation;
-          if (jump) jump(g, el("a", label, gtd, "picks-game"));
-          else el("span", label, gtd, "picks-game");
-          el("small", new Date(g.date).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" }), gtd);
-          const t = (p.homeFav ? g.home : g.away).team;
-          const main = C && C.mainPick(sport, p);
-          el("td", main ? main.label : t.displayName, tr, "picks-side");
-          const call = el("td", null, tr);
-          if (C) C.drawCall(call, main || C.waiting(sport, p), true);
-          el("td", pct(p.prob), tr, "num");
-          el("td", american(p.prob) || "—", tr, "num");
-          // The same posted lines as the game card.
-          const at = P.lines(p, g, sport);
-          el("td", at.spread || "—", tr, "num");
-          el("td", at.total || "—", tr, "num");
-        }
-      });
-    }
-    function mountTop(box, games, jump) {
-      if (sport === "NBA") return ourPicks(box, games, jump);
-      const head = el("div", null, box, "picks-head");
-      el("h2", "Model picks", head);
-      const span = el("span", "Waiting for Kalshi prices", head);
-      const body = el("div", null, box);
-      ready().then(() => {
-        if (!data) {
-          span.textContent = "No picks file";
-          return noFile(body, "Model picks");
-        }
-        // v0.21.13 fair-price view: Kalshi was more accurate than the model in the season check, so
-        // these are the model's best-priced leans next to Kalshi's fair price, not claimed edges.
-        const F = window.JLFair;
-        const band = pickBand(data);
-        const lo = Math.round(band[0] * 100),
-          hi = Math.round(band[1] * 100);
-        const rows = (F ? F.leans(data, band, (data.settings || {}).top_picks || 4) : data.top_picks || []).filter(inBand(band));
-        span.textContent = rows.length ? (rows.length === 1 ? "The model’s top lean priced " : "The model’s top " + rows.length + " leans priced ") + lo + "–" + hi + "¢, with Kalshi’s fair price" : "No side or total priced " + lo + "–" + hi + "¢ today";
-        if (!rows.length) {
-          el("p", "No unflagged side or total is priced " + lo + "–" + hi + "¢ for these games. Each game’s model outlook is still on its card below.", body, "picks-note");
-          return;
-        }
-        const wrap = el("div", null, body, "picks-wrap");
-        const t = el("table", null, wrap, "picks-table top-edges");
-        const hr = el("tr", null, el("thead", null, t));
-        for (const [x, c] of [["#", "num"], ["Game", ""], ["Bet on Kalshi", ""], ["Kalshi price", "num"], ["Pays", "num"], ["Kalshi chance", "num"], ["Our chance", "num"], ["Edge", "num"]]) el("th", x, hr, c);
-        if (window.JLExtras && window.JLExtras.headCells) window.JLExtras.headCells(hr);
-        const tb = el("tbody", null, t);
-        rows.forEach((l, i) => {
-          const tr = el("tr", null, tb);
-          el("td", String(i + 1), tr, "num");
-          const gtd = el("td", null, tr);
-          const g = (games || []).find((x) => {
-            const f = game(x);
-            return f && l.game === f.away + " @ " + f.home;
-          });
-          if (g && jump) jump(g, el("a", l.game, gtd, "picks-game"));
-          else el("span", l.game, gtd, "picks-game");
-          if (l.occurs) el("small", new Date(Date.parse(l.occurs) - 3 * 36e5).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" }), gtd);
-          const bet = el("td", null, tr, "picks-side");
-          link(bet, l.url, l.label) || (bet.textContent = l.label);
-          const pc = el("td", cents(l.ask), tr, "num");
-          el("small", american(l.ask), pc);
-          el("td", F ? F.payout(l.ask) : "—", tr, "num");
-          el("td", pct(l.market_prob), tr, "num");
-          el("td", pct(l.model_prob), tr, "num");
-          const ec = el("td", signed(l.edge), tr, "num");
-          ec.title = "Our chance " + pct(l.model_prob, 1) + " minus Kalshi " + cents(l.ask) + " + fee " + cents(l.fee) + ". Not a proven edge.";
-          if (window.JLExtras && window.JLExtras.legCells) window.JLExtras.legCells(tr, l);
-        });
-        if (F) F.record(body, sport);
       });
     }
     // v0.21.21: game cards show one pick only (the Our pick box), so this draws nothing for any
@@ -281,45 +163,11 @@
     function outlook() {
       return null;
     }
-    // v0.21.14: the NFL-style "Best plays today" box that leads the Kalshi picks page.
-    // The model's top leans (fair-price view), one per game, each with its stake and Open link.
-    function bestPlays(root) {
-      const F = window.JLFair;
-      const band = pickBand(data);
-      const lo = Math.round(band[0] * 100),
-        hi = Math.round(band[1] * 100);
-      const rows = (F ? F.leans(data, band, 5) : (data.top_picks || []).slice(0, 5)).filter(inBand(band));
-      const box = el("div", null, root, "dp-best");
-      const h = el("div", null, box, "picks-head");
-      el("h2", "Best plays today", h);
-      el("span", "Top plays priced " + lo + "–" + hi + "¢, one per game", h);
-      if (!rows.length) el("p", "Nothing is priced " + lo + "–" + hi + "¢ with clean data right now. That is a real answer: no bet is better than a bad one.", box, "picks-note");
-      else {
-        const ol = el("ol", null, box, "dp-bestlist");
-        for (const l of rows) {
-          const li = el("li", null, ol);
-          el("strong", l.label, li);
-          li.appendChild(
-            document.createTextNode(
-              " · " + l.game + " · buy " + (l.side === "yes" ? "YES" : "NO") + " at " + cents(l.ask) + " · our chance " + pct(l.model_prob) + (pct(l.model_prob) !== pct(l.market_prob) ? " · Kalshi " + pct(l.market_prob) : "") + " ",
-            ),
-          );
-          if (window.JLExtras && window.JLExtras.stakeCell) window.JLExtras.stakeCell(li, l.model_prob, l.cost, false, "span", l);
-          link(li, l.url);
-        }
-      }
-      el(
-        "p",
-        "None of these is a proven edge. Bet small.",
-        box,
-        "picks-note dp-warn",
-      );
-    }
     function mountDetails(body) {
       if (!body) return;
       body.replaceChildren();
       el("p", "Loading today’s " + sport + " Kalshi picks…", body, "picks-note");
-      ready().then(() => {
+      Promise.all([ready(), window.JLRecommend.ready()]).then(() => {
         body.replaceChildren();
         if (!data) return noFile(body, "Kalshi picks");
         el(
@@ -329,7 +177,7 @@
           body,
           "dp-banner" + (stale() ? " dp-stale" : ""),
         );
-        bestPlays(body);
+        window.JLRecommend.list(body, window.JLRecommend.games(FILE[sport] || sport)); // v0.21.39: the same results as the game cards
         // v0.21.18: everything else on this tab was replaced by the Bet Builder (v0.21.20 name).
         if (window.JLParlayBuilder) {
           const PB = window.JLParlayBuilder;
@@ -337,7 +185,7 @@
         }
       });
     }
-    const api = { ready, game, mountParlay, mountTop, outlook, mountDetails, data: () => data, sport };
+    const api = { ready, game, mountParlay, outlook, mountDetails, data: () => data, sport };
     registry[sport] = api;
     return api;
   }

@@ -1,17 +1,16 @@
-"""v0.21.32 "Take it" / "Skip it": the cutoffs behind the call on every pick.
+"""v0.21.32 The cutoffs behind the result on every pick (v0.21.39: Best Pick, Lean or Pass).
 
 There are two records. `sports` is about our pick to win, at any price. `main` is about the main
 pick on the game cards: the same team at a price from -150 to +150 (game_results.py chooses it).
 See MAIN below for how those did.
 
-Writes model/confidence.json, which confidence.js reads. The confidence in a pick is the chance
+Writes model/confidence.json, which recommend.py and mixed_parlay.py read. The confidence in a pick is the chance
 our own model gives the picked team (or the draw). No market price goes into it.
 
-  Take it   our own chance is at or above the sport's cutoff.
-  Skip it   it is below the cutoff, our own numbers lean to the other side, or there is no
-            forecast of our own for the game.
+recommend.py decides the result. A Best Pick needs our own chance to reach MAIN_AT and to cover the
+price and Kalshi's fee, in a sport whose past picks under that rule are proven (MAIN).
 
-The cutoff is the lowest confidence level from which every level up to the top hit at least
+The cutoff in `sports` is the lowest confidence level from which every level up to the top hit at least
 TARGET (2 in 3) of the time in past games the model had not seen. It says how likely a pick is to
 hit. It does not say the price is worth paying.
 
@@ -47,20 +46,20 @@ HISTORY = {
 }
 
 
-# The main pick, from -150 to +150. A -150 bet has to hit 60% to break even, so Take it starts where our
-# own chance for that bet is 60%. (take picks, take hits, skip picks, skip hits) on past games, with the
+# The main pick, from -150 to +150. "Take" is the Best Pick rule: our own chance for that bet is at least 60%
+# and covers its price and fee. (take picks, take hits, other picks, other hits) on past games, with the
 # winner when it cost 60c or less and otherwise the same team's spread priced closest to 60c.
 #   NFL    2022 to Dec 2026, sportsbook prices.   NCAAF  2025 to Dec 12 2026, Kalshi prices.
 #   NBA    Oct to Dec 21 2026, Kalshi prices.     CDL    2026, Kalshi prices, winners only.
 # Prices for the spreads are worked out from the game's own market, not read from old Kalshi spreads.
-# SOCCER has no old prices to test on. A sport says Take it only once at least MAIN_MIN past Takes
+# SOCCER has no old prices to test on. A sport gets Best Picks only once at least MAIN_MIN past ones
 # hit MAIN_AT or better: at these prices the NBA model has not been good enough.
 MAIN_AT, MAIN_MIN = 0.60, 100
 MAIN = {
-    'NFL': (476, 294, 830, 494),
-    'NBA': (217, 114, 196, 111),
-    'NCAAF': (282, 175, 680, 387),
-    'CDL': (16, 8, 38, 25),
+    'NFL': (479, 294, 827, 494),
+    'NBA': (218, 115, 195, 110),
+    'NCAAF': (282, 176, 680, 386),
+    'CDL': (17, 9, 37, 24),
     'SOCCER': (0, 0, 0, 0),
 }
 

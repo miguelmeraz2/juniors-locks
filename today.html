@@ -1,22 +1,40 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><script src="theme.js?v=0.21.42"></script><script src="embed.js?v=0.21.42"></script><link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta charset="utf-8"><script src="theme.js?v=0.21.43"></script><script src="embed.js?v=0.21.43"></script><link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Junior’s Locks | Today</title>
-<link rel="stylesheet" href="slate.css?v=0.21.42"><link rel="stylesheet" href="today.css?v=0.21.42">
-<script src="prediction.js?v=0.21.42" defer></script><script src="daily_picks.js?v=0.21.42" defer></script><script src="evaluation.js?v=0.21.42" defer></script><script src="references.js?v=0.21.42" defer></script><script src="kalshi_sport.js?v=0.21.42" defer></script><script src="cfb_picks.js?v=0.21.42" defer></script><script src="results.js?v=0.21.42" defer></script><script src="soccer_lines.js?v=0.21.42" defer></script><script src="confidence.js?v=0.21.42" defer></script><script src="cdl_model.js?v=0.21.42" defer></script><script src="cdl_pick.js?v=0.21.42" defer></script><script src="live_scores.js?v=0.21.42" defer></script><script src="slate.js?v=0.21.42" defer></script><script src="today.js?v=0.21.42" defer></script>
-<link rel="stylesheet" href="theme.css?v=0.21.42"></head>
+<link rel="stylesheet" href="slate.css?v=0.21.43"><link rel="stylesheet" href="daily_picks.css?v=0.21.43"><link rel="stylesheet" href="parlay_builder.css?v=0.21.43"><link rel="stylesheet" href="game_card.css?v=0.21.43"><link rel="stylesheet" href="today.css?v=0.21.43">
+<script src="prediction.js?v=0.21.43" defer></script><script src="evaluation.js?v=0.21.43" defer></script><script src="references.js?v=0.21.43" defer></script><script src="results.js?v=0.21.43" defer></script><script src="soccer_lines.js?v=0.21.43" defer></script><script src="recommend.js?v=0.21.43" defer></script><script src="live_scores.js?v=0.21.43" defer></script><script src="parlay_builder.js?v=0.21.43" defer></script><script src="game_card.js?v=0.21.43" defer></script><script src="slate.js?v=0.21.43" defer></script><script src="today.js?v=0.21.43" defer></script>
+<link rel="stylesheet" href="theme.css?v=0.21.43"></head>
 <body>
 <header><a class="brand" href="index.html"><span class="mark">J</span> JUNIOR’S <span class="accent">LOCKS</span></a><nav aria-label="Site"><a href="slate.html?sport=NFL">Games</a><a href="tracker.html">Pick tracker</a></nav></header>
 <main class="wrap">
-<div class="td-top"><div><h1 id="td-date">Today</h1><p id="td-summary" role="status">Loading today’s games…</p></div><button type="button" id="td-reload" aria-label="Update scores" title="Update scores">↻</button></div>
-<p id="td-status" class="td-status" role="status"></p>
-<p id="td-live" class="live-note" hidden></p>
-<section id="td-parlay" aria-label="Today’s parlay"></section>
-<div id="td-list"></div>
-<section id="td-idle" class="td-idle"></section>
-<footer>Schedules, scores and team logos: ESPN (unofficial). Picks are the same as on each sport’s page, and none is a sure thing. The percent beside Take it or Skip it is our own confidence in that bet. Times are in your local time zone.</footer>
+<section id="locks" class="td-sec">
+  <div class="td-top"><div><h1>Today’s Locks</h1><p><span id="td-date">Today</span> · <span id="td-summary" role="status">Loading today’s games…</span></p></div><button type="button" id="td-reload" aria-label="Update scores" title="Update scores">↻</button></div>
+  <p id="td-status" class="td-status" role="status"></p>
+  <div id="td-locks"></div>
+</section>
+<section id="games" class="td-sec">
+  <h2>Today’s Games</h2>
+  <p id="td-live" class="live-note" hidden></p>
+  <div id="td-list"></div>
+  <div id="td-idle" class="td-idle"></div>
+</section>
+<section id="props" class="td-sec">
+  <div class="dayhead"><h2>Player Props</h2><a class="td-more" href="player_forecast.html?sport=NFL">All player projections →</a></div>
+  <div id="td-props"></div>
+</section>
+<section id="builder" class="td-sec">
+  <h2>Bet Builder</h2>
+  <div id="td-parlay"></div>
+  <div id="td-builder" class="dp"></div>
+</section>
+<section id="record" class="td-sec">
+  <div class="dayhead"><h2>Model Performance</h2><a class="td-more" href="performance.html">Full record →</a></div>
+  <div id="td-record"></div>
+</section>
+<footer>Schedules, scores and team logos: ESPN (unofficial). Prices: Kalshi. No pick is a sure thing. Times are in your local time zone.</footer>
 </main>
 </body>
 </html>

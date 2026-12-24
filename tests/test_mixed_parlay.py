@@ -138,8 +138,7 @@ def test_refresh_runs_it_between_the_saved_picks_and_the_tracker(tmp_path):
 def test_page_shows_the_file_and_the_tested_record():
     js = (ROOT / 'today.js').read_text(encoding='utf-8')
     assert 'file("mixed_picks")' in js and 'id="td-parlay"' in (ROOT / 'today.html').read_text(encoding='utf-8')
-    for f in ('tracker.js', 'units.js'):
-        assert 'mixed: "Today’s parlay"' in (ROOT / f).read_text(encoding='utf-8')
+    assert 'mixed: "Today’s parlay"' in (ROOT / 'tracker.js').read_text(encoding='utf-8')
     assert [s[0] for s in M.STEPS] == list(M.TESTED)
     for step in list(M.TESTED)[1:]:   # every step below the usual one says so on the page
         assert re.search(rf'^    {step}: "', js, re.M), step

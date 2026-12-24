@@ -119,40 +119,6 @@
 
 
 
-  function bestPlays(root) {
-    const box = el("div", null, root, "dp-best");
-    const h = el("div", null, box, "picks-head");
-    el("h2", "Best plays today", h);
-    el("span", "Highest edge after Kalshi's fee, one per player or game market", h);
-    const bp = data.best_plays || [];
-    if (!bp.length) {
-      el("p", "Nothing clears Kalshi's prices with clean data right now. That is a real answer: no bet is better than a bad one.", box, "picks-note");
-    } else {
-      const ol = el("ol", null, box, "dp-bestlist");
-      for (const p of bp) {
-        const li = el("li", null, ol);
-        el("strong", p.label, li);
-        li.appendChild(document.createTextNode(" · " + p.game + " · buy " + (p.side === "yes" ? "YES" : "NO") + " at " + cents(p.ask) + " · model " + pct(p.model_prob) + " vs Kalshi " + pct(p.market_prob) + " · edge " + signed(p.edge) + " "));
-        if (window.JLExtras) {
-          window.JLExtras.stakeCell(li, p.model_prob, p.cost != null ? p.cost : p.ask + (p.fee || 0), false, "span", p);
-        }
-        if (p.url) {
-          const a = el("a", "Open ↗", li, "dp-link");
-          a.href = p.url;
-          a.target = "_blank";
-          a.rel = "noopener noreferrer";
-        }
-      }
-    }
-    el(
-      "p",
-      "These edges are a few cents and not proven. Bet small.",
-      box,
-      "picks-note dp-warn",
-    );
-  }
-
-
   function legLink(parent, url) {
     if (!url) return;
     const a = el("a", "Open ↗", parent, "dp-link");
@@ -202,6 +168,19 @@
     return card;
   }
 
+  // v0.21.39: the parlay's own Lean or Pass, from model/recommend.py.
+  function parlayCall(card, name) {
+    const JR = window.JLRecommend;
+    if (!JR) return;
+    JR.ready().then(() => {
+      const c = JR.parlay(name);
+      if (!c) return;
+      const box = el("div", null, card, "dp-mini-foot call-parlay");
+      JR.draw(box, c, "tag");
+      el("span", " " + c.reason, box);
+    });
+  }
+
   function mountParlay(root) {
     if (!root) return;
     root.replaceChildren();
@@ -221,7 +200,10 @@
       const stale = age > STALE_HOURS || data.date < localDate(); // a later day’s games are fine
       const when = new Date(data.kalshi_retrieved_at).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
       let card;
-      if (data.parlay) card = compactParlay(root, data.parlay);
+      if (data.parlay) {
+        card = compactParlay(root, data.parlay);
+        parlayCall(card, "nfl");
+      }
       else card = el("div", data.parlay_note || "Parlay of the day: no legs passed the filters today.", root, "dp-mini");
       // Only warn when the prices are old; otherwise the card is just the parlay.
       if (stale) el("div", "Kalshi prices from " + when + " (" + Math.round(age) + " h old).", card, "dp-mini-foot dp-stale-text");
@@ -233,7 +215,7 @@
     if (!body) return;
     body.replaceChildren();
     el("p", "Loading today's Kalshi picks…", body, "picks-note");
-    load().then(() => {
+    Promise.all([load(), window.JLRecommend.ready()]).then(() => {
       body.replaceChildren();
       if (!data) {
         el("p", "NFL picks are not available right now. Check back soon.", body, "picks-note");
@@ -249,7 +231,7 @@
         body,
         "dp-banner" + (stale ? " dp-stale" : ""),
       );
-      bestPlays(body);
+      window.JLRecommend.list(body, [...window.JLRecommend.games("nfl"), ...window.JLRecommend.props("nfl")]); // v0.21.39: the same results as the game cards
       // v0.21.18: everything else on this tab was replaced by the Bet Builder (v0.21.20 name).
       if (window.JLParlayBuilder) {
         const PB = window.JLParlayBuilder;
@@ -258,5 +240,5 @@
     });
   }
 
-  window.JLMarket = Object.assign(window.JLMarket || {}, { ready: load, nfl, cdl, mountParlay, mountDetails, data: () => data });
+  window.JLMarket = Object.assign(window.JLMarket || {}, { ready: load, nfl, cdl, mountParlay, mountDetails, parlayCall, data: () => data });
 })();
