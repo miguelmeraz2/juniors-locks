@@ -1,4 +1,4 @@
-"""v0.21.41: the NFL, NBA and college game models. Offline, made-up data only."""
+"""v0.21.42: the NFL, NBA and college game models. Offline, made-up data only."""
 import json
 import sys
 from datetime import datetime, timezone

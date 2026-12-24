@@ -84,7 +84,7 @@
         home = o.code(g.home.team.abbreviation);
       return (data.games || []).find((x) => x.away === away && x.home === home && (!x.date || !g.date || Math.abs(Date.parse(x.start || x.date) - Date.parse(g.date)) < 36 * 36e5)) || null;
     }
-    // v0.21.41: our forecast for a game in the next few days, after the date the picks are for.
+    // v0.21.42: our forecast for a game in the next few days, after the date the picks are for.
     function upcoming(g) {
       if (!data || !g || !g.away || !g.home || !g.date) return null;
       const away = o.code(g.away.team.abbreviation), home = o.code(g.home.team.abbreviation);

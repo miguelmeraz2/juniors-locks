@@ -1,4 +1,4 @@
-"""NFL game model (v0.21.41): starting quarterback, opponent-adjusted ratings and wind.
+"""NFL game model (v0.21.42): starting quarterback, opponent-adjusted ratings and wind.
 
 The forecast is the average of two ridge models, refitted every week on the last five seasons:
   A  the older model's 33 columns (scoring form, Elo, rest, play efficiency) plus the quarterback

@@ -1,4 +1,4 @@
-"""NBA game model (v0.21.41): who is out, opponent-adjusted ratings, form and pace.
+"""NBA game model (v0.21.42): who is out, opponent-adjusted ratings, form and pace.
 
 The forecast is the average of two ridge models, refitted every week on this season and the five before it:
   A  the older model's 60 columns (5, 10 and 20-game form, Elo, rest) plus who is missing, the ratings and pace

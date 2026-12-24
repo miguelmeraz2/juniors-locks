@@ -79,7 +79,7 @@ def main():
     if ((df.gameday.dt.date>now.date()) & df.home_score.notna() & df.away_score.notna()).any():raise ValueError('Future-dated completed games in source')
     adv=load(sorted(df.loc[df.home_score.notna(),'season'].unique().astype(int).tolist()),Path(a.cache));rows=features(df,adv)
     import nfl_model
-    # v0.21.41: the published forecasts come from nfl_model.py; run() supplies the rest of the file and the comparison.
+    # v0.21.42: the published forecasts come from nfl_model.py; run() supplies the rest of the file and the comparison.
     result=nfl_model.apply(run(df,adv),nfl_model.forecast(schedule,Path(a.cache),now));result['source']=a.csv
     research=compare(rows);research['note']='2023–2025 development comparison, including an equal-weight ensemble selected after inspecting earlier results; not independent evidence. The active forecasts come from nfl_model.py.'
     result['research_comparison']=research

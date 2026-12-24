@@ -19,7 +19,7 @@ Sources:
   NFL    nfl_model.py, walk-forward, 2022 to Dec 21 2026, refit weekly.
   NBA    nba_model.py, walk-forward, 2024-25 to Dec 22 2026, refit weekly.
   NCAAF  cfb_research.py, walk-forward, 2025 to Dec 12 2026, refit weekly.
-         All three are v0.21.41 models (project files: model-features-2026-12-24/).
+         All three are v0.21.42 models (project files: model-features-2026-12-24/).
   CDL    evaluation.calibration in cdl_results.json (894 series, 2024 to Dec 2026).
   SOCCER evaluation.all.calibration in epl_results.json and laliga_results.json, added together.
          Win, draw or loss, so few picks get to 60%. The files only have 10-point levels.
@@ -54,7 +54,7 @@ HISTORY = {
 # Prices for the spreads are worked out from the game's own market, not read from old Kalshi spreads.
 # SOCCER has no old prices to test on. A sport gets Best Picks only once at least MAIN_MIN past ones
 # hit MAIN_AT or better: at these prices the NBA model has not been good enough. College football is just
-# short with the v0.21.41 model (154 of 257 is 59.9%), so it gets no Best Picks until its record reaches 60%.
+# short with the v0.21.42 model (154 of 257 is 59.9%), so it gets no Best Picks until its record reaches 60%.
 MAIN_AT, MAIN_MIN = 0.60, 100
 MAIN = {
     'NFL': (486, 299, 820, 489),
