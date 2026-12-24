@@ -22,18 +22,21 @@ import json
 import os
 import re
 import sys
+import time
 import unicodedata
-import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import numpy as np
 
+import cfbd
 import kalshi
 
 ROOT = Path(__file__).resolve().parent
-CFBD = 'https://api.collegefootballdata.com'
+ESPN = 'https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard'
+SCHEDULE_HOURS, LINES_HOURS = 24, 12  # how often CollegeFootballData is asked; ESPN fills in between
+LINE_MAX_HOURS = 24                    # an older saved line is not used for a coming game
 SERIES = {
     'KXNCAAFGAME': ('cfb', 'moneyline', None),
     'KXNCAAFSPREAD': ('cfb', 'spread', None),
@@ -92,24 +95,79 @@ def prob_above(center: float, resid: np.ndarray, strike: float) -> float:
 
 
 # ------------------------------------------------------------------ CFBD
-def cfbd_get(path: str, params: dict, key: str):
-    url = f'{CFBD}{path}?{urllib.parse.urlencode(params)}'
-    req = urllib.request.Request(url, headers={'Authorization': 'Bearer ' + key, 'Accept': 'application/json',
-                                               'User-Agent': 'EdgeAnalytics/0.21'})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return json.load(r)
+def cached(cache: Path, name: str, path: str, params: dict, key: str, max_age_hours: float | None, offline: bool):
+    """(data, time downloaded) for one CollegeFootballData file. The saved copy is used while it is younger
+    than max_age_hours (None = it never changes), and whenever the download fails."""
+    f = cache / name
+    age = (now_utc() - cfbd.fetched_at(f)).total_seconds() / 3600 if f.exists() else None
+    if age is None or (max_age_hours is not None and age >= max_age_hours):
+        if offline or not key:
+            if age is None:
+                return None, None
+        else:
+            try:
+                data = cfbd.get(path, params, key, cache=cache, optional=True)
+                tmp = f.with_suffix('.tmp'); tmp.write_text(json.dumps(data)); tmp.replace(f)
+            except (OSError, ValueError) as e:
+                print(f"{name}: {e}. {'Using the saved copy.' if f.exists() else 'No saved copy.'}", file=sys.stderr)
+                if not f.exists():
+                    return None, None
+    return json.loads(f.read_text()), cfbd.fetched_at(f).isoformat(timespec='seconds')
 
 
-def cached(cache: Path, name: str, fetch, refresh: bool, offline: bool):
-    """Read cache/name; download it when refresh is asked (and we are online) or it is missing."""
-    path = cache / name
-    if path.exists() and (offline or not refresh):
-        return json.loads(path.read_text()), datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).isoformat(timespec='seconds')
-    if offline:
-        return None, None
-    data = fetch()
-    tmp = path.with_suffix('.tmp'); tmp.write_text(json.dumps(data)); tmp.replace(path)
-    return data, now_utc().isoformat(timespec='seconds')
+# ------------------------------------------------------------------ ESPN
+def espn_day(day: str) -> dict:
+    """ESPN's FBS scoreboard for one US Eastern date: schedule and sportsbook line, free and without a key."""
+    url = f"{ESPN}?dates={day.replace('-', '')}&groups=80&limit=300"
+    req = urllib.request.Request(url, headers={'User-Agent': 'juniors-locks-refresh/1.0', 'Accept': 'application/json'})
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.load(r)
+        except (OSError, ValueError):
+            if attempt == 2:
+                raise
+            time.sleep(2 * (attempt + 1))
+
+
+def espn_games(raw: dict) -> tuple[list, dict]:
+    """(games in CollegeFootballData's shape, {game id: line}). Both sites use the same game and team ids."""
+    games, lines = [], {}
+    for e in raw.get('events') or []:
+        comp = (e.get('competitions') or [{}])[0]
+        side = {t.get('homeAway'): t.get('team') or {} for t in comp.get('competitors') or []}
+        if not all(side.get(k, {}).get('id') and side[k].get('location') for k in ('home', 'away')) or not str(e.get('id', '')).isdigit():
+            continue
+        games.append(dict(id=int(e['id']), startDate=e.get('date'), neutralSite=bool(comp.get('neutralSite')),
+                          seasonType='postseason' if (e.get('season') or {}).get('type') == 3 else 'regular',
+                          homeId=int(side['home']['id']), awayId=int(side['away']['id']),
+                          homeTeam=side['home']['location'], awayTeam=side['away']['location'],
+                          homeClassification='fbs', awayClassification='fbs',
+                          venue=(comp.get('venue') or {}).get('fullName'),
+                          notes=next((n['headline'] for n in comp.get('notes') or [] if n.get('headline')), None)))
+        ln = pick_line([dict(o, provider=(o.get('provider') or {}).get('name')) for o in comp.get('odds') or [] if o])
+        if ln:
+            lines[int(e['id'])] = ln
+    return games, lines
+
+
+def add_espn(sched: list, lines: dict, days: list, get=espn_day) -> tuple[list, dict, str | None]:
+    """Put ESPN's kickoffs, matchups and lines for these days over the saved ones. Unknown days keep the saved ones."""
+    by, lines, got = {g.get('id'): g for g in sched}, dict(lines), None
+    for day in days:
+        try:
+            games, new = espn_games(get(day))
+        except (OSError, ValueError) as e:
+            print(f'ESPN college football {day}: {type(e).__name__}: {e}', file=sys.stderr)
+            continue
+        got = now_utc().isoformat(timespec='seconds')
+        for g in games:
+            old = by.get(g['id'])
+            if old and (old.get('homeId'), old.get('awayId')) == (g['homeId'], g['awayId']):
+                g = dict(old, startDate=g['startDate'], neutralSite=g['neutralSite'], notes=old.get('notes') or g['notes'])
+            by[g['id']] = g
+        lines.update(new)
+    return list(by.values()), lines, got
 
 
 def pick_line(lines: list) -> dict | None:
@@ -656,28 +714,34 @@ def main():
         (cache / f"kalshi_cfb_{now_utc():%Y-%m-%d}.json").write_text(json.dumps(snap))
     target = a.date or pick_date(snap)
     season = int(target[:4]) if int(target[5:7]) >= 7 else int(target[:4]) - 1
-    online = bool(key) and not a.offline
     if not key and not a.offline:
-        print('No CFBD key (run bash configure_cfb.command): Kalshi prices only, no picks.', file=sys.stderr)
-    info = dict(cfbd_games_updated=None, lines_updated=None)
-    sched, cur_lines, cal = [], {}, None
+        print('No CFBD key (run bash configure_cfb.command): schedule and lines from ESPN only.', file=sys.stderr)
+    info = dict(cfbd_games_updated=None, lines_updated=None, line_source=None)
+    # v0.21.38: each step stands alone, so one refused download no longer removes the rest.
+    sched, info['cfbd_games_updated'] = cached(cache, f'cfb_schedule_{season}.json', '/games', dict(year=season, seasonType='both'), key, SCHEDULE_HOURS, a.offline)
+    raw_cur, at = cached(cache, f'cfb_lines_{season}.json', '/lines', dict(year=season, seasonType='both'), key, LINES_HOURS, a.offline)
+    hist = lines_by_game(raw_cur)
+    fresh = at and now_utc() - datetime.fromisoformat(at) < timedelta(hours=LINE_MAX_HOURS)
+    cur_lines = dict(hist) if fresh or a.offline else {}
+    if cur_lines:
+        info.update(lines_updated=at, line_source='CollegeFootballData')
+    sched = sched or []
+    if not a.offline:
+        last = (datetime.fromisoformat(target) + timedelta(days=DAYS_AHEAD)).date().isoformat()
+        days = sorted({m['date'] for m in snap['markets'] if m['sport'] == 'cfb' and target <= m['date'] <= last})
+        sched, cur_lines, got = add_espn(sched, cur_lines, days)
+        if got:
+            info.update(lines_updated=got, line_source='ESPN')
+    cal = None
     try:
-        sched, info['cfbd_games_updated'] = cached(cache, f'cfb_schedule_{season}.json',
-                                                   lambda: cfbd_get('/games', dict(year=season, seasonType='both'), key), True, not online)
-        sched = sched or []
-        raw_cur, info['lines_updated'] = cached(cache, f'cfb_lines_{season}.json',
-                                                lambda: cfbd_get('/lines', dict(year=season, seasonType='both'), key), True, not online)
-        cur_lines = lines_by_game(raw_cur)
-        hist = dict(cur_lines)
         for y in HIST_YEARS:
-            if y >= season:
-                continue
-            raw, _ = cached(cache, f'cfb_lines_{y}.json', lambda y=y: cfbd_get('/lines', dict(year=y, seasonType='regular'), key), False, not online)
-            hist.update(lines_by_game(raw))
+            if y < season:
+                raw, _ = cached(cache, f'cfb_lines_{y}.json', '/lines', dict(year=y, seasonType='regular'), key, None, a.offline)
+                hist.update(lines_by_game(raw))
         games = load_games(cache)
         cal = backtest(games, hist) if games else None
-    except Exception as e:  # keep Kalshi prices; say why the model part is missing
-        print(f'CollegeFootballData step failed ({type(e).__name__}: {e}); picks need it.', file=sys.stderr)
+    except Exception as e:  # keep Kalshi prices and lines; say why the backtest is missing
+        print(f'Line backtest failed ({type(e).__name__}: {e}).', file=sys.stderr)
     results_path = ROOT / 'cfb_results.json'
     results = json.loads(results_path.read_text()) if results_path.exists() else None
     try:
