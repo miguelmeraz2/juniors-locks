@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><script src="theme.js?v=0.21.37"></script><script src="embed.js?v=0.21.37"></script><link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta charset="utf-8"><script src="theme.js?v=0.21.42"></script><script src="embed.js?v=0.21.42"></script><link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Junior’s Locks | Player projections</title>
-<link rel="stylesheet" href="slate.css?v=0.21.37">
-<script src="nba_player_model.js?v=0.21.37" defer></script>
-<script src="player_forecast.js?v=0.21.37" defer></script>
-<link rel="stylesheet" href="theme.css?v=0.21.37"></head>
+<link rel="stylesheet" href="slate.css?v=0.21.42">
+<script src="nba_player_model.js?v=0.21.42" defer></script>
+<script src="player_forecast.js?v=0.21.42" defer></script>
+<link rel="stylesheet" href="theme.css?v=0.21.42"></head>
 <body>
 <header><a class="brand" href="index.html"><span class="mark">J</span> JUNIOR’S <span class="accent">LOCKS</span></a>
 <nav aria-label="Site"><a href="index.html">Games</a><a href="cdl.html">CDL</a><a href="player_forecast.html" aria-current="page">Player projections</a><a href="explorer.html">Player history</a><a href="performance.html">Performance</a></nav></header>
@@ -24,15 +24,15 @@
       <select id="nba-team" aria-label="Team"><option value="">All teams</option></select>
     </div>
     <div class="dates">
-      <select id="nba-opp" aria-label="Opponent"><option value="">Average opponent</option></select>
+      <select id="nba-opp" aria-label="Opponent"><option value="">Next game</option><option value="avg">Average opponent</option></select>
       <select id="nba-venue" aria-label="Venue"><option value="">Venue unknown</option><option value="1">Home</option><option value="0">Away</option></select>
       <select id="nba-rest" aria-label="Days since last game"><option value="">Rest unknown</option><option value="1">Back-to-back</option><option value="2">1 day off</option><option value="3">2 days off</option><option value="4">3+ days off</option></select>
       <input id="nba-line" type="number" step="0.5" min="0" placeholder="Line" aria-label="Optional comparison line" class="pf-line">
     </div>
   </div>
-  <p class="pf-hint">Projections assume the player plays. Pick an opponent, venue and rest to see a matchup-specific projection; the game slate fills these in automatically. A line you type is compared with the model’s historical error distribution. It is not a sportsbook price.</p>
+  <p class="pf-hint">Projections are for each player’s next game and account for teammates who are out. They assume he plays. Pick another opponent to try a different matchup with our simpler model, which doesn’t know about injuries. These don’t beat Kalshi’s prices, so don’t bet on them alone.</p>
   <div class="pf-tablewrap"><table class="pf-table" id="nba-table"><thead><tr>
-    <th data-sort="name">Player</th><th data-sort="team">Team</th><th data-sort="proj" class="num">Projection</th><th class="num">80% range</th><th class="num" id="nba-over-head" hidden>P(over)</th><th data-sort="l5" class="num">Last 5</th><th data-sort="l10" class="num">Last 10</th><th data-sort="season" class="num">Season</th><th data-sort="min" class="num">Proj. min</th><th>Status</th>
+    <th data-sort="name">Player</th><th data-sort="team">Team</th><th>Next game</th><th data-sort="proj" class="num">Projection</th><th class="num">80% range</th><th class="num" id="nba-over-head" hidden>P(over)</th><th data-sort="l5" class="num">Last 5</th><th data-sort="l10" class="num">Last 10</th><th data-sort="season" class="num">Season</th><th data-sort="min" class="num">Proj. min</th><th>Status</th>
   </tr></thead><tbody id="nba-rows"></tbody></table></div>
   <p id="nba-count" class="pf-hint"></p>
   <section id="nba-detail" class="card pf-detail" hidden></section>
@@ -43,7 +43,7 @@
   <section class="card"><h2>Season-forward historical evaluation</h2><div class="pf-tablewrap"><table><thead><tr><th>Metric</th><th>Test records</th><th>Average miss</th><th>Average miss using last 5 games</th></tr></thead><tbody id="eval"></tbody></table></div><p>Lower is better. Each season or week was predicted from earlier games only. Passing yards covers starting quarterbacks, and rushing yards covers running backs and starting quarterbacks, for this season and last. Receiving yards and receptions still pool all offensive positions. On past games, Kalshi’s prices were still more accurate than these projections.</p></section>
   <section class="card"><h2>Player estimates</h2><div class="toolbar"><input id="search" type="search" placeholder="Search player or last recorded team" aria-label="Search player"><select id="metric" aria-label="Statistic"></select></div><p id="nfl-hint" class="pf-hint"></p><div class="pf-tablewrap"><table><thead><tr><th>Player</th><th>Team</th><th id="nfl-opp-head" hidden>Opponent</th><th>Last game</th><th>Estimate</th><th>Last 5 mean</th></tr></thead><tbody id="profiles"></tbody></table></div><p id="count"></p></section>
 </section>
-<footer>Statistical estimates from historical box scores (SportsDataverse NBA logs; nflverse weekly stats). Conditional on the player appearing; game-day lineups and minutes restrictions are not modelled. Last recorded team is not a confirmed roster. Historical accuracy does not guarantee future accuracy. Not wagering advice.</footer>
+<footer>Statistical estimates from historical box scores (ESPN and SportsDataverse NBA logs; nflverse weekly stats). Conditional on the player appearing. NBA next-game projections use the injury report but not confirmed lineups or minutes restrictions. Historical accuracy does not guarantee future accuracy. Not wagering advice.</footer>
 </main>
 </body>
 </html>
