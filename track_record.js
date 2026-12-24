@@ -197,6 +197,7 @@
 
     const b = v.benchmarks;
     const vs = panel(root, "Our model against the market", "Every NFL, NBA and college football game we saved before the start, whether we picked it or not. All rows use the same games.");
+    if (b.models && !b.note) el("p", b.models, vs, "tr-lead");
     if (b.note) el("p", b.note, vs, "tr-lead");
     else {
       table(vs, [b.n + " games", "Right winner", "Brier score", "Log loss", "Average margin miss"], b.rows.map((r) => [r.name, pct(r.right, 1), num(r.brier, 3), num(r.log_loss, 3), r.margin == null ? "—" : r.margin.toFixed(2) + " pts"]));
@@ -231,10 +232,7 @@
       if (s.calibration && s.calibration.length)
         table(more(p, "How the chances held up"), ["Chance given", "Games", "Expected", "Happened", "Likely true rate"], s.calibration.map((r) => [Math.round(r.lo * 100) + "–" + pct(r.hi), r.n, pct(r.expected, 1), pct(r.n ? r.hits / r.n : null, 1), r.ci_lo == null ? "—" : Math.round(r.ci_lo * 100) + "–" + pct(r.ci_hi)]));
     }
-    if (sports.length) return;
-    const p = el("section", null, root, "tr-panel");
-    if (!d.backtests.length) el("p", "Not available right now.", p, "tr-lead");
-    else table(p, ["Model", "Games", "Right winner", "Our Brier score", "Kalshi’s"], d.backtests.map((r) => [{ text: r.name, small: r.period }, r.games.toLocaleString(), pct(r.right, 1), num(r.ours, 3), num(r.market, 3)]));
+    if (!sports.length) el("p", "Not available right now.", el("section", null, root, "tr-panel"), "tr-lead");
   }
 
   async function init() {
