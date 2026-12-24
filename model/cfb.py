@@ -22,6 +22,18 @@ def normalize(raw,year):
         games[g['id']]=g
     if not games: raise ValueError(f'No completed FBS games for {year}')
     return sorted(games.values(),key=lambda g:(g['date'],g['id']))
+def every_game(raw,year):
+    """Finished regular-season games of FBS teams, games against FCS teams included. Only the scoring ratings use these."""
+    out={}
+    for r in raw:
+        if r.get('season')!=year or r.get('seasonType')!='regular' or r.get('completed') is not True: continue
+        if 'fbs' not in (r.get('homeClassification'),r.get('awayClassification')): continue
+        h,a=r.get('homePoints'),r.get('awayPoints')
+        if type(h)!=int or type(a)!=int: continue
+        day=dt.datetime.fromisoformat(r['startDate'].replace('Z','+00:00')).date().isoformat()
+        out[r['id']]=dict(id=r['id'],date=day,season=year,home_id=r['homeId'],away_id=r['awayId'],hp=h,ap=a,neutral=bool(r.get('neutralSite')),
+                          home_fbs=r.get('homeClassification')=='fbs',away_fbs=r.get('awayClassification')=='fbs')
+    return list(out.values())
 def fetch(year,key): return cfbd.get('/games',dict(year=year,seasonType='regular',classification='fbs'),key,cache=ROOT/'cache')
 def waiting(raw,fetched,now=None):
     """Regular-season FBS games that should be final by now but aren't in this saved file.
@@ -77,7 +89,7 @@ def summarize(games):
         vals=[v for k,rows in refs.items() if k[1]==label for v in rows]; aggregate.append(dict(model=label,games=len(vals),**dict(zip(['score_mae','margin_mae','total_mae'],map(st.mean,zip(*vals))))))
     return dict(schema_version=1,generated_at=dt.datetime.now(dt.timezone.utc).isoformat(),latest_completed_game=max(g['date'] for g in games),games=len(games),season=current,teams=sorted(teams,key=lambda x:x['team']),coverage=dict(coverage),folds=folds,aggregate=aggregate,neutral_games=sum(g['neutral'] for g in games),note='Completed regular-season FBS-vs-FBS only. FCS opponents and postseason excluded. References use prior UTC dates only; at least three earlier same-season games per team; league mean expands across seasons. Opponent strength is mean opponent pregame win fraction, not adjusted efficiency. Historical summaries; experimental forecast state is separate.')
 def main():
-    p=argparse.ArgumentParser(); p.add_argument('--offline',action='store_true'); p.add_argument('--year',type=int,nargs='+',default=list(YEARS)); args=p.parse_args(); key=os.environ.get('CFBD_API_KEY'); games=[]; sources={}
+    p=argparse.ArgumentParser(); p.add_argument('--offline',action='store_true'); p.add_argument('--year',type=int,nargs='+',default=list(YEARS)); args=p.parse_args(); key=os.environ.get('CFBD_API_KEY'); games=[]; played=[]; sources={}
     try:
         for year in sorted(set(args.year)):
             path=ROOT/'cache'/f'cfb_games_{year}.json'
@@ -87,8 +99,8 @@ def main():
                 if not key: key=getpass.getpass('CFBD API key (hidden): ')
                 if not key: raise ValueError('API key required')
                 raw,source=current_season(path,year,key); rows=normalize(raw,year)
-            games.extend(rows); sources[str(year)]=source; print(f'{year}: {len(rows)} completed FBS games ({source})')
-        result=summarize(games); from cfb_research import evaluate, forecast_state; result['research_v151']=evaluate(games); result['forecast_state']=forecast_state(games); result['sources']=sources; atomic(ROOT/'cfb_results.json',result); print(f'Saved {ROOT / "cfb_results.json"} ({len(games)} games)')
+            games.extend(rows); played.extend(every_game(raw,year)); sources[str(year)]=source; print(f'{year}: {len(rows)} completed FBS games ({source})')
+        result=summarize(games); from cfb_research import evaluate, forecast_state; result['research_v151']=evaluate(games); result['forecast_state']=forecast_state(games,played); result['sources']=sources; atomic(ROOT/'cfb_results.json',result); print(f'Saved {ROOT / "cfb_results.json"} ({len(games)} games)')
     except (ValueError,OSError,KeyError,TypeError) as e:
         print(f'CFB refresh failed: {e}. Previous results unchanged.'); raise SystemExit(1)
 if __name__=='__main__': main()

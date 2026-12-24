@@ -44,8 +44,9 @@ def world():
     teams, raw, lines = history()
     games = [g for y in raw for g in cfb.normalize(raw[y], y)]
     hist_lines = cp.lines_by_game(lines)
-    cal = cp.backtest(games, hist_lines)
-    state = forecast_state(games)
+    played = [g for y in raw for g in cfb.every_game(raw[y], y)]
+    cal = cp.backtest(games, played, hist_lines)
+    state = forecast_state(games, played)
     return dict(teams=teams, games=games, cal=cal, results=dict(forecast_state=state, latest_completed_game=max(g['date'] for g in games)))
 
 
@@ -256,4 +257,4 @@ def test_picks_jobs_get_every_file_they_read():
         src = (Path(refresh_all.__file__).parent / script).read_text(encoding='utf-8')
         read = set(re.findall(r"ROOT / '([a-z_]+\.json)'", src)) - {own}
         assert read <= set(files), (job, read - set(files))
-        assert 'tracker_results.json' in files
+        assert 'tracker_results.json' in files or job == 'picks-nba'   # it doesn't read the pick record

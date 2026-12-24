@@ -34,7 +34,7 @@ def call(sport='nfl', review=(), **kw):
 
 
 @pytest.mark.parametrize('want, kw, says', [
-    ('best', {}, 'Past picks like this hit 61%'),
+    ('best', {}, 'Past picks like this hit 62%'),
     ('best', dict(own=0.596), '60%'),                                 # the page shows 60%
     ('lean', dict(own=0.594), 'needs 60%'),
     ('best', dict(ask=0.60, own=0.62), 'we need 62%'),                # 60c and the fee: 62% is needed
@@ -52,7 +52,7 @@ def call(sport='nfl', review=(), **kw):
     ('lean', dict(sport='nba'), 'only hit 53%'),
     ('lean', dict(sport='cdl'), 'enough past CDL results'),
     ('lean', dict(sport='epl'), 'enough past soccer results'),
-    ('best', dict(sport='cfb'), 'Past picks like this hit 62%'),
+    ('lean', dict(sport='cfb'), 'only hit 59.9%. We need 60%'),
 ])
 def test_the_rule(want, kw, says):
     got, reason = call(**kw)

@@ -85,8 +85,18 @@ def plan(mode, names=None):
     raise SystemExit('mode must be quick or full')
 
 
+def older_nfl_file():
+    """True right after an NFL model change: the saved file can't feed the picks until nfl-team has run once."""
+    try:
+        return 'walk_forward' not in json.loads((MODEL / 'nfl_results.json').read_text())
+    except (OSError, ValueError):
+        return True
+
+
 def refresh(mode):
     selected = plan(mode)
+    if mode == 'quick' and older_nfl_file():
+        selected.insert(0, 'nfl-team')
     results = {}
     if mode == 'full':
         # One refresh_all run keeps its job order (player history before forecasts, picks last).

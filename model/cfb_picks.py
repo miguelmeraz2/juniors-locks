@@ -2,8 +2,8 @@
 
 How a probability is made (same idea as the NFL picks):
   1. Sportsbook consensus line for the game (CollegeFootballData /lines).
-  2. Moved toward the NCAAF Ridge team model by a weight w that is fitted
-     season-forward on past games (w = 0 means "trust the line").
+  2. Moved toward the college game model (cfb_research.py) by a weight w that is fitted
+     on its week-by-week forecasts of past games (w = 0 means "trust the line").
   3. Outcomes of past games with a similar line give the spread of results
      around that number, so P(win), P(win by 7.5+), P(over 52.5) are counted,
      not assumed.
@@ -179,27 +179,17 @@ def lines_by_game(raw: list) -> dict:
 
 
 # -------------------------------------------------------------- backtest
-def backtest(games: list, lines: dict) -> dict | None:
-    """Season-forward refits of the NCAAF Ridge model, blended with the closing line."""
-    from cfb_research import features
-    from sklearn.linear_model import Ridge
-    from sklearn.pipeline import make_pipeline
-    from sklearn.preprocessing import StandardScaler
-    rows = features(games)
-    if not rows or len(rows[0]) < 6:
+def backtest(games: list, played: list, lines: dict) -> dict | None:
+    """The college model's week-by-week forecasts of past games, blended with the closing line."""
+    from cfb_research import walk_forward
+    w = walk_forward(games, played) if games else None
+    if not w:
         return None
     recs = []
-    seasons = sorted({r[0] for r in rows})
-    for year in seasons[1:]:
-        tr = [r for r in rows if r[0] < year]; te = [r for r in rows if r[0] == year]
-        if len(tr) < 300 or not te:
-            continue
-        m = make_pipeline(StandardScaler(), Ridge(alpha=100)).fit([r[2] for r in tr], [r[3] for r in tr])
-        for r, (pm, pt) in zip(te, m.predict([r[2] for r in te])):
-            ln = lines.get(r[5])
-            if not ln or ln['total'] is None:
-                continue
-            recs.append((year, pm, pt, ln['spread_home'], ln['total'], r[3][0], r[3][1]))
+    for r, (pm, pt) in zip(w[0], w[3]):
+        ln = lines.get(r[5])
+        if np.isfinite(pm) and ln and ln['total'] is not None:
+            recs.append((r[0], pm, pt, ln['spread_home'], ln['total'], r[3][0], r[3][1]))
     if len(recs) < 300:
         return None
     a = np.array(recs, float)
@@ -259,12 +249,12 @@ def model_forecast(state: dict, home_id, away_id, neutral: bool, kickoff: str) -
         # cover. Bowl and playoff layoffs of 3+ weeks otherwise push the rest term far outside the
         # training range: BYU's 21 days vs Indiana's 13 added about 2 points for BYU on its own.
         # Checked on 2023-25 postseason games: margin error 13.95 -> 13.84, log loss .742 -> .728.
-        return list(t['features']) + [min(rest, REST_CAP), t['games']], t.get('conference')
+        return list(t['features']) + [min(rest, REST_CAP), t['games']], t
 
-    h, hc = vec(home_id); a, ac = vec(away_id)
+    h, ht = vec(home_id); a, at = vec(away_id)
     if h is None or a is None:
         return None
-    x = np.array(h + a + [int(bool(neutral)), int(hc == ac)], float)
+    x = np.array(h + a + [int(bool(neutral)), int(ht.get('conference') == at.get('conference'))] + (ht.get('ratings') or []) + (at.get('ratings') or []), float)
     mean, scale = np.array(state['mean']), np.array(state['scale'])
     if len(x) != len(mean):
         return None
@@ -659,18 +649,19 @@ def pick_date(snap: dict, now: datetime | None = None) -> str:
     return today.isoformat()
 
 
-def load_games(cache: Path) -> list:
-    """Completed regular-season FBS games from the CFB team engine's caches."""
-    from cfb import normalize
-    out = []
+def load_games(cache: Path) -> tuple[list, list]:
+    """Completed regular-season games from the CFB team engine's caches: (FBS against FBS, all games of FBS teams)."""
+    from cfb import every_game, normalize
+    out, played = [], []
     for y in HIST_YEARS:
         p = cache / f'cfb_games_{y}.json'
         if p.exists():
             try:
-                out.extend(normalize(json.loads(p.read_text()), y))
+                raw = json.loads(p.read_text())
+                out.extend(normalize(raw, y)); played.extend(every_game(raw, y))
             except ValueError as e:
                 print(f'Skipping cached {y} games: {e}', file=sys.stderr)
-    return out
+    return out, played
 
 
 def main():
@@ -721,8 +712,7 @@ def main():
             if y < season:
                 raw, _ = cached(cache, f'cfb_lines_{y}.json', '/lines', dict(year=y, seasonType='regular'), key, None, a.offline)
                 hist.update(lines_by_game(raw))
-        games = load_games(cache)
-        cal = backtest(games, hist) if games else None
+        cal = backtest(*load_games(cache), hist)
     except Exception as e:  # keep Kalshi prices and lines; say why the backtest is missing
         print(f'Line backtest failed ({type(e).__name__}: {e}).', file=sys.stderr)
     results_path = ROOT / 'cfb_results.json'

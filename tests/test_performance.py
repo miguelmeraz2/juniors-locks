@@ -203,6 +203,17 @@ def test_model_against_market_uses_the_same_finished_games(tmp_path):
     assert (c['name'], c['n'], c['actual']) == ('70–79%', 40, .75) and c['low'] < .75 < c['high']
 
 
+def test_numbers_move_to_the_new_model_once_it_has_enough_games(tmp_path):
+    g = lambda i, v: dict(key=f'g{i}', sport='nfl', date=f'2026-12-{10 + (v == "new")}', final=dict(home=27, away=20), model=dict(home_win=.7 if v == 'new' else .6, home_margin=4.0),
+                          market=dict(kalshi_home_win=.6, spread_home=-3.0), model_version=v)
+    view = lambda n: built(tmp_path, [], [g(i, 'old') for i in range(40)] + [g(100 + i, 'new') for i in range(n)])['views']['nfl']['all']['benchmarks']
+    assert view(0)['models'] is None and view(0)['n'] == 40
+    few = view(29)
+    assert few['n'] == 69 and '40 of these 69' in few['models']
+    enough = view(30)
+    assert enough['n'] == 30 and enough['rows'][0]['brier'] == .09 and '40 earlier' in enough['models']
+
+
 def test_likely_range():
     assert P.likely(0, 0) == (None, None)
     lo, hi = P.likely(50, 100)
