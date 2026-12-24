@@ -1,4 +1,4 @@
-"""v0.21.42 Features for the next-game NBA player model (nba_next_forecast.py).
+"""v0.21.46 Features for the next-game NBA player model (nba_next_forecast.py).
 
 A State holds what each player and team has done so far. Games are added in date order with
 State.add(game); State.rows(...) describes a game that has not been added yet, so nothing from
@@ -6,6 +6,7 @@ the game being predicted (or later) can leak into its own features.
 
 The features that helped most in testing: who is out, how many minutes and shots that frees up
 compared with the player's recent games, and the player's share of the shots among those left.
+Then (v0.21.46) his numbers in past games with a similar group of teammates, and on/off impact.
 """
 from __future__ import annotations
 
@@ -34,7 +35,7 @@ MIN_GAMES = 3
 # "Doubtful" played 1-3% of the time, "Questionable" about half, "Probable" about 9 in 10.
 SIT_CHANCE = {'Out': 1.0, 'Doubtful': .98, 'Questionable': .5, 'Day-To-Day': .5, 'Probable': .09, 'Available': 0.0}
 BENCHED = .6                                      # treated as out from this chance up
-# v0.21.44: his numbers in past games with a similar group of teammates (docs/RELEASE_v0.21.44.md)
+# v0.21.46: his numbers in past games with a similar group of teammates (docs/RELEASE_v0.21.46.md)
 ALIKE = ('min', 'shots', 'ast', 'reb', 'pts', 'starter')
 ALIKE_GAMES = 90                                  # how many of the team's past games are compared
 ALIKE_HALF_LIFE = 25                              # games

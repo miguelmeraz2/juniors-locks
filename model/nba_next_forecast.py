@@ -39,7 +39,7 @@ sys.path.insert(0, str(ROOT))
 import nba_next_features as F  # noqa: E402
 from nba_picks import TEAM_NAMES, code  # noqa: E402
 
-VERSION = 'v0.21.42'
+VERSION = 'v0.21.46'
 OUT = 'nba_next_results.json'
 ESPN = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/'
 REPORT = 'https://ak-static.cms.nba.com/referee/injury/Injury-Report_{}.pdf'
