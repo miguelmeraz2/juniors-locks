@@ -13,6 +13,8 @@
    window.JLKalshi.get(sport) -> api or null
    api.ready()                    Promise, resolves once the file is read
    api.game(espnGame)             the file's game for an ESPN slate game, or null
+   api.upcoming(espnGame)         our forecast for a game in the next few days, or null
+   api.current()                  true when the file comes from the current NBA model
    api.mountParlay(el)            small parlay card (top of the Games tab)
    api.outlook(el, espnGame)      no-op since v0.21.21 (cards show one pick)
    api.mountDetails(el)           the full Kalshi picks & parlay tab
@@ -100,6 +102,14 @@
         home = o.code(g.home.team.abbreviation);
       return (data.games || []).find((x) => x.away === away && x.home === home && (!x.date || !g.date || Math.abs(Date.parse(x.start || x.date) - Date.parse(g.date)) < 36 * 36e5)) || null;
     }
+    // v0.21.41: our forecast for a game in the next few days, after the date the picks are for.
+    function upcoming(g) {
+      if (!data || !g || !g.away || !g.home || !g.date) return null;
+      const away = o.code(g.away.team.abbreviation), home = o.code(g.home.team.abbreviation);
+      const day = new Date(g.date).toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+      return (data.upcoming || []).find((x) => x.away === away && x.home === home && x.date === day) || null;
+    }
+    const current = () => !!(data && (data.upcoming || []).length);
     // v0.21.21: each leg shows our chance (the same number the game card's Our pick uses).
     // The team model on its own is no longer shown anywhere.
     function legLine(parent, l) {
@@ -203,7 +213,7 @@
         }
       });
     }
-    const api = { ready, game, mountParlay, outlook, mountDetails, data: () => data, sport };
+    const api = { ready, game, upcoming, current, mountParlay, outlook, mountDetails, data: () => data, sport };
     registry[sport] = api;
     return api;
   }

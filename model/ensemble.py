@@ -74,15 +74,17 @@ def aggregate(folds):
 
 def main():
     root=Path(__file__).parent;ap=argparse.ArgumentParser();ap.add_argument('--csv',default=URL);ap.add_argument('--cache',default=str(root/'cache'));ap.add_argument('--output',default=str(root/'nfl_results.json'));ap.add_argument('--archive',default=str(root/'prospective_v07.json'));a=ap.parse_args()
-    now=datetime.now(timezone.utc);df=pd.read_csv(a.csv);df['gameday']=pd.to_datetime(df.gameday,errors='raise');df=df[(df.game_type=='REG')&(df.season>=2019)].drop_duplicates('game_id').copy()
+    now=datetime.now(timezone.utc);schedule=pd.read_csv(a.csv);df=schedule.copy();df['gameday']=pd.to_datetime(df.gameday,errors='raise');df=df[(df.game_type=='REG')&(df.season>=2019)].drop_duplicates('game_id').copy()
     # Reject future-dated completed outcomes instead of accidentally using them.
     if ((df.gameday.dt.date>now.date()) & df.home_score.notna() & df.away_score.notna()).any():raise ValueError('Future-dated completed games in source')
     adv=load(sorted(df.loc[df.home_score.notna(),'season'].unique().astype(int).tolist()),Path(a.cache));rows=features(df,adv)
-    result=run(df,adv);result['previous_model']=run(df)['model'];result['source']=a.csv
-    research=compare(rows);research['note']='2023–2025 development comparison, including an equal-weight ensemble selected after inspecting earlier results; not independent evidence. Existing active forecast engine unchanged.'
+    import nfl_model
+    # v0.21.41: the published forecasts come from nfl_model.py; run() supplies the rest of the file and the comparison.
+    result=nfl_model.apply(run(df,adv),nfl_model.forecast(schedule,Path(a.cache),now));result['source']=a.csv
+    research=compare(rows);research['note']='2023–2025 development comparison, including an equal-weight ensemble selected after inspecting earlier results; not independent evidence. The active forecasts come from nfl_model.py.'
     result['research_comparison']=research
     fitted,residual=fit_models(rows); forecasts=experimental(rows,fitted,residual)
-    result['ensemble_research']={'protocol':PROTOCOL,'members':list(MEMBERS),'aggregate':aggregate(research['folds']),'forecasts':forecasts,'prospective':archive_and_score(a.archive,rows,forecasts,now),'note':'Experimental models trained on 2021–2024, calibrated on 2025, equal weights fixed. 2023–2025 retrospective comparison uses expanding training windows. Active forecasts are still v0.5. Disagreement is range across member point forecasts, not uncertainty or confidence. No market data.'}
+    result['ensemble_research']={'protocol':PROTOCOL,'members':list(MEMBERS),'aggregate':aggregate(research['folds']),'forecasts':forecasts,'prospective':archive_and_score(a.archive,rows,forecasts,now),'note':'Experimental models trained on 2021–2024, calibrated on 2025, equal weights fixed. 2023–2025 retrospective comparison uses expanding training windows. Active forecasts come from nfl_model.py, not from these. Disagreement is range across member point forecasts, not uncertainty or confidence. No market data.'}
     from context import context, benchmark
     result['context_v08']={'games':context(rows,df),'historical_benchmarks':benchmark(rows,df),'note':'Historical closing reference lines are descriptive benchmarks only, not live prices. Quarterback history is prior team points when listed as starter, not individual efficiency. Schedule metadata may be missing or retrospective; not used in forecasts.'}
     from player_research import research as player_research
