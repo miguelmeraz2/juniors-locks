@@ -576,7 +576,7 @@ def build(target_date: str, snap: dict, games_csv, cache: Path, players_path: Pa
                                 model_margin_home=(g.get('model') or {}).get('home_margin'), line_home=g['line_spread_home'],
                                 total_line=g['line_total'], total_blend=g['blend'].get('total'), total_model=(g.get('model') or {}).get('total'))
     games_left = len({lg['game_key'] for lg in clean if lg['sport'] == 'nfl'})
-    # v0.21.38: a parlay never bets against our pick on the same game.
+    # v0.21.39: a parlay never bets against our pick on the same game.
     ours = {f"{g['away']} @ {g['home']}": kalshi.favourite(g.get('kalshi_win')) for g in games.values()}
     agree = [lg for lg in clean if not kalshi.against_pick(lg, ours.get(lg['game']))]
     parlay = choose_parlay(agree, PARLAY_TARGET, 'Parlay of the day', 'Aims for about 2x your money: the most likely set of legs that pays about 2x.')

@@ -8,7 +8,7 @@
      La Liga, Premier League     soccer_lines.js; scores from the same ESPN scoreboard
      CDL                         cdl_pick.js
      Best Pick, Lean or Pass     recommend.js
-   Started games keep the result they had before the start. Soccer and CDL matches from before v0.21.38 fall
+   Started games keep the result they had before the start. Soccer and CDL matches from before v0.21.39 fall
    back to the pick the Pick tracker locked.
    window.JLToday.refresh(days) re-reads the scores and redraws; it rejects if a scoreboard can't be read. */
 (function () {
@@ -61,7 +61,7 @@
     const team = (t, name) => ({ name: name || teamName(id, t), code: t.team.abbreviation, logo: t.team.logo, score: pre ? "" : (t.score ?? "") });
     return { start: Date.parse(g.date), timed: true, state: g.state, status: g.status === "FT" ? "Final" : g.status, completed: g.completed, teams: [team(g.away), team(g.home)], team };
   }
-  // v0.21.38: r is the game's one result. Its bet is the row's pick, shown with this page's short team name.
+  // v0.21.39: r is the game's one result. Its bet is the row's pick, shown with this page's short team name.
   function setResult(row, r, name) {
     row.call = r;
     const p = r.pick;
@@ -109,7 +109,7 @@
       else row[x.market] = { text: x.label, result: x.result };
       if (x.main) {
         const text = x.market === "winner" ? row.winner.text : x.label.replace(x.pick, () => teamName(id, x.side === "home" ? g.home : g.away));
-        row.main = { market: x.market, text, price: x.ask, result: x.result, note: Number.isFinite(x.own) ? "Our confidence was " + pct(x.own) : "" };
+        row.main = { market: x.market, text, price: x.ask, result: x.result, note: !row.call && Number.isFinite(x.own) ? "Our confidence was " + pct(x.own) : "" };
       }
     }
     return row;

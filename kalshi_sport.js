@@ -24,25 +24,7 @@
   const FILE = { NBA: "nba", NCAAF: "cfb" }; // names in recommendations_results.json
   const pct = (x, d = 0) => (x == null || !Number.isFinite(+x) ? "—" : (x * 100).toFixed(d) + "%");
   const cents = (x) => (x == null ? "—" : Math.round(x * 100) + "¢");
-  const signed = (x) => {
-    if (x == null) return "—";
-    const v = Math.abs(x * 100).toFixed(1);
-    return (v === "0.0" ? "" : x > 0 ? "+" : "−") + v + "¢";
-  };
-  // American odds from a Kalshi price: 50¢ = +100, 60¢ = −150, 40¢ = +150.
-  const american = (p) => {
-    if (!(p > 0 && p < 1)) return "";
-    const v = p >= 0.5 ? -Math.round((100 * p) / (1 - p)) : Math.round((100 * (1 - p)) / p);
-    return v > 0 ? "+" + v : "−" + Math.abs(v);
-  };
   const STALE_HOURS = 6;
-  // v0.21.21: top picks stay within −150 to +150 (40–60¢), whatever band an older picks file says.
-  const BAND = [0.4, 0.6];
-  const pickBand = (d) => {
-    const b = ((d && d.settings) || {}).pick_price || BAND;
-    return [Math.max(BAND[0], +b[0] || BAND[0]), Math.min(BAND[1], +b[1] || BAND[1])];
-  };
-  const inBand = (band) => (l) => l && Number.isFinite(l.ask) && l.ask >= band[0] && l.ask <= band[1];
   function el(tag, txt, parent, cls) {
     const n = document.createElement(tag);
     if (txt != null) n.textContent = txt;
@@ -126,7 +108,7 @@
     function noFile(root, what) {
       el("p", what + ": " + sport + " picks are not available right now. Check back soon.", root, "picks-note");
     }
-    // v0.21.38: the parlay's own Lean or Pass, from model/recommend.py.
+    // v0.21.39: the parlay's own Lean or Pass, from model/recommend.py.
     function parlayCall(card) {
       const JR = window.JLRecommend;
       if (!JR) return;
@@ -181,7 +163,7 @@
         if (stale())
           foot.appendChild(document.createTextNode("Kalshi prices are " + (data.date < today() ? "from an earlier day" : Math.round(ageHours()) + " h old") + ". "));
         if (o.details) {
-          const a = el("a", "Best plays and Bet Builder →", foot, "dp-link");
+          const a = el("a", "Best Picks and Bet Builder →", foot, "dp-link");
           a.href = o.details;
         }
       });
@@ -205,7 +187,7 @@
           body,
           "dp-banner" + (stale() ? " dp-stale" : ""),
         );
-        window.JLRecommend.list(body, window.JLRecommend.games(FILE[sport] || sport)); // v0.21.38: the same results as the game cards
+        window.JLRecommend.list(body, window.JLRecommend.games(FILE[sport] || sport)); // v0.21.39: the same results as the game cards
         // v0.21.18: everything else on this tab was replaced by the Bet Builder (v0.21.20 name).
         if (window.JLParlayBuilder) {
           const PB = window.JLParlayBuilder;

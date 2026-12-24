@@ -349,7 +349,7 @@
   // v0.21.27: the spread and total are the exact bets graded after the game, so a card can never
   // show KC −10.5 and then be graded on NE +10.5.
   // v0.21.28: only real posted lines. No line yet says so, never our own margin as a spread ("−1.8").
-  // v0.21.38: result = JLRecommend.forGame(): Best Pick, Lean or Pass leads the box. The numbers under it are
+  // v0.21.39: result = JLRecommend.forGame(): Best Pick, Lean or Pass leads the box. The numbers under it are
   // what we expect from the game, not more picks.
   function banner(parent, p, posted, result) {
     if (!p) return null;

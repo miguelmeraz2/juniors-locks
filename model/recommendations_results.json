@@ -1,0 +1,1625 @@
+{
+ "schema_version": 1,
+ "engine_version": "0.21.39",
+ "generated_at": "2026-12-24T19:57:02+00:00",
+ "games": [
+  {
+   "key": "KXEPLGAME-26DEC26AVLLEE",
+   "sport": "epl",
+   "date": "2026-12-26",
+   "start": "2026-12-26T12:30:00Z",
+   "away": "Leeds United FC",
+   "home": "Aston Villa FC",
+   "away_name": "Leeds",
+   "home_name": "Aston Villa",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "home",
+    "team": "Aston Villa",
+    "chance": 0.4189
+   },
+   "call": "lean",
+   "headline": "Aston Villa to win",
+   "reason": "Our model gives this bet 44%, which beats the price, but a Best Pick needs 60%.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "home",
+    "team": "Aston Villa",
+    "line": null,
+    "label": "Aston Villa to win",
+    "ticker": "KXEPLGAME-26DEC26AVLLEE-AVL",
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "ask": 0.42,
+    "fee": 0.0171,
+    "chance": 0.415,
+    "own": 0.4355,
+    "required": 0.6,
+    "market_prob": 0.415,
+    "priced_at": "2026-12-19T20:28:52+00:00",
+    "side": "yes",
+    "odds": "+138"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Aston Villa to win",
+     "ask": 0.42,
+     "call": "lean",
+     "reason": "Our model gives this bet 44%, which beats the price, but a Best Pick needs 60%."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  },
+  {
+   "key": "KXEPLGAME-26DEC26EVESUN",
+   "sport": "epl",
+   "date": "2026-12-26",
+   "start": "2026-12-26T15:00:00Z",
+   "away": "Sunderland AFC",
+   "home": "Everton FC",
+   "away_name": "Sunderland",
+   "home_name": "Everton",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "home",
+    "team": "Everton",
+    "chance": 0.5182
+   },
+   "call": "pass",
+   "headline": "No qualifying pick",
+   "reason": "Our model gives this bet 46%. We need 60% at this price.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "home",
+    "team": "Everton",
+    "line": null,
+    "label": "Everton to win",
+    "ticker": "KXEPLGAME-26DEC26EVESUN-EVE",
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "ask": 0.53,
+    "fee": 0.0175,
+    "chance": 0.525,
+    "own": 0.457,
+    "required": 0.6,
+    "market_prob": 0.525,
+    "priced_at": "2026-12-19T20:28:52+00:00",
+    "side": "yes",
+    "odds": "\u2212113"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Everton to win",
+     "ask": 0.53,
+     "call": "pass",
+     "reason": "Our model gives this bet 46%. We need 60% at this price."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  },
+  {
+   "key": "KXEPLGAME-26DEC26FULBRI",
+   "sport": "epl",
+   "date": "2026-12-26",
+   "start": "2026-12-26T15:00:00Z",
+   "away": "Brighton & Hove Albion FC",
+   "home": "Fulham FC",
+   "away_name": "Brighton",
+   "home_name": "Fulham",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "away",
+    "team": "Brighton",
+    "chance": 0.4856
+   },
+   "call": "pass",
+   "headline": "No qualifying pick",
+   "reason": "Our model gives this bet 45%. We need 60% at this price.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "away",
+    "team": "Brighton",
+    "line": null,
+    "label": "Brighton to win",
+    "ticker": "KXEPLGAME-26DEC26FULBRI-BRI",
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "ask": 0.5,
+    "fee": 0.0175,
+    "chance": 0.49,
+    "own": 0.4459,
+    "required": 0.6,
+    "market_prob": 0.49,
+    "priced_at": "2026-12-19T20:28:52+00:00",
+    "side": "yes",
+    "odds": "\u2212100"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Brighton to win",
+     "ask": 0.5,
+     "call": "pass",
+     "reason": "Our model gives this bet 45%. We need 60% at this price."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  },
+  {
+   "key": "KXEPLGAME-26DEC26IPSBRE",
+   "sport": "epl",
+   "date": "2026-12-26",
+   "start": "2026-12-26T15:00:00Z",
+   "away": "Brentford FC",
+   "home": "Ipswich Town FC",
+   "away_name": "Brentford",
+   "home_name": "Ipswich",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "away",
+    "team": "Brentford",
+    "chance": 0.5432
+   },
+   "call": "lean",
+   "headline": "Brentford to win",
+   "reason": "Our model gives this bet 62%, which beats the price, but we don\u2019t have enough past soccer results at these prices to trust it yet.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "away",
+    "team": "Brentford",
+    "line": null,
+    "label": "Brentford to win",
+    "ticker": "KXEPLGAME-26DEC26IPSBRE-BRE",
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "ask": 0.54,
+    "fee": 0.0174,
+    "chance": 0.535,
+    "own": 0.6168,
+    "required": 0.6,
+    "market_prob": 0.535,
+    "priced_at": "2026-12-19T20:28:52+00:00",
+    "side": "yes",
+    "odds": "\u2212117"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Brentford to win",
+     "ask": 0.54,
+     "call": "lean",
+     "reason": "Our model gives this bet 62%, which beats the price, but we don\u2019t have enough past soccer results at these prices to trust it yet."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  },
+  {
+   "key": "KXEPLGAME-26DEC26TOTBOU",
+   "sport": "epl",
+   "date": "2026-12-26",
+   "start": "2026-12-26T15:00:00Z",
+   "away": "AFC Bournemouth",
+   "home": "Tottenham Hotspur FC",
+   "away_name": "Bournemouth",
+   "home_name": "Tottenham",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "home",
+    "team": "Tottenham",
+    "chance": 0.4414
+   },
+   "call": "pass",
+   "headline": "No qualifying pick",
+   "reason": "Our model gives this bet 38%. We need 60% at this price.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "home",
+    "team": "Tottenham",
+    "line": null,
+    "label": "Tottenham to win",
+    "ticker": "KXEPLGAME-26DEC26TOTBOU-TOT",
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "ask": 0.46,
+    "fee": 0.0174,
+    "chance": 0.45,
+    "own": 0.3842,
+    "required": 0.6,
+    "market_prob": 0.45,
+    "priced_at": "2026-12-19T20:28:52+00:00",
+    "side": "yes",
+    "odds": "+117"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Tottenham to win",
+     "ask": 0.46,
+     "call": "pass",
+     "reason": "Our model gives this bet 38%. We need 60% at this price."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  },
+  {
+   "key": "KXEPLGAME-26DEC26HULLFC",
+   "sport": "epl",
+   "date": "2026-12-26",
+   "start": "2026-12-26T17:30:00Z",
+   "away": "Liverpool FC",
+   "home": "Hull City AFC",
+   "away_name": "Liverpool",
+   "home_name": "Hull City",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "away",
+    "team": "Liverpool",
+    "chance": 0.5891
+   },
+   "call": "pass",
+   "headline": "No qualifying pick",
+   "reason": "Liverpool to win costs more than \u2212150, and no spread from \u2212150 to +150 is for sale.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "away",
+    "team": "Liverpool",
+    "line": null,
+    "label": "Liverpool to win",
+    "ticker": "KXEPLGAME-26DEC26HULLFC-LFC",
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "ask": 0.62,
+    "fee": 0.0165,
+    "chance": 0.615,
+    "own": 0.3565,
+    "required": 0.6365,
+    "market_prob": 0.615,
+    "priced_at": "2026-12-19T20:28:52+00:00",
+    "side": "yes",
+    "odds": "\u2212163"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Liverpool to win",
+     "ask": 0.62,
+     "call": "pass",
+     "reason": "Liverpool to win costs more than \u2212150, and no spread from \u2212150 to +150 is for sale."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  },
+  {
+   "key": "KXEPLGAME-26DEC26NEWMCI",
+   "sport": "epl",
+   "date": "2026-12-26",
+   "start": "2026-12-26T20:00:00Z",
+   "away": "Manchester City FC",
+   "home": "Newcastle United FC",
+   "away_name": "Man City",
+   "home_name": "Newcastle",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "away",
+    "team": "Man City",
+    "chance": 0.5199
+   },
+   "call": "pass",
+   "headline": "No qualifying pick",
+   "reason": "Our model gives this bet 47%. We need 60% at this price.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "away",
+    "team": "Man City",
+    "line": null,
+    "label": "Man City to win",
+    "ticker": "KXEPLGAME-26DEC26NEWMCI-MCI",
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "ask": 0.53,
+    "fee": 0.0175,
+    "chance": 0.525,
+    "own": 0.4737,
+    "required": 0.6,
+    "market_prob": 0.525,
+    "priced_at": "2026-12-19T20:28:52+00:00",
+    "side": "yes",
+    "odds": "\u2212113"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Man City to win",
+     "ask": 0.53,
+     "call": "pass",
+     "reason": "Our model gives this bet 47%. We need 60% at this price."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  },
+  {
+   "key": "KXEPLGAME-26DEC27COVCFC",
+   "sport": "epl",
+   "date": "2026-12-27",
+   "start": "2026-12-27T14:00:00Z",
+   "away": "Chelsea FC",
+   "home": "Coventry City FC",
+   "away_name": "Chelsea",
+   "home_name": "Coventry",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "away",
+    "team": "Chelsea",
+    "chance": 0.5732
+   },
+   "call": "lean",
+   "headline": "Chelsea to win",
+   "reason": "Our model gives this bet 60%, which beats the price, but we don\u2019t have enough past soccer results at these prices to trust it yet.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "away",
+    "team": "Chelsea",
+    "line": null,
+    "label": "Chelsea to win",
+    "ticker": "KXEPLGAME-26DEC27COVCFC-CFC",
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "ask": 0.58,
+    "fee": 0.0171,
+    "chance": 0.57,
+    "own": 0.6023,
+    "required": 0.6,
+    "market_prob": 0.57,
+    "priced_at": "2026-12-19T20:28:52+00:00",
+    "side": "yes",
+    "odds": "\u2212138"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Chelsea to win",
+     "ask": 0.58,
+     "call": "lean",
+     "reason": "Our model gives this bet 60%, which beats the price, but we don\u2019t have enough past soccer results at these prices to trust it yet."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  },
+  {
+   "key": "KXEPLGAME-26DEC27MUNNFO",
+   "sport": "epl",
+   "date": "2026-12-27",
+   "start": "2026-12-27T16:30:00Z",
+   "away": "Nottingham Forest FC",
+   "home": "Manchester United FC",
+   "away_name": "Forest",
+   "home_name": "Man United",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "home",
+    "team": "Man United",
+    "chance": 0.4541
+   },
+   "call": "pass",
+   "headline": "No qualifying pick",
+   "reason": "Our model gives this bet 43%. We need 60% at this price.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "home",
+    "team": "Man United",
+    "line": null,
+    "label": "Man United to win",
+    "ticker": "KXEPLGAME-26DEC27MUNNFO-MUN",
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "ask": 0.46,
+    "fee": 0.0174,
+    "chance": 0.455,
+    "own": 0.4258,
+    "required": 0.6,
+    "market_prob": 0.455,
+    "priced_at": "2026-12-19T20:28:52+00:00",
+    "side": "yes",
+    "odds": "+117"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Man United to win",
+     "ask": 0.46,
+     "call": "pass",
+     "reason": "Our model gives this bet 43%. We need 60% at this price."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  },
+  {
+   "key": "KXEPLGAME-26DEC27CRYARS",
+   "sport": "epl",
+   "date": "2026-12-27",
+   "start": "2026-12-27T19:00:00Z",
+   "away": "Arsenal FC",
+   "home": "Crystal Palace FC",
+   "away_name": "Arsenal",
+   "home_name": "Crystal Palace",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "away",
+    "team": "Arsenal",
+    "chance": 0.672
+   },
+   "call": "pass",
+   "headline": "No qualifying pick",
+   "reason": "Arsenal to win costs more than \u2212150, and no spread from \u2212150 to +150 is for sale.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "away",
+    "team": "Arsenal",
+    "line": null,
+    "label": "Arsenal to win",
+    "ticker": "KXEPLGAME-26DEC27CRYARS-ARS",
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "ask": 0.69,
+    "fee": 0.015,
+    "chance": 0.675,
+    "own": 0.645,
+    "required": 0.705,
+    "market_prob": 0.675,
+    "priced_at": "2026-12-19T20:28:52+00:00",
+    "side": "yes",
+    "odds": "\u2212223"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Arsenal to win",
+     "ask": 0.69,
+     "call": "pass",
+     "reason": "Arsenal to win costs more than \u2212150, and no spread from \u2212150 to +150 is for sale."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  },
+  {
+   "key": "KXEPLGAME-26DEC29HULLEE",
+   "sport": "epl",
+   "date": "2026-12-29",
+   "start": "2026-12-29T19:30:00Z",
+   "away": "Leeds United FC",
+   "home": "Hull City AFC",
+   "away_name": "Leeds",
+   "home_name": "Hull City",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "away",
+    "team": "Leeds",
+    "chance": 0.5193
+   },
+   "call": "pass",
+   "headline": "No qualifying pick",
+   "reason": "Our model gives this bet 29%. We need 60% at this price.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "away",
+    "team": "Leeds",
+    "line": null,
+    "label": "Leeds to win",
+    "ticker": "KXEPLGAME-26DEC29HULLEE-LEE",
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "ask": 0.55,
+    "fee": 0.0174,
+    "chance": 0.545,
+    "own": 0.2877,
+    "required": 0.6,
+    "market_prob": 0.545,
+    "priced_at": "2026-12-19T20:28:52+00:00",
+    "side": "yes",
+    "odds": "\u2212122"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Leeds to win",
+     "ask": 0.55,
+     "call": "pass",
+     "reason": "Our model gives this bet 29%. We need 60% at this price."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  },
+  {
+   "key": "KXEPLGAME-26DEC29TOTBRI",
+   "sport": "epl",
+   "date": "2026-12-29",
+   "start": "2026-12-29T19:30:00Z",
+   "away": "Brighton & Hove Albion FC",
+   "home": "Tottenham Hotspur FC",
+   "away_name": "Brighton",
+   "home_name": "Tottenham",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "away",
+    "team": "Brighton",
+    "chance": 0.3732
+   },
+   "call": "pass",
+   "headline": "No qualifying pick",
+   "reason": "No result here is likely enough for a bet from \u2212150 to +150.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "away",
+    "team": "Brighton",
+    "line": null,
+    "label": "Brighton to win",
+    "ticker": "KXEPLGAME-26DEC29TOTBRI-BRI",
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "ask": 0.38,
+    "fee": 0.0165,
+    "chance": 0.365,
+    "own": 0.43,
+    "required": 0.6,
+    "market_prob": 0.365,
+    "priced_at": "2026-12-19T20:28:52+00:00",
+    "side": "yes",
+    "odds": "+163"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Brighton to win",
+     "ask": 0.38,
+     "call": "pass",
+     "reason": "No result here is likely enough for a bet from \u2212150 to +150."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  },
+  {
+   "key": "KXEPLGAME-26DEC29EVEMCI",
+   "sport": "epl",
+   "date": "2026-12-29",
+   "start": "2026-12-29T20:15:00Z",
+   "away": "Manchester City FC",
+   "home": "Everton FC",
+   "away_name": "Man City",
+   "home_name": "Everton",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "away",
+    "team": "Man City",
+    "chance": 0.5772
+   },
+   "call": "pass",
+   "headline": "No qualifying pick",
+   "reason": "Our model gives this bet 53%. We need 61% at this price.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "away",
+    "team": "Man City",
+    "line": null,
+    "label": "Man City to win",
+    "ticker": "KXEPLGAME-26DEC29EVEMCI-MCI",
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "ask": 0.59,
+    "fee": 0.017,
+    "chance": 0.58,
+    "own": 0.5264,
+    "required": 0.607,
+    "market_prob": 0.58,
+    "priced_at": "2026-12-19T20:28:52+00:00",
+    "side": "yes",
+    "odds": "\u2212144"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Man City to win",
+     "ask": 0.59,
+     "call": "pass",
+     "reason": "Our model gives this bet 53%. We need 61% at this price."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  },
+  {
+   "key": "KXEPLGAME-26DEC30COVBRE",
+   "sport": "epl",
+   "date": "2026-12-30",
+   "start": "2026-12-30T19:30:00Z",
+   "away": "Brentford FC",
+   "home": "Coventry City FC",
+   "away_name": "Brentford",
+   "home_name": "Coventry",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "away",
+    "team": "Brentford",
+    "chance": 0.5424
+   },
+   "call": "lean",
+   "headline": "Brentford to win",
+   "reason": "Our model gives this bet 61%, which beats the price, but we don\u2019t have enough past soccer results at these prices to trust it yet.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "away",
+    "team": "Brentford",
+    "line": null,
+    "label": "Brentford to win",
+    "ticker": "KXEPLGAME-26DEC30COVBRE-BRE",
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "ask": 0.55,
+    "fee": 0.0174,
+    "chance": 0.535,
+    "own": 0.6089,
+    "required": 0.6,
+    "market_prob": 0.535,
+    "priced_at": "2026-12-19T20:28:52+00:00",
+    "side": "yes",
+    "odds": "\u2212122"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Brentford to win",
+     "ask": 0.55,
+     "call": "lean",
+     "reason": "Our model gives this bet 61%, which beats the price, but we don\u2019t have enough past soccer results at these prices to trust it yet."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  },
+  {
+   "key": "KXEPLGAME-26DEC30CRYBOU",
+   "sport": "epl",
+   "date": "2026-12-30",
+   "start": "2026-12-30T19:30:00Z",
+   "away": "AFC Bournemouth",
+   "home": "Crystal Palace FC",
+   "away_name": "Bournemouth",
+   "home_name": "Crystal Palace",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "away",
+    "team": "Bournemouth",
+    "chance": 0.4567
+   },
+   "call": "pass",
+   "headline": "No qualifying pick",
+   "reason": "Our model gives this bet 43%. We need 60% at this price.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "away",
+    "team": "Bournemouth",
+    "line": null,
+    "label": "Bournemouth to win",
+    "ticker": "KXEPLGAME-26DEC30CRYBOU-BOU",
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "ask": 0.48,
+    "fee": 0.0175,
+    "chance": 0.455,
+    "own": 0.4311,
+    "required": 0.6,
+    "market_prob": 0.455,
+    "priced_at": "2026-12-19T20:28:52+00:00",
+    "side": "yes",
+    "odds": "+108"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Bournemouth to win",
+     "ask": 0.48,
+     "call": "pass",
+     "reason": "Our model gives this bet 43%. We need 60% at this price."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  },
+  {
+   "key": "KXEPLGAME-26DEC30FULARS",
+   "sport": "epl",
+   "date": "2026-12-30",
+   "start": "2026-12-30T19:30:00Z",
+   "away": "Arsenal FC",
+   "home": "Fulham FC",
+   "away_name": "Arsenal",
+   "home_name": "Fulham",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "away",
+    "team": "Arsenal",
+    "chance": 0.6112
+   },
+   "call": "pass",
+   "headline": "No qualifying pick",
+   "reason": "Arsenal to win costs more than \u2212150, and no spread from \u2212150 to +150 is for sale.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "away",
+    "team": "Arsenal",
+    "line": null,
+    "label": "Arsenal to win",
+    "ticker": "KXEPLGAME-26DEC30FULARS-ARS",
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "ask": 0.64,
+    "fee": 0.0162,
+    "chance": 0.62,
+    "own": 0.5866,
+    "required": 0.6562,
+    "market_prob": 0.62,
+    "priced_at": "2026-12-19T20:28:52+00:00",
+    "side": "yes",
+    "odds": "\u2212178"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Arsenal to win",
+     "ask": 0.64,
+     "call": "pass",
+     "reason": "Arsenal to win costs more than \u2212150, and no spread from \u2212150 to +150 is for sale."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  },
+  {
+   "key": "KXEPLGAME-26DEC30MUNSUN",
+   "sport": "epl",
+   "date": "2026-12-30",
+   "start": "2026-12-30T19:30:00Z",
+   "away": "Sunderland AFC",
+   "home": "Manchester United FC",
+   "away_name": "Sunderland",
+   "home_name": "Man United",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "home",
+    "team": "Man United",
+    "chance": 0.5479
+   },
+   "call": "pass",
+   "headline": "No qualifying pick",
+   "reason": "Our model gives this bet 50%. We need 60% at this price.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "home",
+    "team": "Man United",
+    "line": null,
+    "label": "Man United to win",
+    "ticker": "KXEPLGAME-26DEC30MUNSUN-MUN",
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "ask": 0.56,
+    "fee": 0.0173,
+    "chance": 0.545,
+    "own": 0.5,
+    "required": 0.6,
+    "market_prob": 0.545,
+    "priced_at": "2026-12-19T20:28:52+00:00",
+    "side": "yes",
+    "odds": "\u2212127"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Man United to win",
+     "ask": 0.56,
+     "call": "pass",
+     "reason": "Our model gives this bet 50%. We need 60% at this price."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  },
+  {
+   "key": "KXEPLGAME-26DEC30NEWNFO",
+   "sport": "epl",
+   "date": "2026-12-30",
+   "start": "2026-12-30T19:30:00Z",
+   "away": "Nottingham Forest FC",
+   "home": "Newcastle United FC",
+   "away_name": "Forest",
+   "home_name": "Newcastle",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "home",
+    "team": "Newcastle",
+    "chance": 0.4608
+   },
+   "call": "pass",
+   "headline": "No qualifying pick",
+   "reason": "Our model gives this bet 49%. We need 60% at this price.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "home",
+    "team": "Newcastle",
+    "line": null,
+    "label": "Newcastle to win",
+    "ticker": "KXEPLGAME-26DEC30NEWNFO-NEW",
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "ask": 0.48,
+    "fee": 0.0175,
+    "chance": 0.46,
+    "own": 0.4886,
+    "required": 0.6,
+    "market_prob": 0.46,
+    "priced_at": "2026-12-19T20:28:52+00:00",
+    "side": "yes",
+    "odds": "+108"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Newcastle to win",
+     "ask": 0.48,
+     "call": "pass",
+     "reason": "Our model gives this bet 49%. We need 60% at this price."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  },
+  {
+   "key": "KXEPLGAME-26DEC30AVLLFC",
+   "sport": "epl",
+   "date": "2026-12-30",
+   "start": "2026-12-30T20:15:00Z",
+   "away": "Liverpool FC",
+   "home": "Aston Villa FC",
+   "away_name": "Liverpool",
+   "home_name": "Aston Villa",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "away",
+    "team": "Liverpool",
+    "chance": 0.4309
+   },
+   "call": "pass",
+   "headline": "No qualifying pick",
+   "reason": "Our model gives this bet 40%. We need 60% at this price.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "away",
+    "team": "Liverpool",
+    "line": null,
+    "label": "Liverpool to win",
+    "ticker": "KXEPLGAME-26DEC30AVLLFC-LFC",
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "ask": 0.44,
+    "fee": 0.0173,
+    "chance": 0.43,
+    "own": 0.3998,
+    "required": 0.6,
+    "market_prob": 0.43,
+    "priced_at": "2026-12-19T20:28:52+00:00",
+    "side": "yes",
+    "odds": "+127"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Liverpool to win",
+     "ask": 0.44,
+     "call": "pass",
+     "reason": "Our model gives this bet 40%. We need 60% at this price."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  },
+  {
+   "key": "KXEPLGAME-26DEC30IPSCFC",
+   "sport": "epl",
+   "date": "2026-12-30",
+   "start": "2026-12-30T20:15:00Z",
+   "away": "Chelsea FC",
+   "home": "Ipswich Town FC",
+   "away_name": "Chelsea",
+   "home_name": "Ipswich",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "away",
+    "team": "Chelsea",
+    "chance": 0.5947
+   },
+   "call": "pass",
+   "headline": "No qualifying pick",
+   "reason": "Chelsea to win costs more than \u2212150, and no spread from \u2212150 to +150 is for sale.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "away",
+    "team": "Chelsea",
+    "line": null,
+    "label": "Chelsea to win",
+    "ticker": "KXEPLGAME-26DEC30IPSCFC-CFC",
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "ask": 0.62,
+    "fee": 0.0165,
+    "chance": 0.59,
+    "own": 0.6107,
+    "required": 0.6365,
+    "market_prob": 0.59,
+    "priced_at": "2026-12-19T20:28:52+00:00",
+    "side": "yes",
+    "odds": "\u2212163"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Chelsea to win",
+     "ask": 0.62,
+     "call": "pass",
+     "reason": "Chelsea to win costs more than \u2212150, and no spread from \u2212150 to +150 is for sale."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  },
+  {
+   "key": "KXEPLGAME-27JAN01LEEEVE",
+   "sport": "epl",
+   "date": "2027-01-01",
+   "start": "2027-01-01T20:00:00Z",
+   "away": "Everton FC",
+   "home": "Leeds United FC",
+   "away_name": "Everton",
+   "home_name": "Leeds",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "home",
+    "team": "Leeds",
+    "chance": 0.4733
+   },
+   "call": "pass",
+   "headline": "No qualifying pick",
+   "reason": "Our model gives this bet 48%. We need 60% at this price.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "home",
+    "team": "Leeds",
+    "line": null,
+    "label": "Leeds to win",
+    "ticker": "KXEPLGAME-27JAN01LEEEVE-LEE",
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "ask": 0.51,
+    "fee": 0.0175,
+    "chance": 0.465,
+    "own": 0.4836,
+    "required": 0.6,
+    "market_prob": 0.465,
+    "priced_at": "2026-12-19T20:28:52+00:00",
+    "side": "yes",
+    "odds": "\u2212104"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Leeds to win",
+     "ask": 0.51,
+     "call": "pass",
+     "reason": "Our model gives this bet 48%. We need 60% at this price."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  },
+  {
+   "key": "KXEPLGAME-27JAN02BRIMUN",
+   "sport": "epl",
+   "date": "2027-01-02",
+   "start": "2027-01-02T12:30:00Z",
+   "away": "Manchester United FC",
+   "home": "Brighton & Hove Albion FC",
+   "away_name": "Man United",
+   "home_name": "Brighton",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "home",
+    "team": "Brighton",
+    "chance": 0.5313
+   },
+   "call": "pass",
+   "headline": "No qualifying pick",
+   "reason": "Our model gives this bet 55%. We need 60% at this price.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "home",
+    "team": "Brighton",
+    "line": null,
+    "label": "Brighton to win",
+    "ticker": "KXEPLGAME-27JAN02BRIMUN-BRI",
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "ask": 0.55,
+    "fee": 0.0174,
+    "chance": 0.535,
+    "own": 0.5458,
+    "required": 0.6,
+    "market_prob": 0.535,
+    "priced_at": "2026-12-19T20:28:52+00:00",
+    "side": "yes",
+    "odds": "\u2212122"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Brighton to win",
+     "ask": 0.55,
+     "call": "pass",
+     "reason": "Our model gives this bet 55%. We need 60% at this price."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  },
+  {
+   "key": "KXLALIGAGAME-27JAN02RVCATM",
+   "sport": "laliga",
+   "date": "2027-01-02",
+   "start": "2027-01-02T13:00:00Z",
+   "away": "Club Atl\u00e9tico de Madrid",
+   "home": "Rayo Vallecano de Madrid",
+   "away_name": "Atl\u00e9tico",
+   "home_name": "Rayo",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "away",
+    "team": "Atl\u00e9tico",
+    "chance": 0.546
+   },
+   "call": "pass",
+   "headline": "No qualifying pick",
+   "reason": "Our model gives this bet 49%. We need 60% at this price.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "away",
+    "team": "Atl\u00e9tico",
+    "line": null,
+    "label": "Atl\u00e9tico to win",
+    "ticker": "KXLALIGAGAME-27JAN02RVCATM-ATM",
+    "url": "https://kalshi.com/markets/kxlaligagame",
+    "ask": 0.56,
+    "fee": 0.0173,
+    "chance": 0.55,
+    "own": 0.4859,
+    "required": 0.6,
+    "market_prob": 0.55,
+    "priced_at": "2026-12-19T19:50:04+00:00",
+    "side": "yes",
+    "odds": "\u2212127"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Atl\u00e9tico to win",
+     "ask": 0.56,
+     "call": "pass",
+     "reason": "Our model gives this bet 49%. We need 60% at this price."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  },
+  {
+   "key": "KXEPLGAME-27JAN02ARSIPS",
+   "sport": "epl",
+   "date": "2027-01-02",
+   "start": "2027-01-02T15:00:00Z",
+   "away": "Ipswich Town FC",
+   "home": "Arsenal FC",
+   "away_name": "Ipswich",
+   "home_name": "Arsenal",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "home",
+    "team": "Arsenal",
+    "chance": 0.7862
+   },
+   "call": "pass",
+   "headline": "No qualifying pick",
+   "reason": "Arsenal to win costs more than \u2212150, and no spread from \u2212150 to +150 is for sale.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "home",
+    "team": "Arsenal",
+    "line": null,
+    "label": "Arsenal to win",
+    "ticker": "KXEPLGAME-27JAN02ARSIPS-ARS",
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "ask": 0.83,
+    "fee": 0.0099,
+    "chance": 0.8,
+    "own": 0.8393,
+    "required": 0.8399,
+    "market_prob": 0.8,
+    "priced_at": "2026-12-19T20:28:52+00:00",
+    "side": "yes",
+    "odds": "\u2212488"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Arsenal to win",
+     "ask": 0.83,
+     "call": "pass",
+     "reason": "Arsenal to win costs more than \u2212150, and no spread from \u2212150 to +150 is for sale."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  },
+  {
+   "key": "KXEPLGAME-27JAN02BRECRY",
+   "sport": "epl",
+   "date": "2027-01-02",
+   "start": "2027-01-02T15:00:00Z",
+   "away": "Crystal Palace FC",
+   "home": "Brentford FC",
+   "away_name": "Crystal Palace",
+   "home_name": "Brentford",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "home",
+    "team": "Brentford",
+    "chance": 0.5823
+   },
+   "call": "pass",
+   "headline": "No qualifying pick",
+   "reason": "Brentford to win costs more than \u2212150, and no spread from \u2212150 to +150 is for sale.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "home",
+    "team": "Brentford",
+    "line": null,
+    "label": "Brentford to win",
+    "ticker": "KXEPLGAME-27JAN02BRECRY-BRE",
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "ask": 0.63,
+    "fee": 0.0164,
+    "chance": 0.585,
+    "own": 0.61,
+    "required": 0.6464,
+    "market_prob": 0.585,
+    "priced_at": "2026-12-19T20:28:52+00:00",
+    "side": "yes",
+    "odds": "\u2212170"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Brentford to win",
+     "ask": 0.63,
+     "call": "pass",
+     "reason": "Brentford to win costs more than \u2212150, and no spread from \u2212150 to +150 is for sale."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  },
+  {
+   "key": "KXEPLGAME-27JAN02LFCCOV",
+   "sport": "epl",
+   "date": "2027-01-02",
+   "start": "2027-01-02T15:00:00Z",
+   "away": "Coventry City FC",
+   "home": "Liverpool FC",
+   "away_name": "Coventry",
+   "home_name": "Liverpool",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "home",
+    "team": "Liverpool",
+    "chance": 0.7554
+   },
+   "call": "pass",
+   "headline": "No qualifying pick",
+   "reason": "Liverpool to win costs more than \u2212150, and no spread from \u2212150 to +150 is for sale.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "home",
+    "team": "Liverpool",
+    "line": null,
+    "label": "Liverpool to win",
+    "ticker": "KXEPLGAME-27JAN02LFCCOV-LFC",
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "ask": 0.79,
+    "fee": 0.0117,
+    "chance": 0.75,
+    "own": 0.7698,
+    "required": 0.8017,
+    "market_prob": 0.75,
+    "priced_at": "2026-12-19T20:28:52+00:00",
+    "side": "yes",
+    "odds": "\u2212376"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Liverpool to win",
+     "ask": 0.79,
+     "call": "pass",
+     "reason": "Liverpool to win costs more than \u2212150, and no spread from \u2212150 to +150 is for sale."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  },
+  {
+   "key": "KXEPLGAME-27JAN02NFOFUL",
+   "sport": "epl",
+   "date": "2027-01-02",
+   "start": "2027-01-02T15:00:00Z",
+   "away": "Fulham FC",
+   "home": "Nottingham Forest FC",
+   "away_name": "Fulham",
+   "home_name": "Forest",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "home",
+    "team": "Forest",
+    "chance": 0.4522
+   },
+   "call": "pass",
+   "headline": "No qualifying pick",
+   "reason": "Our model gives this bet 46%. We need 60% at this price.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "home",
+    "team": "Forest",
+    "line": null,
+    "label": "Forest to win",
+    "ticker": "KXEPLGAME-27JAN02NFOFUL-NFO",
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "ask": 0.48,
+    "fee": 0.0175,
+    "chance": 0.46,
+    "own": 0.4629,
+    "required": 0.6,
+    "market_prob": 0.46,
+    "priced_at": "2026-12-19T20:28:52+00:00",
+    "side": "yes",
+    "odds": "+108"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Forest to win",
+     "ask": 0.48,
+     "call": "pass",
+     "reason": "Our model gives this bet 46%. We need 60% at this price."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  },
+  {
+   "key": "KXEPLGAME-27JAN02SUNHUL",
+   "sport": "epl",
+   "date": "2027-01-02",
+   "start": "2027-01-02T15:00:00Z",
+   "away": "Hull City AFC",
+   "home": "Sunderland AFC",
+   "away_name": "Hull City",
+   "home_name": "Sunderland",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "home",
+    "team": "Sunderland",
+    "chance": 0.4611
+   },
+   "call": "pass",
+   "headline": "No qualifying pick",
+   "reason": "Our model gives this bet 27%. We need 60% at this price.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "home",
+    "team": "Sunderland",
+    "line": null,
+    "label": "Sunderland to win",
+    "ticker": "KXEPLGAME-27JAN02SUNHUL-SUN",
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "ask": 0.49,
+    "fee": 0.0175,
+    "chance": 0.48,
+    "own": 0.2702,
+    "required": 0.6,
+    "market_prob": 0.48,
+    "priced_at": "2026-12-19T20:28:52+00:00",
+    "side": "yes",
+    "odds": "+104"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Sunderland to win",
+     "ask": 0.49,
+     "call": "pass",
+     "reason": "Our model gives this bet 27%. We need 60% at this price."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  },
+  {
+   "key": "KXLALIGAGAME-27JAN02LEVVCF",
+   "sport": "laliga",
+   "date": "2027-01-02",
+   "start": "2027-01-02T15:15:00Z",
+   "away": "Valencia CF",
+   "home": "Levante UD",
+   "away_name": "Valencia",
+   "home_name": "Levante",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "home",
+    "team": "Levante",
+    "chance": 0.3688
+   },
+   "call": "pass",
+   "headline": "No qualifying pick",
+   "reason": "No result here is likely enough for a bet from \u2212150 to +150.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "home",
+    "team": "Levante",
+    "line": null,
+    "label": "Levante to win",
+    "ticker": "KXLALIGAGAME-27JAN02LEVVCF-LEV",
+    "url": "https://kalshi.com/markets/kxlaligagame",
+    "ask": 0.37,
+    "fee": 0.0164,
+    "chance": 0.36,
+    "own": 0.4314,
+    "required": 0.6,
+    "market_prob": 0.36,
+    "priced_at": "2026-12-19T19:50:04+00:00",
+    "side": "yes",
+    "odds": "+170"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Levante to win",
+     "ask": 0.37,
+     "call": "pass",
+     "reason": "No result here is likely enough for a bet from \u2212150 to +150."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  },
+  {
+   "key": "KXEPLGAME-27JAN02BOUAVL",
+   "sport": "epl",
+   "date": "2027-01-02",
+   "start": "2027-01-02T17:30:00Z",
+   "away": "Aston Villa FC",
+   "home": "AFC Bournemouth",
+   "away_name": "Aston Villa",
+   "home_name": "Bournemouth",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "home",
+    "team": "Bournemouth",
+    "chance": 0.4255
+   },
+   "call": "pass",
+   "headline": "No qualifying pick",
+   "reason": "Our model gives this bet 42%. We need 60% at this price.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "home",
+    "team": "Bournemouth",
+    "line": null,
+    "label": "Bournemouth to win",
+    "ticker": "KXEPLGAME-27JAN02BOUAVL-BOU",
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "ask": 0.46,
+    "fee": 0.0174,
+    "chance": 0.415,
+    "own": 0.4238,
+    "required": 0.6,
+    "market_prob": 0.415,
+    "priced_at": "2026-12-19T20:28:52+00:00",
+    "side": "yes",
+    "odds": "+117"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Bournemouth to win",
+     "ask": 0.46,
+     "call": "pass",
+     "reason": "Our model gives this bet 42%. We need 60% at this price."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  },
+  {
+   "key": "KXLALIGAGAME-27JAN02RSOOSA",
+   "sport": "laliga",
+   "date": "2027-01-02",
+   "start": "2027-01-02T17:30:00Z",
+   "away": "CA Osasuna",
+   "home": "Real Sociedad de F\u00fatbol",
+   "away_name": "Osasuna",
+   "home_name": "Real Sociedad",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "home",
+    "team": "Real Sociedad",
+    "chance": 0.5696
+   },
+   "call": "pass",
+   "headline": "No qualifying pick",
+   "reason": "Our model gives this bet 52%. We need 60% at this price.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "home",
+    "team": "Real Sociedad",
+    "line": null,
+    "label": "Real Sociedad to win",
+    "ticker": "KXLALIGAGAME-27JAN02RSOOSA-RSO",
+    "url": "https://kalshi.com/markets/kxlaligagame",
+    "ask": 0.58,
+    "fee": 0.0171,
+    "chance": 0.575,
+    "own": 0.521,
+    "required": 0.6,
+    "market_prob": 0.575,
+    "priced_at": "2026-12-19T19:50:04+00:00",
+    "side": "yes",
+    "odds": "\u2212138"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Real Sociedad to win",
+     "ask": 0.58,
+     "call": "pass",
+     "reason": "Our model gives this bet 52%. We need 60% at this price."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  },
+  {
+   "key": "KXLALIGAGAME-27JAN02ESPBAR",
+   "sport": "laliga",
+   "date": "2027-01-02",
+   "start": "2027-01-02T20:00:00Z",
+   "away": "FC Barcelona",
+   "home": "RCD Espanyol de Barcelona",
+   "away_name": "Barcelona",
+   "home_name": "Espanyol",
+   "started": false,
+   "review": [],
+   "projected": null,
+   "win": {
+    "side": "away",
+    "team": "Barcelona",
+    "chance": 0.7582
+   },
+   "call": "pass",
+   "headline": "No qualifying pick",
+   "reason": "Barcelona to win costs more than \u2212150, and no spread from \u2212150 to +150 is for sale.",
+   "pick": {
+    "market": "moneyline",
+    "team_side": "away",
+    "team": "Barcelona",
+    "line": null,
+    "label": "Barcelona to win",
+    "ticker": "KXLALIGAGAME-27JAN02ESPBAR-BAR",
+    "url": "https://kalshi.com/markets/kxlaligagame",
+    "ask": 0.76,
+    "fee": 0.0128,
+    "chance": 0.755,
+    "own": 0.6849,
+    "required": 0.7728,
+    "market_prob": 0.755,
+    "priced_at": "2026-12-19T19:50:04+00:00",
+    "side": "yes",
+    "odds": "\u2212317"
+   },
+   "markets": [
+    {
+     "market": "moneyline",
+     "label": "Barcelona to win",
+     "ask": 0.76,
+     "call": "pass",
+     "reason": "Barcelona to win costs more than \u2212150, and no spread from \u2212150 to +150 is for sale."
+    }
+   ],
+   "at": "2026-12-24T19:57:02+00:00"
+  }
+ ],
+ "props": [],
+ "parlays": {
+  "nfl": {
+   "call": "pass",
+   "reason": "After fees it costs more than our chance is worth, so we would skip it."
+  },
+  "nba": {
+   "call": "pass",
+   "reason": "After fees it costs more than our chance is worth, so we would skip it."
+  },
+  "cfb": null,
+  "mixed": {
+   "call": "lean",
+   "reason": "48 of 85 past parlays picked this way hit, about break-even after fees."
+  }
+ },
+ "counts": {
+  "best": 0,
+  "lean": 4,
+  "pass": 28
+ },
+ "rules": {
+  "required": 0.6,
+  "price": [
+   0.4,
+   0.6
+  ],
+  "past": {
+   "NFL": {
+    "picks": 479,
+    "hits": 294
+   },
+   "NBA": {
+    "picks": 218,
+    "hits": 115
+   },
+   "NCAAF": {
+    "picks": 282,
+    "hits": 176
+   },
+   "CDL": {
+    "picks": 17,
+    "hits": 9
+   },
+   "SOCCER": {
+    "picks": 0,
+    "hits": 0
+   }
+  }
+ }
+}

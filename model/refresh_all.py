@@ -90,7 +90,7 @@ def validate(d,job,old=None):
         return nba_injuries.validate(d)
     if job in ('picks-daily','picks-nba','picks-cfb','picks-mixed'): return validate_picks(d)
     if job=='picks-recommend':
-        import recommend  # v0.21.38: Best Pick, Lean or Pass for every game
+        import recommend  # v0.21.39: Best Pick, Lean or Pass for every game
         return recommend.validate(d,old)
     if job=='cdl-team': return validate_cdl(d,old)
     if job in ('laliga-team','epl-team'):
@@ -151,7 +151,7 @@ def main():
     if a.only and a.only.startswith('picks-') and a.only!='picks-tracker' and not a.offline and not os.environ.get('GITHUB_ACTIONS'):
         if a.only!='picks-results': jobs.append('picks-results')  # v0.21.12: save pregame predictions, grade finished games
         if a.only!='picks-mixed': jobs.append('picks-mixed')  # v0.21.33: reads the predictions saved just above
-        if a.only!='picks-recommend': jobs.append('picks-recommend')  # v0.21.38: one result per game, from everything saved above
+        if a.only!='picks-recommend': jobs.append('picks-recommend')  # v0.21.39: one result per game, from everything saved above
         jobs.append('picks-tracker')
     if a.audit:
         failed=False

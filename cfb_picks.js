@@ -37,7 +37,6 @@
     return (v === "0.0" ? "" : x > 0 ? "+" : "−") + v + "¢";
   };
   const num = (x, d = 1) => (x == null || !Number.isFinite(+x) ? "—" : (+x).toFixed(d));
-  const sgn = (x, d = 1) => (x == null || !Number.isFinite(+x) ? "—" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(+x).toFixed(d));
   function el(tag, txt, parent, cls) {
     const n = document.createElement(tag);
     if (txt != null) n.textContent = txt;
@@ -239,7 +238,7 @@
             (data.parlay ? ": loses about " + Math.round((1 - data.parlay.combined_model_prob) * 10) + " times in 10" : "") + ". ",
         ),
       );
-      const jump = el("a", "Best plays and Bet Builder →", foot, "dp-link");
+      const jump = el("a", "Best Picks and Bet Builder →", foot, "dp-link");
       jump.href = "cfb_picks.html";
     });
   }
@@ -266,7 +265,7 @@
         body,
         "dp-banner" + (stale ? " dp-stale" : ""),
       );
-      window.JLRecommend.list(body, window.JLRecommend.games("cfb")); // v0.21.38: the same results as the game cards
+      window.JLRecommend.list(body, window.JLRecommend.games("cfb")); // v0.21.39: the same results as the game cards
       // v0.21.18: everything else on this tab was replaced by the Bet Builder (v0.21.20 name).
       if (window.JLParlayBuilder) {
         const PB = window.JLParlayBuilder;

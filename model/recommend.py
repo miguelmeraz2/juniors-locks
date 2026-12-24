@@ -1,4 +1,4 @@
-"""v0.21.38 One result per game: Best Pick, Lean or Pass, the same on every page.
+"""v0.21.39 One result per game: Best Pick, Lean or Pass, the same on every page.
 
 This is the only place the result is worked out. Every page reads model/recommendations_results.json
 through recommend.js, so two pages can't disagree.
@@ -48,7 +48,7 @@ import kalshi
 
 ROOT = Path(__file__).resolve().parent
 OUTPUT = 'recommendations_results.json'
-ENGINE = '0.21.38'
+ENGINE = '0.21.39'
 BEST, LEAN, PASS = 'best', 'lean', 'pass'
 LOW, HIGH = GR.MIN_PRICE, GR.MAX_PRICE       # +150 to -150
 FRESH = timedelta(hours=3)                   # an older price can't make a Best Pick

@@ -14,14 +14,12 @@ global.document = { createElement: (t) => new Node(t) };
 const R = require("../results.js");
 window.JLResults = R;
 require("../prediction.js");
-require("../confidence.js");
-const conf = require("../model/confidence.json");
-global.fetch = () => Promise.resolve({ ok: true, json: () => conf });
-const P = window.JLPrediction;
+require("../recommend.js");
+const P = window.JLPrediction, JR = window.JLRecommend;
 const byKey = (d) => new Map(((d && d.games) || []).map((x) => [x.away + "@" + x.home, x]));
 const out = [];
-const run = () => {
 for (const step of JSON.parse(require("node:fs").readFileSync(0, "utf8"))) {
+  if (step.results) JR.use(step.results);
   const f = step.files, nfl = byKey(f.nfl), nba = byKey(f.nba), cfb = byKey(f.cfb);
   const at = (m, g) => m.get(g.away.team.abbreviation + "@" + g.home.team.abbreviation) || m.get(g.home.team.abbreviation + "@" + g.away.team.abbreviation);
   window.JLMarket = { data: () => f.nfl };
@@ -36,8 +34,10 @@ for (const step of JSON.parse(require("node:fs").readFileSync(0, "utf8"))) {
     if (g.state === "pre") {
       const p = P.forSlate(g, sport, forecast);
       if (p) {
-        const box = P.banner(new Node("div"), p, P.lines(p, g, sport), window.JLConfidence.mainPick(sport, p));
-        row.main = box.all("jl-pred-main")[0].textContent;
+        const box = P.banner(new Node("div"), p, P.lines(p, g, sport), JR.forGame(sport, g));
+        const pass = box.all("call-is-pass").length, bet = box.all("call-bet")[0];
+        row.call = box.all("call-tag")[0].textContent;
+        row.main = pass ? (bet && bet.textContent.startsWith("Model lean: ") ? bet.textContent.slice(12).split(" · ")[0] : null) : box.all("call-headline")[0].textContent;
         for (const cell of box.all("jl-pred-cell")) row[cell.all("jl-pred-k")[0].textContent] = cell.all("jl-pred-v")[0].textContent;
       }
     } else {
@@ -49,5 +49,3 @@ for (const step of JSON.parse(require("node:fs").readFileSync(0, "utf8"))) {
   }
 }
 console.log(JSON.stringify(out));
-};
-window.JLConfidence.ready().then(run).catch((e) => { console.error(e); process.exit(1); });

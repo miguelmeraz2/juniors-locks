@@ -1,5 +1,5 @@
 "use strict";
-/* v0.21.38 One result per game: Best Pick, Lean or Pass.
+/* v0.21.39 One result per game: Best Pick, Lean or Pass.
    model/recommend.py works the result out and saves it in model/recommendations_results.json. This file only
    finds and draws it, so every page shows the same call. Nothing is decided here.
 
@@ -117,6 +117,8 @@
     return box;
   }
 
+  // Soccer lists the home side first, CDL its first team, the others "away at home".
+  const gameName = (r) => r.game || (["laliga", "epl"].includes(r.sport) ? r.home_name + " vs " + r.away_name : r.away_name + (r.sport === "cdl" ? " vs " : " at ") + r.home_name);
   // Best Picks first, then Leans. A page with neither says so.
   function list(parent, rows, opts) {
     const o = opts || {};
@@ -136,7 +138,7 @@
       const a = el(go ? "a" : "strong", r.pick.label, li, "call-row-bet");
       if (typeof go === "string") a.href = go;
       else if (go) go(a);
-      el("span", (r.game || r.away_name + (["laliga", "epl", "cdl"].includes(r.sport) ? " vs " : " at ") + r.home_name) + " · " + r.pick.odds, li);
+      el("span", gameName(r) + " · " + r.pick.odds, li);
       if (fin(r.pick.own)) el("span", "our confidence " + pct(r.pick.own), li);
       if (/^https:\/\/kalshi\.com\//.test(r.pick.url || "")) Object.assign(el("a", "Kalshi ↗", li, "dp-link"), { href: r.pick.url, target: "_blank", rel: "noopener noreferrer" });
       el("small", r.reason, li);
