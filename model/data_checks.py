@@ -8,7 +8,7 @@ Reads the published files, asks ESPN which games have finished, and writes data_
 
 Statuses: ok; warn (shown, changes nothing); blocked (no recommendation until it is fixed);
 none (the site has no source for this, so it isn't checked). Game keys are game_results.py's
-(sport:ET date:AWAY@HOME), the Kalshi event ticker for soccer and "date|team|team" for CDL.
+(sport:ET date:AWAY@HOME), the Kalshi event ticker for soccer and recommend.py's cdl_key for CDL.
 
 The pick engine calls block_reason(). Nothing here changes a model or a price.
 """
@@ -22,7 +22,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from cfb_picks import norm as cfb_norm
-from game_results import CODE, ESPN, ROUTES, et_date, fetch_json, parse_time
+from game_results import CODE, ESPN, ROUTES, et_date, fetch_json, iso, parse_time
 
 ROOT = Path(__file__).resolve().parent
 OUTPUT = 'data_health_results.json'
@@ -83,8 +83,9 @@ class Report:
     def add(self, sport, name, status, detail, reason=None):
         self.sports[sport]['checks'].append(dict(name=name, status=status, detail=detail, **({'reason': reason} if reason else {})))
 
-    def game(self, key, status, reason, check):
-        g = self.games.setdefault(key, dict(status=status, reason=reason, checks=[]))
+    def game(self, g, status, reason, check):
+        """g: key, sport, start and the matchup as text."""
+        g = self.games.setdefault(g['key'], dict(sport=g['sport'], start=iso(g['start']), game=g['game'], status=status, reason=reason, checks=[]))
         if RANK[status] > RANK[g['status']]:
             g.update(status=status, reason=reason)
         g['checks'].append(check)
@@ -195,7 +196,7 @@ def check_missing_games(r, sport, due, d, upcoming):
         names = [missing[k] for k in g['team_keys'] if k in missing]
         if names:
             hit += 1
-            r.game(g['key'], 'blocked', f"The latest result for the {' and '.join(dict.fromkeys(names))} isn't in our data yet.", 'Missing games')
+            r.game(g, 'blocked', f"The latest result for the {' and '.join(dict.fromkeys(names))} isn't in our data yet.", 'Missing games')
     r.add(sport, 'Missing games', 'warn', f'Latest result missing for {some(sorted(set(missing.values())))}. {count(hit, "coming game")} held back.')
 
 
@@ -218,6 +219,7 @@ def check_missing_soccer(r, sport, due, d):
 
 
 def check_missing_cdl(r, d, now):
+    from recommend import cdl_key   # recommend.py imports this file
     late = [m for m in d['cdl']['upcoming'] if (hours(now, m['date']) or 0) > 48]
     if late:
         r.add('cdl', 'Missing games', 'warn', f"{count(len(late), 'match')[:-1] + 'es' if len(late) > 1 else '1 match'} played more than 2 days ago still have no result.")
@@ -225,7 +227,7 @@ def check_missing_cdl(r, d, now):
         for m in d['cdl']['upcoming']:
             names = [t for t in (m['team1'], m['team2']) if t in gone]
             if names and m not in late:
-                r.game(f"{m['date']}|{m['team1']}|{m['team2']}", 'blocked', f"The latest result for {' and '.join(names)} isn't in our data yet.", 'Missing games')
+                r.game(dict(key=cdl_key(m, parse_time(m['date'])), sport='cdl', start=parse_time(m['date']), game=f"{m['team1']} vs {m['team2']}"), 'blocked', f"The latest result for {' and '.join(names)} isn't in our data yet.", 'Missing games')
     else:
         r.add('cdl', 'Missing games', 'ok', 'Every scheduled match that should be over has a result.')
 
@@ -270,9 +272,9 @@ def check_players(r, sport, d, upcoming):
         return
     thin = {t: per[(t, k)] for t, k in last.items() if per[(t, k)] < MIN_PLAYERS[sport]}
     for g in upcoming:
-        for t in (g['away'], g['home']):
+        for t, name in zip((g['away'], g['home']), g['names']):
             if t in thin or t not in last:
-                r.game(g['key'], 'blocked', f'Player stats for {t} are incomplete ({thin.get(t, 0)} players in its latest game).', 'Missing players')
+                r.game(g, 'blocked', f'Player stats for the {name} are incomplete ({thin.get(t, 0)} players in its latest game).', 'Missing players')
     r.add(sport, 'Missing players', 'warn' if thin else 'ok', 'Too few players in the latest game for ' + some(sorted(thin)) + '.' if thin else f'All {len(last)} teams have a full list in their latest game.')
 
 
@@ -302,14 +304,14 @@ def check_lineups(r, sport, d, upcoming):
         return
     bad = 0
     for g in upcoming:
-        for side in ('away', 'home'):
-            qb, team = g['raw'].get(side + '_qb'), g[side]
+        for side, team in zip(('away', 'home'), g['names']):
+            qb = g['raw'].get(side + '_qb')
             out = {norm_name(x['player']) for x in g['raw'].get(side + '_injuries') or [] if x.get('status') in ('Out', 'Injured Reserve')}
-            why = f'No starting quarterback is listed for {team}.' if not qb else \
-                f"{qb} is listed as {team}'s starting quarterback but is also ruled out, and no replacement is listed yet." if norm_name(qb) in out else None
+            why = f'No starting quarterback is listed for the {team}.' if not qb else \
+                f'{qb} is listed as the starting quarterback for the {team} but is also ruled out, and no replacement is listed yet.' if norm_name(qb) in out else None
             if why:
                 bad += 1
-                r.game(g['key'], 'blocked', why, 'Starting lineups')
+                r.game(g, 'blocked', why, 'Starting lineups')
     r.add(sport, 'Starting lineups', 'warn' if bad else 'ok', f'{count(bad, "team")} without a usable starting quarterback.' if bad else
           f'Both quarterbacks are listed and available in {count(len(upcoming), "coming game")}.' if upcoming else 'No coming games in the picks file.')
 
@@ -343,11 +345,11 @@ def check_prices(r, sport, f, upcoming, now):
         elif any(not (finite(x.get('bid')) and finite(x.get('ask')) and 0 <= x['bid'] <= x['ask'] <= 1) for x in q) or \
                 len(q) == 2 and abs(sum((x['bid'] + x['ask']) / 2 for x in q) - 1) > 0.1:
             broken += 1
-            r.game(g['key'], 'blocked', "Kalshi's prices for the two teams don't add up, so they may be wrong or out of date.", 'Market prices')
+            r.game(g, 'blocked', "Kalshi's prices for the two teams don't add up, so they may be wrong or out of date.", 'Market prices')
         line = g['raw'].get('line') if sport == 'cfb' else g['raw'].get('line_spread_home') if sport == 'nfl' else True
         if line is None and (g['start'] - now).days < LINE_DAYS:
             no_line += 1
-            r.game(g['key'], 'blocked', 'No sportsbook line is available for this game.', 'Market prices')
+            r.game(g, 'blocked', 'No sportsbook line is available for this game.', 'Market prices')
     bits = [t for n, t in ((broken, f'{count(broken, "game")} with prices that don’t add up'), (no_line, f'{count(no_line, "game")} without a sportsbook line'),
                            (empty, f'{count(empty, "game")} without a winner price')) if n] + (['Kalshi errors: ' + some(map(str, f['kalshi_errors']))] if f.get('kalshi_errors') else [])
     r.add(sport, 'Market prices', 'warn' if bits else 'ok', '; '.join(bits) + '.' if bits else f'Prices are current for {count(len(upcoming), "coming game")}.')
@@ -361,7 +363,7 @@ def check_forecasts(r, sport, upcoming):
         margin, total = m.get('home_margin'), m.get('total')
         if (margin is not None and not (finite(margin) and abs(margin) <= big)) or (total is not None and not (finite(total) and lo <= total <= hi)):
             odd += 1
-            r.game(g['key'], 'blocked', 'Our projected score for this game is outside anything realistic, so the data behind it is suspect.', 'Projected scores')
+            r.game(g, 'blocked', 'Our projected score for this game is outside anything realistic, so the data behind it is suspect.', 'Projected scores')
     r.add(sport, 'Projected scores', 'warn' if odd else 'ok', f'{count(odd, "game")} outside realistic limits.' if odd else 'All inside realistic limits.')
 
 
@@ -377,7 +379,7 @@ def check_season(r, sport, d, due, upcoming):
         end = (d['cfb'].get('latest_completed_game') or '')
         wrong = [g for g in upcoming if g['raw'].get('postseason') is False and et_date(g['start'])[5:] >= '12-15']
         for g in wrong:
-            r.game(g['key'], 'blocked', 'This bowl game is marked as a regular-season game in our data.', 'Season type')
+            r.game(g, 'blocked', 'This bowl game is marked as a regular-season game in our data.', 'Season type')
         late = end[5:] >= '12-15' or end[5:7] == '01'
         r.add(sport, 'Season type', 'blocked' if late else 'warn' if wrong else 'ok', f'Bowl games have been mixed into the regular-season data (latest {end}).' if late else
               f'{count(len(wrong), "bowl game")} marked as regular season.' if wrong else 'Bowl games are kept out of the regular-season data.')
@@ -385,16 +387,18 @@ def check_season(r, sport, d, due, upcoming):
 
 def check_duplicate_games(r, sport, rows):
     seen, twice = set(), set()
-    for k in rows:
-        (twice if k in seen else seen).add(k)
-    for k in twice:
-        r.game(k, 'blocked', 'This game appears twice in our data.', 'Duplicate games')
+    for g in rows:
+        if g['key'] in seen:
+            twice.add(g['key'])
+            r.game(g, 'blocked', 'This game appears twice in our data.', 'Duplicate games')
+        seen.add(g['key'])
     r.add(sport, 'Duplicate games', 'warn' if twice else 'ok', f'{count(len(twice), "game")} listed twice.' if twice else 'None.')
 
 
 # ------------------------------------------------------------------ everything
 def upcoming_games(sport, f, now):
     """Games in a picks file that haven't started, with the site's game key."""
+    from recommend import NFL_TEAMS   # recommend.py imports this file
     out = []
     for g in f.get('games') or []:
         start = parse_time(g.get('kickoff_utc') or g.get('start'))
@@ -404,7 +408,8 @@ def upcoming_games(sport, f, now):
             start = parse_time(g['date'] + 'T17:00:00Z')
         if start <= now:
             continue
-        out.append(dict(key=f"{sport}:{et_date(start)}:{g['away']}@{g['home']}", start=start, away=g['away'], home=g['home'], raw=g, team_keys=[g['away'], g['home']]))
+        names = [g.get(k + '_name') or (NFL_TEAMS.get(g[k]) if sport == 'nfl' else None) or g[k] for k in ('away', 'home')]
+        out.append(dict(key=f"{sport}:{et_date(start)}:{g['away']}@{g['home']}", sport=sport, game=f'{names[0]} at {names[1]}', names=names, start=start, away=g['away'], home=g['home'], raw=g, team_keys=[g['away'], g['home']]))
     return out
 
 
@@ -431,7 +436,7 @@ def build(d, status, now=None, fetch=fetch_json, offline=False):
                 g['team_keys'] = [team.get(cfb_norm(g['raw'].get(k))) for k in ('away_name', 'home_name')]
         run(s, 'Missing games', check_missing_games, s, due[s], d, up)
         run(s, 'Player history', check_players, s, d, up)
-        run(s, 'Duplicate games', check_duplicate_games, s, [g['key'] for g in up])
+        run(s, 'Duplicate games', check_duplicate_games, s, up)
         if s != 'cfb':
             run(s, 'Player teams', check_teams, s, d)
         else:
@@ -445,7 +450,7 @@ def build(d, status, now=None, fetch=fetch_json, offline=False):
     for s in ('laliga', 'epl'):
         run(s, 'Missing games', check_missing_soccer, s, due[s], d)
         soccer = [g for g in (d.get(s) or {}).get('upcoming') or [] if not g.get('started')]
-        run(s, 'Duplicate games', check_duplicate_games, s, [g['event_ticker'] for g in soccer if g.get('event_ticker')])
+        run(s, 'Duplicate games', check_duplicate_games, s, [dict(key=g['event_ticker'], sport=s, start=parse_time(g.get('kickoff') or g['date']), game=f"{g['away_short']} at {g['home_short']}") for g in soccer if g.get('event_ticker')])
     through = dict(nfl=(d.get('nfl') or {}).get('latest_completed_game'), nba=(d.get('nba') or {}).get('latest_completed_game'), cfb=(d.get('cfb') or {}).get('latest_completed_game'),
                    **{s: str((d.get(s) or {}).get('data_through') or '')[:10] or None for s in ('cdl', 'laliga', 'epl')})
     for s in SPORTS:
