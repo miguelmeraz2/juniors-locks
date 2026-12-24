@@ -1,7 +1,7 @@
-"""v0.21.42 NBA player projections for each team's next game.
+"""v0.21.50 NBA player projections for each team's next game.
 
 Replaces the v0.21.1 numbers wherever a real game is coming up. It misses by less than the old model on
-every stat Kalshi sells (docs/RELEASE_v0.21.42.md), mostly because it knows who is out. It does NOT beat
+every stat Kalshi sells (docs/RELEASE_v0.21.42.md and v0.21.50), mostly because it knows who is out. It does NOT beat
 Kalshi's prices, so nothing here feeds a pick, a lean or a parlay.
 
 What a run does:
@@ -39,14 +39,14 @@ sys.path.insert(0, str(ROOT))
 import nba_next_features as F  # noqa: E402
 from nba_picks import TEAM_NAMES, code  # noqa: E402
 
-VERSION = 'v0.21.42'
+VERSION = 'v0.21.50'
 OUT = 'nba_next_results.json'
 ESPN = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/'
 REPORT = 'https://ak-static.cms.nba.com/referee/injury/Injury-Report_{}.pdf'
 ET = ZoneInfo('America/New_York')
 FIRST_SEASON = 2023                      # ending year
 BOX, MODEL = 'nba_next_box.json.gz', 'nba_next_model.pkl'
-FORMAT = 1                               # raise it when the saved model or the features change shape
+FORMAT = 2                               # raise it when the saved model or the features change shape
 RETRAIN = timedelta(days=7)
 AHEAD = 4                                # days to look for a team's next game
 FINAL_TYPES = (2, 3, 5)                  # regular season, playoffs, play-in
@@ -57,6 +57,7 @@ SPREAD_COLS = ['pm', 'msd', 'n', 'rank', 'stsh', 'st', 'm1', 'fg3a_r35']
 PARAMS = dict(learning_rate=.05, num_leaves=40, min_child_samples=150, feature_fraction=.35, bagging_fraction=.7,
               bagging_freq=1, lambda_l2=20, verbose=-1, seed=1)
 FOLDS = 4
+THREADS = 4
 NOT_FEATURES = {'gid', 'pid', 'team', 'opp', 'day', 'season', 'min', *TARGETS}
 COACH = "COACH'S DECISION"
 
@@ -123,6 +124,8 @@ def parse_box(summary: dict, g: dict) -> dict | None:
                         (fgm, fga), (m3, a3), (ftm, fta) = ([int(x) for x in v[k].split('-')] for k in ('FG', '3PT', 'FT'))
                         vals = [int(v['MIN']), int(v['PTS']), int(v['REB']), int(v['OREB']), int(v['AST']), int(v['TO']), fga, a3, m3,
                                 fta, ftm, int(v['STL']), int(v['BLK']), int(v['PF'])]
+                        pm = (v.get('+/-') or '').lstrip('+')
+                        vals.append(int(pm) if pm.lstrip('-').isdigit() else None)
                     except (KeyError, ValueError):
                         vals = None
                 rows.append([str(who['id']), who['displayName'], F.pos_group((who.get('position') or {}).get('abbreviation')),
@@ -164,7 +167,7 @@ def game_of(g: dict) -> dict:
 
 
 def rows_of(g: dict) -> dict:
-    keys = [s for s in F.STATS if s != 'starter']
+    keys = [s for s in F.STATS if s != 'starter'] + ['pm']
     return {t: [dict(id=r[0], name=r[1], pos=r[2], starter=r[3], out=bool(r[4]), played=r[5] is not None, **dict(zip(keys, r[5] or [0] * len(keys))))
                 for r in rows] for t, rows in g['box'].items()}
 
@@ -214,7 +217,7 @@ def fit(rows: pd.DataFrame, season: int) -> dict:
     import lightgbm as lgb
 
     def train(x, y, objective, n, w, **k):
-        return lgb.train({**PARAMS, 'objective': objective, **k}, lgb.Dataset(x, y, weight=w), n)
+        return lgb.train({**PARAMS, 'num_threads': THREADS, 'objective': objective, **k}, lgb.Dataset(x, y, weight=w), n)
     d, w = rows.reset_index(drop=True), .5 ** ((season - rows.season.to_numpy()) / 2.5)
     cols = [c for c in d.columns if c not in NOT_FEATURES]
     fold = pd.factorize(d.gid)[0] % FOLDS

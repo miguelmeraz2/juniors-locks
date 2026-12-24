@@ -9,7 +9,7 @@ On past games the model lost to Kalshi's last price before tip-off. At 8 hours b
 - **One look per game:** the first refresh 8 to 6 hours before tip-off, once both teams are on the NBA's official injury report. The game is never looked at again. Games too early in the day for a refresh in that window are skipped.
 - **One line per player and stat** (points, rebounds, assists, threes, points + rebounds + assists): the line nearest his recent average, with a bid and an ask 10¢ apart or less.
 - **Pick:** the side where our chance beats the ask plus Kalshi's fee by 3¢ or more.
-- **Our chance:** the next-game model (`model/nba_next_forecast.py`), from finished games and that injury report.
+- **Our chance:** the next-game model (`model/nba_next_forecast.py`), from finished games and that injury report. The model was improved in v0.21.50, before the first game was looked at.
 - **Grading:** what Kalshi pays, including players who end up not playing. The past-games test left those out, so this is slightly stricter.
 - **Judged once,** on the first 600 games. It passes only if the return after fees is above zero and so is the low end of its 95% range, resampled by game. Before that it is not a reason to bet.
 
