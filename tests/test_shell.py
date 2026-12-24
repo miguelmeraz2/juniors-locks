@@ -138,11 +138,11 @@ def test_today_page_shares_the_card_code():
     js = (ROOT / 'shell.js').read_text(encoding='utf-8')
     assert '["today", "Today", "today.html"]' in js and 'case "today.html":' in js
     html = (ROOT / 'today.html').read_text(encoding='utf-8')
-    for f in ('slate.js', 'prediction.js', 'results.js', 'soccer_lines.js', 'confidence.js', 'cdl_pick.js', 'today.js'):
+    for f in ('slate.js', 'prediction.js', 'results.js', 'soccer_lines.js', 'recommend.js', 'cdl_pick.js', 'today.js'):
         assert f'src="{f}?v=' in html, f
     assert 'id="games"' not in html  # slate.js starts its own page only where this exists
     today = (ROOT / 'today.js').read_text(encoding='utf-8')
     for call in ('P.forSlate(', 'P.lines(', 'RES.grade(', 'L.numbers(', 'JLCdlPick.ourPick(',
-                 'C.ready(', 'C.mainPick(', 'C.mainSoccer(', 'C.mainCdl(', 'C.drawCall('):  # v0.21.32: the main pick and its meter
+                 'R.ready(', 'R.forGame(', 'R.forSoccer(', 'R.forCdl(', 'R.draw('):  # v0.21.38: the shared result
         assert call in today, call
     assert 'cdl_pick.js?v=' in (ROOT / 'cdl.html').read_text(encoding='utf-8')
