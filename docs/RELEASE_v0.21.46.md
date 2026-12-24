@@ -18,3 +18,8 @@
 - The first refresh after this goes live runs the NFL model once and downloads past seasons, so it takes a few minutes longer.
 
 Files: `model/nfl_model.py`, `model/nba_model.py`, `model/walkforward.py` (new), `model/cfb.py`, `model/cfb_research.py`, `model/cfb_picks.py`, `model/nba_picks.py`, `model/daily_picks.py`, `model/ensemble.py`, `model/confidence.py`, `model/recommend.py`, `model/game_results.py`, `model/refresh_all.py`, `model/cloud.py`, `slate.js`, `kalshi_sport.js`, tests, all pages (version stamps 0.21.46).
+
+## Model performance page
+- The past-game comparison above replaces the short table of old model tests.
+- Live numbers against the market follow the model in use: once the new models have 30 finished games, only those are shown. Until then the page says how many came from the older ones.
+- The NBA player bets paper test is listed with the other paper tests.
