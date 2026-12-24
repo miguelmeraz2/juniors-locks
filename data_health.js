@@ -1,5 +1,5 @@
 "use strict";
-/* v0.21.40 Data checks on the Data status page: model/data_checks.py's results, one block per sport.
+/* v0.21.44 Data checks on the Data status page: model/data_checks.py's results, one block per sport.
    Problems are listed first and open; everything that passed is folded away. */
 (async () => {
   const host = document.querySelector("#data-checks");

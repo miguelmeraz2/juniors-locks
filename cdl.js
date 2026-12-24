@@ -43,15 +43,13 @@ const localTime = (iso) =>
 const localDay = (iso) => new Date(iso).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
 const short = (m) => ({ Hardpoint: "HP", "Search & Destroy": "S&D", Control: "Control", Overload: "Overload" })[m] || m;
 
-// v0.21.30: the pick itself is worked out in cdl_pick.js, shared with today.html.
+// v0.21.30: the pick itself is worked out in cdl_pick.js.
 const { ourPick, american, nick } = window.JLCdlPick;
 
 function pickBox(parent, m, pk) {
   const box = el("div", null, parent, "cdl-pick");
-  if (m.date) window.JLRecommend.draw(box, window.JLRecommend.forCdl(m)); // a made-up matchup has no result
-  el("div", "WHAT WE EXPECT", box, "cdl-pick-label");
   const head = el("div", null, box, "cdl-pick-main");
-  if (pk.even) head.textContent = "No pick: dead even";
+  if (pk.even) head.textContent = "Dead even";
   else { nameWithLogo(head, pk.fav, " to win"); el("span", pct(pk.pFav), head, "cdl-pick-pct"); }
   const lines = el("div", null, box, "cdl-lines");
   const line = (k, bet, p) => {
@@ -80,7 +78,7 @@ function pickBox(parent, m, pk) {
 
 function forecastCard(parent, m, ratingsForecast, notes) {
   const pk = ourPick(m, ratingsForecast), f = pk.f;
-  const card = el("article", null, parent, "game cdl-card");
+  const card = el("article", null, parent, "game cdl-card gs");
   const meta = el("div", null, card, "meta");
   el("span", m.event || "Match", meta);
   el("span", (m.date ? localTime(m.date) + " · " : "") + "Best of " + m.best_of, meta);
@@ -94,9 +92,12 @@ function forecastCard(parent, m, ratingsForecast, notes) {
   const bar = el("div", null, body, "probbar");
   el("span", null, bar).style.width = pct(f.p_win, 2);
   el("span", null, bar).style.width = pct(1 - f.p_win, 2);
-  pickBox(body, m, pk);
-  const more = el("details", null, body, "cdl-more");
-  el("summary", "Map by map and exact score", more);
+  // A scheduled match gets the same Best Pick, Lean or Pass as on the home page (recommend.js).
+  if (m.date) window.JLCard.verdict(card, window.JLRecommend && window.JLRecommend.forCdl(m));
+  const more = el("details", null, card, "gc-fold");
+  if (!m.date) more.open = true;
+  el("summary", "Our lines, map by map and exact score", more);
+  pickBox(more, m, pk);
   el("div", "Map by map (" + m.team1 + " win chance)", more, "sectionlabel").style.marginTop = "8px";
   const t = el("table", null, more, "cdl-maps");
   f.modes.forEach((mode, i) => {
@@ -113,7 +114,6 @@ function forecastCard(parent, m, ratingsForecast, notes) {
     el("b", pct(v), c);
   }
   for (const n of notes || []) el("p", n, body, "pf-warn");
-  card._pick = pk;
   return card;
 }
 
@@ -126,22 +126,6 @@ function notesFor(m) {
   return out;
 }
 
-// v0.21.39: the Best Picks and Leans among the scheduled matches, from the same results as the cards.
-let marketHooked = false;
-function renderPicks(rows) {
-  const box = $("up-picks");
-  if (!box) return;
-  // Kalshi prices and the results load after the page; redraw the whole tab once they arrive.
-  if (!marketHooked) {
-    marketHooked = true;
-    Promise.all([window.JLMarket && window.JLMarket.ready(), window.JLRecommend.ready()]).then(() => { if (R) renderUpcoming(); });
-  }
-  box.replaceChildren();
-  if (!rows.length) return;
-  const ids = new Map(rows.map(({ m, id }) => [window.JLRecommend.forCdl(m), id]).filter(([r]) => r.key));
-  window.JLRecommend.list(box, [...ids.keys()], { open: (r) => "#" + ids.get(r) });
-}
-
 function renderUpcoming() {
   const host = $("up-list"); host.replaceChildren();
   const q = $("up-search").value.trim().toLowerCase();
@@ -151,10 +135,8 @@ function renderUpcoming() {
     .filter((m) => !q || (m.team1 + " " + m.team2 + " " + m.event).toLowerCase().includes(q))
     .sort((a, b) => a.date.localeCompare(b.date));
   $("up-count").textContent = list.length + " scheduled match" + (list.length === 1 ? "" : "es");
-  const pickRows = [];
   if (!list.length) {
     el("div", R.upcoming.length ? "No scheduled matches match your search." : "No scheduled CDL matches in the data. Liquipedia lists matches once the bracket or schedule is published; refresh closer to the event, or use the Matchup tab.", host, "empty");
-    renderPicks([]);
     return;
   }
   let day = "", grid = null;
@@ -168,11 +150,8 @@ function renderUpcoming() {
     const f = CDLModel.forecast(R, m.team1, m.team2, m.season, m.best_of);
     const notes = notesFor(m);
     if (Date.parse(m.date) < now) notes.push("Start time has passed. This is the pregame forecast; refresh to record the result.");
-    const card = forecastCard(grid, m, f, notes);
-    card.id = "cdl-match-" + pickRows.length;
-    pickRows.push({ m, pk: card._pick, id: card.id });
+    forecastCard(grid, m, f, notes);
   }
-  renderPicks(pickRows);
 }
 
 function teamNames() {
@@ -446,11 +425,13 @@ async function load() {
     $("status").textContent = e.message;
     return;
   }
-  $("status").textContent = `${R.matches.toLocaleString()} matches · ${R.maps.toLocaleString()} maps · results through ${localTime(R.data_through)} · model ${R.model} · built ${new Date(R.generated_at).toLocaleString()}`;
+  $("status").textContent = `${R.matches.toLocaleString()} matches · ${R.maps.toLocaleString()} maps · results through ${localTime(R.data_through)} · updated ${new Date(R.generated_at).toLocaleString()}`;
   $("up-search").oninput = renderUpcoming;
   for (const id of ["mu-a", "mu-b"]) $(id).onchange = renderMatchup;
   $("mu-bo").onchange = modeInputs;
   $("mu-season").onchange = modeInputs;
+  // Kalshi prices and the results come from other files; draw the cards once they are in.
+  await Promise.all([window.JLMarket?.ready(), window.JLRecommend?.ready()]);
   renderUpcoming(); fillMatchup(); renderRatings(); renderResults(); renderValidation(); loadPaper(); renderParlay();
 }
 

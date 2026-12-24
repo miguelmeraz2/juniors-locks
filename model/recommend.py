@@ -329,7 +329,7 @@ def prop_rows(sport: str, d: dict) -> list:
 
 
 def withhold(row: dict, why: str) -> dict:
-    """v0.21.40: the data behind this game failed its checks (data_checks.py), so nothing is recommended.
+    """v0.21.44: the data behind this game failed its checks (data_checks.py), so nothing is recommended.
     The bet is kept aside, so a soccer or CDL match gets the same one back when the data is fixed."""
     row.update(call=PASS, headline=DATA_PROBLEM, reason=why, held_pick=row.get('pick'), pick=None, projected=None, data_problem=True)
     row['markets'] = [dict(m, call=PASS, reason=why) for m in row['markets']]

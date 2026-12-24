@@ -1,5 +1,5 @@
 "use strict";
-/* Refresh history on the Data status page. v0.21.40: every engine shows how recent its data is,
+/* Refresh history on the Data status page. v0.21.44: every engine shows how recent its data is,
    what it projects (when that is a later week), and the real reason when it fails. */
 (async () => {
   const host = document.querySelector("#refresh-history");

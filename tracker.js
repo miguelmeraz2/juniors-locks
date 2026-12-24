@@ -3,7 +3,7 @@
 // or any picks refresh through refresh_all). No maths beyond formatting: the file has the totals.
 (function () {
   const X = () => window.JLExtras;
-  const CAT = { model_pick: "Model picks", best_play: "Best plays", parlay: "Parlays" };
+  const CAT = { best_pick: "Best Picks", model_pick: "Model picks", best_play: "Best plays", parlay: "Parlays" };
   const SPORT = { nfl: "NFL", nba: "NBA", cfb: "College football", cdl: "CDL", laliga: "La Liga", epl: "Premier League", mixed: "Today’s parlay" };
   const pct = (x, d = 0) => (x == null ? "—" : (x * 100).toFixed(d) + "%");
   const cents = (x) => (x == null ? "—" : Math.round(x * 100) + "¢");
@@ -79,6 +79,8 @@
       (e.close_source === "last_refresh" ? " (Close from the site's last pregame price check; Kalshi had no minute-level history.)" : "");
     return s;
   }
+  // Averages move by fractions of a cent, so they get two decimals.
+  const avgCents = (x) => (x == null ? "—" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x * 100).toFixed(2) + "¢");
   function clvRate(t) {
     return t && t.clv_picks ? pct(t.beat_close_rate) + " of " + t.clv_picks : "—";
   }
@@ -100,7 +102,7 @@
       el(
         "p",
         record(t) + " on single picks" + (t.pending ? " (" + t.pending + " still open)" : "") + ", " + usd(t.flat_profit) + " at $1 per pick" +
-          (t.clv_picks ? ". Beat the closing price on " + t.beat_close + " of " + t.clv_picks + " (average " + signedCents(t.avg_clv) + ")" : "") +
+          (t.clv_picks ? ". Beat the closing price on " + t.beat_close + " of " + t.clv_picks + " (average " + avgCents(t.avg_clv) + ")" : "") +
           (r.parlays ? ". Parlays " + record(r.parlays) + ", " + usd(r.parlays.flat_profit) : "") + ".",
         root,
         "picks-note",
@@ -130,9 +132,9 @@
     el("h2", "Beat the closing line?", h);
     el("span", "Single picks, by sport", h);
     const rows = [];
-    const add = (label, t) => t && rows.push([label, t.clv_picks || 0, t.beat_close ?? "—", t.even_close ?? "—", t.worse_close ?? "—", clvRate(t), signedCents(t.avg_clv)]);
+    const add = (label, t) => t && rows.push([label, t.clv_picks || 0, t.beat_close ?? "—", t.even_close ?? "—", t.worse_close ?? "—", clvRate(t), avgCents(t.avg_clv)]);
     for (const [sp, cats] of Object.entries(s.by_sport || {})) {
-      for (const c of ["model_pick", "best_play"]) if (cats[c]) add((SPORT[sp] || sp.toUpperCase()) + " · " + CAT[c], cats[c]);
+      for (const c of ["best_pick", "model_pick", "best_play"]) if (cats[c]) add((SPORT[sp] || sp.toUpperCase()) + " · " + CAT[c], cats[c]);
     }
     add("All sports · every single pick", s.overall);
     table(root, [["", ""], ["Closed", "num"], ["Beat", "num"], ["Even", "num"], ["Worse", "num"], ["Beat rate", "num"], ["Avg CLV", "num"]], rows);
@@ -175,11 +177,11 @@
     const add = (label, t, what) => {
       const l = t && t.luck && t.luck[what];
       if (!l) return;
-      const avg = what === "clv" ? signedCents(l.mean) : l.mean == null ? "—" : (l.mean >= 0 ? "+" : "−") + Math.abs(l.mean * 100).toFixed(1) + "%";
+      const avg = what === "clv" ? avgCents(l.mean) : l.mean == null ? "—" : (l.mean >= 0 ? "+" : "−") + Math.abs(l.mean * 100).toFixed(1) + "%";
       rows.push([label, l.n, avg, tNum(l), verdictSpan(l), neededText(l), l.needed_at_ref == null ? "—" : "about " + count(l.needed_at_ref)]);
     };
     add("Profit · every single pick", s.overall, "profit");
-    for (const [sp, cats] of Object.entries(s.by_sport || {})) if (cats.model_pick) add("Profit · " + (SPORT[sp] || sp.toUpperCase()) + " model picks", cats.model_pick, "profit");
+    for (const [sp, cats] of Object.entries(s.by_sport || {})) for (const c of ["best_pick", "model_pick"]) if (cats[c]) add("Profit · " + (SPORT[sp] || sp.toUpperCase()) + " " + CAT[c].toLowerCase(), cats[c], "profit");
     if (s.parlays && s.parlays.settled) add("Profit · parlays", s.parlays, "profit");
     add("Closing price · every single pick", s.overall, "clv");
     table(root, [["", ""], ["Picks", "num"], ["Average", "num"], ["t", "num"], ["Verdict", ""], ["Picks to confirm this average", "num"], ["Picks to confirm a 2% (2¢) edge", "num"]], rows);
@@ -215,9 +217,31 @@
     else el("p", "No picks yet. The first ones appear when Kalshi opens new games.", root, "picks-note");
     if (rows.length) el("p", "Cost includes Kalshi's fee. Later price = the middle of Kalshi's bid and ask 1 hour before tip-off. Gain = later price minus cost." + (s.picks > 30 ? " Latest 30 picks shown." : ""), root, "picks-note");
   }
+  // v0.21.42 NBA player bets 8 hours early: a paper test (model/nba_early_paper.py). Not real bets, and not in the record above.
+  function earlySection(root, d) {
+    if (!d || !d.summary) return;
+    const s = d.summary, C = Object.fromEntries(d.columns.map((k, i) => [k, i]));
+    const STAT = { pts: "points", reb: "rebounds", ast: "assists", fg3m: "threes", pra: "points + rebounds + assists" };
+    const signedPct = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x * 100).toFixed(1) + "%";
+    const h = el("div", null, root, "picks-head");
+    el("h2", "NBA player bets, 8 hours early (paper test)", h);
+    el("span", s.picks + " picks from " + s.games + " games", h);
+    el("p", "Our player model doesn't beat Kalshi near tip-off. On past games it made a small profit 8 hours early, which could have been luck, so this checks it on new games. No money is bet, and these don't count in the record above.", root, "picks-note");
+    const verdict = s.verdict === "passed" ? "Passed: it made money after fees, by more than luck would explain." : s.verdict === "failed" ? "Failed: the profit isn't clearly above zero after fees." : "Decided after " + s.judge_games + " games (" + s.games + " so far).";
+    el("p", verdict + (s.ret == null ? "" : " Return after fees so far: " + signedPct(s.ret) + (s.ret_low == null ? "" : ", likely between " + signedPct(s.ret_low) + " and " + signedPct(s.ret_high)) + " on " + s.graded + " graded picks (" + record(s) + ")."), root, "picks-note");
+    const rows = d.ledger.flatMap((e) => e.picks.map((p) => ({ e, p }))).reverse().slice(0, 20).map(({ e, p }) => {
+      const pick = document.createElement("div"), n = p[C.line] + 0.5, pay = p[C.payout];
+      el("div", p[C.player] + (p[C.side] === "yes" ? ": " + n + "+ " : ": under " + n + " ") + STAT[p[C.stat]], pick);
+      el("small", e.game, pick);
+      return [e.date, pick, cents(p[C.cost]), pct(p[C.chance]), cents(p[C.later]), pay == null ? "Open" : pay === 1 ? "Won" : pay === 0 ? "Lost" : "Void"];
+    });
+    if (rows.length) table(root, [["Date", ""], ["Pick", ""], ["Cost", "num"], ["Our chance", "num"], ["At tip-off", "num"], ["Result", ""]], rows);
+    else el("p", "No picks yet. The first ones appear 8 hours before the next games.", root, "picks-note");
+    if (rows.length) el("p", "Cost includes Kalshi's fee. At tip-off = the middle of Kalshi's bid and ask when the game starts. Void = the player didn't play and Kalshi settled at a fair price." + (s.picks > 20 ? " Latest 20 picks shown." : ""), root, "picks-note");
+  }
   const SUMHEAD = [["", ""], ["Picks", "num"], ["W–L", "num"], ["Open", "num"], ["Win rate", "num"], ["Model said", "num"], ["$1 per pick", "num"], ["ROI", "num"], ["Suggested stakes", "num"]];
 
-  function render(root, d, open) {
+  function render(root, d, open, early) {
     root.replaceChildren();
     if (!d) {
       el("div", "The pick tracker is not available right now. Check back soon.", root, "dp-banner dp-stale");
@@ -229,6 +253,7 @@
       "div",
       "Updated " + new Date(d.generated_at).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + ". " + d.ledger.length + " picks recorded since " + (d.ledger[0] ? d.ledger[0].date : "—") + "." +
         (s.parlay_repeats ? " " + s.parlay_repeats + " of them are later re-picks of a parlay card, kept for the record but not counted: each card counts once a day, its first version." : "") +
+        (s.saved_late ? " " + s.saved_late + " more were saved after their games had started, on the tracker’s first night, so they don’t count either." : "") +
         (d.notes && d.notes.length ? " " + d.notes.join(" ") : ""),
       root,
       "dp-banner" + (d.notes && d.notes.length ? " dp-stale" : ""),
@@ -241,7 +266,7 @@
     if (s.parlays && s.parlays.picks) stat(top, record(s.parlays), "Parlays won–lost (" + usd(s.parlays.flat_profit) + " at $1)");
     const lp = o.luck && o.luck.profit;
     if (lp && lp.verdict !== "too_few") stat(top, VERDICT[lp.verdict][0], "Skill or luck? (t = " + tNum(lp) + "; 2.33 to count)");
-    if (o.clv_picks) stat(top, pct(o.beat_close_rate), "Beat the closing price (" + o.beat_close + " of " + o.clv_picks + ", avg " + signedCents(o.avg_clv) + ")");
+    if (o.clv_picks) stat(top, pct(o.beat_close_rate), "Beat the closing price (" + o.beat_close + " of " + o.clv_picks + ", avg " + avgCents(o.avg_clv) + ")");
     if (o.settled < 100)
       el("p", "Small sample: " + o.settled + " settled single picks. Win rates swing a lot until there are a few hundred; judge the model on ROI against the model's own expected win rate, not on one weekend.", root, "picks-note dp-warn");
 
@@ -279,6 +304,7 @@
       );
 
     openSection(root, open);
+    earlySection(root, early);
 
     const h3 = el("div", null, root, "picks-head");
     el("h2", "Day by day", h3);
@@ -294,7 +320,7 @@
     const filt = el("div", null, root, "jl-filter");
     const sel = el("select", null, filt);
     sel.setAttribute("aria-label", "Filter picks");
-    for (const [v, l] of [["", "All picks"], ["model_pick", "Model picks"], ["best_play", "Best plays"], ["parlay", "Parlays"], ["pending", "Open only"], ["all", "Everything, with parlay re-picks"]]) {
+    for (const [v, l] of [["", "All picks"], ["best_pick", "Best Picks"], ["model_pick", "Model picks"], ["best_play", "Best plays"], ["parlay", "Parlays"], ["pending", "Open only"], ["all", "Everything, with the ones not counted"]]) {
       const op = el("option", l, sel);
       op.value = v;
     }
@@ -302,7 +328,7 @@
     const draw = () => {
       slot.replaceChildren();
       const list = d.ledger
-        .filter((e) => sel.value === "all" || !e.repeat_of)
+        .filter((e) => sel.value === "all" || !(e.repeat_of || e.late))
         .filter((e) => !sel.value || sel.value === "all" || (sel.value === "pending" ? e.result === "pending" : e.category === sel.value))
         .slice()
         .reverse();
@@ -320,7 +346,7 @@
           el("small", e.category === "parlay" ? e.legs.map((x) => x.label + (x.result !== "pending" ? " (" + x.result + ")" : "")).join(" · ") : (e.side === "yes" ? "YES" : "NO") + " · " + (e.game || ""), pick);
           return [
             e.date,
-            (SPORT[e.sport] || e.sport) + " " + (CAT[e.category] || e.category).replace(/s$/, "").toLowerCase() + (e.repeat_of ? " (re-pick, not counted)" : ""),
+            (SPORT[e.sport] || e.sport) + " " + (CAT[e.category] || e.category).replace(/s$/, "").toLowerCase() + (e.repeat_of ? " (re-pick, not counted)" : e.late ? " (saved late, not counted)" : ""),
             pick,
             cents(e.cost),
             pct(e.model_prob),
@@ -349,7 +375,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     const root = document.getElementById("tracker");
     el("p", "Loading the pick record…", root, "picks-note");
-    const open = fetch("model/nba_open_results.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    Promise.all([X().tracker(), open]).then(([d, o]) => render(root, d, o));
+    const optional = (f) => fetch("model/" + f, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    Promise.all([X().tracker(), optional("nba_open_results.json"), optional("nba_early_results.json")]).then(([d, o, e]) => render(root, d, o, e));
   });
 })();

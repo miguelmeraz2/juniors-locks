@@ -36,10 +36,8 @@ function teamLogo(full, short, parent, cls) {
 }
 
 // v0.21.21: one set of numbers per match (soccer_lines.js): the goals model leaned on Kalshi's
-// price, the same numbers the Bet Builder uses. The card shows one pick plus our moneyline,
-// spread and total. The old per-market "Model vs Kalshi" table and exact-score chips are gone.
+// price, the same numbers the Bet Builder uses.
 const L = window.JLSoccerLines;
-const pickText = (n) => (n.pick.who === "draw" ? "Draw" : n.pick.name + " to win");
 
 const cardId = (u) => "m-" + (u.event_ticker || u.date + u.home).replace(/[^A-Za-z0-9-]/g, "");
 
@@ -59,18 +57,16 @@ async function readLive(days) {
       }
     } finally { clearTimeout(t); }
   }));
-  let started = false;
   for (const u of R.upcoming) {
     const n = byTeams.get(ESPN_IDS[u.home] + "-" + ESPN_IDS[u.away]), was = u.live;
     if (!n || !u.kickoff || Math.abs(n.at - Date.parse(u.kickoff)) > 36 * 36e5) continue;
     if (was?.completed && !n.completed) continue; // ESPN's servers can briefly send an older copy
     u.live = n;
-    if (!u.started && (n.state === "in" || n.completed)) started = u.started = true;
+    if (!u.started && (n.state === "in" || n.completed)) u.started = true;
     if (was && ["state", "status", "home", "away"].every((f) => was[f] === n[f])) continue;
     const old = document.getElementById(cardId(u));
     if (old) old.replaceWith(card(null, u));
   }
-  if (started) renderBest(searched()); // a match that has kicked off is no longer a play
 }
 function liveBar(u, parent) {
   const v = u.live;
@@ -83,7 +79,7 @@ function liveBar(u, parent) {
 
 function card(parent, u) {
   const n = L.numbers(u);
-  const c = el("article", null, parent, "game ll-card");
+  const c = el("article", null, parent, "game ll-card gs");
   c.id = cardId(u);
   const meta = el("div", null, c, "meta");
   el("span", (u.kickoff ? kickoffTxt(u.kickoff) : day(u.date)) + (u.round ? " · " + u.round : ""), meta);
@@ -110,13 +106,11 @@ function card(parent, u) {
   el("span", null, bar, "ll-mid").style.width = pct(n.draw, 2);
   el("span", null, bar).style.width = pct(n.away, 2);
 
-  const box = el("div", null, body, "ll-pickbox");
-  // v0.21.39: the match's one result (recommend.py), then what we expect from it.
-  window.JLRecommend.draw(box, window.JLRecommend.forSoccer(u));
-  el("div", "WHAT WE EXPECT", box, "ll-pick-label");
-  el("div", pickText(n) + " · " + pct(n.pick.prob), box, "ll-pick-sub");
-
-  const t = el("table", null, body, "ll-lines");
+  // Best Pick, Lean or Pass: the same result as on the home page (recommend.js).
+  if (!u.started) window.JLCard.verdict(c, window.JLRecommend && window.JLRecommend.forSoccer(u));
+  const more = el("details", null, c, "gc-fold");
+  el("summary", "Our moneyline, spread and total", more);
+  const t = el("table", null, more, "ll-lines");
   const line = (k, v, sub) => { const tr = el("tr", null, t); el("th", k, tr); const td = el("td", v, tr); if (sub) el("small", sub, td); };
   line("Moneyline", u.home_short + " " + L.american(n.home) + " · Draw " + L.american(n.draw) + " · " + u.away_short + " " + L.american(n.away));
   line("Spread", n.spread.team + " " + n.spread.line, pct(n.spread.prob) + " to cover");
@@ -129,20 +123,12 @@ function card(parent, u) {
   return c;
 }
 
-// The Best Picks and Leans among these matches, from the same results as the cards.
-function renderBest(list) {
-  const box = $("ll-best"), JR = window.JLRecommend;
-  box.replaceChildren();
-  JR.list(box, list.filter((u) => !u.started).map(JR.forSoccer).filter((r) => r.key), { open: (r) => "#m-" + r.key.replace(/[^A-Za-z0-9-]/g, "") });
-}
-
 function searched() {
   const q = $("ll-search").value.trim().toLowerCase();
   return R.upcoming.filter((u) => !q || (u.home + " " + u.away + " " + u.home_short + " " + u.away_short).toLowerCase().includes(q));
 }
 function renderMatches() {
   const list = searched();
-  renderBest(list);
   const box = $("ll-list");
   box.replaceChildren();
   $("ll-count").textContent = list.length + " match" + (list.length === 1 ? "" : "es") + " in the next 14 days";
@@ -282,9 +268,8 @@ async function load() {
     $("status").textContent = e.message;
     return;
   }
-  await window.JLRecommend.ready();
-  const ev = R.evaluation.all;
-  $("status").textContent = `${R.games.toLocaleString()} matches · results through ${shortDay(R.data_through)} · walk-forward log loss ${ev.logloss.toFixed(3)} (no model ${ev.base_logloss.toFixed(3)}) · built ${new Date(R.generated_at).toLocaleString()}`;
+  if (window.JLRecommend) await window.JLRecommend.ready();
+  $("status").textContent = `${R.games.toLocaleString()} matches · results through ${shortDay(R.data_through)} · updated ${new Date(R.generated_at).toLocaleString()}`;
   $("ll-search").oninput = renderMatches;
   renderMatches(); renderRatings(); renderResults(); renderValidation(); renderParlay();
   if (window.JLLive) {

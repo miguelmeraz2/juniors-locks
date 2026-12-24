@@ -1,4 +1,4 @@
-"""Automatic data checks after every refresh (v0.21.40).
+"""Automatic data checks after every refresh (v0.21.44).
 
 Reads the published files, asks ESPN which games have finished, and writes data_health_results.json:
 

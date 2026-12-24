@@ -1,28 +1,32 @@
-/* v0.21.5 colour theme: Dodger blue with white, a little red. Light and dark modes.
+/* v0.22 colour theme: navy and blue, dark first, with a light mode. Green, amber and grey mean Best Pick, Lean and Pass.
    Every page colour is a variable here; theme.js sets data-theme on <html>. */
+@font-face{font-family:Inter;src:url(fonts/inter-latin.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 :root,:root[data-theme=light]{
   color-scheme:light!important;
-  --jl-fill:#005a9c;--jl-onfill:#ffffff;--jl-red:#ef3e42;--jl-redtext:#c8102e;
-  --jl-bg:#ffffff;--jl-bar:#f3f6fa;--jl-panel:#ffffff;--jl-raised:#eef3f9;--jl-hover:#e3edf8;
-  --jl-line:#d3dce7;--jl-muted:#526072;--jl-text:#0f1b2d;--jl-accent:#005a9c;
-  --jl-soft:#e8f1fb;--jl-softline:#9dc0e4;--jl-bar1:#b4c0ce;--jl-bar2:#005a9c;
+  --jl-font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --jl-primary:#3b82f6;--jl-fill:#2563eb;--jl-onfill:#ffffff;--jl-red:#ef4444;--jl-redtext:#c81e1e;
+  --jl-bg:#f4f7fb;--jl-bar:#ffffff;--jl-panel:#ffffff;--jl-raised:#edf2f9;--jl-hover:#e1eaf6;
+  --jl-line:#d5deea;--jl-muted:#50607a;--jl-text:#0f172a;--jl-accent:#1d4ed8;
+  --jl-soft:#e8f0fe;--jl-softline:#a9c5f5;--jl-bar1:#b4c0ce;--jl-bar2:#2563eb;
   --jl-warn:#8a5300;--jl-notice:#fff6df;--jl-noticeline:#e6cd8a;--jl-neg:#c4262b;
-  --jl-shadow:0 1px 3px rgba(15,27,45,.08);
+  --jl-best:#15803d;--jl-best-soft:#e3f6ea;--jl-lean:#a34a06;--jl-lean-soft:#fdf0dc;--jl-pass:#475569;--jl-pass-soft:#e9eef5;
+  --jl-shadow:0 1px 3px rgba(15,23,42,.08);
 }
 :root[data-theme=dark]{
   color-scheme:dark!important;
-  --jl-fill:#005a9c;--jl-onfill:#ffffff;--jl-red:#ef3e42;--jl-redtext:#ff7f82;
-  --jl-bg:#0a0c10;--jl-bar:#10151c;--jl-panel:#141a22;--jl-raised:#1b2430;--jl-hover:#223042;
-  --jl-line:#2b3644;--jl-muted:#9ba8b8;--jl-text:#eef2f7;--jl-accent:#5fa8ff;
-  --jl-soft:#0d2747;--jl-softline:#24548a;--jl-bar1:#6b7b8e;--jl-bar2:#3b8fe6;
-  --jl-warn:#f2c46d;--jl-notice:#231f12;--jl-noticeline:#5a4a22;--jl-neg:#ff7f82;
+  --jl-primary:#3b82f6;--jl-fill:#2563eb;--jl-onfill:#ffffff;--jl-red:#ef4444;--jl-redtext:#ff8a8a;
+  --jl-bg:#080f1c;--jl-bar:#0c1626;--jl-panel:#111d30;--jl-raised:#1a2942;--jl-hover:#213453;
+  --jl-line:#24344f;--jl-muted:#94a3b8;--jl-text:#f8fafc;--jl-accent:#60a5fa;
+  --jl-soft:#10264a;--jl-softline:#27508f;--jl-bar1:#64748b;--jl-bar2:#3b82f6;
+  --jl-warn:#f5c36b;--jl-notice:#2a2212;--jl-noticeline:#5f4c1f;--jl-neg:#ff8a8a;
+  --jl-best:#22c55e;--jl-best-soft:#0e2f27;--jl-lean:#f59e0b;--jl-lean-soft:#302615;--jl-pass:#94a3b8;--jl-pass-soft:#1a2942;
   --jl-shadow:none;
 }
-/* The "J" badge is always solid Dodger blue with white, in both modes. */
-.mark{background:var(--jl-fill)!important;color:#fff!important}
+body,button,input,select,textarea{font-family:var(--jl-font)}
+/* The Junior's Locks logo: a lock whose keyhole is a J. The letter in the markup stays for screen readers. */
+.mark{background:url(logo.svg) center/contain no-repeat!important;color:transparent!important;border-radius:0!important}
+.mark{display:inline-block;width:30px;height:30px;overflow:hidden;vertical-align:middle}
 .brand .accent{color:var(--jl-accent)}
-/* A thin red stripe under each page header, the only large use of red. */
-body>header{box-shadow:inset 0 -3px 0 var(--jl-red)}
 .game,.cdl-card,section.game{box-shadow:var(--jl-shadow)}
 /* Charts drawn with fixed SVG colours (player history pages). */
 #chart line,#plot line{stroke:var(--jl-line)}
@@ -49,8 +53,9 @@ html{transition:none}
 .jl-luck-good{color:var(--jl-accent);font-weight:650}
 .jl-luck-bad{color:var(--jl-neg);font-weight:650}
 .jl-injuries:empty{display:none}
-.jl-injuries{border-top:1px solid var(--jl-line);padding:8px 16px 10px;font-size:13px}
-.jl-inj-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}
+.jl-injuries{font-size:13px}
+.jl-inj-head small{font-weight:400;margin-left:8px}
+.jl-injuries[open] .jl-inj-head{margin-bottom:6px}
 .jl-inj-head small{font-size:11px}
 .jl-inj-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:2px 0}
 .jl-inj-team{min-width:38px}
@@ -100,7 +105,6 @@ html{transition:none}
   .dp-grid{grid-template-columns:1fr}
   .dp-kv{font-size:12px}
   .meta{flex-wrap:wrap}
-  .jl-injuries{padding:8px 12px 10px}
   .jl-inj{white-space:normal}
   footer{font-size:11px}
 }
@@ -118,15 +122,6 @@ html{transition:none}
   .dp-table tr.dp-why{display:block;margin:-6px 0 8px;padding:0 12px 8px}
   .dp-table tr.dp-why td{display:block;padding:0!important;background:none}
   .jl-tracker-table td[data-label=""]::before{content:none}
-}
-@media (max-width:720px){
-  /* Home shell: site links on one scrollable line under the brand, sport tabs below. */
-  .shell-right{flex-basis:100%;order:2;justify-content:space-between;gap:10px;margin-left:0;padding-bottom:2px}
-  .shell-util{flex:1 1 auto;gap:14px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;min-width:0}
-  .shell-right{min-width:0;max-width:100%}
-  .shell-util::-webkit-scrollbar{display:none}
-  .shell-util a{white-space:nowrap;padding:6px 0}
-  .shell-top .theme-toggle{min-height:32px;white-space:nowrap;flex-shrink:0}
 }
 /* v0.21.12 confidence tiers next to the model outlook (recommend.js). Lives here because
    theme.css loads on every page, after slate.css. */

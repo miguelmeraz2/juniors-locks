@@ -34,7 +34,7 @@ SKIP_DIRS = {'.git', '.github', '.venv', 'tests', 'cache', 'docs', '__pycache__'
 SKIP_SUFFIXES = {'.py', '.pyc', '.command', '.md', '.csv', '.txt', '.log', '.tmp', '.part', '.lock', '.key'}
 SKIP_NAMES = {'.DS_Store', 'requirements.txt'}
 # Jobs refreshed every 30 minutes: prices, picks and parlays, and injury or lineup news.
-QUICK_KEYS = ('picks', 'injur', 'lineup', 'laliga', 'epl')  # v0.21.16/17: soccer prices move on match days
+QUICK_KEYS = ('picks', 'injur', 'lineup', 'laliga', 'epl', 'kalshi-prices')  # v0.21.16/17: soccer prices move on match days
 # Data files the cloud run keeps between runs (published model outputs).
 DATA_GLOBS = ('model/*_results.json', 'model/refresh_status.json', 'model/prospective_v07.json')
 
@@ -53,8 +53,8 @@ MANIFEST = {
     'start_url': './',
     'scope': './',
     'display': 'standalone',
-    'background_color': '#10231d',
-    'theme_color': '#10231d',
+    'background_color': '#080f1c',
+    'theme_color': '#080f1c',
     'icons': [
         {'src': 'icon-180.png', 'sizes': '180x180', 'type': 'image/png'},
         {'src': 'icon-512.png', 'sizes': '512x512', 'type': 'image/png'},

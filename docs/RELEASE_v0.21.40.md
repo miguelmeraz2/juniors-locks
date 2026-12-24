@@ -1,11 +1,10 @@
-# v0.21.40: automatic data checks
+# v0.21.40: Kalshi prices after fees
 
-- **Every refresh now checks its own data:** failed refreshes, missing games, missing players, duplicate records and games, player teams after trades, starting quarterbacks, injury reports, impossible stats, projected scores, market prices, and regular season against postseason.
-- **Bad data means no recommendation.** The game becomes a Pass marked "Data problem", with the reason. So do its props and any parlay that uses it. When the data is fixed, a soccer or CDL match gets the same bet back.
-- **Finished games are compared with ESPN's scoreboard,** so a result missing from our data is noticed. NFL results are due 60 hours after kickoff, NBA 36 and college 72.
-- **The Data status page lists every check by sport,** with problems first and the games held back.
-- **Every engine shows how recent its data is** in the refresh history, and the week it projects when that is a later week.
-- **Not checked, because the site has no source for it:** NBA and college starting lineups, and college injuries, opt-outs and transfers.
-- If the checks themselves stop running for more than 3 hours, nothing is recommended until they run again.
+- **New Kalshi prices tab** for NFL, NBA and college football: moneyline, spread and total for every game in the next 7 days.
+- **The odds include Kalshi's fee,** worked out for a 10-contract order. The price and the fee are shown under each one.
+- **Near even money filter:** shows only prices from −120 to +120 after the fee.
+- **Every market shows its source, when it was checked, and whether you can buy it.** "No seller" means nobody is offering that side. "Few contracts" means fewer than 10 are for sale at that price. Prices over an hour old say so.
+- **Game cards:** "Kalshi prices" replaces "Market comparison", which showed ESPN's sportsbook lines.
+- Prices refresh with the picks, about every 30 minutes.
 
-Files: `model/data_checks.py` (new), `data_health.js` (new), `model/recommend.py`, `model/refresh_all.py`, `refresh_status.js`, `overview.html`, `workspace.css`, `tests/test_data_checks.py`.
+Files: `model/kalshi_prices.py`, `model/kalshi_prices_results.json`, `kalshi_prices.html`, `kalshi_prices.js`, `kalshi_prices.css`, `slate.js`, `slate.html`, `shell.js`, `model/refresh_all.py`, `model/cloud.py`, `tests/test_kalshi_prices.py`, all pages (version stamps 0.21.40).
