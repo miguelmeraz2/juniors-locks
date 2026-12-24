@@ -19,6 +19,6 @@
 
 **Refreshes:** both jobs run with every quick and full refresh. The model retrains once a week in the early-morning refresh (about 6 to 10 minutes). The first refresh after this release also downloads four seasons of box scores.
 
-**On a Mac:** the official injury report needs `pdftotext` (Homebrew's `poppler`). Without it the site uses ESPN's list and the paper test skips its look. The hosted site installs it.
+**On a Mac:** the new model needs `libomp` and the official injury report needs `pdftotext` (Homebrew has both, as `libomp` and `poppler`). Without `pdftotext` the site uses ESPN's list and the paper test skips its look. The hosted site installs it.
 
 Files: `model/nba_next_features.py`, `model/nba_next_forecast.py`, `model/nba_early_paper.py`, `nba_player_model.js`, `player_forecast.*`, `slate.js`, `tracker.js`, `model/refresh_all.py`, `site.yml`, tests, docs.

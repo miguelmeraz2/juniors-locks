@@ -37,7 +37,7 @@ function nbaProjection(p, k, ctx) {
   if (n) {
     if (n.out) return { next: n, proj: null, q: () => null, over: () => null };
     const stat = k === "min" ? null : n.stats[k];
-    if (stat) return { next: n, proj: stat[0], q: (l) => M.nextQuantile(stat, l), over: (line) => M.nextOver(stat, line) };
+    if (stat) return { next: n, digits: 0, proj: stat[0], q: (l) => M.nextQuantile(stat, l), over: (line) => M.nextOver(stat, line) };
     if (k === "min") return { next: n, proj: n.min, q: (l) => M.quantile(d, k, n.min, l), over: (line) => M.probOver(d, k, n.min, line) };
   }
   const proj = M.project(d, p, k, ctx);
@@ -66,7 +66,7 @@ function nbaRows() {
     .filter((p) => (!team || p.team === team) && (!q || (p.name + " " + p.team).toLowerCase().includes(q)) && (!ctx.opp || p.team !== ctx.opp))
     .map((p) => {
       const x = nbaProjection(p, k, ctx);
-      return { p, next: x.next, proj: x.proj, lo: x.q(0.1), hi: x.q(0.9), over: Number.isFinite(line) ? x.over(line) : null,
+      return { p, next: x.next, digits: x.digits, proj: x.proj, lo: x.q(0.1), hi: x.q(0.9), over: Number.isFinite(line) ? x.over(line) : null,
         l5: p.recent[k][0], l10: p.recent[k][1], season: p.recent[k][2], min: nbaProjection(p, "min", ctx).proj, name: p.name, team: p.team };
     });
 }
@@ -98,7 +98,7 @@ function nbaRender() {
     make("td", r.next ? r.next.team : r.p.team, tr);
     make("td", r.next ? gameText(r.next) : ctx.next || !ctx.opp ? "—" : "vs " + ctx.opp, tr);
     make("td", fmt(r.proj), tr, "num strong");
-    make("td", Number.isFinite(r.lo) ? `${fmt(r.lo)}–${fmt(r.hi)}` : "—", tr, "num muted");
+    make("td", Number.isFinite(r.lo) ? `${fmt(r.lo, r.digits)}–${fmt(r.hi, r.digits)}` : "—", tr, "num muted");
     if (Number.isFinite(line)) make("td", pct(r.over), tr, "num");
     make("td", fmt(r.l5), tr, "num");
     make("td", fmt(r.l10), tr, "num");
@@ -136,7 +136,7 @@ function nbaDetail(p) {
   for (const h of ["Statistic", "Projection", "50% range", "80% range", "Last 5", "Last 10", "Season"]) make("th", h, hr);
   const body = make("tbody", null, t);
   for (const k of d.targets) {
-    const x = nbaProjection(p, k, ctx), span = (a, b) => (x.proj === null ? "—" : `${fmt(x.q(a))}–${fmt(x.q(b))}`);
+    const x = nbaProjection(p, k, ctx), span = (a, b) => (x.proj === null ? "—" : `${fmt(x.q(a), x.digits)}–${fmt(x.q(b), x.digits)}`);
     tableRow(body, [d.labels[k], fmt(x.proj), span(0.25, 0.75), span(0.1, 0.9), fmt(p.recent[k][0]), fmt(p.recent[k][1]), fmt(p.recent[k][2])]);
   }
   make("p", (n ? "Ranges come from how widely results scattered around past projections like this one." : "Ranges are empirical: they come from out-of-sample errors of similar-sized projections in the last two seasons.") + " Combination stats are sums of the component projections.", box, "pf-hint");
