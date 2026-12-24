@@ -126,7 +126,7 @@ function notesFor(m) {
   return out;
 }
 
-// v0.21.38: the Best Picks and Leans among the scheduled matches, from the same results as the cards.
+// v0.21.39: the Best Picks and Leans among the scheduled matches, from the same results as the cards.
 let marketHooked = false;
 function renderPicks(rows) {
   const box = $("up-picks");

@@ -19,6 +19,15 @@ def atomic(src,dest):
     finally: tmp.unlink(missing_ok=True)
 def status_write(data):
     p=ROOT/'refresh_status.json'; t=p.with_suffix('.tmp'); t.write_text(json.dumps(data,indent=2)); t.replace(p)
+def failure_reason(exc,log,env):
+    """v0.21.38: the engine's own last line instead of "CalledProcessError", without secrets or private folders."""
+    if isinstance(exc,subprocess.TimeoutExpired): return 'Took longer than an hour and was stopped'
+    if not isinstance(exc,subprocess.SubprocessError): return str(exc)
+    lines=[x.strip() for x in log.read_text(errors='replace').splitlines() if x.strip()] if log.exists() else []
+    text=lines[-1] if lines else type(exc).__name__
+    for name in ('CFBD_API_KEY','CDL_CONTACT'):
+        if env.get(name,'').strip(): text=text.replace(env[name].strip(),'***')
+    return text.replace(str(pathlib.Path.home()),'~')[:300]
 def player_keys(d,job):
     keys=set(); games=set(); excluded=0
     for p in d['players']:
@@ -81,7 +90,7 @@ def validate(d,job,old=None):
         return nba_injuries.validate(d)
     if job in ('picks-daily','picks-nba','picks-cfb','picks-mixed'): return validate_picks(d)
     if job=='picks-recommend':
-        import recommend  # v0.21.38: Best Pick, Lean or Pass for every game
+        import recommend  # v0.21.39: Best Pick, Lean or Pass for every game
         return recommend.validate(d,old)
     if job=='cdl-team': return validate_cdl(d,old)
     if job in ('laliga-team','epl-team'):
@@ -142,7 +151,7 @@ def main():
     if a.only and a.only.startswith('picks-') and a.only!='picks-tracker' and not a.offline and not os.environ.get('GITHUB_ACTIONS'):
         if a.only!='picks-results': jobs.append('picks-results')  # v0.21.12: save pregame predictions, grade finished games
         if a.only!='picks-mixed': jobs.append('picks-mixed')  # v0.21.33: reads the predictions saved just above
-        if a.only!='picks-recommend': jobs.append('picks-recommend')  # v0.21.38: one result per game, from everything saved above
+        if a.only!='picks-recommend': jobs.append('picks-recommend')  # v0.21.39: one result per game, from everything saved above
         jobs.append('picks-tracker')
     if a.audit:
         failed=False
@@ -231,7 +240,7 @@ def main():
                             print('CDL logos updated',flush=True)
                         except Exception as e: print('CDL logos skipped (team badges shown instead):',type(e).__name__,flush=True)
             except Exception as exc:
-                failed=True;entry.update(state='failed',error=type(exc).__name__ if isinstance(exc,subprocess.SubprocessError) else str(exc));print('Failed:',job,entry['error'],flush=True)
+                failed=True;entry.update(state='failed',error=failure_reason(exc,run/(job+'.log'),env));print('Failed:',job,entry['error'],flush=True)
             status_write(status)
         status['finished_at']=now();status_write(status);print('Private logs and backups:',run);return int(failed)
 if __name__=='__main__': sys.exit(main())

@@ -1,4 +1,4 @@
-"""v0.21.32 The cutoffs behind the result on every pick (v0.21.38: Best Pick, Lean or Pass).
+"""v0.21.32 The cutoffs behind the result on every pick (v0.21.39: Best Pick, Lean or Pass).
 
 There are two records. `sports` is about our pick to win, at any price. `main` is about the main
 pick on the game cards: the same team at a price from -150 to +150 (game_results.py chooses it).

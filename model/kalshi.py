@@ -47,7 +47,7 @@ def fee_per_contract(price: float, contracts: int = FEE_ORDER_SIZE, multiplier: 
 
 
 def against_pick(leg: dict, *ours) -> bool:
-    """v0.21.38: True when a winner or spread leg backs the team we don't pick (ours: our team's code or names)."""
+    """v0.21.39: True when a winner or spread leg backs the team we don't pick (ours: our team's code or names)."""
     if not any(ours) or leg.get('kind') not in ('moneyline', 'spread') or not leg.get('team'):
         return False
     return (leg['team'] in ours) != (leg.get('side') == 'yes')

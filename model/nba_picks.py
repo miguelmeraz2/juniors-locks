@@ -471,7 +471,7 @@ def build(target: str, snap: dict, p: pd.DataFrame, backtest: dict | None) -> di
         if len(top) == TOP_PICKS:
             break
     mode = 'edge' if w > 0 else 'consensus'
-    # v0.21.38: a parlay never bets against our pick on the same game.
+    # v0.21.39: a parlay never bets against our pick on the same game.
     ours = {f"{g['away']} @ {g['home']}": (g['home'] if g['kalshi_home_win'] > 0.5 else g['away']) for g in games.values() if g.get('kalshi_home_win') not in (None, 0.5)}
     parlay = choose_parlay([lg for lg in clean if not kalshi.against_pick(lg, ours.get(lg['game']))], mode)
     if w == 0:

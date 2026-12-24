@@ -1,29 +1,10 @@
-# v0.21.38: One result per game, the same on every page
+# v0.21.38: college football refreshes work again
 
-- **Every game now gets one result: Best Pick, Lean or Pass.** The game cards, Today, the soccer and CDL pages and the three Kalshi pages all show the same one. A Pass says "No qualifying pick" first, with the reason.
-- **Why pages disagreed before:** three separate lists each chose their own bets. For Texans at Eagles, 73% was the chance to win, 45% was our own model's chance to win by 5 or more, and "Over 38.5" came from a third list. The card now explains that in one sentence and passes.
-- **The rules:**
+- **Why they failed:** CollegeFootballData's free key allows 1,000 requests a month. The 30-minute refresh asked it twice every time and the full refresh asked about 19 more times, so December's requests ran out late on December 23. Every request after that was refused (HTTP 429).
+- **What it broke:** team and player updates, and also the sportsbook lines, kickoff times and our numbers on the college games.
+- **Far fewer requests:** a file is downloaded only when it can have changed. Finished weeks and finished seasons are never asked for again. In season that is fewer than 10 requests a day instead of about 110.
+- **ESPN is the backup:** kickoffs, matchups and DraftKings lines for coming games now come from ESPN's free scoreboard on every refresh.
+- **A refused download no longer wipes the page.** The saved copy is used if it has every finished game. If games are missing, the job still fails.
+- **The refresh history shows the real reason** a job failed instead of "CalledProcessError".
 
-| Result | When |
-|---|---|
-| Best Pick | Our own model gives the bet at least 60% and more than its price plus Kalshi's fee, the price is under 3 hours old, nothing needs checking (such as a quarterback who is out), and the sport's past picks under this rule hit 60% or more over at least 100 picks |
-| Lean | Our own number beats the price and fee, but one of the other checks is missing |
-| Pass | No bet from −150 to +150 is for sale, or our own number doesn't beat the price and fee |
-
-- **Past games under the Best Pick rule:**
-
-| Sport | Picks | Hit | Best Picks allowed |
-|---|---|---|---|
-| NFL | 479 | 294 (61%) | Yes |
-| College football | 282 | 176 (62%) | Yes |
-| NBA | 218 | 115 (53%) | No, Lean at most |
-| CDL | 17 | 9 (53%) | No, too few |
-| Soccer | none | | No, no old prices to test on |
-
-- The prices averaged about 58%, so this is about break-even to a small gain after fees. Some of the old spread prices are worked out, not recorded, so it isn't proof of profit.
-- **Player props are Leans at most,** because no prop test has beaten Kalshi's prices.
-- **Parlays get a Lean or a Pass too,** and a parlay can't include a leg that bets against our own pick on that game.
-- **A result is frozen when the game starts.** Today counts right and wrong for Best Picks and Leans, not for games we passed on.
-- The Pick tracker still records its old lists in this version.
-
-Files: `model/recommend.py`, `model/recommendations_results.json`, `recommend.js` (replaces `confidence.js` and `fair_price.js`), `model/confidence.py`, `model/refresh_all.py`, `model/kalshi.py`, the picks files, every page that shows a pick, `.github/workflows/site.yml`, tests, all pages (version stamps 0.21.38).
+Files: `model/cfbd.py` (new), `model/cfb.py`, `model/cfb_players.py`, `model/cfb_picks.py`, `model/refresh_all.py`, `tests/test_cfb_refresh.py`.

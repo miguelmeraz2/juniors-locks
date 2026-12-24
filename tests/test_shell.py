@@ -143,6 +143,6 @@ def test_today_page_shares_the_card_code():
     assert 'id="games"' not in html  # slate.js starts its own page only where this exists
     today = (ROOT / 'today.js').read_text(encoding='utf-8')
     for call in ('P.forSlate(', 'P.lines(', 'RES.grade(', 'L.numbers(', 'JLCdlPick.ourPick(',
-                 'R.ready(', 'R.forGame(', 'R.forSoccer(', 'R.forCdl(', 'R.draw('):  # v0.21.38: the shared result
+                 'R.ready(', 'R.forGame(', 'R.forSoccer(', 'R.forCdl(', 'R.draw('):  # v0.21.39: the shared result
         assert call in today, call
     assert 'cdl_pick.js?v=' in (ROOT / 'cdl.html').read_text(encoding='utf-8')

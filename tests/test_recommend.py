@@ -1,4 +1,4 @@
-"""v0.21.38: one Best Pick, Lean or Pass per game (model/recommend.py + recommend.js), the same on every page."""
+"""v0.21.39: one Best Pick, Lean or Pass per game (model/recommend.py + recommend.js), the same on every page."""
 import copy
 import json
 import re
