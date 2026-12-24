@@ -40,12 +40,7 @@ What it does, in order:
     record, the profit, the luck check and the recap. Later versions get
     `repeat_of` (the id of the counted one). Choosing the first version uses
     time only, never the result, so the record cannot be flattered.
-11. v0.21.25 Units by time span: units won or lost per sport over the last
-    7 days, 2 weeks, 30 days and the whole record (1 unit = $1 on every
-    pick, the same flat stake as the rest of the tracker), split into single
-    picks and parlays, plus units per day for the last 30 days. Spans count
-    slate days in Pacific time, ending today. Uses the same counted picks as
-    the record (each single once, each parlay card once a day).
+11. v0.21.25 Units by time span: moved to performance.py in v0.21.38.
 
 12. v0.21.28 Soccer and CDL: the pick on each La Liga, Premier League and CDL
     match card (who wins, or the draw) is recorded once per match, on the
@@ -63,6 +58,16 @@ What it does, in order:
 14. v0.21.32 Soccer: when the club we pick costs more than -150 to win, the
     recorded pick is that club to win by 2 or more, if Kalshi sells it from
     -150 to +150. It is the same bet the match card shows.
+
+15. v0.21.38 Saved in time: a pick only enters the record if it is saved here before its
+    game starts. The first 11 rows were shown before their games on Dec 13 but saved
+    that night, after them. They stay in the ledger, marked `late`, and no longer count.
+
+16. v0.21.38 Best Picks: the site now makes one call per game (recommend.py: Best Pick, Lean
+    or Pass), so the old Model picks, Best plays and soccer/CDL match lists are no longer
+    recorded. Their rows stay as history. A game's first Best Pick is recorded instead, at
+    Kalshi's price then, and it counts even if the call changes before the start. Every
+    call, Leans and Passes included, is kept in call_log.py.
 
 Nothing here changes a model or a pick. Kalshi prices and results are real
 downloads; if Kalshi cannot be reached, pending picks stay pending.
@@ -107,12 +112,11 @@ SITE_TZ = ZoneInfo('America/Los_Angeles')
 MATCH_WINDOW = timedelta(hours=24)   # a match pick is recorded on the first refresh this close to the start
 SOCCER_FILES = {'laliga_results.json': 'laliga', 'epl_results.json': 'epl'}
 CDL_FILE, CDL_PRICES = 'cdl_results.json', 'daily_picks_results.json'
+RECOMMENDATIONS = 'recommendations_results.json'   # v0.21.38: one call per game, from recommend.py
+SINGLES = ('best_pick', 'model_pick', 'best_play')  # single-pick lists; the last two ended with v0.21.38
 SOCCER_MODEL_WEIGHT = 0.1            # same as MODEL_WEIGHT in soccer_lines.js (tests check they match)
 MAIN_PRICE = (0.4, 0.6)              # v0.21.32: +150 to -150, the main pick's range (also in game_results.py, confidence.js)
 SOCCER_PLAY = (0.4, 0.6, 0.03)       # soccer.js Best plays: lowest and highest cost, smallest edge after the fee
-# v0.21.25 units by time span: (key, label, days; None = the whole record)
-UNIT_SPANS = (('7d', 'Last 7 days', 7), ('14d', 'Last 2 weeks', 14), ('30d', 'Last 30 days', 30), ('all', 'All recorded', None))
-UNIT_DAYS = 30  # units per day are listed for this many days
 
 
 def now_utc() -> datetime:
@@ -189,13 +193,30 @@ def model_picks(d: dict) -> list[dict]:
     return sorted(best, key=lambda x: -x['edge'])[:TOP_MODEL_PICKS]
 
 
-def published(path: Path, d: dict) -> list[dict]:
-    """Every pick in one picks file, as ledger candidates."""
+def recommended(d: dict | None, calls=('best',)) -> list[dict]:
+    """v0.21.38: the calls in recommendations_results.json that have a Kalshi price, as ledger candidates."""
+    out = []
+    for g in [*((d or {}).get('games') or []), *((d or {}).get('props') or [])]:
+        p = g.get('pick') or {}
+        start = parse_time(g.get('start') or p.get('starts'))
+        if g.get('call') not in calls or g.get('started') or start is None:
+            continue
+        # The chance we show; a pick without one falls back to our own model's.
+        f = leg_fields(dict(p, kind=p.get('market'), model_prob=p.get('chance') if p.get('chance') is not None else p.get('own'),
+                            starts=iso(start), game=f"{g['away']} @ {g['home']}" if g.get('away') and g.get('home') else g.get('game')), g['sport'])
+        if f:
+            out.append(dict(f, category='best_pick', date=g.get('date') or site_date(start), shown_at=d.get('generated_at'),
+                            source=RECOMMENDATIONS, match=g.get('key') or f"{f['ticker']}:{f['side']}", own_prob=r4(p.get('own'))))
+    return out
+
+
+def published(path: Path, d: dict, lists: bool = True) -> list[dict]:
+    """Every pick in one picks file, as ledger candidates. lists=False: only its parlay cards."""
     sport = sport_of(path, d)
     date = d.get('date')
     seen_at = d.get('kalshi_retrieved_at') or d.get('generated_at')
     out = []
-    for cat, legs in (('model_pick', model_picks(d)), ('best_play', d.get('best_plays') or [])):
+    for cat, legs in (('model_pick', model_picks(d)), ('best_play', d.get('best_plays') or [])) if lists else ():
         for lg in legs:
             f = leg_fields(lg, sport)
             if f:
@@ -369,9 +390,25 @@ def mark_repeats(ledger: list[dict]) -> int:
     return n
 
 
+def saved_late(e: dict) -> bool:
+    """v0.21.38: saved here at or after the start of its game (a parlay: its first game)."""
+    start, saved = parse_time(e.get('starts')), parse_time(e.get('recorded_at'))
+    return start is not None and saved is not None and saved >= start
+
+
+def mark_late(ledger: list[dict]) -> int:
+    """Flag the picks saved too late to count. Uses times only, never the result."""
+    n = 0
+    for e in ledger:
+        if saved_late(e):
+            e['late'] = True
+            n += 1
+    return n
+
+
 def counted(ledger: list[dict]) -> list[dict]:
-    """The ledger without parlay re-picks (what the record counts)."""
-    return [e for e in ledger if not e.get('repeat_of')]
+    """What the record counts: no parlay re-picks, and no pick saved after its game started."""
+    return [e for e in ledger if not e.get('repeat_of') and not saved_late(e)]
 
 
 def luck(xs: list[float]) -> dict:
@@ -404,8 +441,8 @@ def record(ledger: list[dict], candidates: list[dict], at: datetime) -> int:
     for c in candidates:
         start = parse_time(c.get('starts'))
         shown = parse_time(c.get('shown_at')) or at
-        if start is not None and start <= shown:
-            continue  # shown after kickoff: live price, not a pregame pick
+        if start is not None and start <= max(shown, at):
+            continue  # shown or saved after kickoff: not a pregame pick
         pid = pick_id(c)
         if pid in have or (c.get('match') and (c['category'], c['match']) in matches):
             continue  # already recorded (soccer and CDL: one pick per match, even if the card's pick changes later)
@@ -516,18 +553,18 @@ def tally(entries: list[dict]) -> dict:
 
 
 def summarise(ledger: list[dict]) -> dict:
-    repeats = sum(1 for e in ledger if e.get('repeat_of'))
+    repeats, late = sum(1 for e in ledger if e.get('repeat_of')), sum(1 for e in ledger if saved_late(e))
     ledger = counted(ledger)
     singles = {}
     for e in ledger:
         if e['category'] != 'parlay':
             singles.setdefault((e['date'], e['ticker'], e['side']), e)  # a pick in two lists counts once overall
     out = dict(overall=tally(list(singles.values())), parlays=tally([e for e in ledger if e['category'] == 'parlay']),
-               by_sport={}, by_category={}, by_day=[], parlay_repeats=repeats)
+               by_sport={}, by_category={}, by_day=[], parlay_repeats=repeats, saved_late=late)
     for s in sorted({e['sport'] for e in ledger}):
         out['by_sport'][s] = {c: tally([e for e in ledger if e['sport'] == s and e['category'] == c])
-                              for c in ('model_pick', 'best_play', 'parlay') if any(e['sport'] == s and e['category'] == c for e in ledger)}
-    for c in ('model_pick', 'best_play', 'parlay'):
+                              for c in (*SINGLES, 'parlay') if any(e['sport'] == s and e['category'] == c for e in ledger)}
+    for c in (*SINGLES, 'parlay'):
         sel = [e for e in ledger if e['category'] == c]
         if sel:
             out['by_category'][c] = tally(sel)
@@ -578,14 +615,14 @@ def move_entry(leg: dict, now_price, day_price, first_price, first_at, at: datet
                 edge_now=r4(leg['model_prob'] - now_price - fee) if now_price is not None else None, checked_at=iso(at))
 
 
-def line_moves(files: list[tuple[Path, dict]], ledger: list[dict], markets: dict, fetch, candles, at: datetime) -> list[dict]:
+def line_moves(files: list[tuple[Path, dict]], ledger: list[dict], markets: dict, fetch, candles, at: datetime, more=()) -> list[dict]:
     first = {}
     for e in ledger:
         for x in e.get('legs') or [e]:
             k = (x['ticker'], x['side'])
             if k not in first:
                 first[k] = (x['ask'], e['recorded_at'])
-    legs = {}
+    legs = {(f['ticker'], f['side']): f for f in more if parse_time(f['starts']) > at}
     for path, d in files:
         sport = sport_of(path, d)
         pool = list(model_picks(d)) + list(d.get('best_plays') or []) + list((d.get('picks') or [])[:15])
@@ -733,53 +770,6 @@ def recap(ledger: list[dict], at: datetime) -> dict | None:
     return out
 
 
-# ----------------------------------------------------------------- units
-def unit_tally(entries: list[dict]) -> dict:
-    """Flat $1 a pick: 1 unit = $1. units = profit in units, roi = units per unit staked."""
-    done = [e for e in entries if e['result'] != PENDING and e.get('payout') is not None]
-    u = sum(e['payout'] / e['cost'] - 1 for e in done)
-    return dict(picks=len(entries), settled=len(done), pending=len(entries) - len(done),
-                won=sum(e['result'] == WON for e in done), lost=sum(e['result'] == LOST for e in done),
-                void=sum(e['result'] == VOID for e in done), units=r4(u), roi=r4(u / len(done)) if done else None)
-
-
-def units(ledger: list[dict], at: datetime) -> dict:
-    """v0.21.25: units per sport over the last 7 / 14 / 30 days and the whole record, plus units per day."""
-    today = datetime.fromisoformat(site_date(at)).date()
-    ledger = counted(ledger)
-    singles, parlays = {}, []
-    for e in ledger:
-        if e['category'] == 'parlay':
-            parlays.append(e)
-        else:
-            singles.setdefault((e['date'], e['ticker'], e['side']), e)  # the same bet in two lists counts once
-    singles = list(singles.values())
-    spans = []
-    for key, label, n in UNIT_SPANS:
-        since = (today - timedelta(days=n - 1)).isoformat() if n else (min((e['date'] for e in ledger), default=None))
-        spans.append(dict(key=key, label=label, days=n, since=since))
-    first_day = (today - timedelta(days=UNIT_DAYS - 1)).isoformat()
-    out = dict(through=today.isoformat(), unit='$1 on every pick', spans=spans, by_sport={})
-    for sport in ['all'] + sorted({e['sport'] for e in ledger}):
-        mine = (lambda xs: xs) if sport == 'all' else (lambda xs, s=sport: [e for e in xs if e['sport'] == s])
-        ss, ps = mine(singles), mine(parlays)
-        row = {}
-        for sp in spans:
-            pick = (lambda xs, lo=sp['since']: [e for e in xs if lo is None or e['date'] >= lo])
-            a, b = pick(ss), pick(ps)
-            row[sp['key']] = dict(singles=unit_tally(a), parlays=unit_tally(b), total=unit_tally(a + b))
-        days = []
-        for i in range(UNIT_DAYS):
-            d = (today - timedelta(days=UNIT_DAYS - 1 - i)).isoformat()
-            t = unit_tally([e for e in ss + ps if e['date'] == d])
-            if t['picks']:
-                days.append(dict(date=d, units=t['units'], settled=t['settled'], pending=t['pending']))
-        row['days'] = days
-        row['days_from'] = first_day
-        out['by_sport'][sport] = row
-    return out
-
-
 # --------------------------------------------------------------- network
 def kalshi_market(ticker: str) -> dict:
     for attempt in range(5):
@@ -827,25 +817,30 @@ def build(root: Path, old: dict | None, fetch=None, candles=None, at: datetime |
     candles = candles or kalshi_candles
     ledger = [dict(e) for e in (old or {}).get('ledger', [])]
     files = picks_files(root)
+    try:
+        rec = json.loads((root / RECOMMENDATIONS).read_text())
+    except FileNotFoundError:
+        rec = None
     for p in extra:
         files.append((p, json.loads(p.read_text())))
     added = 0
     for path, d in files:
-        added += record(ledger, published(path, d), at)
-    added += record(ledger, match_candidates(root), at)
+        added += record(ledger, published(path, d, lists=rec is None), at)
+    added += record(ledger, match_candidates(root) if rec is None else recommended(rec), at)
     # Open picks whose game has not started are fetched too, so CLV can keep their latest price.
     g = grade(ledger, fetch, at, also=[e['ticker'] for e in ledger if e['category'] != 'parlay' and e.get('close_price') is None
                                          and (parse_time(e.get('starts')) or at) > at])
     clv = closing_lines(ledger, g['markets'], candles, at)
     current = [(p, d) for p, d in files if p not in extra]
-    moves = line_moves(current, ledger, g['markets'], fetch, candles, at)
+    moves = line_moves(current, ledger, g['markets'], fetch, candles, at, recommended(rec))
     ledger.sort(key=lambda e: (e['date'], e['recorded_at'], e['id']))
     mark_repeats(ledger)
+    mark_late(ledger)
     notes = []
     if g['errors']:
         notes.append(f"Kalshi could not be reached for {len(g['errors'])} contracts; they stay pending until the next run.")
     return dict(schema_version=1, generated_at=iso(at), added=added, ledger=ledger, summary=summarise(ledger), line_moves=moves,
-                recap=recap(ledger, at), units=units(ledger, at), clv_run=clv,
+                recap=recap(ledger, at), clv_run=clv,
                 files=[p.name for p, _ in files], errors=g['errors'][:20], notes=notes,
                 settings=dict(kelly_fraction=KELLY_FRACTION, max_single=MAX_SINGLE, parlay_kelly_fraction=PARLAY_KELLY_FRACTION,
                               max_parlay=MAX_PARLAY, max_game=MAX_GAME, t_confirm=T_CONFIRM, reference_edge=REFERENCE_EDGE, reference_bankroll=REFERENCE_BANKROLL, move_flag=MOVE_FLAG,
@@ -860,7 +855,10 @@ def build(root: Path, old: dict | None, fetch=None, candles=None, at: datetime |
                        'The parlay cards re-pick their legs as prices move during the day; every version is kept, '
                        'but only the first version of each card per day counts in the record. '
                        'Since 22 Dec 2026 La Liga, Premier League and CDL match picks are recorded too: one per match, '
-                       'at Kalshi\'s price on the first refresh in the last 24 hours before it starts.'))
+                       'at Kalshi\'s price on the first refresh in the last 24 hours before it starts. '
+                       'A pick counts only if it was saved here before its game started; later ones are kept but not counted. '
+                       'Since 24 Dec 2026 each game gets one call, and the first Best Pick on a game is what is recorded; '
+                       'the older Model picks and Best plays lists stay as history.'))
 
 
 def validate(d: dict, old: dict | None = None) -> None:

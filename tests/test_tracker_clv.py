@@ -103,8 +103,8 @@ def test_clv_even_worse_and_give_up(tmp_path):
 
 def test_parlays_get_no_clv(tmp_path):
     picks_file(tmp_path, parlay=dict(name='P', legs=[leg('A'), leg('B')], combined_model_prob=0.25, price_with_fees=0.22))
-    d = T.build(tmp_path, None, fetch=lambda t: dict(status='closed'), candles=lambda *a: [candle(KICK - timedelta(minutes=1), 0.5, 0.4)],
-                at=KICK + timedelta(hours=1))
+    kw = dict(fetch=lambda t: dict(status='closed'), candles=lambda *a: [candle(KICK - timedelta(minutes=1), 0.5, 0.4)])
+    d = T.build(tmp_path, T.build(tmp_path, None, at=AT, **kw), at=KICK + timedelta(hours=1), **kw)
     p = [e for e in d['ledger'] if e['category'] == 'parlay'][0]
     assert 'close_price' not in p and d['summary']['parlays']['clv_picks'] == 0
 
