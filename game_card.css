@@ -1,0 +1,81 @@
+/* The game card (game_card.js). Green, amber and grey come from theme.css: Best Pick, Lean, Pass. */
+.game{position:relative;border-radius:16px}
+.gc-tint::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,var(--team-a) 0 50%,var(--team-b) 50%)}
+/* Dark team colors are lifted a little so they show on the dark card. */
+:root[data-theme=dark] .gc-tint::before{background:linear-gradient(90deg,color-mix(in srgb,var(--team-a) 72%,var(--jl-text)) 0 50%,color-mix(in srgb,var(--team-b) 72%,var(--jl-text)) 50%)}
+.game>.meta{border-bottom:0;padding:16px 18px 4px;font-size:13px;font-weight:600}
+.game>.meta .gc-venue,.game>.meta span+span{font-weight:400;text-align:right}
+.gc-on{color:var(--jl-redtext)}
+.gc-teams{padding:2px 0 8px}
+.gc-col{font-size:12px;color:var(--muted);text-align:right;padding:0 18px;margin-bottom:-6px}
+.game .team{padding:8px 18px;gap:14px}
+.game .logo{width:60px;height:60px}
+.game .logo.fallback{font-size:15px;border-radius:14px}
+.game .teamname{font-size:18px;font-weight:700;line-height:1.25}
+.game .record{font-size:13px;margin-top:2px}
+.game .score{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.gc-won .score{color:var(--jl-best)}
+.gc-star{border:0;background:none;padding:0 4px;margin-left:4px;min-height:0;font-size:17px;line-height:1;color:var(--muted);vertical-align:1px}
+.gc-star[aria-pressed=true]{color:var(--jl-lean)}
+.gc-verdict{--tier:var(--jl-pass);--tier-soft:var(--jl-pass-soft);margin:4px 14px 14px;border-radius:12px;background:var(--jl-raised);overflow:hidden;padding-bottom:12px}
+.gc-verdict.gc-best{--tier:var(--jl-best);--tier-soft:var(--jl-best-soft)}
+.gc-verdict.gc-lean{--tier:var(--jl-lean);--tier-soft:var(--jl-lean-soft)}
+.gc-verdict>*{margin-left:14px;margin-right:14px}
+.gc-verdict>.gc-call{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;margin:0 0 12px;padding:11px 14px;background:var(--tier-soft);color:var(--tier);font-weight:600}
+.gc-call strong{display:inline-flex;align-items:center;gap:8px;font-size:18px;font-weight:800}
+.gc-call strong::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--tier)}
+.gc-call span{color:var(--text)}
+.gc-none>.gc-pick:first-child{padding-top:12px}
+.gc-pick{display:flex;gap:12px;justify-content:space-between;align-items:flex-end}
+.gc-pick>div{min-width:0}
+.gc-pick>div+div{text-align:right;flex-shrink:0}
+.gc-pick span{display:block;font-size:12px;color:var(--muted)}
+.gc-pick b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.gc-pick a{color:var(--jl-accent)}
+.gc-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.gc-metric b{display:block;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+.gc-metric span{display:block;font-size:12px;line-height:1.35;color:var(--muted)}
+.gc-meter{position:relative;height:5px;border-radius:3px;background:var(--line);margin-top:7px}
+.gc-meter i{display:block;height:100%;border-radius:3px;background:var(--tier)}
+.gc-meter u{position:absolute;top:-3px;width:2px;height:11px;background:var(--text)}
+.gc-verdict h4{font-size:14px;margin-top:14px;margin-bottom:2px}
+.gc-verdict p{font-size:14px;line-height:1.45;margin-top:4px;margin-bottom:0}
+.gc-verdict>.gc-pick+p{margin-top:8px}
+.gc-verdict .gc-review{color:var(--jl-warn)}
+.gc-more{margin-top:8px}
+.gc-more summary,.gc-fold>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--jl-accent)}
+.gc-res-hit{color:var(--jl-best)}.gc-res-miss{color:var(--jl-redtext)}
+.gc-foot{padding:0 18px 15px;font-size:14px;font-weight:600;color:var(--jl-accent)}
+.gc-foot a:hover{text-decoration:underline}
+.gc-fold{padding:11px 18px;border-top:1px solid var(--line)}
+@media(max-width:480px){
+  .game>.meta{padding:14px 14px 2px;font-size:12.5px}
+  .game .team{padding:7px 14px;gap:12px}
+  .game .logo{width:52px;height:52px}
+  .game .teamname{font-size:16.5px}
+  .game .score{font-size:25px}
+  .gc-verdict{margin:4px 10px 12px}
+  .gc-metrics{gap:10px}
+  .gc-foot{padding:0 14px 14px}
+  .gc-fold{padding:11px 14px}
+}
+.game .gc-more{border-top:0;padding:0}
+.game .gc-more summary{margin:0}
+.probpanel.gc-panel{border-top:0;padding:0;background:none}
+.game .gc-verdict p{font-size:14px;margin:4px 14px 0}
+.game .gc-verdict>.gc-pick+p{margin-top:8px}
+.game .gc-more p{margin-inline:0}
+.caption.gc-col{padding:0 18px}
+/* A game on its own fills the row: teams on the left, the result on the right. */
+@media(min-width:900px){
+  .grid:has(>.game:only-child)>.gc{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr}
+  .grid:has(>.game:only-child)>.gc>.meta{grid-column:1/-1}
+  .grid:has(>.game:only-child)>.gc>.gc-verdict{grid-column:2;grid-row:2/4;margin-top:10px}
+  .grid:has(>.game:only-child)>.gc>.gc-foot{grid-column:1;grid-row:3;align-self:end}
+  .grid:has(>.game:only-child)>.gs{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,auto) 1fr}
+  .grid:has(>.game:only-child)>.gs>*{grid-column:1/-1}
+  .grid:has(>.game:only-child)>.gs>:is(.caption,.team){grid-column:1}
+  .grid:has(>.game:only-child)>.gs>.probpanel{grid-column:2;grid-row:2/6;padding-top:10px}
+}
+.actions{gap:8px;padding:12px 14px}
+.game .actions button{font-size:13px;border-radius:9px;padding:9px 4px}

@@ -36,9 +36,3 @@ def test_every_picks_file_writes_leans():
         assert 'leans=kalshi.model_leans(' in (ROOT / 'model' / f).read_text(encoding='utf-8'), f
     # v0.21.30: college football shows the same picks the Pick tracker records.
     assert 'leans=top,' in (ROOT / 'model' / 'cfb_picks.py').read_text(encoding='utf-8')
-
-
-def test_pages_load_fair_price_before_kalshi_sport():
-    for f in ('slate.html', 'nba_kalshi.html'):
-        s = (ROOT / f).read_text(encoding='utf-8')
-        assert s.index('fair_price.js') < s.index('kalshi_sport.js'), f

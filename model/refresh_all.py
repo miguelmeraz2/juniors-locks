@@ -2,10 +2,12 @@
 import argparse, datetime as dt, fcntl, json, os, pathlib, shutil, subprocess, sys, tempfile
 ROOT=pathlib.Path(__file__).resolve().parent
 STATE=pathlib.Path.home()/ 'Library'/'Application Support'/'Edge Analytics'/ 'v18'
-JOBS={'nfl-team':('ensemble.py','nfl_results.json'), 'nfl-players':('nfl_players.py','nfl_players_results.json'), 'nfl-yards':('nfl_yards.py','nfl_yards_results.json'), 'nfl-player-forecast':('nfl_player_forecast.py','nfl_player_forecast_results.json'), 'nba-team':('nba.py','nba_results.json'), 'nba-players':('nba_players.py','nba_players_results.json'), 'nba-player-forecast':('nba_player_forecast.py','nba_player_forecast_results.json'), 'nba-injuries':('nba_injuries.py','nba_injuries_results.json'), 'nba-open-picks':('nba_open_paper.py','nba_open_results.json'), 'cfb-team':('cfb.py','cfb_results.json'), 'cfb-players':('cfb_players.py','cfb_players_results.json'), 'cdl-team':('cdl.py','cdl_results.json'), 'cdl-paper':('cdl_paper_trade.py','cdl_paper_results.json'), 'laliga-team':('laliga.py','laliga_results.json'), 'epl-team':('epl.py','epl_results.json'), 'picks-daily':('daily_picks.py','daily_picks_results.json'), 'picks-cfb':('cfb_picks.py','cfb_picks_results.json'), 'picks-nba':('nba_picks.py','nba_picks_results.json'), 'picks-results':('game_results.py','game_results.json'), 'picks-mixed':('mixed_parlay.py','mixed_picks_results.json'), 'picks-tracker':('tracker.py','tracker_results.json')}
+JOBS={'nfl-team':('ensemble.py','nfl_results.json'), 'nfl-players':('nfl_players.py','nfl_players_results.json'), 'nfl-yards':('nfl_yards.py','nfl_yards_results.json'), 'nfl-player-forecast':('nfl_player_forecast.py','nfl_player_forecast_results.json'), 'nba-team':('nba.py','nba_results.json'), 'nba-players':('nba_players.py','nba_players_results.json'), 'nba-player-forecast':('nba_player_forecast.py','nba_player_forecast_results.json'), 'nba-injuries':('nba_injuries.py','nba_injuries_results.json'), 'nba-lineup-projections':('nba_next_forecast.py','nba_next_results.json'), 'nba-open-picks':('nba_open_paper.py','nba_open_results.json'), 'nba-early-picks':('nba_early_paper.py','nba_early_results.json'), 'cfb-team':('cfb.py','cfb_results.json'), 'cfb-players':('cfb_players.py','cfb_players_results.json'), 'cdl-team':('cdl.py','cdl_results.json'), 'cdl-paper':('cdl_paper_trade.py','cdl_paper_results.json'), 'laliga-team':('laliga.py','laliga_results.json'), 'epl-team':('epl.py','epl_results.json'), 'kalshi-prices':('kalshi_prices.py','kalshi_prices_results.json'), 'picks-daily':('daily_picks.py','daily_picks_results.json'), 'picks-cfb':('cfb_picks.py','cfb_picks_results.json'), 'picks-nba':('nba_picks.py','nba_picks_results.json'), 'picks-results':('game_results.py','game_results.json'), 'picks-mixed':('mixed_parlay.py','mixed_picks_results.json'), 'picks-data-check':('data_checks.py','data_health_results.json'), 'picks-recommend':('recommend.py','recommendations_results.json'), 'picks-tracker':('tracker.py','tracker_results.json'), 'picks-calls':('call_log.py','call_log_results.json'), 'picks-performance':('performance.py','performance_results.json')}
 # Published files the NFL and college football picks read (Kalshi prices are downloaded live).
 # v0.21.30: the pick record is one of them, so a bet already shown is kept instead of re-picked.
 PICKS_INPUTS={'picks-daily':('nfl_players_results.json','nfl_yards_results.json','cdl_results.json','tracker_results.json'), 'picks-cfb':('cfb_results.json','tracker_results.json')}
+# v0.21.41: the pick record, the call log and the Performance page's numbers, in that order.
+RECORD_JOBS=('picks-tracker','picks-calls','picks-performance')
 # Forecast jobs read the published player history of the same sport; they run after it in JOBS order.
 FORECAST_JOBS={'nfl-player-forecast','nba-player-forecast'}
 def now(): return dt.datetime.now(dt.timezone.utc).isoformat()
@@ -19,6 +21,15 @@ def atomic(src,dest):
     finally: tmp.unlink(missing_ok=True)
 def status_write(data):
     p=ROOT/'refresh_status.json'; t=p.with_suffix('.tmp'); t.write_text(json.dumps(data,indent=2)); t.replace(p)
+def cutoff(d):
+    """v0.21.44: how recent the data in a result is, for engines that don't say so themselves: the last
+    recorded week or date, else when its prices were read, else when it was made."""
+    cov=d.get('coverage')
+    if isinstance(cov,list) and cov:
+        c=cov[-1]
+        if c.get('latest_date'): return c['latest_date']
+        if c.get('latest_week'): return f"{c['season']} week {c['latest_week']}"
+    return d.get('data_through') or d.get('kalshi_retrieved_at') or d['generated_at']
 def failure_reason(exc,log,env):
     """v0.21.38: the engine's own last line instead of "CalledProcessError", without secrets or private folders."""
     if isinstance(exc,subprocess.TimeoutExpired): return 'Took longer than an hour and was stopped'
@@ -74,6 +85,17 @@ def validate_tracker(d,old=None):
     s=d['summary']['overall']
     return {'picks':len(d['ledger']),'new':d.get('added'),'settled':s['settled'],'won':s['won'],'lost':s['lost'],'open_moves':len(d.get('line_moves',[]))}
 
+def validate_calls(d,old=None):
+    # v0.21.41: every Best Pick, Lean and Pass; append-only like the pick record.
+    import call_log
+    call_log.validate(d,old)
+    return {'games_and_props':len(d['log']),'new':d['saved'],'forecasts':len(d['forecasts'])}
+
+def validate_performance(d):
+    import performance  # v0.21.41: the Performance page's numbers, counted from the records above
+    performance.validate(d)
+    return d['headline']['record']
+
 def validate_game_results(d,old=None):
     # v0.21.12: graded games are frozen; game_results.validate refuses changed or lost grades.
     import game_results
@@ -82,13 +104,24 @@ def validate_game_results(d,old=None):
     return {'games':len(d['games']),'new':d.get('added'),'hit':t.get('hit',0),'miss':t.get('miss',0),'push':t.get('push',0),'pending':t.get('pending',0),'errors':len(d.get('errors',[]))}
 
 def validate(d,job,old=None):
+    if job=='kalshi-prices':
+        import kalshi_prices  # v0.21.38: Kalshi's game prices after its fee
+        return kalshi_prices.validate(d)
     if not isinstance(d,dict) or not d.get('generated_at'): raise ValueError('Missing result metadata')
     if job=='picks-results': return validate_game_results(d,old)
     if job=='picks-tracker': return validate_tracker(d,old)
+    if job=='picks-calls': return validate_calls(d,old)
+    if job=='picks-performance': return validate_performance(d)
     if job=='nba-injuries':
         import nba_injuries  # v0.21.11: ESPN NBA injury report for the game cards
         return nba_injuries.validate(d)
     if job in ('picks-daily','picks-nba','picks-cfb','picks-mixed'): return validate_picks(d)
+    if job=='picks-data-check':
+        import data_checks  # v0.21.44: missing, stale or impossible data
+        return data_checks.validate(d)
+    if job=='picks-recommend':
+        import recommend  # v0.21.39: Best Pick, Lean or Pass for every game
+        return recommend.validate(d,old)
     if job=='cdl-team': return validate_cdl(d,old)
     if job in ('laliga-team','epl-team'):
         import soccer  # v0.21.16/17: La Liga and Premier League goals model + Kalshi prices
@@ -99,6 +132,12 @@ def validate(d,job,old=None):
     if job=='nba-open-picks':
         import nba_open_paper  # v0.21.36: paper test of Kalshi's first NBA prices; looks are append-only
         return nba_open_paper.validate(d,old)
+    if job=='nba-lineup-projections':
+        import nba_next_forecast  # v0.21.42: each player's next game, with who is out
+        return nba_next_forecast.validate(d,old)
+    if job=='nba-early-picks':
+        import nba_early_paper  # v0.21.42: paper test of player bets 8 hours before tip-off; looks are append-only
+        return nba_early_paper.validate(d,old)
     if job=='nfl-yards':
         import nfl_yards  # NFL player projections from role, matchup and line data
         return nfl_yards.validate(d)
@@ -142,13 +181,15 @@ def audit_cfb(d):
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--sport',choices=['nfl','nba','cfb','cdl','laliga','epl','all'],default='all');p.add_argument('--only',choices=list(JOBS));p.add_argument('--offline',action='store_true');p.add_argument('--dry-run',action='store_true');p.add_argument('--audit',action='store_true');a=p.parse_args()
-    jobs=[j for j in JOBS if (a.sport=='all' or j.startswith(a.sport+'-') or (j=='picks-cfb' and a.sport=='cfb') or (j=='picks-daily' and a.sport in ('nfl','cdl')) or (j=='picks-nba' and a.sport=='nba') or j in ('picks-results','picks-mixed','picks-tracker')) and (not a.only or j==a.only)]
+    jobs=[j for j in JOBS if (a.sport=='all' or j.startswith(a.sport+'-') or (j=='picks-cfb' and a.sport=='cfb') or (j=='picks-daily' and a.sport in ('nfl','cdl')) or (j=='picks-nba' and a.sport=='nba') or j in ('picks-results','picks-mixed','picks-data-check','picks-recommend',*RECORD_JOBS)) and (not a.only or j==a.only)]
     # v0.21.10: any picks refresh also updates the Pick tracker, so every published pick gets recorded.
     # (The cloud quick run already lists picks-tracker as its own job, so it is not added twice there.)
-    if a.only and a.only.startswith('picks-') and a.only!='picks-tracker' and not a.offline and not os.environ.get('GITHUB_ACTIONS'):
-        if a.only!='picks-results': jobs.append('picks-results')  # v0.21.12: save pregame predictions, grade finished games
-        if a.only!='picks-mixed': jobs.append('picks-mixed')  # v0.21.33: reads the predictions saved just above
-        jobs.append('picks-tracker')
+    if a.only and a.only.startswith('picks-') and not a.offline and not os.environ.get('GITHUB_ACTIONS'):
+        if a.only not in ('picks-results',*RECORD_JOBS): jobs.append('picks-results')  # v0.21.12: save pregame predictions, grade finished games
+        if a.only not in ('picks-mixed',*RECORD_JOBS): jobs.append('picks-mixed')  # v0.21.33: reads the predictions saved just above
+        if a.only not in ('picks-data-check',*RECORD_JOBS): jobs.append('picks-data-check')  # v0.21.44: checks everything saved above; the next job reads it
+        if a.only not in ('picks-recommend',*RECORD_JOBS): jobs.append('picks-recommend')  # v0.21.38: one result per game, from everything saved above
+        jobs+=[j for j in RECORD_JOBS if j not in jobs]
     if a.audit:
         failed=False
         for job in jobs:
@@ -191,19 +232,36 @@ def main():
                         for f in list(ROOT.glob('*picks*_results.json'))+[ROOT/'nfl_results.json',ROOT/'game_results.json']:
                             if f.exists(): shutil.copy2(f,stage/f.name)
                     if job=='picks-mixed':
-                        # v0.21.33: our saved picks, the Take it cutoffs, and today's parlay if one is already up.
+                        # v0.21.33: our saved picks, the confidence cutoffs, and today's parlay if one is already up.
                         for name in ('game_results.json','confidence.json','mixed_picks_results.json'):
                             if (ROOT/name).exists(): shutil.copy2(ROOT/name,stage/name)
+                    if job=='picks-data-check':
+                        import data_checks
+                        for name in [n+'_results.json' for n in data_checks.FILES]+['refresh_status.json']:
+                            if (ROOT/name).exists(): shutil.copy2(ROOT/name,stage/name)
+                    if job=='picks-recommend':
+                        for f in list(ROOT.glob('*picks*_results.json'))+[ROOT/n for n in ('game_results.json','confidence.json','laliga_results.json','epl_results.json','cdl_results.json','data_health_results.json','recommendations_results.json')]:
+                            if f.exists(): shutil.copy2(f,stage/f.name)
                     if job=='picks-tracker':
                         # v0.21.10: reads every published picks file and the existing pick record (v0.21.28: soccer and CDL match picks too).
-                        for f in list(ROOT.glob('*picks*_results.json'))+[ROOT/n for n in ('tracker_results.json','laliga_results.json','epl_results.json','cdl_results.json')]:
+                        for f in list(ROOT.glob('*picks*_results.json'))+[ROOT/n for n in ('tracker_results.json','recommendations_results.json','laliga_results.json','epl_results.json','cdl_results.json')]:
                             if f.exists(): shutil.copy2(f,stage/f.name)
+                    if job=='picks-calls':
+                        for name in ('recommendations_results.json','game_results.json','call_log_results.json'):
+                            if (ROOT/name).exists(): shutil.copy2(ROOT/name,stage/name)
+                    if job=='picks-performance':
+                        for name in ('tracker_results.json','call_log_results.json','game_results.json','nba_open_results.json','cdl_paper_results.json','nfl_results.json','cfb_results.json','nba_kalshi_backtest.json','benchmarks.json'):
+                            if (ROOT/name).exists(): shutil.copy2(ROOT/name,stage/name)
                     if job=='cdl-paper' and (ROOT/'cdl_paper_results.json').exists():
                         # v0.21.13: the existing ledger; already-scored matches are kept as they are.
                         shutil.copy2(ROOT/'cdl_paper_results.json',stage/'cdl_paper_results.json')
                     if job=='nba-open-picks' and (ROOT/'nba_open_results.json').exists():
                         # v0.21.36: the existing ledger; a game already looked at is kept as it is.
                         shutil.copy2(ROOT/'nba_open_results.json',stage/'nba_open_results.json')
+                    if job=='nba-early-picks':
+                        # v0.21.42: the existing ledger, and the projections made just before.
+                        for name in ('nba_early_results.json','nba_next_results.json'):
+                            if (ROOT/name).exists(): shutil.copy2(ROOT/name,stage/name)
                     if job=='nba-injuries' and a.offline and (ROOT/'nba_injuries_results.json').exists():
                         shutil.copy2(ROOT/'nba_injuries_results.json',stage/'nba_injuries_results.json')
                     if job in FORECAST_JOBS:
@@ -217,7 +275,7 @@ def main():
                     args=[sys.executable,str(stage/script)]+(['--offline'] if a.offline else [])
                     with (run/(job+'.log')).open('w') as log:
                         subprocess.run(args,cwd=stage,env=env,stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT,check=True,timeout=3600)
-                    result=read(stage/filename); old=read(dest) if dest.exists() else None; info=validate(result,job,old)
+                    result=read(stage/filename); old=read(dest) if dest.exists() else None; info=validate(result,job,old); info.setdefault('data_through',cutoff(result))
                     if dest.exists(): shutil.copy2(dest,run/filename)
                     if job=='nfl-team' and (stage/'prospective_v07.json').exists():
                         archive=ROOT/'prospective_v07.json'

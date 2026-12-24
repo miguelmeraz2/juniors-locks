@@ -4,7 +4,7 @@ Runs after game_results.py and reads the games it saved, so a leg is always our 
 on the game card. Today's NFL, NBA and college football games only (Pacific time), none started
 yet, 2 to 4 legs priced from 50c to 92c with a small gap between bid and ask. The first step that
 finds a parlay is used, and within a step the set most likely to hit:
-  usual    our own model at or above the sport's "Take it" cutoff for a pick to win on every leg
+  usual    our own model at or above the sport's cutoff for a pick to win on every leg
            (confidence.json), and all legs together cost 44c to 54c, so it pays about 2x
   payout   the same strong legs, but together they cost 36c to 70c
   legs     any of our picks our own model agrees with (50% or higher), at 44c to 54c together
@@ -90,7 +90,7 @@ def leg_for(rec: dict, conf: dict, now: datetime) -> dict | None:
     if not quote or not seen or now - seen > FRESH or home_win is None or cutoff is None or win.get('model_prob') is None:
         return None
     own = home_win if win['side'] == 'home' else 1 - home_win
-    # Whole percents, as confidence.js compares them.
+    # Whole percents, as recommend.py compares them.
     if round(own * 100) < round(LEAST_OWN * 100) or not LEG_PRICE[0] <= quote['ask'] <= LEG_PRICE[1] or quote['ask'] - quote['bid'] > LEG_GAP + 1e-9:
         return None
     team = rec.get(win['side'] + '_name') or rec[win['side']]

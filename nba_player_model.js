@@ -90,7 +90,53 @@
     const d = (Date.parse(gameDay) - Date.parse(player.last_date)) / 86400000;
     return Number.isFinite(d) && d >= 1 ? d : null;
   }
-  const api = { project, quantile, probOver, easternDate, restDays };
+  /* v0.21.42 next-game projections (model/nba_next_forecast.py): stats[k] = [mean, variance / mean].
+     nextOver() mirrors chance() there; parity is checked by tests/test_nba_next_forecast.py. */
+  const nameKey = (s) => s.normalize("NFKD").replace(/[^\x00-\x7f]/g, "").toLowerCase().replaceAll("-", " ").replace(/[^a-z ]/g, "").replace(/\b(jr|sr|ii|iii|iv)\b/g, "").replaceAll(" ", "");
+  function* outcomes([mu, phi]) {
+    const r = mu / (phi - 1), q = 1 - 1 / phi;
+    let p = Math.exp(-r * Math.log(phi)), total = p;
+    for (let k = 0; ; k++) {
+      yield total;
+      p *= ((r + k) / (k + 1)) * q;
+      total += p;
+    }
+  }
+  function nextOver(stat, line) {
+    if (!stat || !Number.isFinite(line)) return null;
+    if (line < 0) return 1;
+    let k = 0;
+    for (const total of outcomes(stat)) if (k++ === Math.floor(line)) return clip(1 - total, 0.005, 0.995);
+  }
+  function nextQuantile(stat, level) {
+    if (!stat) return null;
+    let k = 0;
+    for (const total of outcomes(stat)) {
+      if (total >= level || k >= 200) return k;
+      k++;
+    }
+  }
+  // Give each player in the older file his next-game projection, matched by team and name.
+  function attachNext(data, next) {
+    if (!next || !Array.isArray(next.players)) return 0;
+    const games = Object.fromEntries(next.games.map((g) => [g.id, g]));
+    const byKey = new Map(next.players.map((p) => [p.team + "|" + nameKey(p.name), p]));
+    let n = 0;
+    for (const p of data.players) {
+      let x = byKey.get(p.team + "|" + nameKey(p.name));
+      if (!x) {
+        // Traded since his last game: use his new team when only one player has the name.
+        const same = next.players.filter((y) => nameKey(y.name) === nameKey(p.name));
+        if (same.length === 1) x = same[0];
+      }
+      if (x && games[x.game]) {
+        p.next = { ...x, date: games[x.game].date, starts: games[x.game].starts, injuries: games[x.game].injuries[x.team] };
+        n++;
+      }
+    }
+    return n;
+  }
+  const api = { project, quantile, probOver, easternDate, restDays, attachNext, nextOver, nextQuantile, nameKey };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.JLNbaPlayers = api;
 })(typeof window !== "undefined" ? window : globalThis);

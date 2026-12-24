@@ -43,17 +43,14 @@ const localTime = (iso) =>
 const localDay = (iso) => new Date(iso).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
 const short = (m) => ({ Hardpoint: "HP", "Search & Destroy": "S&D", Control: "Control", Overload: "Overload" })[m] || m;
 
-// v0.21.30: the pick itself is worked out in cdl_pick.js, shared with today.html.
+// v0.21.30: the pick itself is worked out in cdl_pick.js.
 const { ourPick, american, nick } = window.JLCdlPick;
 
 function pickBox(parent, m, pk) {
   const box = el("div", null, parent, "cdl-pick");
-  el("div", "OUR PICK", box, "cdl-pick-label");
   const head = el("div", null, box, "cdl-pick-main");
-  if (pk.even) head.textContent = "No pick: dead even";
+  if (pk.even) head.textContent = "Dead even";
   else { nameWithLogo(head, pk.fav, " to win"); el("span", pct(pk.pFav), head, "cdl-pick-pct"); }
-  const C = window.JLConfidence;
-  if (C) C.drawCall(box, C.mainCdl(pk) || C.waitingCdl(pk)); // from our map ratings, not Kalshi's price
   const lines = el("div", null, box, "cdl-lines");
   const line = (k, bet, p) => {
     const d = el("div", null, lines);
@@ -81,7 +78,7 @@ function pickBox(parent, m, pk) {
 
 function forecastCard(parent, m, ratingsForecast, notes) {
   const pk = ourPick(m, ratingsForecast), f = pk.f;
-  const card = el("article", null, parent, "game cdl-card");
+  const card = el("article", null, parent, "game cdl-card gs");
   const meta = el("div", null, card, "meta");
   el("span", m.event || "Match", meta);
   el("span", (m.date ? localTime(m.date) + " · " : "") + "Best of " + m.best_of, meta);
@@ -95,9 +92,12 @@ function forecastCard(parent, m, ratingsForecast, notes) {
   const bar = el("div", null, body, "probbar");
   el("span", null, bar).style.width = pct(f.p_win, 2);
   el("span", null, bar).style.width = pct(1 - f.p_win, 2);
-  pickBox(body, m, pk);
-  const more = el("details", null, body, "cdl-more");
-  el("summary", "Map by map and exact score", more);
+  // A scheduled match gets the same Best Pick, Lean or Pass as on the home page (recommend.js).
+  if (m.date) window.JLCard.verdict(card, window.JLRecommend && window.JLRecommend.forCdl(m));
+  const more = el("details", null, card, "gc-fold");
+  if (!m.date) more.open = true;
+  el("summary", "Our lines, map by map and exact score", more);
+  pickBox(more, m, pk);
   el("div", "Map by map (" + m.team1 + " win chance)", more, "sectionlabel").style.marginTop = "8px";
   const t = el("table", null, more, "cdl-maps");
   f.modes.forEach((mode, i) => {
@@ -114,7 +114,6 @@ function forecastCard(parent, m, ratingsForecast, notes) {
     el("b", pct(v), c);
   }
   for (const n of notes || []) el("p", n, body, "pf-warn");
-  card._pick = pk;
   return card;
 }
 
@@ -127,60 +126,6 @@ function notesFor(m) {
   return out;
 }
 
-// Summary of the picks above the match cards: the same "our pick" numbers as each card.
-const PICK_MIN = 0.4, PICK_MAX = 0.6; // +150 and −150
-let marketHooked = false;
-function renderPicks(rows) {
-  const box = $("up-picks");
-  if (!box) return;
-  // Kalshi prices load from daily_picks.js; redraw the whole tab once they arrive so the
-  // cards and this table switch to the Kalshi-based win chance together.
-  if (!marketHooked && window.JLMarket && window.JLMarket.ready) {
-    marketHooked = true;
-    Promise.all([window.JLMarket.ready(), window.JLConfidence && window.JLConfidence.ready()]).then(() => { if (R) renderUpcoming(); });
-  }
-  box.replaceChildren();
-  if (!rows.length) return;
-  // v0.21.27: one pick per match. This table shows the same pick as the match card (the winner),
-  // and lists only picks priced −150 to +150 (a 40% to 60% chance), so nobody mistakes a heavy
-  // favourite for a value bet. The other matches keep their pick on their card.
-  const inRange = (p) => p >= PICK_MIN - 1e-9 && p <= PICK_MAX + 1e-9;
-  const picked = rows.filter(({ pk }) => !pk.even && inRange(pk.pFav));
-  const head = el("div", null, box, "picks-head");
-  el("h2", "Our picks", head);
-  const left = rows.length - picked.length;
-  if (picked.length) {
-    const wrap = el("div", null, box, "picks-wrap");
-    const t = el("table", null, wrap, "picks-table");
-    const hr = el("tr", null, el("thead", null, t));
-    for (const [x, c] of [["Match", ""], ["Our pick", ""], ["Call", ""], ["Our chance", "num"], ["Fair odds", "num"]]) el("th", x, hr, c);
-    const body = el("tbody", null, t);
-    for (const { m, id, pk } of picked) {
-      const tr = el("tr", null, body);
-      const game = el("td", null, tr);
-      const a = el("a", m.team1 + " vs " + m.team2, game, "picks-game");
-      a.href = "#" + id;
-      a.onclick = (e) => {
-        e.preventDefault();
-        const card = document.getElementById(id);
-        if (card) {
-          card.scrollIntoView({ behavior: "smooth", block: "start" });
-          card.classList.add("flash");
-          setTimeout(() => card.classList.remove("flash"), 1600);
-        }
-      };
-      el("small", (m.date ? localTime(m.date) + " · " : "") + "Bo" + m.best_of, game);
-      const ps = el("td", null, tr, "picks-side");
-      nameWithLogo(ps, pk.fav, " to win");
-      const call = el("td", null, tr);
-      if (window.JLConfidence) window.JLConfidence.drawCall(call, window.JLConfidence.mainCdl(pk) || window.JLConfidence.waitingCdl(pk), true);
-      el("td", pct(pk.pFav), tr, "num");
-      el("td", american(pk.pFav), tr, "num");
-    }
-  } else el("p", "No pick priced −150 to +150 on the scheduled matches.", box, "empty");
-  if (left) el("p", "Only picks from −150 to +150 are listed. The other " + (left === 1 ? "match has its" : left + " have their") + " pick on the card below.", box, "picks-note");
-}
-
 function renderUpcoming() {
   const host = $("up-list"); host.replaceChildren();
   const q = $("up-search").value.trim().toLowerCase();
@@ -190,10 +135,8 @@ function renderUpcoming() {
     .filter((m) => !q || (m.team1 + " " + m.team2 + " " + m.event).toLowerCase().includes(q))
     .sort((a, b) => a.date.localeCompare(b.date));
   $("up-count").textContent = list.length + " scheduled match" + (list.length === 1 ? "" : "es");
-  const pickRows = [];
   if (!list.length) {
     el("div", R.upcoming.length ? "No scheduled matches match your search." : "No scheduled CDL matches in the data. Liquipedia lists matches once the bracket or schedule is published; refresh closer to the event, or use the Matchup tab.", host, "empty");
-    renderPicks([]);
     return;
   }
   let day = "", grid = null;
@@ -207,11 +150,8 @@ function renderUpcoming() {
     const f = CDLModel.forecast(R, m.team1, m.team2, m.season, m.best_of);
     const notes = notesFor(m);
     if (Date.parse(m.date) < now) notes.push("Start time has passed. This is the pregame forecast; refresh to record the result.");
-    const card = forecastCard(grid, m, f, notes);
-    card.id = "cdl-match-" + pickRows.length;
-    pickRows.push({ m, pk: card._pick, id: card.id });
+    forecastCard(grid, m, f, notes);
   }
-  renderPicks(pickRows);
 }
 
 function teamNames() {
@@ -485,11 +425,13 @@ async function load() {
     $("status").textContent = e.message;
     return;
   }
-  $("status").textContent = `${R.matches.toLocaleString()} matches · ${R.maps.toLocaleString()} maps · results through ${localTime(R.data_through)} · model ${R.model} · built ${new Date(R.generated_at).toLocaleString()}`;
+  $("status").textContent = `${R.matches.toLocaleString()} matches · ${R.maps.toLocaleString()} maps · results through ${localTime(R.data_through)} · updated ${new Date(R.generated_at).toLocaleString()}`;
   $("up-search").oninput = renderUpcoming;
   for (const id of ["mu-a", "mu-b"]) $(id).onchange = renderMatchup;
   $("mu-bo").onchange = modeInputs;
   $("mu-season").onchange = modeInputs;
+  // Kalshi prices and the results come from other files; draw the cards once they are in.
+  await Promise.all([window.JLMarket?.ready(), window.JLRecommend?.ready()]);
   renderUpcoming(); fillMatchup(); renderRatings(); renderResults(); renderValidation(); loadPaper(); renderParlay();
 }
 

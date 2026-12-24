@@ -1,0 +1,21 @@
+/* v0.21.38: Kalshi prices panel and page (kalshi_prices.js). Colours come from theme.css. */
+.kp-bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0 10px}
+.kp-kinds{display:flex;gap:6px}
+.kp-kinds button{font-size:13px;font-weight:650;padding:7px 12px}
+.kp-near{display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;min-height:36px}
+.kp-near input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--jl-accent)}
+.kp-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
+.kp-table th,.kp-table td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--jl-line);vertical-align:top}
+.kp-table th{font-size:12px;color:var(--jl-muted)}
+.kp-table small{display:block;font-size:12px;color:var(--jl-muted);font-variant-numeric:tabular-nums}
+.kp-price{display:flex;gap:10px;font-variant-numeric:tabular-nums}
+.kp-line{min-width:46px}
+.kp-none,.kp-empty,.kp .kp-source,.kp-source{color:var(--jl-muted)}
+.kp-table .kp-thin,.kp-thin{color:var(--jl-warn)}
+.kp-source{font-size:12px!important}
+.kp-source a{color:var(--jl-accent);text-decoration:underline}
+.kp-more{margin-top:10px;font-size:13px}
+.kp-body{padding:4px 16px 10px}
+.kp-body h2{font-size:16px;margin:8px 0}
+.kp-pagebar{padding:12px 0;border-block:1px solid var(--jl-line);margin:0}
+.kp-rest,.grid>.empty{grid-column:1/-1}

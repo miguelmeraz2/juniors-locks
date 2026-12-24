@@ -74,6 +74,12 @@ jobs:
         if: steps.mode.outputs.mode != 'publish'
         run: python -m pip install -r model/requirements.txt
 
+      # v0.21.42: reads the NBA's official injury report (a PDF). Without it the site uses ESPN's list.
+      - name: Install the injury report reader
+        if: steps.mode.outputs.mode != 'publish'
+        continue-on-error: true
+        run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
+
       - name: Restore download cache
         if: steps.mode.outputs.mode != 'publish'
         uses: actions/cache@v6
@@ -102,6 +108,11 @@ jobs:
           commit=$(git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
             commit-tree "$tree" -m "Data refresh (${{ steps.mode.outputs.mode }}) $(date -u +%Y-%m-%dT%H:%MZ)")
           git push --force origin "$commit:refs/heads/site-data"
+
+      # A code change goes live on the last saved data: work the results out again with the new rules.
+      - name: Update the Best Pick, Lean and Pass results
+        if: steps.mode.outputs.mode == 'publish'
+        run: python3 model/recommend.py
 
       - name: Build the static site
         run: python3 model/cloud.py build _site

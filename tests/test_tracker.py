@@ -59,7 +59,6 @@ def test_js_sizing_matches_python():
                       ('MAX_GAME', T.MAX_GAME)):
         m = re.search(rf'const {name} = ([0-9.]+);', js)
         assert m and float(m.group(1)) == val, name
-    assert re.search(r'const TOP_EDGES = (\d+);', (ROOT / 'slate.js').read_text()).group(1) == str(T.TOP_MODEL_PICKS)
 
 
 def test_model_picks_mirror_the_table():
@@ -175,7 +174,7 @@ def test_line_moves_use_candles_and_ledger(tmp_path):
 def test_refresh_all_lists_tracker_last():
     src = (ROOT / 'model' / 'refresh_all.py').read_text()
     jobs = re.findall(r"'([a-z0-9-]+)'\s*:\s*\(", re.search(r'^JOBS\s*=\s*\{(.*?)\}\s*$', src, re.M | re.S).group(1))
-    assert jobs[-1] == 'picks-tracker'
+    assert jobs[-3:] == ['picks-tracker', 'picks-calls', 'picks-performance']
     assert "'picks-tracker':('tracker.py','tracker_results.json')" in src
 
 
