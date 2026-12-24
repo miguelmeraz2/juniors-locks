@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'model'))
 
 import game_results as G  # noqa: E402
+import recommend as RC  # noqa: E402
 
 GAMES, REFRESHES = 1200, 3          # per sport
 KICK = datetime(2026, 12, 27, 18, 0, tzinfo=timezone.utc)
@@ -155,6 +156,7 @@ def grade_from_text(shown, i, final):
 def test_every_card_is_graded_on_the_side_it_shows(tmp_path):
     rng = random.Random(20261222)
     steps, expect, seen = [], {}, Counter()
+    shutil.copy(ROOT / 'model' / 'confidence.json', tmp_path)
     for r in range(REFRESHES):
         at = START + timedelta(hours=6 * r)
         files = make_files(rng, at)
@@ -168,6 +170,10 @@ def test_every_card_is_graded_on_the_side_it_shows(tmp_path):
         G.validate(saved, old)
         (tmp_path / G.OUTPUT).write_text(json.dumps(saved))
         recs = {g['key']: g for g in saved['games']}
+        results = RC.build(tmp_path, at)             # v0.21.38: Best Pick, Lean or Pass
+        RC.validate(results, RC.read(tmp_path / RC.OUTPUT))
+        (tmp_path / RC.OUTPUT).write_text(json.dumps(results))
+        calls = {g['key']: g for g in results['games']}
         cards = []
         for sport in SLATE:
             for i in range(GAMES):
@@ -180,15 +186,18 @@ def test_every_card_is_graded_on_the_side_it_shows(tmp_path):
                     cid = f'{r}|{kind}|{key}'
                     cards.append(dict(id=cid, sport=SLATE[sport], g=slate_game(sport, i, swap), forecast=f, saved=rec))
                     expect[cid] = recs.get(key) if kind == 'saved' else first.get(key)
-        steps.append(dict(files=dict(nfl=files['daily_picks_results'], nba=files['nba_picks_results'], cfb=files['cfb_picks_results']), cards=cards))
+        steps.append(dict(results=results, files=dict(nfl=files['daily_picks_results'], nba=files['nba_picks_results'], cfb=files['cfb_picks_results']), cards=cards))
     before = draw(steps)
     wrong, kept = [], {}
     for cid, rec in expect.items():
         card = before[cid]
-        if rec is None or 'main' not in card:
-            if (rec is None) != ('main' not in card):
+        if rec is None or 'Moneyline' not in card:
+            if (rec is None) != ('Moneyline' not in card):
                 wrong.append((cid, 'shown' if rec is None else 'saved', 'only', card))
             continue
+        if '|saved|' in cid and cid.startswith(f'{REFRESHES - 1}|'):
+            assert card['call'] == {'best': 'Best Pick', 'lean': 'Lean', 'pass': 'Pass'}[calls[rec['key']]['call']], (cid, card)
+            seen.update(['call ' + calls[rec['key']]['call']])
         want, got = wanted(rec), shown_sides(card)
         if want != got:
             wrong.append((cid, want, got, rec['pick'], rec['market']))
@@ -231,7 +240,7 @@ def test_every_card_is_graded_on_the_side_it_shows(tmp_path):
         assert grade_from_text(shown, i, final) == python == page, (key, shown, final, python, page)
         seen.update(python.values())
     # Make sure the awkward cases really came up.
-    for case in ('nfl', 'nba', 'cfb', 'no spread', 'even', 'spread on the line', 'total on the line', 'main winner', 'main spread', *MARK.values()):
+    for case in ('nfl', 'nba', 'cfb', 'no spread', 'even', 'spread on the line', 'total on the line', 'main winner', 'main spread', 'call best', 'call lean', 'call pass', *MARK.values()):
         assert seen[case] >= 50, (case, seen)
 
 

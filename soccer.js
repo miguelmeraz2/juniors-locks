@@ -14,8 +14,6 @@ function el(tag, txt, parent, cls) {
   return e;
 }
 const pct = (x, d = 0) => (Number.isFinite(x) ? (x * 100).toFixed(d) + "%" : "—");
-const cents = (x) => (Number.isFinite(x) ? Math.round(x * 100) + "¢" : "—");
-const edgeTxt = (x) => (Number.isFinite(x) ? (x >= 0 ? "+" : "−") + Math.abs(x * 100).toFixed(1) + "¢" : "—");
 const day = (iso) => new Date(iso + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
 const shortDay = (iso) => new Date(iso + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
 const kickoffTxt = (iso) => new Date(iso).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });

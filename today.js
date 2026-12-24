@@ -109,7 +109,7 @@
       else row[x.market] = { text: x.label, result: x.result };
       if (x.main) {
         const text = x.market === "winner" ? row.winner.text : x.label.replace(x.pick, () => teamName(id, x.side === "home" ? g.home : g.away));
-        row.main = { market: x.market, text, price: x.ask, result: x.result, note: Number.isFinite(x.own) ? "Our confidence was " + pct(x.own) : "" };
+        row.main = { market: x.market, text, price: x.ask, result: x.result, note: !row.call && Number.isFinite(x.own) ? "Our confidence was " + pct(x.own) : "" };
       }
     }
     return row;
