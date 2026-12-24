@@ -19,6 +19,15 @@ def atomic(src,dest):
     finally: tmp.unlink(missing_ok=True)
 def status_write(data):
     p=ROOT/'refresh_status.json'; t=p.with_suffix('.tmp'); t.write_text(json.dumps(data,indent=2)); t.replace(p)
+def failure_reason(exc,log,env):
+    """v0.21.38: the engine's own last line instead of "CalledProcessError", without secrets or private folders."""
+    if isinstance(exc,subprocess.TimeoutExpired): return 'Took longer than an hour and was stopped'
+    if not isinstance(exc,subprocess.SubprocessError): return str(exc)
+    lines=[x.strip() for x in log.read_text(errors='replace').splitlines() if x.strip()] if log.exists() else []
+    text=lines[-1] if lines else type(exc).__name__
+    for name in ('CFBD_API_KEY','CDL_CONTACT'):
+        if env.get(name,'').strip(): text=text.replace(env[name].strip(),'***')
+    return text.replace(str(pathlib.Path.home()),'~')[:300]
 def player_keys(d,job):
     keys=set(); games=set(); excluded=0
     for p in d['players']:
@@ -234,7 +243,7 @@ def main():
                             print('CDL logos updated',flush=True)
                         except Exception as e: print('CDL logos skipped (team badges shown instead):',type(e).__name__,flush=True)
             except Exception as exc:
-                failed=True;entry.update(state='failed',error=type(exc).__name__ if isinstance(exc,subprocess.SubprocessError) else str(exc));print('Failed:',job,entry['error'],flush=True)
+                failed=True;entry.update(state='failed',error=failure_reason(exc,run/(job+'.log'),env));print('Failed:',job,entry['error'],flush=True)
             status_write(status)
         status['finished_at']=now();status_write(status);print('Private logs and backups:',run);return int(failed)
 if __name__=='__main__': sys.exit(main())
