@@ -25,6 +25,7 @@
 body,button,input,select,textarea{font-family:var(--jl-font)}
 /* The Junior's Locks logo: a lock whose keyhole is a J. The letter in the markup stays for screen readers. */
 .mark{background:url(logo.svg) center/contain no-repeat!important;color:transparent!important;border-radius:0!important}
+.mark{display:inline-block;width:30px;height:30px;overflow:hidden;vertical-align:middle}
 .brand .accent{color:var(--jl-accent)}
 .game,.cdl-card,section.game{box-shadow:var(--jl-shadow)}
 /* Charts drawn with fixed SVG colours (player history pages). */
