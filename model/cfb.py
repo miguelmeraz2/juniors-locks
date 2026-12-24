@@ -1,5 +1,5 @@
 """Completed FBS-vs-FBS games, descriptive summaries and retrospective reference."""
-import argparse, collections, datetime as dt, getpass, json, os, pathlib, statistics as st, urllib.request, urllib.parse, urllib.error
+import argparse, collections, datetime as dt, getpass, json, os, pathlib, statistics as st, cfbd
 ROOT=pathlib.Path(__file__).resolve().parent
 YEARS=range(2022,2027)
 def atomic(path,obj):
@@ -22,10 +22,28 @@ def normalize(raw,year):
         games[g['id']]=g
     if not games: raise ValueError(f'No completed FBS games for {year}')
     return sorted(games.values(),key=lambda g:(g['date'],g['id']))
-def fetch(year,key):
-    url='https://api.collegefootballdata.com/games?'+urllib.parse.urlencode(dict(year=year,seasonType='regular',classification='fbs'))
-    req=urllib.request.Request(url,headers={'Authorization':'Bearer '+key,'Accept':'application/json','User-Agent':'EdgeAnalytics/0.15'})
-    with urllib.request.urlopen(req,timeout=60) as resp: return json.load(resp)
+def fetch(year,key): return cfbd.get('/games',dict(year=year,seasonType='regular',classification='fbs'),key,cache=ROOT/'cache')
+def waiting(raw,fetched,now=None):
+    """Regular-season FBS games that should be final by now but aren't in this saved file.
+    A game already five days old and still not final when the file was saved was cancelled."""
+    now=now or dt.datetime.now(dt.timezone.utc); out=[]
+    for r in raw:
+        if r.get('completed') is True or r.get('seasonType')!='regular' or r.get('homeClassification')!='fbs' or r.get('awayClassification')!='fbs' or not r.get('startDate'): continue
+        start=dt.datetime.fromisoformat(r['startDate'].replace('Z','+00:00'))
+        if start.tzinfo is None: start=start.replace(tzinfo=dt.timezone.utc)
+        if start+dt.timedelta(hours=6)<now and start+dt.timedelta(days=5)>fetched: out.append(r['id'])
+    return out
+def current_season(path,year,key,now=None):
+    """(raw games, source). Downloads only when a game has finished since the last download, or weekly for score corrections."""
+    now=now or dt.datetime.now(dt.timezone.utc); saved=None; missing=[]
+    if path.exists():
+        saved=json.loads(path.read_text()); fetched=cfbd.fetched_at(path); missing=waiting(saved,fetched,now)
+        if not missing and now-fetched<dt.timedelta(days=7): return saved,'saved file, nothing new to download'
+    try:
+        print(f'Fetching college football {year}',flush=True); raw=fetch(year,key); normalize(raw,year); atomic(path,raw); return raw,'CFBD API'
+    except (OSError,ValueError) as e:
+        if saved is None or missing: raise ValueError(f'{e}'+(f'; {len(missing)} finished games are missing' if missing else '')) from None
+        print(f'Using the saved {year} games, which are complete: {e}',flush=True); return saved,'saved file, complete'
 def summarize(games):
     histories=collections.defaultdict(list); names={}; refs=collections.defaultdict(list); coverage=collections.Counter(); league=[]; prior_season=None
     for date, group in __import__('itertools').groupby(sorted(games,key=lambda g:(g['date'],g['id'])),key=lambda g:g['date']):
@@ -68,7 +86,7 @@ def main():
             else:
                 if not key: key=getpass.getpass('CFBD API key (hidden): ')
                 if not key: raise ValueError('API key required')
-                print(f'Fetching college football {year}',flush=True); raw=fetch(year,key); rows=normalize(raw,year); atomic(path,raw); source='CFBD API'
+                raw,source=current_season(path,year,key); rows=normalize(raw,year)
             games.extend(rows); sources[str(year)]=source; print(f'{year}: {len(rows)} completed FBS games ({source})')
         result=summarize(games); from cfb_research import evaluate, forecast_state; result['research_v151']=evaluate(games); result['forecast_state']=forecast_state(games); result['sources']=sources; atomic(ROOT/'cfb_results.json',result); print(f'Saved {ROOT / "cfb_results.json"} ({len(games)} games)')
     except (ValueError,OSError,KeyError,TypeError) as e:
