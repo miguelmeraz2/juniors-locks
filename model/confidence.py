@@ -16,16 +16,16 @@ hit. It does not say the price is worth paying.
 
 HISTORY rows are (from, picks, hits): the side our model favoured, by the chance it gave.
 Sources:
-  NFL    walk-forward, 2022 to Dec 2026, refit weekly (project files: confidence-calls/).
-  NBA    walk-forward, 2024-25 to Dec 2026, refit monthly (same folder).
-  NCAAF  walk-forward, 2025 to Dec 12 2026, refit weekly (model-tuning-2026-12-14/cfb-r2,
-         p_v3, the site's own team model). Only 44 of the games are bowls or playoff games.
+  NFL    nfl_model.py, walk-forward, 2022 to Dec 21 2026, refit weekly.
+  NBA    nba_model.py, walk-forward, 2024-25 to Dec 22 2026, refit weekly.
+  NCAAF  cfb_research.py, walk-forward, 2025 to Dec 12 2026, refit weekly.
+         All three are v0.21.41 models (project files: model-features-2026-12-24/).
   CDL    evaluation.calibration in cdl_results.json (894 series, 2024 to Dec 2026).
   SOCCER evaluation.all.calibration in epl_results.json and laliga_results.json, added together.
          Win, draw or loss, so few picks get to 60%. The files only have 10-point levels.
 
 At any price, winner picks only. Our own data does not call spreads or totals well enough for a cutoff: on past
-NFL lines its side of the spread won 51% (1,258 bets) and its side of the total 51% (1,286).
+NFL lines its side of the spread won 50% (1,275 bets) and its side of the total 51% (1,303).
 
 Run: python3 model/confidence.py   (also re-checked by tests/test_confidence.py)
 """
@@ -38,9 +38,9 @@ OUT = Path(__file__).resolve().parent / 'confidence.json'
 TARGET = 2 / 3
 
 HISTORY = {
-    'NFL': [(.50, 204, 99), (.55, 282, 169), (.60, 170, 100), (.65, 219, 137), (.70, 146, 113), (.75, 137, 104), (.80, 148, 111)],
-    'NBA': [(.50, 541, 292), (.55, 472, 277), (.60, 449, 280), (.65, 392, 273), (.70, 360, 262), (.75, 266, 192), (.80, 403, 338)],
-    'NCAAF': [(.50, 116, 62), (.55, 109, 53), (.60, 126, 80), (.65, 111, 67), (.70, 136, 109), (.75, 109, 88), (.80, 255, 218)],
+    'NFL': [(.50, 226, 121), (.55, 245, 135), (.60, 237, 155), (.65, 201, 144), (.70, 156, 111), (.75, 117, 85), (.80, 124, 102)],
+    'NBA': [(.50, 437, 236), (.55, 473, 283), (.60, 423, 253), (.65, 382, 262), (.70, 375, 272), (.75, 313, 242), (.80, 498, 424)],
+    'NCAAF': [(.50, 141, 73), (.55, 147, 78), (.60, 162, 107), (.65, 151, 99), (.70, 135, 98), (.75, 135, 110), (.80, 285, 251)],
     'CDL': [(.50, 131, 65), (.55, 122, 59), (.60, 121, 78), (.65, 114, 67), (.70, 98, 84), (.75, 97, 72), (.80, 211, 166)],
     'SOCCER': [(.50, 252, 146), (.60, 147, 102), (.70, 76, 66)],
 }
@@ -53,12 +53,13 @@ HISTORY = {
 #   NBA    Oct to Dec 21 2026, Kalshi prices.     CDL    2026, Kalshi prices, winners only.
 # Prices for the spreads are worked out from the game's own market, not read from old Kalshi spreads.
 # SOCCER has no old prices to test on. A sport gets Best Picks only once at least MAIN_MIN past ones
-# hit MAIN_AT or better: at these prices the NBA model has not been good enough.
+# hit MAIN_AT or better: at these prices the NBA model has not been good enough. College football is just
+# short with the v0.21.41 model (154 of 257 is 59.9%), so it gets no Best Picks until its record reaches 60%.
 MAIN_AT, MAIN_MIN = 0.60, 100
 MAIN = {
-    'NFL': (479, 294, 827, 494),
-    'NBA': (218, 115, 195, 110),
-    'NCAAF': (282, 176, 680, 386),
+    'NFL': (486, 299, 820, 489),
+    'NBA': (208, 110, 206, 115),
+    'NCAAF': (257, 154, 705, 408),
     'CDL': (17, 9, 37, 24),
     'SOCCER': (0, 0, 0, 0),
 }
