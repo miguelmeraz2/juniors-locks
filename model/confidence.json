@@ -2,36 +2,36 @@
  "schema_version": 3,
  "sports": {
   "NFL": {
-   "take_at": 0.7,
+   "take_at": 0.65,
    "take": {
-    "picks": 431,
-    "hits": 328
+    "picks": 598,
+    "hits": 442
    },
    "skip": {
-    "picks": 875,
-    "hits": 505
+    "picks": 708,
+    "hits": 411
    }
   },
   "NBA": {
    "take_at": 0.65,
    "take": {
-    "picks": 1421,
-    "hits": 1065
+    "picks": 1568,
+    "hits": 1200
    },
    "skip": {
-    "picks": 1462,
-    "hits": 849
+    "picks": 1333,
+    "hits": 772
    }
   },
   "NCAAF": {
    "take_at": 0.7,
    "take": {
-    "picks": 500,
-    "hits": 415
+    "picks": 555,
+    "hits": 459
    },
    "skip": {
-    "picks": 462,
-    "hits": 262
+    "picks": 601,
+    "hits": 357
    }
   },
   "CDL": {
@@ -63,34 +63,34 @@
   "NFL": {
    "proven": true,
    "take": {
-    "picks": 479,
-    "hits": 294
+    "picks": 486,
+    "hits": 299
    },
    "skip": {
-    "picks": 827,
-    "hits": 494
+    "picks": 820,
+    "hits": 489
    }
   },
   "NBA": {
    "proven": false,
    "take": {
-    "picks": 218,
-    "hits": 115
+    "picks": 208,
+    "hits": 110
    },
    "skip": {
-    "picks": 195,
-    "hits": 110
+    "picks": 206,
+    "hits": 115
    }
   },
   "NCAAF": {
-   "proven": true,
+   "proven": false,
    "take": {
-    "picks": 282,
-    "hits": 176
+    "picks": 257,
+    "hits": 154
    },
    "skip": {
-    "picks": 680,
-    "hits": 386
+    "picks": 705,
+    "hits": 408
    }
   },
   "CDL": {

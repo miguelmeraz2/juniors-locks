@@ -94,7 +94,7 @@
     const box = el("section", null, parent, "gc-verdict gc-" + (call || "none"));
     if (!call) {
       el("div", "No result yet", box, "gc-call");
-      el("p", "Our result appears once this game is priced and the site refreshes.", box, "gc-why");
+      el("p", (row && row.reason) || "Our result appears once we have checked this game’s price on Kalshi.", box, "gc-why");
       return box;
     }
     const p = row.pick;

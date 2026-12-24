@@ -212,25 +212,29 @@ async function initNBA() {
   nbaValidation();
 }
 
-/* ---------------- NFL (v0.21.34: rushing and passing are for the coming week) ---------------- */
+/* ---------------- NFL: every stat is for the coming week when nfl_yards.py covers it ---------------- */
 let nfl;
+const POSITION = { WR: "wide receivers", TE: "tight ends", RB: "running backs" };
+const statName = (k) => k.replaceAll("_", " ");
 function nflDraw() {
   const q = $("search").value.toLowerCase(), k = $("metric").value;
   const a = nfl.profiles.filter((p) => p.metric === k && (p.name + " " + p.team).toLowerCase().includes(q)).sort((a, b) => a.name.localeCompare(b.name));
   const up = nfl.upcoming && nfl.upcoming.metrics.includes(k) ? nfl.upcoming : null;
   if (up) a.sort((x, y) => y.estimate - x.estimate);
-  $("nfl-hint").textContent = up ? `Week ${up.week} projections. ${up.note}` : "Next recorded game, from box scores only. No opponent, injury or role information.";
+  $("nfl-hint").textContent = up ? `Week ${up.week} projections. ${up.note}${k === "receptions" ? " Tight ends use recent box scores only." : ""}` : "Next recorded game, from box scores only. No opponent, injury or role information.";
   $("nfl-opp-head").hidden = !up;
+  $("nfl-pos-head").hidden = !up;
   $("profiles").replaceChildren();
-  for (const p of a.slice(0, 100)) tableRow($("profiles"), [p.name, p.team, ...(up ? [p.opponent] : []), p.season + " W" + p.week, fmt(p.estimate, 1), fmt(p.last5, 1)]);
+  for (const p of a.slice(0, 100)) tableRow($("profiles"), [p.name, ...(up ? [p.position || "—"] : []), p.team, ...(up ? [p.opponent] : []), p.season + " W" + p.week, fmt(p.estimate, 1), fmt(p.last5, 1)]);
   $("count").textContent = `Showing ${Math.min(100, a.length)} of ${a.length} records; search to narrow.`;
 }
 async function initNFL() {
   nfl = await getJSON("model/nfl_player_forecast_results.json", "NFL projections are not available right now. Check back soon.");
-  statusBySport.NFL = nfl.note + " Generated " + new Date(nfl.generated_at).toLocaleString();
+  const up = nfl.upcoming;
+  statusBySport.NFL = (up ? `Projecting week ${up.week}${up.data_through ? `, using games through ${up.data_through}` : ""}. ` : "") + nfl.note + " Generated " + new Date(nfl.generated_at).toLocaleString();
   for (const x of nfl.evaluation) {
-    tableRow($("eval"), [x.metric.replaceAll("_", " "), x.n, fmt(x.mae, 2), fmt(x.baseline_mae, 2)]);
-    $("metric").add(new Option(x.metric.replaceAll("_", " "), x.metric));
+    tableRow($("eval"), [statName(x.metric) + (x.group ? ", " + (POSITION[x.group] || x.group) : ""), x.n, fmt(x.mae, 2), fmt(x.baseline_mae, 2)]);
+    if (![...$("metric").options].some((o) => o.value === x.metric)) $("metric").add(new Option(statName(x.metric), x.metric));
   }
   $("search").oninput = nflDraw;
   $("metric").onchange = nflDraw;
@@ -245,7 +249,7 @@ async function show(sport) {
   $("nfl").hidden = sport !== "NFL";
   $("eyebrow").textContent = sport + " / PLAYER PROJECTIONS";
   $("title").textContent = sport === "NBA" ? "NBA player projections" : "NFL player projections";
-  $("subtitle").textContent = sport === "NBA" ? "Points, rebounds, assists, combos, threes, stocks and minutes, assuming the player appears." : "Rushing and passing yards for the coming week; receiving from recent games. All assume the player plays.";
+  $("subtitle").textContent = sport === "NBA" ? "Points, rebounds, assists, combos, threes, stocks and minutes, assuming the player appears." : "Passing, rushing and receiving for the coming week, assuming the player plays.";
   const u = new URL(location.href);
   u.searchParams.set("sport", sport);
   history.replaceState(null, "", u);

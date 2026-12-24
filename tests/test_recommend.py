@@ -34,7 +34,7 @@ def call(sport='nfl', review=(), **kw):
 
 
 @pytest.mark.parametrize('want, kw, says', [
-    ('best', {}, 'Past picks like this hit 61%'),
+    ('best', {}, 'Past picks like this hit 62%'),
     ('best', dict(own=0.596), '60%'),                                 # the page shows 60%
     ('lean', dict(own=0.594), 'needs 60%'),
     ('best', dict(ask=0.60, own=0.62), 'we need 62%'),                # 60c and the fee: 62% is needed
@@ -42,7 +42,7 @@ def call(sport='nfl', review=(), **kw):
     ('pass', dict(own=0.56), 'We need 60%'),
     ('pass', dict(own=0.40), 'likes the other side'),
     ('pass', dict(own=None), 'no number'),
-    ('pass', dict(ask=None), 'no price'),
+    ('pass', dict(ask=None), 'have a Kalshi price'),
     ('pass', dict(ask=0.61, own=0.9), 'more than −150'),
     ('pass', dict(ask=0.61, own=0.9, moved=True), 'price has moved'),
     ('pass', dict(ask=0.39, own=0.9), 'likely enough'),
@@ -52,7 +52,7 @@ def call(sport='nfl', review=(), **kw):
     ('lean', dict(sport='nba'), 'only hit 53%'),
     ('lean', dict(sport='cdl'), 'enough past CDL results'),
     ('lean', dict(sport='epl'), 'enough past soccer results'),
-    ('best', dict(sport='cfb'), 'Past picks like this hit 62%'),
+    ('lean', dict(sport='cfb'), 'only hit 59.9%. We need 60%'),
 ])
 def test_the_rule(want, kw, says):
     got, reason = call(**kw)
@@ -185,6 +185,7 @@ window.JLResults = results;
 require(root + '/recommend.js');
 const JR = window.JLRecommend;
 assert.match(JR.forKey('x') === null && JR.forSoccer({}).reason, /can’t be loaded/); // before the file is read
+assert.equal(JR.forSoccer({}).call, null); // no result is not a Pass
 const soon = new Date(Date.now() + 36e5).toISOString(), past = new Date(Date.now() - 36e5).toISOString();
 const row = (x) => Object.assign({ sport: 'cfb', date: '2026-12-27', start: soon, away: 'ARIZ', home: 'ASU', away_name: 'Arizona', home_name: 'Arizona State', started: false, review: [],
   projected: { away: 31, home: 20 }, win: { side: 'away', team: 'Arizona', chance: 0.7 }, call: 'best', headline: 'Arizona −3.5', reason: 'Because.', markets: [],

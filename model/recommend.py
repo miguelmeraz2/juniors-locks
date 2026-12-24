@@ -101,7 +101,7 @@ def decide(sport: str, bet: dict | None, review: list, conf: dict, now: datetime
     own, ask = bet.get('own'), bet.get('ask')
     note = f' {review[0]}' if review else ''
     if ask is None:
-        return PASS, 'Kalshi has no price on this game yet. We decide once it does.' + note
+        return PASS, 'We don’t have a Kalshi price for this game yet. We decide once we do.' + note
     need = bet['required']
     if not in_range(ask):
         if bet.get('moved'):
@@ -127,7 +127,8 @@ def decide(sport: str, bet: dict | None, review: list, conf: dict, now: datetime
     if picks < conf['main_min']:
         return LEAN, f'{likes}, but we don’t have enough past {NAME[sport]} results at these prices to trust it yet.' + note
     if not past['proven']:
-        return LEAN, f'{likes}, but {NAME[sport]} picks like this have only hit {whole(hits / picks)}%.' + note
+        rate = f'{hits / picks:.1%}' if whole(hits / picks) >= whole(conf['main_at']) else f'{whole(hits / picks)}%'   # 59.9% is not 60%
+        return LEAN, f'{likes}, but {NAME[sport]} picks like this have only hit {rate}. We need {whole(conf["main_at"])}%.' + note
     if review:
         return LEAN, f'{likes}, but something needs checking first.' + note
     seen = parse_time(bet.get('priced_at'))
