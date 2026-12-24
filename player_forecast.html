@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><script src="theme.js?v=0.21.37"></script><script src="embed.js?v=0.21.37"></script><link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta charset="utf-8"><script src="theme.js?v=0.21.40"></script><script src="embed.js?v=0.21.40"></script><link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Junior’s Locks | Player projections</title>
-<link rel="stylesheet" href="slate.css?v=0.21.37">
-<script src="nba_player_model.js?v=0.21.37" defer></script>
-<script src="player_forecast.js?v=0.21.37" defer></script>
-<link rel="stylesheet" href="theme.css?v=0.21.37"></head>
+<link rel="stylesheet" href="slate.css?v=0.21.40">
+<script src="nba_player_model.js?v=0.21.40" defer></script>
+<script src="player_forecast.js?v=0.21.40" defer></script>
+<link rel="stylesheet" href="theme.css?v=0.21.40"></head>
 <body>
 <header><a class="brand" href="index.html"><span class="mark">J</span> JUNIOR’S <span class="accent">LOCKS</span></a>
 <nav aria-label="Site"><a href="index.html">Games</a><a href="cdl.html">CDL</a><a href="player_forecast.html" aria-current="page">Player projections</a><a href="explorer.html">Player history</a><a href="performance.html">Performance</a></nav></header>
@@ -40,10 +40,10 @@
 </section>
 
 <section id="nfl" hidden>
-  <section class="card"><h2>Season-forward historical evaluation</h2><div class="pf-tablewrap"><table><thead><tr><th>Metric</th><th>Test records</th><th>Average miss</th><th>Average miss using last 5 games</th></tr></thead><tbody id="eval"></tbody></table></div><p>Lower is better. Each season or week was predicted from earlier games only. Passing yards covers starting quarterbacks, and rushing yards covers running backs and starting quarterbacks, for this season and last. Receiving yards and receptions still pool all offensive positions. On past games, Kalshi’s prices were still more accurate than these projections.</p></section>
-  <section class="card"><h2>Player estimates</h2><div class="toolbar"><input id="search" type="search" placeholder="Search player or last recorded team" aria-label="Search player"><select id="metric" aria-label="Statistic"></select></div><p id="nfl-hint" class="pf-hint"></p><div class="pf-tablewrap"><table><thead><tr><th>Player</th><th>Team</th><th id="nfl-opp-head" hidden>Opponent</th><th>Last game</th><th>Estimate</th><th>Last 5 mean</th></tr></thead><tbody id="profiles"></tbody></table></div><p id="count"></p></section>
+  <section class="card"><h2>Season-forward historical evaluation</h2><div class="pf-tablewrap"><table><thead><tr><th>Metric</th><th>Test records</th><th>Average miss</th><th>Average miss using last 5 games</th></tr></thead><tbody id="eval"></tbody></table></div><p>Lower is better. Each season or week was predicted from earlier games only. Passing yards covers starting quarterbacks, and rushing yards covers running backs and starting quarterbacks, for this season and last. Receiving is shown by position. Tight end receptions still use an older model built from recent box scores only, because the new one was not clearly better for them. On past games, Kalshi’s prices were still more accurate than these projections.</p></section>
+  <section class="card"><h2>Player estimates</h2><div class="toolbar"><input id="search" type="search" placeholder="Search player or team" aria-label="Search player"><select id="metric" aria-label="Statistic"></select></div><p id="nfl-hint" class="pf-hint"></p><div class="pf-tablewrap"><table><thead><tr><th>Player</th><th id="nfl-pos-head" hidden>Position</th><th>Team</th><th id="nfl-opp-head" hidden>Opponent</th><th>Last game</th><th>Estimate</th><th>Last 5 mean</th></tr></thead><tbody id="profiles"></tbody></table></div><p id="count"></p></section>
 </section>
-<footer>Statistical estimates from historical box scores (SportsDataverse NBA logs; nflverse weekly stats). Conditional on the player appearing; game-day lineups and minutes restrictions are not modelled. Last recorded team is not a confirmed roster. Historical accuracy does not guarantee future accuracy. Not wagering advice.</footer>
+<footer>Statistical estimates from historical box scores (SportsDataverse NBA logs; nflverse weekly stats). Conditional on the player appearing; game-day lineups and minutes restrictions are not modelled. NFL projections use the active roster, depth chart and injury report, but not game-day inactives. Historical accuracy does not guarantee future accuracy. Not wagering advice.</footer>
 </main>
 </body>
 </html>

@@ -437,7 +437,7 @@ def build(target_date: str, snap: dict, games_csv, cache: Path, players_path: Pa
         if players_path.exists():
             players = json.loads(players_path.read_text())
             pm = player_model(players)
-            # v0.21.34: rushing and passing yards come from nfl_yards.py when it covers this week.
+            # Player projections come from nfl_yards.py when it covers this player this week.
             week_now = int(sched.week.max()) if len(sched) else None
             season_now = int(target_date[:4]) - (int(target_date[5:7]) <= 6)
             better = nfl_yards.overrides(yards, season_now, week_now)

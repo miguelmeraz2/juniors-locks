@@ -91,7 +91,7 @@ def validate(d,job,old=None):
         import nba_open_paper  # v0.21.36: paper test of Kalshi's first NBA prices; looks are append-only
         return nba_open_paper.validate(d,old)
     if job=='nfl-yards':
-        import nfl_yards  # v0.21.34: rushing and passing yards from role, matchup and line data
+        import nfl_yards  # NFL player projections from role, matchup and line data
         return nfl_yards.validate(d)
     if job in FORECAST_JOBS: return validate_forecast(d,job,old)
     if job.endswith('players'):
