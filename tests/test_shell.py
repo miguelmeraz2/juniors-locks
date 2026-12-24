@@ -63,7 +63,7 @@ def test_home_page_has_the_five_sections():
     assert names == ['locks', 'games', 'props', 'builder', 'record']
     html = (ROOT / 'today.html').read_text(encoding='utf-8')
     assert re.findall(r'<section id="([a-z]+)"', html) == names
-    bottom = js[js.index('const BOTTOM'):js.index('const TOOLS')]
+    bottom = js[js.index('const BOTTOM'):js.index('const UTIL')]
     assert re.findall(r'^    ([a-z]+): \[', bottom, re.M) == names  # the bar at the bottom on phones
 
 

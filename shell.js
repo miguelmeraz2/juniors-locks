@@ -42,16 +42,6 @@
       ["validation", "Validation", "laliga.html#validation"],
     ] },
   ];
-  // Site-wide tools, in the menu at the top right. A tool with sections gets its own row of
-  // sub-tabs. Old links to Reference data and Models open Data and Model performance.
-  const UTIL = [
-    ["data", "Data", "overview.html"],
-    ["models", "Model performance", "performance.html", [
-      ["performance", "Performance", "performance.html"],
-      ["tracker", "Pick tracker", "tracker.html"], // v0.21.10
-      ["players", "Player history", "explorer.html"],
-    ]],
-  ];
   // The home page is one page with five sections: the sub-tabs, and the bottom bar on phones, scroll to them.
   const TODAY = ["today", "Today", "today.html", [
     ["locks", "Today’s Locks", "today.html"],
@@ -67,10 +57,20 @@
     builder: ["Builder", "M12 5v14M5 12h14"],
     record: ["Record", "M4 20h16M6 16v-4M11 16V6M16 16v-7"],
   };
+  // Site-wide tools, in the menu at the top right. A tool with sections gets its own row of
+  // sub-tabs. Old links to Reference data and Models open Data and Model performance.
+  const UTIL = [
+    ["data", "Data", "overview.html"],
+    ["models", "Model performance", "performance.html", [
+      ["performance", "Performance", "performance.html"],
+      ["tracker", "Pick tracker", "tracker.html"], // v0.21.10
+      ["players", "Player history", "explorer.html"],
+    ]],
+  ];
   const TOOLS = [TODAY, ...UTIL];
   const MOVED = { tracker: { util: "models", section: "tracker" }, references: { util: "data", section: null } };
   const LEGACY = { performance: "performance", models: "performance", players: "players" }; // old sport sections -> models tool
-  const VERSION = "0.21.37"; // also added to frame URLs so an upgrade never shows cached pages
+  const VERSION = "0.21.38"; // also added to frame URLs so an upgrade never shows cached pages
   const MAX_FRAMES = 12;
   const STORE = "jl-shell-v0217:sport";
   const byId = Object.fromEntries(SPORTS.map((s) => [s.id, s]));

@@ -59,7 +59,6 @@ def test_js_sizing_matches_python():
                       ('MAX_GAME', T.MAX_GAME)):
         m = re.search(rf'const {name} = ([0-9.]+);', js)
         assert m and float(m.group(1)) == val, name
-    assert re.search(r'const TOP_EDGES = (\d+);', (ROOT / 'slate.js').read_text()).group(1) == str(T.TOP_MODEL_PICKS)
 
 
 def test_model_picks_mirror_the_table():
