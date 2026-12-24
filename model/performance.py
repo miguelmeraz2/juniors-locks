@@ -1,4 +1,4 @@
-"""v0.21.39 The numbers on the Performance page: how the recorded picks did.
+"""v0.21.41 The numbers on the Performance page: how the recorded picks did.
 
 Three kinds of result are kept apart and are never added together:
   recorded   picks the site showed, saved before the game with their price (tracker_results.json)
