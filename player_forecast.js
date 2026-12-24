@@ -28,10 +28,30 @@ const MODEL = () => window.JLNbaPlayers;
 function nbaContext() {
   const venue = $("nba-venue").value,
     rest = $("nba-rest").value;
-  return { opp: $("nba-opp").value || null, home: venue === "" ? null : Number(venue), restDays: rest === "" ? null : Number(rest) };
+  const opp = $("nba-opp").value;
+  return { next: opp === "", opp: opp === "avg" ? null : opp || null, home: venue === "" ? null : Number(venue), restDays: rest === "" ? null : Number(rest) };
 }
-function statusText(p, d) {
+// v0.21.42: the next-game model when a real game is coming up, the older matchup model otherwise.
+function nbaProjection(p, k, ctx) {
+  const d = nba.data, M = MODEL(), n = ctx.next ? p.next : null;
+  if (n) {
+    if (n.out) return { next: n, proj: null, q: () => null, over: () => null };
+    const stat = k === "min" ? null : n.stats[k];
+    if (stat) return { next: n, proj: stat[0], q: (l) => M.nextQuantile(stat, l), over: (line) => M.nextOver(stat, line) };
+    if (k === "min") return { next: n, proj: n.min, q: (l) => M.quantile(d, k, n.min, l), over: (line) => M.probOver(d, k, n.min, line) };
+  }
+  const proj = M.project(d, p, k, ctx);
+  return { next: null, proj, q: (l) => M.quantile(d, k, proj, l), over: (line) => M.probOver(d, k, proj, line) };
+}
+const gameText = (n) => (n.home ? "vs " : "@ ") + n.opp + " " + new Date(n.date + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
+function statusText(p, d, ctx) {
   const out = [];
+  if (ctx.next && p.next) {
+    if (p.next.status) out.push(p.next.status);
+    if (p.season_games < 5) out.push("Few games this season");
+    return out.join(" · ");
+  }
+  if (ctx.next) out.push("No game in the next few days, average opponent shown");
   if (p.games_missed > 0) out.push(`Missed last ${p.games_missed} team game${p.games_missed === 1 ? "" : "s"}`);
   const days = (Date.parse(d.data_through) - Date.parse(p.last_date)) / 86400000;
   if (days > 7) out.push("Last played " + new Date(p.last_date + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }));
@@ -39,20 +59,22 @@ function statusText(p, d) {
   return out.join(" · ");
 }
 function nbaRows() {
-  const d = nba.data, k = $("nba-stat").value, ctx = nbaContext(), M = MODEL();
+  const d = nba.data, k = $("nba-stat").value, ctx = nbaContext();
   const q = $("nba-search").value.trim().toLowerCase(), team = $("nba-team").value;
   const line = parseFloat($("nba-line").value);
   return d.players
     .filter((p) => (!team || p.team === team) && (!q || (p.name + " " + p.team).toLowerCase().includes(q)) && (!ctx.opp || p.team !== ctx.opp))
     .map((p) => {
-      const proj = M.project(d, p, k, ctx);
-      return { p, proj, lo: M.quantile(d, k, proj, 0.1), hi: M.quantile(d, k, proj, 0.9), over: Number.isFinite(line) ? M.probOver(d, k, proj, line) : null,
-        l5: p.recent[k][0], l10: p.recent[k][1], season: p.recent[k][2], min: M.project(d, p, "min", ctx), name: p.name, team: p.team };
+      const x = nbaProjection(p, k, ctx);
+      return { p, next: x.next, proj: x.proj, lo: x.q(0.1), hi: x.q(0.9), over: Number.isFinite(line) ? x.over(line) : null,
+        l5: p.recent[k][0], l10: p.recent[k][1], season: p.recent[k][2], min: nbaProjection(p, "min", ctx).proj, name: p.name, team: p.team };
     });
 }
 function nbaRender() {
   const d = nba.data, k = $("nba-stat").value, line = parseFloat($("nba-line").value);
   const rows = nbaRows();
+  const ctx = nbaContext();
+  for (const id of ["nba-venue", "nba-rest"]) $(id).disabled = ctx.next;
   const { key, dir } = nba.sort;
   rows.sort((a, b) => {
     const x = a[key], y = b[key];
@@ -73,7 +95,8 @@ function nbaRender() {
     if (nba.selected === r.p.id) tr.className = "selected";
     const nameCell = make("td", null, tr);
     make("span", r.p.name, nameCell, "pf-name");
-    make("td", r.p.team, tr);
+    make("td", r.next ? r.next.team : r.p.team, tr);
+    make("td", r.next ? gameText(r.next) : ctx.next || !ctx.opp ? "—" : "vs " + ctx.opp, tr);
     make("td", fmt(r.proj), tr, "num strong");
     make("td", Number.isFinite(r.lo) ? `${fmt(r.lo)}–${fmt(r.hi)}` : "—", tr, "num muted");
     if (Number.isFinite(line)) make("td", pct(r.over), tr, "num");
@@ -81,7 +104,7 @@ function nbaRender() {
     make("td", fmt(r.l10), tr, "num");
     make("td", fmt(r.season), tr, "num");
     make("td", fmt(r.min), tr, "num");
-    make("td", statusText(r.p, d), tr, "pf-status");
+    make("td", statusText(r.p, d, ctx), tr, "pf-status");
     const open = () => { nba.selected = r.p.id; nbaDetail(r.p); for (const x of body.querySelectorAll("tr.selected")) x.className = ""; tr.className = "selected"; };
     tr.onclick = open;
     tr.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } };
@@ -93,7 +116,7 @@ function nbaRender() {
   }
 }
 function nbaDetail(p) {
-  const d = nba.data, M = MODEL(), ctx = nbaContext(), box = $("nba-detail");
+  const d = nba.data, ctx = nbaContext(), box = $("nba-detail");
   box.hidden = false;
   box.replaceChildren();
   const head = make("div", null, box, "pf-detailhead");
@@ -101,25 +124,40 @@ function nbaDetail(p) {
   const close = make("button", "Close", head);
   close.type = "button";
   close.onclick = () => { box.hidden = true; nba.selected = null; nbaRender(); };
-  const ctxText = [ctx.opp ? "vs " + ctx.opp : "vs average opponent", ctx.home === null ? "venue unknown" : ctx.home ? "home" : "away",
+  const n = ctx.next ? p.next : null;
+  const ctxText = n ? "next game " + gameText(n) : [ctx.opp ? "vs " + ctx.opp : "vs average opponent", ctx.home === null ? "venue unknown" : ctx.home ? "home" : "away",
     ctx.restDays === null ? "rest unknown" : ctx.restDays === 1 ? "back-to-back" : ctx.restDays - 1 + "+ days off"].join(" · ");
   make("p", `${p.team} · last game ${p.last_date} · ${p.season_games} games this season · ${ctxText}`, box);
-  const st = statusText(p, d);
-  if (st) make("p", "Availability signal: " + st + ". Projections still assume he plays.", box, "pf-warn");
+  const st = statusText(p, d, ctx);
+  if (n && n.out) make("p", "Listed as " + n.status.toLowerCase() + ", so there is no projection for this game.", box, "pf-warn");
+  else if (st) make("p", (n ? "" : "Availability signal: ") + st + ". Projections assume he plays.", box, "pf-warn");
   const t = make("table", null, box, "pf-table");
   const hr = make("tr", null, make("thead", null, t));
   for (const h of ["Statistic", "Projection", "50% range", "80% range", "Last 5", "Last 10", "Season"]) make("th", h, hr);
   const body = make("tbody", null, t);
   for (const k of d.targets) {
-    const v = M.project(d, p, k, ctx);
-    tableRow(body, [d.labels[k], fmt(v), `${fmt(M.quantile(d, k, v, 0.25))}–${fmt(M.quantile(d, k, v, 0.75))}`,
-      `${fmt(M.quantile(d, k, v, 0.1))}–${fmt(M.quantile(d, k, v, 0.9))}`, fmt(p.recent[k][0]), fmt(p.recent[k][1]), fmt(p.recent[k][2])]);
+    const x = nbaProjection(p, k, ctx), span = (a, b) => (x.proj === null ? "—" : `${fmt(x.q(a))}–${fmt(x.q(b))}`);
+    tableRow(body, [d.labels[k], fmt(x.proj), span(0.25, 0.75), span(0.1, 0.9), fmt(p.recent[k][0]), fmt(p.recent[k][1]), fmt(p.recent[k][2])]);
   }
-  make("p", "Ranges are empirical: they come from out-of-sample errors of similar-sized projections in the last two seasons. Combination stats are sums of the component projections.", box, "pf-hint");
+  make("p", (n ? "Ranges come from how widely results scattered around past projections like this one." : "Ranges are empirical: they come from out-of-sample errors of similar-sized projections in the last two seasons.") + " Combination stats are sums of the component projections.", box, "pf-hint");
+}
+// v0.21.42: average miss on past games, replayed in order with who was really out (docs/RELEASE_v0.21.42.md).
+// [statistic, simpler model, next-game model]
+const NEXT_TEST = { note: "Average miss on 1,545 past games (November 18, 2025 to December 22, 2026), replayed in order, using each game’s last injury report before tip-off and only players who played.", rows: [["min", 4.9, 4.42], ["pts", 4.56, 4.37], ["reb", 1.87, 1.82], ["ast", 1.33, 1.3], ["fg3m", 0.89, 0.87], ["pra", 5.97, 5.65]] };
+function nextValidation(d, box) {
+  make("h3", "Next-game model", box);
+  make("p", NEXT_TEST.note, box);
+  const t = make("table", null, box, "pf-table");
+  const hr = make("tr", null, make("thead", null, t));
+  for (const h of ["Statistic", "Average miss, simpler model", "Average miss, next-game model"]) make("th", h, hr);
+  const body = make("tbody", null, t);
+  for (const [k, a, b] of NEXT_TEST.rows) tableRow(body, [d.labels[k], fmt(a, 2), fmt(b, 2)]);
+  make("h3", "Simpler model, used for other opponents", box);
 }
 function nbaValidation() {
   const d = nba.data, ev = d.evaluation, box = $("nba-validation-body");
   box.replaceChildren();
+  if (nba.next) nextValidation(d, box);
   make("p", `Protocol: ${d.protocol}. Test seasons ${ev.seasons.join(", ")} (season = ending year; ${Math.max(...ev.seasons)} is the current, partial season). Every model is scored on the same appearances. The production model for each base stat was chosen as the lowest pooled MAE among EWMA, minutes × rate × opponent and Ridge, using these same folds, so the numbers carry a small selection effect.`, box);
   const t = make("table", null, box, "pf-table");
   const hr = make("tr", null, make("thead", null, t));
@@ -147,6 +185,9 @@ function nbaValidation() {
 async function initNBA() {
   const d = await getJSON("model/nba_player_forecast_results.json", "NBA projections are not available right now. Check back soon.");
   nba.data = d;
+  // v0.21.42: optional, so the older projections still show if the next-game file is missing.
+  nba.next = await getJSON("model/nba_next_results.json", "").catch(() => null);
+  if (!MODEL().attachNext(d, nba.next)) { $("nba-opp").options[0].remove(); $("nba-opp").value = "avg"; }
   const stat = $("nba-stat");
   for (const k of d.targets) stat.add(new Option(d.labels[k], k));
   stat.value = "pts";
@@ -154,7 +195,9 @@ async function initNBA() {
   for (const t of teams) { $("nba-team").add(new Option(t, t)); $("nba-opp").add(new Option("vs " + t, t)); }
   const params = new URLSearchParams(location.search);
   if (params.get("team") && d.teams[params.get("team")]) $("nba-team").value = params.get("team");
-  if (params.get("opp") && d.teams[params.get("opp")]) $("nba-opp").value = params.get("opp");
+  // A link to the team's real next game shows that game; any other opponent is a what-if.
+  const isNext = (nba.next?.games || []).some((g) => [g.home, g.away].includes(params.get("team")) && [g.home, g.away].includes(params.get("opp")) && g.first_for.length === 2);
+  if (params.get("opp") && d.teams[params.get("opp")] && !isNext) $("nba-opp").value = params.get("opp");
   if (["0", "1"].includes(params.get("home"))) $("nba-venue").value = params.get("home");
   for (const id of ["nba-search", "nba-stat", "nba-team", "nba-opp", "nba-venue", "nba-rest", "nba-line"]) $(id).addEventListener("input", nbaRender);
   for (const th of document.querySelectorAll("#nba-table th[data-sort]")) {
@@ -164,6 +207,7 @@ async function initNBA() {
     th.onkeydown = (e) => { if (e.key === "Enter") go(); };
   }
   statusBySport.NBA = `${d.players.length} players active in the last ${d.active_days} days · data through ${d.data_through} · model ${d.model_version} · generated ${new Date(d.generated_at).toLocaleString()}`;
+  if (nba.next) statusBySport.NBA = `Next-game projections updated ${new Date(nba.next.generated_at).toLocaleString()} · games through ${nba.next.data_through} · injuries from ${nba.next.injury_report ? "the NBA’s official report where a game is on it, otherwise ESPN" : "ESPN"}`;
   nbaRender();
   nbaValidation();
 }

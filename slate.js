@@ -332,7 +332,10 @@ async function nbaAnalyzer(g, box) {
   el("p", "Loading NBA player projections…", box);
   try {
     if (!nbaProjections)
-      nbaProjections = json("model/nba_player_forecast_results.json").catch((e) => {
+      nbaProjections = Promise.all([json("model/nba_player_forecast_results.json"), json("model/nba_next_results.json").catch(() => null)]).then(([d, next]) => {
+        window.JLNbaPlayers.attachNext(d, next); // v0.21.42: next-game projections that know who is out
+        return d;
+      }).catch((e) => {
         nbaProjections = null;
         throw e;
       });
@@ -349,17 +352,23 @@ async function nbaAnalyzer(g, box) {
       return;
     }
     const keys = { away: nbaTeamKey(d, g.away), home: nbaTeamKey(d, g.home) };
-    el("p", `Projections assume each player plays. Rosters are each player’s last recorded team, not confirmed lineups. Data through ${d.data_through} · ${d.model_version}.`, box);
+    el("p", `Projections assume each player plays. ${d.players.some((p) => p.next && p.next.date === day && [keys.away, keys.home].includes(p.next.team)) ? "They account for teammates listed as out; starting lineups are not confirmed." : "Rosters are each player’s last recorded team, not confirmed lineups."} Data through ${d.data_through}.`, box);
     for (const side of ["away", "home"]) {
       const t = g[side], own = keys[side], opp = keys[side === "away" ? "home" : "away"];
       el("h3", t.team.displayName, box);
-      const list = own ? d.players.filter((p) => p.team === own) : [];
+      const isNext = (p) => p.next && p.next.date === day && p.next.opp === opp && p.next.team === own;
+      const list = own ? d.players.filter((p) => isNext(p) || (p.team === own && !(p.next && p.next.team !== own))) : [];
       if (!list.length) {
         el("p", "No active local player records for this team.", box);
         continue;
       }
       const home = g.neutral ? null : side === "home" ? 1 : 0;
       const rows = list.map((p) => {
+        if (isNext(p)) {
+          const n = p.next, keysNext = ["pts", "reb", "ast", "fg3m", "pra"];
+          if (n.out) return { p, n, v: {}, lo: null, hi: null };
+          return { p, n, v: { min: n.min, ...Object.fromEntries(keysNext.map((k) => [k, n.stats[k][0]])) }, lo: M.nextQuantile(n.stats.pts, 0.1), hi: M.nextQuantile(n.stats.pts, 0.9) };
+        }
         const ctx = { opp, home, restDays: M.restDays(p, day) };
         const v = Object.fromEntries(["min", "pts", "reb", "ast", "fg3m", "pra"].map((k) => [k, M.project(d, p, k, ctx)]));
         return { p, v, lo: M.quantile(d, "pts", v.pts, 0.1), hi: M.quantile(d, "pts", v.pts, 0.9) };
@@ -374,7 +383,7 @@ async function nbaAnalyzer(g, box) {
         [fmt(r.v.min), fmt(r.v.pts), Number.isFinite(r.lo) ? `${fmt(r.lo, 0)}–${fmt(r.hi, 0)}` : "—", fmt(r.v.reb), fmt(r.v.ast), fmt(r.v.fg3m), fmt(r.v.pra)]
           .forEach((v, i) => el("td", v, tr, optional.has(i + 1) ? "opt" : ""));
         const lastGap = (Date.parse(d.data_through) - Date.parse(r.p.last_date)) / 86400000;
-        el("td", r.p.games_missed > 0 ? `Missed ${r.p.games_missed}` : lastGap > 7 ? "Inactive 7d+" : "", tr, "flag");
+        el("td", r.n ? r.n.status || "" : r.p.games_missed > 0 ? `Missed ${r.p.games_missed}` : lastGap > 7 ? "Inactive 7d+" : "", tr, "flag");
       }
     }
     const a = el("a", "Open full projections, ranges and line comparison →", el("p", null, box));

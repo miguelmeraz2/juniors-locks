@@ -74,6 +74,12 @@ jobs:
         if: steps.mode.outputs.mode != 'publish'
         run: python -m pip install -r model/requirements.txt
 
+      # v0.21.42: reads the NBA's official injury report (a PDF). Without it the site uses ESPN's list.
+      - name: Install the injury report reader
+        if: steps.mode.outputs.mode != 'publish'
+        continue-on-error: true
+        run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
+
       - name: Restore download cache
         if: steps.mode.outputs.mode != 'publish'
         uses: actions/cache@v6
