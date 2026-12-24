@@ -1,0 +1,815 @@
+{
+ "schema_version": 1,
+ "generated_at": "2026-12-24T20:30:00+00:00",
+ "made_by": "Project files: model-features-2026-12-24/scripts/bench.py",
+ "model_version": "v0.21.46",
+ "sports": {
+  "nfl": {
+   "period": "2025 and 2026 seasons, to Dec 21, 2026",
+   "games": 491,
+   "method": "Walk-forward: every game is forecast by a model fitted only on earlier games. All rows are scored on the same games.",
+   "cutoff": "Our inputs: games finished on earlier dates. Kalshi: 1 hour before the game. Sportsbook line: closing.",
+   "benchmarks": [
+    {
+     "name": "Junior's Locks",
+     "games": 491,
+     "right": 0.6477,
+     "brier": 0.2168,
+     "log_loss": 0.6224,
+     "margin_mae": 9.86,
+     "total_mae": 10.56,
+     "note": "New model, each game forecast from earlier games only."
+    },
+    {
+     "name": "Previous model",
+     "games": 491,
+     "right": 0.6375,
+     "brier": 0.2192,
+     "log_loss": 0.6265,
+     "margin_mae": 10.05,
+     "total_mae": 10.86,
+     "note": null
+    },
+    {
+     "name": "Sportsbook line",
+     "games": 491,
+     "right": 0.6619,
+     "brier": 0.2124,
+     "log_loss": 0.6114,
+     "margin_mae": 9.6,
+     "total_mae": 10.29,
+     "note": "Closing line. Win chance from the moneyline with the margin removed."
+    },
+    {
+     "name": "Kalshi",
+     "games": 491,
+     "right": 0.6538,
+     "brier": 0.2128,
+     "log_loss": 0.6122,
+     "margin_mae": null,
+     "total_mae": null,
+     "note": "Middle of the buy and sell price 1 hour before the game. Winner market only."
+    },
+    {
+     "name": "Always the favorite",
+     "games": 491,
+     "right": 0.6619,
+     "brier": null,
+     "log_loss": null,
+     "margin_mae": null,
+     "total_mae": null,
+     "note": "Picks the sportsbook favorite every game."
+    },
+    {
+     "name": "Elo",
+     "games": 491,
+     "right": 0.6171,
+     "brier": 0.2303,
+     "log_loss": 0.6525,
+     "margin_mae": 10.31,
+     "total_mae": null,
+     "note": "Rating from past results only."
+    }
+   ],
+   "by_hours": [
+    {
+     "hours": 72,
+     "games": 491,
+     "kalshi_log_loss": 0.6145,
+     "our_log_loss": 0.6224
+    },
+    {
+     "hours": 24,
+     "games": 491,
+     "kalshi_log_loss": 0.6132,
+     "our_log_loss": 0.6224
+    },
+    {
+     "hours": 6,
+     "games": 491,
+     "kalshi_log_loss": 0.6133,
+     "our_log_loss": 0.6224
+    },
+    {
+     "hours": 1,
+     "games": 491,
+     "kalshi_log_loss": 0.6122,
+     "our_log_loss": 0.6224
+    }
+   ],
+   "calibration_period": "2022 to Dec 21, 2026",
+   "calibration_games": 1306,
+   "calibration": [
+    {
+     "lo": 0.1,
+     "hi": 0.15,
+     "n": 2,
+     "expected": 0.141,
+     "hits": 0,
+     "ci_lo": 0.0,
+     "ci_hi": 0.6576
+    },
+    {
+     "lo": 0.15,
+     "hi": 0.2,
+     "n": 15,
+     "expected": 0.1777,
+     "hits": 6,
+     "ci_lo": 0.1982,
+     "ci_hi": 0.6425
+    },
+    {
+     "lo": 0.2,
+     "hi": 0.25,
+     "n": 26,
+     "expected": 0.2244,
+     "hits": 8,
+     "ci_lo": 0.165,
+     "ci_hi": 0.4999
+    },
+    {
+     "lo": 0.25,
+     "hi": 0.3,
+     "n": 52,
+     "expected": 0.2775,
+     "hits": 16,
+     "ci_lo": 0.1991,
+     "ci_hi": 0.4427
+    },
+    {
+     "lo": 0.3,
+     "hi": 0.35,
+     "n": 72,
+     "expected": 0.3269,
+     "hits": 19,
+     "ci_lo": 0.1759,
+     "ci_hi": 0.3758
+    },
+    {
+     "lo": 0.35,
+     "hi": 0.4,
+     "n": 135,
+     "expected": 0.3709,
+     "hits": 49,
+     "ci_lo": 0.2867,
+     "ci_hi": 0.4468
+    },
+    {
+     "lo": 0.4,
+     "hi": 0.45,
+     "n": 107,
+     "expected": 0.4256,
+     "hits": 41,
+     "ci_lo": 0.2966,
+     "ci_hi": 0.4778
+    },
+    {
+     "lo": 0.45,
+     "hi": 0.5,
+     "n": 128,
+     "expected": 0.479,
+     "hits": 57,
+     "ci_lo": 0.3621,
+     "ci_hi": 0.5318
+    },
+    {
+     "lo": 0.5,
+     "hi": 0.55,
+     "n": 98,
+     "expected": 0.5214,
+     "hits": 50,
+     "ci_lo": 0.4127,
+     "ci_hi": 0.6069
+    },
+    {
+     "lo": 0.55,
+     "hi": 0.6,
+     "n": 138,
+     "expected": 0.5769,
+     "hits": 69,
+     "ci_lo": 0.4177,
+     "ci_hi": 0.5823
+    },
+    {
+     "lo": 0.6,
+     "hi": 0.65,
+     "n": 102,
+     "expected": 0.6282,
+     "hits": 69,
+     "ci_lo": 0.5807,
+     "ci_hi": 0.7594
+    },
+    {
+     "lo": 0.65,
+     "hi": 0.7,
+     "n": 129,
+     "expected": 0.6763,
+     "hits": 91,
+     "ci_lo": 0.6217,
+     "ci_hi": 0.7772
+    },
+    {
+     "lo": 0.7,
+     "hi": 0.75,
+     "n": 104,
+     "expected": 0.7243,
+     "hits": 75,
+     "ci_lo": 0.6283,
+     "ci_hi": 0.7983
+    },
+    {
+     "lo": 0.75,
+     "hi": 0.8,
+     "n": 91,
+     "expected": 0.7733,
+     "hits": 67,
+     "ci_lo": 0.6375,
+     "ci_hi": 0.8159
+    },
+    {
+     "lo": 0.8,
+     "hi": 0.85,
+     "n": 71,
+     "expected": 0.8255,
+     "hits": 61,
+     "ci_lo": 0.7598,
+     "ci_hi": 0.9217
+    },
+    {
+     "lo": 0.85,
+     "hi": 0.9,
+     "n": 29,
+     "expected": 0.8765,
+     "hits": 23,
+     "ci_lo": 0.6161,
+     "ci_hi": 0.9015
+    },
+    {
+     "lo": 0.9,
+     "hi": 0.95,
+     "n": 7,
+     "expected": 0.9169,
+     "hits": 7,
+     "ci_lo": 0.6457,
+     "ci_hi": 1.0
+    }
+   ],
+   "slope": 0.981,
+   "intercept": -0.045,
+   "calibrated": "none"
+  },
+  "nba": {
+   "period": "2025-26 and 2026-27 seasons, to Dec 22, 2026",
+   "games": 1406,
+   "method": "Walk-forward: every game is forecast by a model fitted only on earlier games. All rows are scored on the same games.",
+   "cutoff": "Our inputs: games finished on earlier dates. Kalshi: 1 hour before the game. Sportsbook line: closing.",
+   "benchmarks": [
+    {
+     "name": "Junior's Locks",
+     "games": 1406,
+     "right": 0.6778,
+     "brier": 0.2089,
+     "log_loss": 0.6047,
+     "margin_mae": 11.31,
+     "total_mae": 15.03,
+     "note": "New model, each game forecast from earlier games only."
+    },
+    {
+     "name": "Previous model",
+     "games": 1406,
+     "right": 0.6593,
+     "brier": 0.2128,
+     "log_loss": 0.6129,
+     "margin_mae": 11.47,
+     "total_mae": 15.16,
+     "note": null
+    },
+    {
+     "name": "Sportsbook line",
+     "games": 1406,
+     "right": 0.6835,
+     "brier": 0.2007,
+     "log_loss": 0.5851,
+     "margin_mae": 10.94,
+     "total_mae": 14.47,
+     "note": "Closing line. Win chance from how past games with that spread ended."
+    },
+    {
+     "name": "Kalshi",
+     "games": 1406,
+     "right": 0.6799,
+     "brier": 0.2002,
+     "log_loss": 0.5826,
+     "margin_mae": null,
+     "total_mae": null,
+     "note": "Middle of the buy and sell price 1 hour before the game. Winner market only."
+    },
+    {
+     "name": "Always the favorite",
+     "games": 1406,
+     "right": 0.6835,
+     "brier": null,
+     "log_loss": null,
+     "margin_mae": null,
+     "total_mae": null,
+     "note": "Picks the sportsbook favorite every game."
+    },
+    {
+     "name": "Elo",
+     "games": 1406,
+     "right": 0.6636,
+     "brier": 0.2168,
+     "log_loss": 0.624,
+     "margin_mae": 11.65,
+     "total_mae": null,
+     "note": "Rating from past results only."
+    }
+   ],
+   "by_hours": [
+    {
+     "hours": 72,
+     "games": 425,
+     "kalshi_log_loss": 0.6175,
+     "our_log_loss": 0.626
+    },
+    {
+     "hours": 24,
+     "games": 425,
+     "kalshi_log_loss": 0.6048,
+     "our_log_loss": 0.626
+    },
+    {
+     "hours": 6,
+     "games": 425,
+     "kalshi_log_loss": 0.6028,
+     "our_log_loss": 0.626
+    },
+    {
+     "hours": 1,
+     "games": 425,
+     "kalshi_log_loss": 0.6026,
+     "our_log_loss": 0.626
+    }
+   ],
+   "calibration_period": "2024-25 to Dec 22, 2026",
+   "calibration_games": 2901,
+   "calibration": [
+    {
+     "lo": 0.05,
+     "hi": 0.1,
+     "n": 10,
+     "expected": 0.0841,
+     "hits": 0,
+     "ci_lo": -0.0,
+     "ci_hi": 0.2775
+    },
+    {
+     "lo": 0.1,
+     "hi": 0.15,
+     "n": 41,
+     "expected": 0.1297,
+     "hits": 5,
+     "ci_lo": 0.0532,
+     "ci_hi": 0.2554
+    },
+    {
+     "lo": 0.15,
+     "hi": 0.2,
+     "n": 74,
+     "expected": 0.1771,
+     "hits": 10,
+     "ci_lo": 0.0751,
+     "ci_hi": 0.2312
+    },
+    {
+     "lo": 0.2,
+     "hi": 0.25,
+     "n": 107,
+     "expected": 0.227,
+     "hits": 20,
+     "ci_lo": 0.1244,
+     "ci_hi": 0.2712
+    },
+    {
+     "lo": 0.25,
+     "hi": 0.3,
+     "n": 140,
+     "expected": 0.2757,
+     "hits": 38,
+     "ci_lo": 0.2046,
+     "ci_hi": 0.3505
+    },
+    {
+     "lo": 0.3,
+     "hi": 0.35,
+     "n": 160,
+     "expected": 0.3254,
+     "hits": 46,
+     "ci_lo": 0.223,
+     "ci_hi": 0.362
+    },
+    {
+     "lo": 0.35,
+     "hi": 0.4,
+     "n": 172,
+     "expected": 0.3741,
+     "hits": 66,
+     "ci_lo": 0.3143,
+     "ci_hi": 0.4582
+    },
+    {
+     "lo": 0.4,
+     "hi": 0.45,
+     "n": 205,
+     "expected": 0.4258,
+     "hits": 84,
+     "ci_lo": 0.3447,
+     "ci_hi": 0.4781
+    },
+    {
+     "lo": 0.45,
+     "hi": 0.5,
+     "n": 198,
+     "expected": 0.4748,
+     "hits": 85,
+     "ci_lo": 0.3623,
+     "ci_hi": 0.4989
+    },
+    {
+     "lo": 0.5,
+     "hi": 0.55,
+     "n": 239,
+     "expected": 0.5246,
+     "hits": 123,
+     "ci_lo": 0.4516,
+     "ci_hi": 0.5773
+    },
+    {
+     "lo": 0.55,
+     "hi": 0.6,
+     "n": 268,
+     "expected": 0.5741,
+     "hits": 162,
+     "ci_lo": 0.5449,
+     "ci_hi": 0.6611
+    },
+    {
+     "lo": 0.6,
+     "hi": 0.65,
+     "n": 251,
+     "expected": 0.6241,
+     "hits": 147,
+     "ci_lo": 0.5239,
+     "ci_hi": 0.6449
+    },
+    {
+     "lo": 0.65,
+     "hi": 0.7,
+     "n": 222,
+     "expected": 0.674,
+     "hits": 148,
+     "ci_lo": 0.6023,
+     "ci_hi": 0.7254
+    },
+    {
+     "lo": 0.7,
+     "hi": 0.75,
+     "n": 235,
+     "expected": 0.7236,
+     "hits": 170,
+     "ci_lo": 0.663,
+     "ci_hi": 0.7767
+    },
+    {
+     "lo": 0.75,
+     "hi": 0.8,
+     "n": 206,
+     "expected": 0.775,
+     "hits": 155,
+     "ci_lo": 0.6892,
+     "ci_hi": 0.8064
+    },
+    {
+     "lo": 0.8,
+     "hi": 0.85,
+     "n": 180,
+     "expected": 0.824,
+     "hits": 148,
+     "ci_lo": 0.7598,
+     "ci_hi": 0.8712
+    },
+    {
+     "lo": 0.85,
+     "hi": 0.9,
+     "n": 136,
+     "expected": 0.873,
+     "hits": 110,
+     "ci_lo": 0.7346,
+     "ci_hi": 0.8661
+    },
+    {
+     "lo": 0.9,
+     "hi": 0.95,
+     "n": 56,
+     "expected": 0.921,
+     "hits": 55,
+     "ci_lo": 0.9055,
+     "ci_hi": 0.9968
+    },
+    {
+     "lo": 0.95,
+     "hi": 1.0,
+     "n": 1,
+     "expected": 0.9514,
+     "hits": 1,
+     "ci_lo": 0.2065,
+     "ci_hi": 1.0
+    }
+   ],
+   "slope": 1.025,
+   "intercept": -0.075,
+   "calibrated": "platt"
+  },
+  "cfb": {
+   "period": "2025 and 2026 seasons, to Dec 12, 2026",
+   "games": 960,
+   "method": "Walk-forward: every game is forecast by a model fitted only on earlier games. All rows are scored on the same games.",
+   "cutoff": "Our inputs: games finished on earlier dates. Kalshi: 1 hour before the game. Sportsbook line: closing.",
+   "benchmarks": [
+    {
+     "name": "Junior's Locks",
+     "games": 960,
+     "right": 0.7094,
+     "brier": 0.1887,
+     "log_loss": 0.5577,
+     "margin_mae": 12.32,
+     "total_mae": 12.74,
+     "note": "New model, each game forecast from earlier games only."
+    },
+    {
+     "name": "Previous model",
+     "games": 960,
+     "right": 0.7063,
+     "brier": 0.1896,
+     "log_loss": 0.5613,
+     "margin_mae": 12.38,
+     "total_mae": 12.8,
+     "note": null
+    },
+    {
+     "name": "Sportsbook line",
+     "games": 960,
+     "right": 0.7198,
+     "brier": 0.1847,
+     "log_loss": 0.5473,
+     "margin_mae": 11.88,
+     "total_mae": 12.25,
+     "note": "Closing line. Win chance from how past games with that spread ended."
+    },
+    {
+     "name": "Kalshi",
+     "games": 960,
+     "right": 0.7219,
+     "brier": 0.184,
+     "log_loss": 0.5461,
+     "margin_mae": null,
+     "total_mae": null,
+     "note": "Middle of the buy and sell price 1 hour before the game. Winner market only."
+    },
+    {
+     "name": "Always the favorite",
+     "games": 960,
+     "right": 0.7198,
+     "brier": null,
+     "log_loss": null,
+     "margin_mae": null,
+     "total_mae": null,
+     "note": "Picks the sportsbook favorite every game."
+    },
+    {
+     "name": "Elo",
+     "games": 960,
+     "right": 0.6937,
+     "brier": 0.1984,
+     "log_loss": 0.5818,
+     "margin_mae": 13.0,
+     "total_mae": null,
+     "note": "Rating from past results only."
+    }
+   ],
+   "by_hours": [
+    {
+     "hours": 72,
+     "games": 952,
+     "kalshi_log_loss": 0.5466,
+     "our_log_loss": 0.5571
+    },
+    {
+     "hours": 24,
+     "games": 952,
+     "kalshi_log_loss": 0.5471,
+     "our_log_loss": 0.5571
+    },
+    {
+     "hours": 6,
+     "games": 952,
+     "kalshi_log_loss": 0.5464,
+     "our_log_loss": 0.5571
+    },
+    {
+     "hours": 1,
+     "games": 952,
+     "kalshi_log_loss": 0.5457,
+     "our_log_loss": 0.5571
+    }
+   ],
+   "calibration_period": "2023 to Dec 12, 2026",
+   "calibration_games": 2313,
+   "calibration": [
+    {
+     "lo": 0.0,
+     "hi": 0.05,
+     "n": 3,
+     "expected": 0.0422,
+     "hits": 0,
+     "ci_lo": 0.0,
+     "ci_hi": 0.5615
+    },
+    {
+     "lo": 0.05,
+     "hi": 0.1,
+     "n": 23,
+     "expected": 0.0751,
+     "hits": 2,
+     "ci_lo": 0.0242,
+     "ci_hi": 0.268
+    },
+    {
+     "lo": 0.1,
+     "hi": 0.15,
+     "n": 57,
+     "expected": 0.1296,
+     "hits": 6,
+     "ci_lo": 0.0491,
+     "ci_hi": 0.2112
+    },
+    {
+     "lo": 0.15,
+     "hi": 0.2,
+     "n": 65,
+     "expected": 0.1779,
+     "hits": 9,
+     "ci_lo": 0.0746,
+     "ci_hi": 0.2427
+    },
+    {
+     "lo": 0.2,
+     "hi": 0.25,
+     "n": 93,
+     "expected": 0.2281,
+     "hits": 21,
+     "ci_lo": 0.1527,
+     "ci_hi": 0.3207
+    },
+    {
+     "lo": 0.25,
+     "hi": 0.3,
+     "n": 96,
+     "expected": 0.2755,
+     "hits": 29,
+     "ci_lo": 0.2193,
+     "ci_hi": 0.4001
+    },
+    {
+     "lo": 0.3,
+     "hi": 0.35,
+     "n": 119,
+     "expected": 0.3257,
+     "hits": 48,
+     "ci_lo": 0.3196,
+     "ci_hi": 0.4932
+    },
+    {
+     "lo": 0.35,
+     "hi": 0.4,
+     "n": 133,
+     "expected": 0.3744,
+     "hits": 43,
+     "ci_lo": 0.2497,
+     "ci_hi": 0.4068
+    },
+    {
+     "lo": 0.4,
+     "hi": 0.45,
+     "n": 146,
+     "expected": 0.426,
+     "hits": 62,
+     "ci_lo": 0.3474,
+     "ci_hi": 0.5058
+    },
+    {
+     "lo": 0.45,
+     "hi": 0.5,
+     "n": 160,
+     "expected": 0.4755,
+     "hits": 81,
+     "ci_lo": 0.4295,
+     "ci_hi": 0.5827
+    },
+    {
+     "lo": 0.5,
+     "hi": 0.55,
+     "n": 148,
+     "expected": 0.5252,
+     "hits": 67,
+     "ci_lo": 0.3747,
+     "ci_hi": 0.5331
+    },
+    {
+     "lo": 0.55,
+     "hi": 0.6,
+     "n": 150,
+     "expected": 0.5766,
+     "hits": 91,
+     "ci_lo": 0.5268,
+     "ci_hi": 0.6812
+    },
+    {
+     "lo": 0.6,
+     "hi": 0.65,
+     "n": 181,
+     "expected": 0.6248,
+     "hits": 112,
+     "ci_lo": 0.5463,
+     "ci_hi": 0.6864
+    },
+    {
+     "lo": 0.65,
+     "hi": 0.7,
+     "n": 184,
+     "expected": 0.6744,
+     "hits": 123,
+     "ci_lo": 0.5976,
+     "ci_hi": 0.7324
+    },
+    {
+     "lo": 0.7,
+     "hi": 0.75,
+     "n": 155,
+     "expected": 0.7245,
+     "hits": 120,
+     "ci_lo": 0.7022,
+     "ci_hi": 0.8329
+    },
+    {
+     "lo": 0.75,
+     "hi": 0.8,
+     "n": 170,
+     "expected": 0.7752,
+     "hits": 134,
+     "ci_lo": 0.7208,
+     "ci_hi": 0.8429
+    },
+    {
+     "lo": 0.8,
+     "hi": 0.85,
+     "n": 147,
+     "expected": 0.8231,
+     "hits": 121,
+     "ci_lo": 0.7535,
+     "ci_hi": 0.8763
+    },
+    {
+     "lo": 0.85,
+     "hi": 0.9,
+     "n": 143,
+     "expected": 0.8735,
+     "hits": 128,
+     "ci_lo": 0.8341,
+     "ci_hi": 0.9354
+    },
+    {
+     "lo": 0.9,
+     "hi": 0.95,
+     "n": 102,
+     "expected": 0.9232,
+     "hits": 93,
+     "ci_lo": 0.8408,
+     "ci_hi": 0.9529
+    },
+    {
+     "lo": 0.95,
+     "hi": 1.0,
+     "n": 38,
+     "expected": 0.9676,
+     "hits": 38,
+     "ci_lo": 0.9082,
+     "ci_hi": 1.0
+    }
+   ],
+   "slope": 1.038,
+   "intercept": 0.015,
+   "calibrated": "platt"
+  }
+ }
+}
