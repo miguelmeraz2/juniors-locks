@@ -9,19 +9,12 @@
 .ll-hit{color:var(--mint);font-weight:650}
 .ll-miss{color:var(--jl-warn)}
 @media(max-width:720px){.ll-grid{grid-template-columns:1fr}#ratings .pf-table th:nth-child(4),#ratings .pf-table td:nth-child(4),#ratings .pf-table th:nth-child(5),#ratings .pf-table td:nth-child(5),#ratings .pf-table th:nth-child(9),#ratings .pf-table td:nth-child(9){display:none}}
-@media(max-width:520px){#ll-best .picks-table{font-size:13px}#ll-best .picks-table th,#ll-best .picks-table td{padding:8px 6px}#ll-best .picks-table th{letter-spacing:.02em}}
-@media(max-width:520px){#ll-best .picks-table th:nth-child(4),#ll-best .picks-table td:nth-child(4){display:none}}
-@media(max-width:520px){#ll-best .picks-table th{white-space:normal}#ll-best .picks-table td:first-child{min-width:0}}
 /* v0.21.19 team crests (ESPN logo CDN, letter-badge fallback) */
 .ll-card img.logo{object-fit:contain;background:transparent}
 .ll-teamcell{display:inline-flex;align-items:center;gap:8px}
 .ll-logo-sm{width:22px;height:22px;flex-shrink:0;object-fit:contain}
 div.ll-logo-sm.fallback{display:grid;place-items:center;border-radius:5px;font-size:9px;font-weight:800;background:var(--jl-raised);color:var(--muted)}
 /* v0.21.21 one pick plus our lines */
-.ll-pickbox{margin:12px 0 4px;padding:10px 12px;border:1px solid var(--mint);border-radius:10px}
-.ll-pick-label{font-size:11px;font-weight:750;letter-spacing:.08em;color:var(--muted)}
-.ll-pick{font-size:18px;font-weight:750;color:var(--mint);margin:2px 0}
-.ll-pick-sub{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .ll-lines{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px;font-variant-numeric:tabular-nums}
 .ll-lines th{text-align:left;font-size:11px;color:var(--muted);letter-spacing:.05em;font-weight:650;padding:7px 8px 7px 0;border-bottom:1px solid var(--line);white-space:nowrap;width:1%}
 .ll-lines td{padding:7px 0;border-bottom:1px solid var(--line);font-weight:650}
