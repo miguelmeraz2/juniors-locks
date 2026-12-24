@@ -1,6 +1,7 @@
-"""v0.21.34: NFL rushing and passing yards for the coming week, from role, matchup and betting-line data.
+"""NFL player projections for the coming week, from role, matchup and betting-line data.
 
-Replaces the box-score-only estimate for these two stats. Tested on settled Kalshi markets from
+Rushing and passing yards are modelled here, receiving yards and receptions in nfl_receiving.py.
+Replaces the box-score-only estimate for these stats. Rushing and passing were tested on settled Kalshi markets from
 2025 and 2026: more accurate than the old model in both seasons, still less accurate than Kalshi's
 own price, so the picks keep the same small weight on it (daily_picks.PROP_WEIGHT).
 
@@ -29,7 +30,9 @@ MIN_GAMES = 3         # games on record before a player gets a projection
 GAMES_COLS = ['game_id', 'season', 'game_type', 'week', 'gameday', 'home_team', 'away_team', 'home_score', 'spread_line',
               'total_line', 'roof', 'home_qb_id', 'away_qb_id']
 STAT_COLS = ['player_id', 'player_display_name', 'position', 'season', 'week', 'season_type', 'team', 'opponent_team', 'attempts',
-             'passing_yards', 'passing_air_yards', 'sacks_suffered', 'carries', 'rushing_yards', 'targets']
+             'passing_yards', 'passing_air_yards', 'sacks_suffered', 'carries', 'rushing_yards', 'targets', 'completions', 'passing_epa',
+             'receptions', 'receiving_yards', 'receiving_air_yards', 'receiving_yards_after_catch', 'receiving_first_downs']
+RECEIVING = ('receiving_yards', 'receptions')
 LINE = ['spr', 'total_line', 'implied', 'home', 'dome']
 TEAMS = ['tc_d', 'try_d', 'ypc_d', 'ta_d', 'tpy_d', 'ypa_d', 'tc_o', 'try_o', 'ta_o', 'tpy_o', 'pr_o']
 FEATURES = {
@@ -52,7 +55,7 @@ def _stats(df):
 
 
 def _snaps(df):
-    return df[(df.game_type == 'REG') & (df.offense_snaps > 0)][['season', 'week', 'team', 'player', 'offense_pct']]
+    return df[(df.game_type == 'REG') & (df.offense_snaps > 0)][['season', 'week', 'team', 'player', 'offense_pct', 'offense_snaps']]
 
 
 def _injuries(df):
@@ -60,21 +63,22 @@ def _injuries(df):
 
 
 def _rosters(df):
-    df = df[(df.game_type == 'REG') & df.gsis_id.notna() & df.position.isin(['QB', 'RB', 'FB'])]
+    df = df[(df.game_type == 'REG') & df.gsis_id.notna() & df.position.isin(['QB', 'RB', 'FB', 'WR', 'TE'])]
     return df[['season', 'week', 'team', 'position', 'status', 'gsis_id', 'full_name']]
 
 
 def _depth(df):
-    """RB rank per team. Through 2024 the feed is weekly; from 2025 it is dated snapshots."""
+    """RB, WR and TE rank per team. Through 2024 the feed is weekly; from 2025 it is dated snapshots."""
+    spots = ['RB', 'WR', 'TE']
     if 'dt' in df:
-        d = df[df.pos_abb == 'RB'].dropna(subset=['gsis_id', 'pos_rank'])
-        d = d.assign(day=d.dt.str[:10], dep=d.pos_rank).sort_values('dt')
+        d = df[df.pos_abb.isin(spots)].dropna(subset=['gsis_id', 'pos_rank'])
+        d = d.assign(day=d.dt.str[:10], dep=d.pos_rank, spot=d.pos_abb)
         # keep the last snapshot of each day, whole, so a player dropped from the chart is not carried along
-        d = d[d.dt == d.groupby(['team', 'day']).dt.transform('max')]
-        return d.groupby(['team', 'day', 'gsis_id'], as_index=False).dep.min().assign(season=0, week=0)
-    d = df[(df.game_type == 'REG') & (df.depth_position == 'RB')].rename(columns={'club_code': 'team', 'depth_team': 'dep'})
+        d = d[d.dt == d.groupby(['team', 'day', 'spot']).dt.transform('max')]
+        return d.groupby(['team', 'day', 'gsis_id', 'spot'], as_index=False).dep.min().assign(season=0, week=0)
+    d = df[(df.game_type == 'REG') & df.depth_position.isin(spots)].rename(columns={'club_code': 'team', 'depth_team': 'dep', 'depth_position': 'spot'})
     d = d.assign(dep=pd.to_numeric(d.dep, errors='coerce')).dropna(subset=['dep', 'gsis_id'])
-    return d.groupby(['season', 'week', 'team', 'gsis_id'], as_index=False).dep.min().assign(day='')
+    return d.groupby(['season', 'week', 'team', 'gsis_id', 'spot'], as_index=False).dep.min().assign(day='')
 
 
 SOURCES = {'stats': ('stats_player/stats_player_week_{}.csv', _stats), 'snaps': ('snap_counts/snap_counts_{}.csv', _snaps),
@@ -89,7 +93,7 @@ def load(season, cache, offline=False):
     for kind, (url, trim) in SOURCES.items():
         frames = []
         for y in range(season - HISTORY, season + 1):
-            path = cache / f'nfl_yards_{kind}_{y}.csv'
+            path = cache / f'nfl_proj_{kind}_{y}.csv'
             if not path.exists() or (y == season and not offline):
                 if offline:
                     raise ValueError(f'--offline needs {path.name}')
@@ -139,13 +143,17 @@ def _ew(s, key, halflife):
 
 def upcoming_rows(data, teams, season, week, today):
     """One empty row per back on the roster and per listed starting quarterback, for games still to play."""
+    return roster_rows(data, teams, season, week, today, lambda r: r.position.isin(['RB', 'FB']) | (r.gsis_id == r.qb))
+
+
+def roster_rows(data, teams, season, week, today, wanted):
     t = teams[(teams.season == season) & (teams.week == week) & teams.home_score.isna() & (teams.gameday >= today)]
     r = data['rosters']; r = r[r.season == season]
     r = r[r.week == r[r.week <= week].week.max()].drop_duplicates('gsis_id')
     inj = data['injuries']
     out = set(inj[(inj.season == season) & (inj.week == week) & inj.report_status.isin(['Out', 'Doubtful'])].gsis_id)
     r = r[r.status.isin(['ACT', 'INA']) & ~r.gsis_id.isin(out)].merge(t[['team', 'opp', 'qb']], on='team')
-    r = r[r.position.isin(['RB', 'FB']) | (r.gsis_id == r.qb)]
+    r = r[wanted(r)]
     done = data['stats']; done = set(done[(done.season == season) & (done.week == week)].player_id)
     r = r[~r.gsis_id.isin(done)]
     return pd.DataFrame(dict(player_id=r.gsis_id, player_display_name=r.full_name, position=r.position, season=season, week=week,
@@ -210,33 +218,43 @@ def features(data, games, upcoming=None):
     return p.sort_values(['t', 'player_id']).reset_index(drop=True)
 
 
+def rosters_by_week(data, teams):
+    """Weekly rosters; a week whose roster is not posted yet uses the latest one."""
+    r = data['rosters'].drop_duplicates(['season', 'week', 'gsis_id'])
+    want = teams[teams.season.isin(r.season.unique())][['season', 'week', 'team']]
+    last = r.groupby('season').week.max()
+    ahead = want[want.week > want.season.map(last)]
+    ahead = ahead[ahead.week == ahead.groupby('season').week.transform('min')]
+    if len(ahead):
+        prev = r[r.week == r.season.map(last)].drop(columns='week').merge(ahead, on=['season', 'team'])
+        r = pd.concat([r, prev], ignore_index=True)
+    return r
+
+
+def depth_rank(data, teams, spots):
+    """Depth-chart rank as published before game day."""
+    d = data['depth']; d = d[d.spot.isin(spots)]; weekly = d[d.season > 0]; dated = d[d.season == 0]
+    parts = [weekly[['season', 'week', 'gsis_id', 'dep']]]
+    if len(dated):
+        days = dated[['team', 'day']].drop_duplicates().assign(d=lambda z: pd.to_datetime(z.day)).sort_values('d')
+        w = teams[teams.season.isin(data['rosters'].season.unique()) & ~teams.season.isin(weekly.season.unique())]
+        w = w[['season', 'week', 'team', 'gameday']].assign(g=lambda z: pd.to_datetime(z.gameday)).sort_values('g')
+        m = pd.merge_asof(w, days, left_on='g', right_on='d', by='team', allow_exact_matches=False)
+        parts.append(m[['season', 'week', 'team', 'day']].merge(dated[['team', 'day', 'gsis_id', 'dep']], on=['team', 'day'])[['season', 'week', 'gsis_id', 'dep']])
+    return pd.concat(parts).groupby(['season', 'week', 'gsis_id'], as_index=False).dep.min().rename(columns={'gsis_id': 'player_id'})
+
+
 def backfield(data, p, teams, inj):
     """How recent carries split among the backs who are available this week, and the depth-chart rank."""
     h = p[(p.position == 'RB') & ~p.upcoming][['player_id', 't', 'cs']].sort_values('t')
     h = h.assign(recent=h.groupby('player_id').cs.transform(lambda s: s.ewm(halflife=2).mean())).rename(columns={'t': 't0'})
-    r = data['rosters']; r = r[(r.position == 'RB') & r.status.isin(['ACT', 'INA'])].drop_duplicates(['season', 'week', 'gsis_id'])
-    want = teams[teams.season.isin(r.season.unique())][['season', 'week', 'team', 'gameday']]
-    last = r.groupby('season').week.max()
-    ahead = want[want.week > want.season.map(last)]   # roster for the week not posted yet: use the latest one
-    ahead = ahead[ahead.week == ahead.groupby('season').week.transform('min')]
-    if len(ahead):
-        prev = r[r.week == r.season.map(last)].drop(columns='week').merge(ahead[['season', 'week', 'team']], on=['season', 'team'])
-        r = pd.concat([r, prev], ignore_index=True)
+    r = rosters_by_week(data, teams); r = r[(r.position == 'RB') & r.status.isin(['ACT', 'INA'])]
     a = r.rename(columns={'gsis_id': 'player_id'})[['season', 'week', 'team', 'player_id']]
     a = a.merge(inj[['season', 'week', 'player_id', 'report_status']], on=['season', 'week', 'player_id'], how='left')
     a = a[~a.report_status.isin(['Out', 'Doubtful'])].assign(t=lambda z: z.season * 18 + z.week).sort_values('t')
     a = pd.merge_asof(a, h[['player_id', 't0', 'recent']], left_on='t', right_on='t0', by='player_id', allow_exact_matches=False)
     a['recent'] = a.recent.where(a.t - a.t0 <= 18).fillna(0.05)
-    # depth chart as published before game day
-    d = data['depth']; weekly = d[d.season > 0]; dated = d[d.season == 0]
-    parts = [weekly[['season', 'week', 'gsis_id', 'dep']]]
-    if len(dated):
-        days = dated[['team', 'day']].drop_duplicates().assign(d=lambda z: pd.to_datetime(z.day)).sort_values('d')
-        w = want[~want.season.isin(weekly.season.unique())].assign(g=lambda z: pd.to_datetime(z.gameday)).sort_values('g')
-        m = pd.merge_asof(w, days, left_on='g', right_on='d', by='team', allow_exact_matches=False)
-        parts.append(m[['season', 'week', 'team', 'day']].merge(dated[['team', 'day', 'gsis_id', 'dep']], on=['team', 'day'])[['season', 'week', 'gsis_id', 'dep']])
-    dep = pd.concat(parts).groupby(['season', 'week', 'gsis_id'], as_index=False).dep.min().rename(columns={'gsis_id': 'player_id'})
-    a = a.merge(dep, on=['season', 'week', 'player_id'], how='left')
+    a = a.merge(depth_rank(data, teams, ['RB']), on=['season', 'week', 'player_id'], how='left')
     a['dep'] = a.dep.clip(upper=4)
     k = a.groupby(['season', 'week', 'team'])
     total = k.recent.transform('sum'); a['n_act'] = k.recent.transform('size')
@@ -252,12 +270,16 @@ def eligible(p, stat):
     return p[pos & ((p.position != 'QB') | (p.starter == 1)) & (p.n >= MIN_GAMES)]
 
 
-def fit(rows, stat):
+def fit_columns(rows, stat, columns):
     m = make_pipeline(SimpleImputer(keep_empty_features=True), StandardScaler(), RidgeCV(np.logspace(0, 4, 9)))
-    return m.fit(rows[FEATURES[stat]].astype(float), rows[stat].astype(float))
+    return m.fit(rows[columns].astype(float), rows[stat].astype(float))
 
 
-def past_predictions(d, stat, season, weekly_from):
+def predict(train, rows, stat):
+    return fit_columns(train, stat, FEATURES[stat]).predict(rows[FEATURES[stat]].astype(float))
+
+
+def past_predictions(d, stat, season, weekly_from, predict=predict):
     """Out-of-sample predictions: each one comes from a fit on earlier games only."""
     first, out = int(d.season.min()), []
     for s in range(first + 1, season + 1):
@@ -265,38 +287,43 @@ def past_predictions(d, stat, season, weekly_from):
             te = d[(d.season == s) & ((d.week == w) if w is not None else True)]
             tr = d[d.season < s] if w is None else d[d.t < s * 18 + w]
             if len(te) and len(tr) > 60:
-                out.append(te.assign(pred=fit(tr, stat).predict(te[FEATURES[stat]].astype(float))))
-    return pd.concat(out)
+                out.append(te.assign(pred=predict(tr, te, stat)))
+    return pd.concat(out).dropna(subset=['pred'])
 
 
 def build(data, games, season, week, today):
-    up = upcoming_rows(data, by_team(games), season, week, today) if week else None
-    p = features(data, games, up)
-    models, evaluation = {}, []
-    for stat in FEATURES:
-        d = eligible(p, stat)
+    import nfl_receiving as rec   # here, not at the top: that module uses this one
+    models, evaluation, tables = {}, [], {}
+    for stat in (*FEATURES, *RECEIVING):
+        m = rec if stat in RECEIVING else None
+        rows, feats, elig, pred = (m.upcoming_rows, m.features, m.eligible, m.predict) if m else (upcoming_rows, features, eligible, predict)
+        if m not in tables:
+            tables[m] = feats(data, games, rows(data, by_team(games), season, week, today) if week else None)
+        d = elig(tables[m], stat)
         past = d[~d.upcoming & d[stat].notna()]
         if week:
             past = past[past.t < season * 18 + week]
-        oos = past_predictions(past, stat, season, season)
+        oos = past_predictions(past, stat, season, season, pred)
         l5 = past.sort_values('t').groupby('player_id')[stat].transform(lambda s: s.shift().rolling(5, min_periods=1).mean())
         ev = oos.assign(l5=l5.reindex(oos.index)).dropna(subset=['l5']); ev = ev[ev.season >= season - 1]
-        evaluation.append(dict(metric=stat, n=len(ev), mae=float((ev.pred - ev[stat]).abs().mean()), baseline_mae=float((ev.l5 - ev[stat]).abs().mean())))
+        for group, e in (ev.groupby('pos') if m else [(None, ev)]):
+            evaluation.append(dict(metric=stat, **({'group': group} if group else {}), n=len(e), mae=float((e.pred - e[stat]).abs().mean()), baseline_mae=float((e.l5 - e[stat]).abs().mean())))
         order = oos.sort_values('pred')
         players = []
-        nxt = d[d.upcoming]
+        nxt = d[d.upcoming & (rec.covered(d, stat) if m else True)]
         if len(nxt):
-            est = fit(past, stat).predict(nxt[FEATURES[stat]].astype(float))
+            est = pred(past, nxt, stat)
             played = past.sort_values('t').groupby('player_id')
             for r, e in zip(nxt.itertuples(), est):
                 if r.player_id not in played.groups:
                     continue
                 h = played.get_group(r.player_id)
-                players.append(dict(id=r.player_id, name=r.player_display_name, team=r.team, opponent=r.opp, estimate=round(max(float(e), 0.0), 2),
+                players.append(dict(id=r.player_id, name=r.player_display_name, position=r.position, team=r.team, opponent=r.opp, estimate=round(max(float(e), 0.0), 2),
                                     last5=round(float(h[stat].tail(5).mean()), 2), last_season=int(h.season.iloc[-1]), last_week=int(h.week.iloc[-1])))
         models[stat] = dict(pred=[round(float(v), 2) for v in order.pred], resid=[round(float(v), 2) for v in (order[stat] - order.pred)],
                             players=sorted(players, key=lambda x: -x['estimate']))
-    return dict(schema_version=1, generated_at=datetime.now(timezone.utc).isoformat(timespec='seconds'), season=season, week=week, evaluation=evaluation, models=models,
+    done = data['stats']; done = done[done.season == done.season.max()]
+    return dict(schema_version=1, data_through=f'{int(done.season.max())} week {int(done.week.max())}', generated_at=datetime.now(timezone.utc).isoformat(timespec='seconds'), season=season, week=week, evaluation=evaluation, models=models,
                 note='Assumes the player plays. Built from recent games, active roster, depth chart, injury report, opponent, spread and total. '
                      'Game-day inactives are not included.')
 
@@ -304,7 +331,8 @@ def build(data, games, season, week, today):
 def validate(d):
     if d.get('schema_version') != 1 or not d.get('season'):
         raise ValueError('Missing NFL yards metadata')
-    for k in FEATURES:
+    stats = (*FEATURES, *RECEIVING)
+    for k in stats:
         m = d['models'][k]
         if len(m['pred']) < 300 or len(m['pred']) != len(m['resid']):
             raise ValueError(f'Too little history for {k}')
@@ -312,8 +340,8 @@ def validate(d):
             raise ValueError(f'No {k} projections for week {d["week"]}')
         if any(not math.isfinite(x['estimate']) or not 0 <= x['estimate'] < 500 for x in m['players']):
             raise ValueError(f'{k} projection out of range')
-    return {'season': d['season'], 'week': d['week'], 'data_through': f"{d['season']} week {d['week']}" if d['week'] else str(d['season']),
-            'projections': {k: len(d['models'][k]['players']) for k in FEATURES}}
+    return {'season': d['season'], 'week': d['week'], 'data_through': d['data_through'], 'projects': f"{d['season']} week {d['week']}" if d['week'] else None,
+            'projections': {k: len(d['models'][k]['players']) for k in stats}}
 
 
 def overrides(d, season, week):

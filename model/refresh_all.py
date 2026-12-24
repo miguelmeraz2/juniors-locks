@@ -139,7 +139,7 @@ def validate(d,job,old=None):
         import nba_early_paper  # v0.21.42: paper test of player bets 8 hours before tip-off; looks are append-only
         return nba_early_paper.validate(d,old)
     if job=='nfl-yards':
-        import nfl_yards  # v0.21.34: rushing and passing yards from role, matchup and line data
+        import nfl_yards  # NFL player projections from role, matchup and line data
         return nfl_yards.validate(d)
     if job in FORECAST_JOBS: return validate_forecast(d,job,old)
     if job.endswith('players'):
