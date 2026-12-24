@@ -1,7 +1,7 @@
-"""v0.21.42 NBA player projections for each team's next game.
+"""v0.21.50 NBA player projections for each team's next game.
 
 Replaces the v0.21.1 numbers wherever a real game is coming up. It misses by less than the old model on
-every stat Kalshi sells (docs/RELEASE_v0.21.42.md), mostly because it knows who is out. It does NOT beat
+every stat Kalshi sells (docs/RELEASE_v0.21.42.md and v0.21.50), mostly because it knows who is out. It does NOT beat
 Kalshi's prices, so nothing here feeds a pick, a lean or a parlay.
 
 What a run does:
@@ -39,7 +39,7 @@ sys.path.insert(0, str(ROOT))
 import nba_next_features as F  # noqa: E402
 from nba_picks import TEAM_NAMES, code  # noqa: E402
 
-VERSION = 'v0.21.46'
+VERSION = 'v0.21.50'
 OUT = 'nba_next_results.json'
 ESPN = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/'
 REPORT = 'https://ak-static.cms.nba.com/referee/injury/Injury-Report_{}.pdf'
