@@ -21,7 +21,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from cfb_picks import norm as cfb_norm
+from cfb_names import norm as cfb_norm
 from game_results import CODE, ESPN, ROUTES, et_date, fetch_json, iso, parse_time
 
 ROOT = Path(__file__).resolve().parent
