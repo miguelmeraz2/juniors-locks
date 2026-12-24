@@ -1,12 +1,10 @@
-# v0.21.40: New home page and game cards
+# v0.21.40: Kalshi prices after fees
 
-- **The home page has five sections:** Today's Locks, Today's Games, Player Props, Bet Builder and Model Performance. With no Best Pick today it says so and lists the next ones coming up.
-- **Every game card reads the same way in every sport:** time and place, teams, records and projected score, then Best Pick, Lean or Pass with the bet, its Kalshi odds, the win chance, our confidence, the confidence a Best Pick needs, and why.
-- **Buttons on the football and NBA cards:** Game breakdown, Player props and Kalshi prices.
-- **New look:** dark by default with a light option, the Inter font, a lock logo, larger team logos and a thin band in the teams' colors.
-- **Sports bar:** Today, NFL, NBA, NCAAF, CDL, EPL, La Liga. It stays at the top. Data, model performance, the pick tracker, player history, bankroll and light mode are in the Menu.
-- **On phones:** one column and a bottom bar with Locks, Games, Props, Builder and Record.
-- **Favorite teams:** the star on a team moves its games first on this device. Nothing is sent anywhere.
-- **Injury reports open on tap.** The separate "Model picks", "Best plays" and "Our picks" tables are gone, because every card now carries that result.
+- **New Kalshi prices tab** for NFL, NBA and college football: moneyline, spread and total for every game in the next 7 days.
+- **The odds include Kalshi's fee,** worked out for a 10-contract order. The price and the fee are shown under each one.
+- **Near even money filter:** shows only prices from −120 to +120 after the fee.
+- **Every market shows its source, when it was checked, and whether you can buy it.** "No seller" means nobody is offering that side. "Few contracts" means fewer than 10 are for sale at that price. Prices over an hour old say so.
+- **Game cards:** "Kalshi prices" replaces "Market comparison", which showed ESPN's sportsbook lines.
+- Prices refresh with the picks, about every 30 minutes.
 
-Files: `index.html`, `shell.css`, `shell.js`, `today.html`, `today.css`, `today.js`, `game_card.css`, `game_card.js`, `slate.*`, `soccer.*`, `cdl.*`, `epl.html`, `laliga.html`, `extras.js`, `theme.css`, `theme.js`, `logo.svg`, icons, `fonts/`, tests, all pages (version stamps 0.21.40).
+Files: `model/kalshi_prices.py`, `model/kalshi_prices_results.json`, `kalshi_prices.html`, `kalshi_prices.js`, `kalshi_prices.css`, `slate.js`, `slate.html`, `shell.js`, `model/refresh_all.py`, `model/cloud.py`, `tests/test_kalshi_prices.py`, all pages (version stamps 0.21.40).
