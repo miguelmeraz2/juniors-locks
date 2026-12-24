@@ -170,7 +170,7 @@ def test_every_card_is_graded_on_the_side_it_shows(tmp_path):
         G.validate(saved, old)
         (tmp_path / G.OUTPUT).write_text(json.dumps(saved))
         recs = {g['key']: g for g in saved['games']}
-        results = RC.build(tmp_path, at)             # v0.21.38: Best Pick, Lean or Pass
+        results = RC.build(tmp_path, at)             # v0.21.39: Best Pick, Lean or Pass
         RC.validate(results, RC.read(tmp_path / RC.OUTPUT))
         (tmp_path / RC.OUTPUT).write_text(json.dumps(results))
         calls = {g['key']: g for g in results['games']}

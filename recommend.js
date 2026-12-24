@@ -1,5 +1,5 @@
 "use strict";
-/* v0.21.38 One result per game: Best Pick, Lean or Pass.
+/* v0.21.39 One result per game: Best Pick, Lean or Pass.
    model/recommend.py works the result out and saves it in model/recommendations_results.json. This file only
    finds and draws it, so every page shows the same call. Nothing is decided here.
 

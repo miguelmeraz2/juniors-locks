@@ -108,7 +108,7 @@ def validate(d,job,old=None):
         return nba_injuries.validate(d)
     if job in ('picks-daily','picks-nba','picks-cfb','picks-mixed'): return validate_picks(d)
     if job=='picks-recommend':
-        import recommend  # v0.21.38: Best Pick, Lean or Pass for every game
+        import recommend  # v0.21.39: Best Pick, Lean or Pass for every game
         return recommend.validate(d,old)
     if job=='cdl-team': return validate_cdl(d,old)
     if job in ('laliga-team','epl-team'):
