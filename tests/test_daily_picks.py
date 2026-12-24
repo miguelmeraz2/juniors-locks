@@ -105,14 +105,15 @@ def _snapshot():
     return dict(retrieved_at='2026-12-13T07:00:00+00:00', markets=mk, errors=[], fee_note='')
 
 
-def _fake_backtest(df, cache):
+def _fake_backtest(df):
     h = df[df.home_score.notna()]
     hm = pd.DataFrame(dict(line=np.r_[h.spread_line, -h.spread_line], margin=np.r_[h.home_score - h.away_score, h.away_score - h.home_score]))
     ht = pd.DataFrame(dict(line=h.total_line, total=h.home_score + h.away_score))
-    x = [0.0] * 19 + [0.05, -0.02, .46, .44, .1, .2, 8, 0.0, 0.01, .45, .45, .0, .1, 8]
+    names = ['off_epa', 'def_epa_allowed', 'off_success', 'def_success_allowed', 'dropback_epa', 'redzone_epa', 'games']
+    eff = dict(home=dict(zip(names, [0.05, -0.02, .46, .44, .1, .2, 8])), away=dict(zip(names, [0.0, 0.01, .45, .45, .0, .1, 8])))
     return dict(hist_margin=hm, hist_total=ht, weights=dict(margin=0.0, total=0.1), resid_m=np.zeros(10), resid_t=np.zeros(10),
                 games=len(h), folds=[], lean_spread=[], lean_total=[], seasons=[2022, 2026],
-                preds={'up1': dict(home_margin=5.0, total=47.0, home_pts=26.0, away_pts=21.0, x=x)})
+                preds={'up1': dict(home_margin=5.0, total=47.0, home_pts=26.0, away_pts=21.0, efficiency=eff)})
 
 
 def test_build_prices_rank_and_parlay(tmp_path, monkeypatch):

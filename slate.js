@@ -164,13 +164,16 @@ function forecast(g, k) {
   return matches.length === 1 ? matches[0] : null;
 }
 function nbaForecast(g, m) {
-  // v0.21.10: when today's NBA picks file covers this game, show its projection so the
-  // card and the model-vs-Kalshi strip agree. Same Ridge model, but it also knows which
-  // teams played yesterday (from Kalshi's schedule) even if the game logs lag a day.
+  // Forecasts come from model/nba_model.py through the NBA picks file, refreshed every 30 minutes
+  // with the injury report: today's games, then the next three days (upcoming).
   const kx = window.JLKalshi && window.JLKalshi.get("NBA");
   const pk = kx && kx.game(g);
   if (pk && pk.model && Number.isFinite(pk.model.home_score) && Number.isFinite(pk.model.away_score))
     return { home_score: pk.model.home_score, away_score: pk.model.away_score, home_win_probability: pk.model.home_win, nba: true, picksFile: true };
+  const next = kx && kx.upcoming && kx.upcoming(g);
+  if (next) return { home_score: next.home_score, away_score: next.away_score, home_win_probability: next.home_win, nba: true, picksFile: true };
+  if (kx && kx.current && kx.current()) return null; // the newer model has no number for this game
+  // Older ridge model, only while the picks file is missing or was made without the newer one.
   const z = m?.forecast_state;
   if (!z || g.neutral || g.seasonType !== 2) return null;
   const date = localDate(new Date(g.date));
@@ -248,6 +251,7 @@ function cfbForecast(g, m) {
       // fall outside what the regular-season model was trained on.
       x: [...x.features, Math.min(rest, 14), x.games],
       conference: x.conference,
+      ratings: x.ratings || [], // opponent-adjusted scoring: offence, defence
     };
   }
   const h = state(g.home),
@@ -258,15 +262,17 @@ function cfbForecast(g, m) {
     ...a.x,
     Number(g.neutral),
     Number(h.conference === a.conference),
+    ...h.ratings,
+    ...a.ratings,
   ];
+  const size = z.mean?.length; // 36 columns; 32 in a file from the older model
   if (
-    x.length !== 32 ||
+    x.length !== size ||
     !x.every(Number.isFinite) ||
-    z.scale?.length !== 32 ||
-    z.mean?.length !== 32 ||
+    z.scale?.length !== size ||
     z.coef?.length !== 2 ||
     !z.scale.every((v) => Number.isFinite(v) && v > 0) ||
-    !z.coef.every((c) => c.length === 32)
+    !z.coef.every((c) => c.length === size)
   )
     return null;
   const [margin, total] = z.coef.map((c, j) =>
