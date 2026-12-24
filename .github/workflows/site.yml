@@ -103,6 +103,11 @@ jobs:
             commit-tree "$tree" -m "Data refresh (${{ steps.mode.outputs.mode }}) $(date -u +%Y-%m-%dT%H:%MZ)")
           git push --force origin "$commit:refs/heads/site-data"
 
+      # A code change goes live on the last saved data: work the results out again with the new rules.
+      - name: Update the Best Pick, Lean and Pass results
+        if: steps.mode.outputs.mode == 'publish'
+        run: python3 model/recommend.py
+
       - name: Build the static site
         run: python3 model/cloud.py build _site
 

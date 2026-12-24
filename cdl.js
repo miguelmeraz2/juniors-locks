@@ -48,12 +48,11 @@ const { ourPick, american, nick } = window.JLCdlPick;
 
 function pickBox(parent, m, pk) {
   const box = el("div", null, parent, "cdl-pick");
-  el("div", "OUR PICK", box, "cdl-pick-label");
+  if (m.date) window.JLRecommend.draw(box, window.JLRecommend.forCdl(m)); // a made-up matchup has no result
+  el("div", "WHAT WE EXPECT", box, "cdl-pick-label");
   const head = el("div", null, box, "cdl-pick-main");
   if (pk.even) head.textContent = "No pick: dead even";
   else { nameWithLogo(head, pk.fav, " to win"); el("span", pct(pk.pFav), head, "cdl-pick-pct"); }
-  const C = window.JLConfidence;
-  if (C) C.drawCall(box, C.mainCdl(pk) || C.waitingCdl(pk)); // from our map ratings, not Kalshi's price
   const lines = el("div", null, box, "cdl-lines");
   const line = (k, bet, p) => {
     const d = el("div", null, lines);
@@ -127,58 +126,20 @@ function notesFor(m) {
   return out;
 }
 
-// Summary of the picks above the match cards: the same "our pick" numbers as each card.
-const PICK_MIN = 0.4, PICK_MAX = 0.6; // +150 and −150
+// v0.21.38: the Best Picks and Leans among the scheduled matches, from the same results as the cards.
 let marketHooked = false;
 function renderPicks(rows) {
   const box = $("up-picks");
   if (!box) return;
-  // Kalshi prices load from daily_picks.js; redraw the whole tab once they arrive so the
-  // cards and this table switch to the Kalshi-based win chance together.
-  if (!marketHooked && window.JLMarket && window.JLMarket.ready) {
+  // Kalshi prices and the results load after the page; redraw the whole tab once they arrive.
+  if (!marketHooked) {
     marketHooked = true;
-    Promise.all([window.JLMarket.ready(), window.JLConfidence && window.JLConfidence.ready()]).then(() => { if (R) renderUpcoming(); });
+    Promise.all([window.JLMarket && window.JLMarket.ready(), window.JLRecommend.ready()]).then(() => { if (R) renderUpcoming(); });
   }
   box.replaceChildren();
   if (!rows.length) return;
-  // v0.21.27: one pick per match. This table shows the same pick as the match card (the winner),
-  // and lists only picks priced −150 to +150 (a 40% to 60% chance), so nobody mistakes a heavy
-  // favourite for a value bet. The other matches keep their pick on their card.
-  const inRange = (p) => p >= PICK_MIN - 1e-9 && p <= PICK_MAX + 1e-9;
-  const picked = rows.filter(({ pk }) => !pk.even && inRange(pk.pFav));
-  const head = el("div", null, box, "picks-head");
-  el("h2", "Our picks", head);
-  const left = rows.length - picked.length;
-  if (picked.length) {
-    const wrap = el("div", null, box, "picks-wrap");
-    const t = el("table", null, wrap, "picks-table");
-    const hr = el("tr", null, el("thead", null, t));
-    for (const [x, c] of [["Match", ""], ["Our pick", ""], ["Call", ""], ["Our chance", "num"], ["Fair odds", "num"]]) el("th", x, hr, c);
-    const body = el("tbody", null, t);
-    for (const { m, id, pk } of picked) {
-      const tr = el("tr", null, body);
-      const game = el("td", null, tr);
-      const a = el("a", m.team1 + " vs " + m.team2, game, "picks-game");
-      a.href = "#" + id;
-      a.onclick = (e) => {
-        e.preventDefault();
-        const card = document.getElementById(id);
-        if (card) {
-          card.scrollIntoView({ behavior: "smooth", block: "start" });
-          card.classList.add("flash");
-          setTimeout(() => card.classList.remove("flash"), 1600);
-        }
-      };
-      el("small", (m.date ? localTime(m.date) + " · " : "") + "Bo" + m.best_of, game);
-      const ps = el("td", null, tr, "picks-side");
-      nameWithLogo(ps, pk.fav, " to win");
-      const call = el("td", null, tr);
-      if (window.JLConfidence) window.JLConfidence.drawCall(call, window.JLConfidence.mainCdl(pk) || window.JLConfidence.waitingCdl(pk), true);
-      el("td", pct(pk.pFav), tr, "num");
-      el("td", american(pk.pFav), tr, "num");
-    }
-  } else el("p", "No pick priced −150 to +150 on the scheduled matches.", box, "empty");
-  if (left) el("p", "Only picks from −150 to +150 are listed. The other " + (left === 1 ? "match has its" : left + " have their") + " pick on the card below.", box, "picks-note");
+  const ids = new Map(rows.map(({ m, id }) => [window.JLRecommend.forCdl(m), id]).filter(([r]) => r.key));
+  window.JLRecommend.list(box, [...ids.keys()], { open: (r) => "#" + ids.get(r) });
 }
 
 function renderUpcoming() {

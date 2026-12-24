@@ -6,10 +6,6 @@ const $ = (id) => document.getElementById(id);
 let R = null;
 const LEAGUE = document.body.dataset.league || "laliga";
 const LEAGUE_NAME = document.body.dataset.name || "La Liga";
-const LEAN = 0.03; // a market is a "lean" when the model beats the Kalshi ask by 3¢+ after the fee
-// v0.21.21 Best plays only lists bets priced from −150 to +150 (Kalshi price with the fee, 40¢ to 60¢), so a
-// long shot or a heavy favourite never shows up as a top pick.
-const PLAY_MIN = 0.4, PLAY_MAX = 0.6;
 function el(tag, txt, parent, cls) {
   const e = document.createElement(tag);
   if (txt !== null && txt !== undefined) e.textContent = txt;
@@ -117,12 +113,10 @@ function card(parent, u) {
   el("span", null, bar).style.width = pct(n.away, 2);
 
   const box = el("div", null, body, "ll-pickbox");
-  el("div", "OUR PICK", box, "ll-pick-label");
-  // v0.21.32: the bet from −150 to +150 leads: the pick to win, or the same club by 2 or more.
-  const C = window.JLConfidence, main = C && C.mainSoccer(u, n);
-  el("div", main ? main.label : pickText(n), box, "ll-pick");
-  el("div", main ? (main.price != null ? L.american(main.price) + " on Kalshi · " : "") + n.pick.name + " " + pct(n.pick.prob) + (n.pick.who === "draw" ? "" : " to win") : pct(n.pick.prob) + " chance · fair odds " + L.american(n.pick.prob), box, "ll-pick-sub");
-  if (C) C.drawCall(box, main || C.waitingSoccer(u, n)); // from the goals model, not Kalshi's price
+  // v0.21.38: the match's one result (recommend.py), then what we expect from it.
+  window.JLRecommend.draw(box, window.JLRecommend.forSoccer(u));
+  el("div", "WHAT WE EXPECT", box, "ll-pick-label");
+  el("div", pickText(n) + " · " + pct(n.pick.prob), box, "ll-pick-sub");
 
   const t = el("table", null, body, "ll-lines");
   const line = (k, v, sub) => { const tr = el("tr", null, t); el("th", k, tr); const td = el("td", v, tr); if (sub) el("small", sub, td); };
@@ -137,59 +131,11 @@ function card(parent, u) {
   return c;
 }
 
-// Best plays: a Kalshi contract whose price is below our chance by 3¢+ after the fee, using the
-// same numbers as the cards. Our numbers lean on Kalshi's price, so this is rare.
+// The Best Picks and Leans among these matches, from the same results as the cards.
 function renderBest(list) {
-  const box = $("ll-best");
+  const box = $("ll-best"), JR = window.JLRecommend;
   box.replaceChildren();
-  const rows = [];
-  for (const u of list) {
-    if (u.started) continue;
-    const n = L.numbers(u);
-    const ours = (r) => {
-      if (r.bid == null || r.ask == null || r.model == null) return null;
-      const m = (+r.ask + +r.bid) / 2;
-      if (r.label === u.home_short + " wins") return n.home;
-      if (r.label === "Draw") return n.draw;
-      if (r.label === u.away_short + " wins") return n.away;
-      return m + L.MODEL_WEIGHT * (r.model - m);
-    };
-    let top = null;
-    for (const r of u.markets || []) {
-      const p = ours(r);
-      const price = r.ask + (r.fee || 0); // what one contract costs, as the odds shown
-      if (p == null || price < PLAY_MIN || price > PLAY_MAX) continue;
-      const edge = p - r.ask - (r.fee || 0);
-      if (edge >= LEAN && (!top || edge > top.edge)) top = { label: r.label, p, ask: r.ask, fee: r.fee, edge };
-    }
-    if (top) rows.push({ u, r: top });
-  }
-  if (!rows.length) {
-    el("p", "No best play right now: no market priced from −150 to +150 beats Kalshi’s price by " + Math.round(LEAN * 100) + "¢ after the fee. Each card below has our pick and our lines.", box, "pf-hint");
-    return;
-  }
-  rows.sort((a, b) => b.r.edge - a.r.edge);
-  const head = el("div", null, box, "picks-head");
-  el("h2", "Best plays", head);
-  el("span", "Priced −150 to +150, and our chance beats the Kalshi ask by " + Math.round(LEAN * 100) + "¢+ after the fee", head);
-  const wrap = el("div", null, box, "picks-wrap");
-  const t = el("table", null, wrap, "picks-table");
-  const hr = el("tr", null, el("thead", null, t));
-  for (const [x, c] of [["Match", ""], ["Bet", ""], ["Odds", "num"], ["Our chance", "num"], ["Kalshi ask", "num"], ["Edge after fee", "num"]]) el("th", x, hr, c);
-  const tb = el("tbody", null, t);
-  for (const { u, r } of rows.slice(0, 8)) {
-    const tr = el("tr", null, tb);
-    const td = el("td", null, tr);
-    const a = el("a", u.home_short + " vs " + u.away_short, td, "picks-game");
-    a.href = "#m-" + (u.event_ticker || "").replace(/[^A-Za-z0-9-]/g, "");
-    el("small", shortDay(u.date), td);
-    el("td", r.label, tr, "picks-side");
-    el("td", L.american(r.ask + (r.fee || 0)), tr, "num");
-    el("td", pct(r.p, 1), tr, "num");
-    el("td", cents(r.ask), tr, "num");
-    el("td", edgeTxt(r.edge), tr, "num");
-  }
-  el("p", "One play per match. Team news (lineups, injuries) isn’t in our numbers, so check it before kickoff and size bets small.", box, "picks-note");
+  JR.list(box, list.filter((u) => !u.started).map(JR.forSoccer).filter((r) => r.key), { open: (r) => "#m-" + r.key.replace(/[^A-Za-z0-9-]/g, "") });
 }
 
 function searched() {
@@ -338,7 +284,7 @@ async function load() {
     $("status").textContent = e.message;
     return;
   }
-  if (window.JLConfidence) await window.JLConfidence.ready();
+  await window.JLRecommend.ready();
   const ev = R.evaluation.all;
   $("status").textContent = `${R.games.toLocaleString()} matches · results through ${shortDay(R.data_through)} · walk-forward log loss ${ev.logloss.toFixed(3)} (no model ${ev.base_logloss.toFixed(3)}) · built ${new Date(R.generated_at).toLocaleString()}`;
   $("ll-search").oninput = renderMatches;

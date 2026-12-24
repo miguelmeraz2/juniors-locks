@@ -24,8 +24,8 @@ v0.21.32: every priced game has one main pick (`main`), the bet to make from -15
 our pick to win when Kalshi sells it for 40c to 60c, otherwise the same team on the Kalshi
 spread closest to -150 without going past it. The first one found is kept until the game
 starts, and it is the winner or spread call that gets graded. main.own is our own model's
-chance for that bet, with no market price in it; confidence.js turns it into Take it or
-Skip it. No main pick is saved while nothing in that range is for sale.
+chance for that bet, with no market price in it; recommend.py turns it into Best Pick,
+Lean or Pass. No main pick is saved while nothing in that range is for sale.
 
 Honesty rules:
  - A prediction is only saved from a file that was generated before kickoff. Until

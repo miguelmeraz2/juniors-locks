@@ -46,6 +46,19 @@ def fee_per_contract(price: float, contracts: int = FEE_ORDER_SIZE, multiplier: 
     return total / contracts
 
 
+def against_pick(leg: dict, *ours) -> bool:
+    """v0.21.38: True when a winner or spread leg backs the team we don't pick (ours: our team's code or names)."""
+    if not any(ours) or leg.get('kind') not in ('moneyline', 'spread') or not leg.get('team'):
+        return False
+    return (leg['team'] in ours) != (leg.get('side') == 'yes')
+
+
+def favourite(win: dict | None) -> str | None:
+    """The team Kalshi has more likely to win ({team: chance}), or None when it is even or unknown."""
+    team, p = max((win or {}).items(), key=lambda kv: kv[1], default=(None, 0))
+    return team if p > 0.5 else None
+
+
 def quotes(markets: list[dict]) -> dict:
     """v0.21.32: one game's winner prices and spread ladder, for choosing the main pick (game_results.py).
     {winner: {team: quote}, spreads: [quote with team and strike]}. Only markets with a bid and an ask."""
