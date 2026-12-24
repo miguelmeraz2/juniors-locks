@@ -141,9 +141,9 @@ function nbaDetail(p) {
   }
   make("p", (n ? "Ranges come from how widely results scattered around past projections like this one." : "Ranges are empirical: they come from out-of-sample errors of similar-sized projections in the last two seasons.") + " Combination stats are sums of the component projections.", box, "pf-hint");
 }
-// v0.21.42: average miss on past games, replayed in order with who was really out (docs/RELEASE_v0.21.42.md).
+// v0.21.42: average miss on past games, replayed in order with who was really out (docs/RELEASE_v0.21.50.md).
 // [statistic, simpler model, next-game model]
-const NEXT_TEST = { note: "Average miss on 1,545 past games (November 18, 2025 to December 22, 2026), replayed in order, using each game’s last injury report before tip-off and only players who played.", rows: [["min", 4.9, 4.42], ["pts", 4.56, 4.37], ["reb", 1.87, 1.82], ["ast", 1.33, 1.3], ["fg3m", 0.89, 0.87], ["pra", 5.97, 5.65]] };
+const NEXT_TEST = { note: "Average miss on 1,545 past games (November 18, 2025 to December 22, 2026), replayed in order, using each game’s last injury report before tip-off and only players who played.", rows: [["min", 4.9, 4.38], ["pts", 4.56, 4.36], ["reb", 1.87, 1.81], ["ast", 1.33, 1.29], ["fg3m", 0.89, 0.87], ["pra", 5.97, 5.63]] };
 function nextValidation(d, box) {
   make("h3", "Next-game model", box);
   make("p", NEXT_TEST.note, box);

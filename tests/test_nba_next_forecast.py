@@ -33,7 +33,7 @@ def game(i, rng=None, minutes=30, skip=()):
                 rows.append([q, q, j % 3, 0, 1, None])
                 continue
             pts = int(rng.poisson(20 - 2 * j))
-            rows.append([q, q, j % 3, int(j < 5), 0, [minutes, pts, 5, 1, 4, 2, pts, 4, 2, 3, 2, 1, 1, 2]])
+            rows.append([q, q, j % 3, int(j < 5), 0, [minutes, pts, 5, 1, 4, 2, pts, 4, 2, 3, 2, 1, 1, 2, 5 - j]])
         box[t] = rows
     return dict(id=str(i), starts=f'{day:%Y-%m-%d}T23:00:00+00:00', day=f'{day:%Y-%m-%d}', season=2027, type=2, home='ATL', away='BOS', box=box)
 
@@ -74,6 +74,37 @@ def test_a_star_out_frees_minutes_and_shots_for_teammates_only():
     assert short['BOS1']['v0'] == 0 and short['BOS1']['ov0'] == pytest.approx(30)
     half = rows_for(state, {'ATL0': F.SIT_CHANCE['Questionable']})
     assert half['ATL1']['v0'] == pytest.approx(15) and 'ATL0' in half
+
+
+def test_usage_with_the_same_teammates_missing():
+    # ATL1 plays 40 minutes in the games ATL0 misses and 30 otherwise.
+    games = []
+    for i in range(24):
+        g = game(i, skip=('ATL0',) if i % 3 == 0 else ())
+        if i % 3 == 0:
+            g['box']['ATL'][1][5][0] = 40
+        games.append(g)
+    state, _ = N.replay(games)
+    full, short = rows_for(state, day='2026-12-20'), rows_for(state, {'ATL0': 1.0}, day='2026-12-20')
+    assert short['ATL1']['al_min20'] > full['ATL1']['al_min20'] + 3 and abs(short['ATL2']['al_min20'] - 30) < .1
+    assert short['BOS1']['al_min20'] == full['BOS1']['al_min20']
+
+
+def test_on_off_impact():
+    # BOS loses by 10, but wins by 10 while BOS0 is on the court.
+    games = []
+    for i in range(12):
+        g = game(i)
+        for r in g['box']['BOS']:
+            r[5][14] = 10 if r[0] == 'BOS0' else 0
+        g['box']['BOS'][0][5][1] += -10 + sum(r[5][1] for r in g['box']['ATL']) - sum(r[5][1] for r in g['box']['BOS'])
+        games.append(g)
+    state, _ = N.replay(games)
+    on, diff = state.players['BOS0'].on_off()
+    assert on > 0 and diff > on and state.teams['BOS'].margin < 0 < state.teams['ATL'].margin
+    r = rows_for(state, {'BOS0': 1.0})
+    assert r['BOS1']['im_t'] == pytest.approx(rows_for(state)['BOS1']['im_t'] - 30 * diff / 48)      # he plays 30 minutes
+    assert r['ATL1']['im_o'] == r['BOS1']['im_t'] and r['ATL1']['mg_exp'] == pytest.approx(-r['BOS1']['mg_exp'])
 
 
 def test_rest_uses_a_game_still_to_be_played():
@@ -123,7 +154,7 @@ def test_box_score_reader():
     d = dict(boxscore=dict(players=[team('GS', [athlete(1, ['35', '23', '8-15', '1-4', '6-8', '9', '3', '1', '2', '3', '4', '5', '1', '-5']), athlete(2, [], dnp=True), athlete(3, [], 'LEFT KNEE', True)]),
                                     team('NY', [athlete(4, [])])]))
     g = N.parse_box(d, dict(id='1', starts='', day='', season=2027, type=2, home='GSW', away='NYK'))
-    assert g['box']['GSW'][0] == ['1', 'P1', 0, 1, 0, [35, 23, 9, 4, 3, 1, 15, 4, 1, 8, 6, 2, 3, 1]]
+    assert g['box']['GSW'][0] == ['1', 'P1', 0, 1, 0, [35, 23, 9, 4, 3, 1, 15, 4, 1, 8, 6, 2, 3, 1, -5]]
     assert [r[4] for r in g['box']['GSW']] == [0, 0, 1]          # a coach's decision was available; a sore knee was not
     x = N.rows_of(g)['GSW'][0]
     assert (x['oreb'], x['tov'], x['fg3a'], x['fg3m'], x['stl'], x['blk'], x['pf']) == (4, 1, 4, 1, 2, 3, 1)
@@ -153,6 +184,7 @@ def test_page_attaches_by_team_and_name():
 def test_small_model_end_to_end(monkeypatch):
     pytest.importorskip('lightgbm')
     monkeypatch.setitem(N.PARAMS, 'min_child_samples', 5)
+    monkeypatch.setattr(N, 'THREADS', 1)
     state, rows = N.replay([game(i) for i in range(30)])
     m = N.fit(rows, 2027)
     rosters = {t: {f'{t}{j}': dict(name=f'{t}{j}', pos=j % 3) for j in range(8)} for t in TEAMS}
