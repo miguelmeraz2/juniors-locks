@@ -1,4 +1,4 @@
-"""v0.21.34: rushing and passing projections. Synthetic league, no network."""
+"""NFL player projections: rushing, passing and receiving. Synthetic league, no network."""
 import json
 import sys
 from pathlib import Path
@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT / 'model'))
 
 import daily_picks as dp  # noqa: E402
 import nfl_player_forecast as npf  # noqa: E402
+import nfl_receiving as nr  # noqa: E402
 import nfl_yards as ny  # noqa: E402
 
 TEAMS = ['AAA', 'BBB', 'CCC', 'DDD', 'EEE', 'FFF', 'GGG', 'HHH']
@@ -34,20 +35,24 @@ def league():
                                   home_score=20.0 if played else np.nan, spread_line=float(rng.integers(-7, 8)), total_line=44.5, roof='outdoors',
                                   home_qb_id=h + '-QB', away_qb_id=a + '-QB'))
                 for t, o in ((h, a), (a, h)):
-                    for who, pos in (('QB', 'QB'), ('RB1', 'RB'), ('RB2', 'RB')):
+                    for who, pos in (('QB', 'QB'), ('RB1', 'RB'), ('RB2', 'RB'), ('WR1', 'WR'), ('WR2', 'WR'), ('TE1', 'TE')):
                         pid = f'{t}-{who}'; name = f'{t.title()} {who.title().replace("1", "One").replace("2", "Two")}'
                         if s < SEASON or w <= WEEK:
                             rosters.append(dict(season=s, week=w, team=t, position=pos, status='ACT', gsis_id=pid, full_name=name))
-                        if pos == 'RB':
-                            depth.append(dict(season=s if s < 2025 else 0, week=w if s < 2025 else 0, team=t, gsis_id=pid, dep=int(who[-1]),
+                        if pos != 'QB':
+                            depth.append(dict(season=s if s < 2025 else 0, week=w if s < 2025 else 0, team=t, gsis_id=pid, dep=int(who[-1]), spot=pos,
                                               day='' if s < 2025 else (pd.Timestamp(day(s, w)) - pd.Timedelta(days=1)).strftime('%Y-%m-%d')))
                         if not played:
                             continue
-                        c = {'QB': 4, 'RB1': 17, 'RB2': 6}[who] + int(rng.integers(-2, 3)); att = 33 if pos == 'QB' else 0
+                        c = {'QB': 4, 'RB1': 17, 'RB2': 6}.get(who, 0); c += int(rng.integers(-2, 3)) if c else 0; att = 33 if pos == 'QB' else 0
+                        tg = {'RB1': 4, 'RB2': 2, 'WR1': 10, 'WR2': 6, 'TE1': 5}.get(who, 0); tg += int(rng.integers(-1, 2)) if tg else 0
+                        ypc = {'RB': 7, 'WR': 13, 'TE': 10, 'QB': 0}[pos]; caught = round(tg * .7)
                         stats.append(dict(player_id=pid, player_display_name=name, position=pos, season=s, week=w, season_type='REG', team=t, opponent_team=o,
                                           attempts=att, passing_yards=float(rng.normal(230, 50)) if att else 0.0, passing_air_yards=260.0 if att else 0.0,
-                                          sacks_suffered=2, carries=c, rushing_yards=float(c * rng.normal(4.3, 1)), targets=0))
-                        snaps.append(dict(season=s, week=w, team=t, player=name, offense_pct={'QB': 1.0, 'RB1': .7, 'RB2': .3}[who]))
+                                          sacks_suffered=2, carries=c, rushing_yards=float(c * rng.normal(4.3, 1)), targets=tg, completions=22 if att else 0,
+                                          passing_epa=2.0 if att else 0.0, receptions=caught, receiving_yards=float(caught * rng.normal(ypc, 2)), receiving_air_yards=float(tg * ypc * .7),
+                                          receiving_yards_after_catch=caught * 4.0, receiving_first_downs=caught // 2))
+                        snaps.append(dict(season=s, week=w, team=t, player=name, offense_pct=(pct := {'QB': 1.0, 'RB1': .7, 'RB2': .3, 'WR1': .9, 'WR2': .7, 'TE1': .8}[who]), offense_snaps=int(65 * pct)))
     inj = pd.DataFrame(columns=['season', 'week', 'gsis_id', 'report_status', 'practice_status'])
     return dict(stats=pd.DataFrame(stats), snaps=pd.DataFrame(snaps), injuries=inj, rosters=pd.DataFrame(rosters), depth=pd.DataFrame(depth)), pd.DataFrame(games)
 
@@ -64,7 +69,8 @@ def est(out, stat='rushing_yards'):
 def test_builds_a_valid_week(built):
     json.dumps(built, allow_nan=False)
     info = ny.validate(built)
-    assert info['week'] == WEEK and info['projections'] == {'rushing_yards': 24, 'passing_yards': 8}
+    assert info['week'] == WEEK and info['projections'] == {'rushing_yards': 24, 'passing_yards': 8, 'receiving_yards': 40, 'receptions': 32}
+    assert info['data_through'] == f'{SEASON} week {WEEK - 1}' and info['projects'] == f'{SEASON} week {WEEK}'
     e = est(built)
     assert all(e[f'{t}-RB1'] > e[f'{t}-RB2'] + 15 for t in TEAMS)
     assert built['models']['rushing_yards']['pred'] == sorted(built['models']['rushing_yards']['pred'])
@@ -81,6 +87,36 @@ def test_results_of_the_week_itself_never_leak(league, built):
     wk = lambda p, w: p[(p.season == 2026) & (p.week == w)].sort_values('player_id')[cols].astype(float).to_numpy()
     np.testing.assert_allclose(wk(base, 5), wk(moved, 5))
     assert not np.allclose(wk(base, 6), wk(moved, 6), equal_nan=True)
+
+
+def test_receiving_never_uses_the_week_itself(league):
+    data, games = league
+    cols = sorted(nr.COLUMNS); st = data['stats'].copy(); hit = (st.season == 2026) & (st.week == 5)
+    st.loc[hit, ['receiving_yards', 'receptions', 'targets', 'receiving_air_yards', 'attempts', 'passing_yards', 'passing_epa', 'completions']] *= 3
+    sn = data['snaps'].copy(); sn.loc[(sn.season == 2026) & (sn.week == 5), ['offense_pct', 'offense_snaps']] = (.5, 30)
+    base, moved = nr.features(data, games), nr.features(dict(data, stats=st, snaps=sn), games)
+    wk = lambda p, w: p[(p.season == 2026) & (p.week == w)].sort_values('player_id')[cols].astype(float).to_numpy()
+    np.testing.assert_allclose(wk(base, 5), wk(moved, 5))
+    assert not np.allclose(wk(base, 6), wk(moved, 6), equal_nan=True)
+
+
+def test_receiving_by_position(built):
+    """Every position gets yards; tight ends keep the older receptions estimate. The better receiver projects higher."""
+    yards, caught = est(built, 'receiving_yards'), est(built, 'receptions')
+    assert all(yards[f'{t}-WR1'] > yards[f'{t}-WR2'] + 10 and caught[f'{t}-WR1'] > caught[f'{t}-WR2'] for t in TEAMS)
+    assert not any(i.endswith('-QB') for i in yards) and f'{TEAMS[0]}-TE1' in yards
+    assert not any(i.endswith('-TE1') for i in caught)
+    groups = {(e['metric'], e.get('group')) for e in built['evaluation']}
+    assert groups == {('rushing_yards', None), ('passing_yards', None), *(('receiving_yards', g) for g in ('WR', 'TE', 'RB')), ('receptions', 'WR'), ('receptions', 'RB')}
+
+
+def test_receiver_ruled_out_moves_targets(league):
+    data, games = league
+    out = dict(data, injuries=pd.DataFrame([dict(season=SEASON, week=WEEK, gsis_id='AAA-WR1', report_status='Out', practice_status='Did Not Participate')]))
+    f = lambda d: nr.features(d, games, nr.upcoming_rows(d, ny.by_team(games), SEASON, WEEK, TODAY)).query('upcoming').set_index('player_id')
+    hurt, healthy = f(out), f(data)
+    assert 'AAA-WR1' not in hurt.index and 'AAA-WR1' in healthy.index
+    assert hurt.share['AAA-WR2'] > healthy.share['AAA-WR2'] + .1 and hurt.rk['AAA-WR2'] == 1
 
 
 def test_starter_ruled_out_moves_work_to_the_backup(league, built):
@@ -101,7 +137,7 @@ def test_next_week_and_season_end(league):
 
 
 def test_only_used_for_its_own_week(built):
-    assert set(ny.overrides(built, SEASON, WEEK)) == set(ny.FEATURES)
+    assert set(ny.overrides(built, SEASON, WEEK)) == {*ny.FEATURES, *ny.RECEIVING}
     for bad in ((SEASON, WEEK + 1), (SEASON - 1, WEEK), (SEASON, None)):
         assert ny.overrides(built, *bad) == {}
     assert ny.overrides(None, SEASON, WEEK) == {}
@@ -153,6 +189,22 @@ def test_projection_page_file():
     assert [(p['id'], p['metric']) for p in d['profiles']] == [('wr', 'receptions'), ('p1', 'rushing_yards')]
     assert d['evaluation'][0]['mae'] == 1.0 and d['upcoming']['metrics'] == ['rushing_yards']
     assert npf.with_yards(base(), None) == base() and npf.with_yards(base(), dict(_yards(), week=None)) == base()
+
+
+def test_projection_page_keeps_older_tight_end_receptions():
+    """Only tight ends on an active roster this week, with this week's team and opponent; other old receiving rows go."""
+    row = lambda i, pos, e: dict(id=i, name=i, position=pos, team='BUF', opponent='GB', estimate=e, last5=1.0, last_season=2026, last_week=12)
+    y = _yards(); y['data_through'] = '2026 week 13'
+    y['models']['receiving_yards'] = dict(pred=[], resid=[], players=[row('te', 'TE', 40.0), row('wr', 'WR', 60.0)])
+    y['models']['receptions'] = dict(pred=[], resid=[], players=[row('wr', 'WR', 5.0)])
+    y['evaluation'] += [dict(metric='receptions', group='WR', n=5, mae=1.0, baseline_mae=1.1)]
+    old = lambda i, e: dict(id=i, name=i, team='OLD', metric='receptions', season=2026, week=12, estimate=e, last5=3.0)
+    d = npf.with_yards(dict(coverage=[dict(season=2026)], profiles=[old('te', 3.5), old('hurt-te', 4.0), old('wr', 1.0), old('qb', 0.2)], note='old',
+                            evaluation=[dict(metric='receptions', n=99, mae=2.0, baseline_mae=1.0, tight_ends=dict(n=7, mae=1.3, baseline_mae=1.4))]), y)
+    got = {p['id']: (p['team'], p['opponent'], p['estimate'], p['position']) for p in d['profiles'] if p['metric'] == 'receptions'}
+    assert got == {'wr': ('BUF', 'GB', 5.0, 'WR'), 'te': ('BUF', 'GB', 3.5, 'TE')}
+    assert [(e['group'], e['n']) for e in d['evaluation']] == [('WR', 5), ('TE', 7)]
+    assert d['upcoming']['data_through'] == '2026 week 13'
 
 
 def test_refresh_runs_it_before_the_jobs_that_read_it():

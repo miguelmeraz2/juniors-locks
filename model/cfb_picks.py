@@ -20,10 +20,8 @@ import difflib
 import itertools
 import json
 import os
-import re
 import sys
 import time
-import unicodedata
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -32,6 +30,7 @@ import numpy as np
 
 import cfbd
 import kalshi
+from cfb_names import norm
 
 ROOT = Path(__file__).resolve().parent
 ESPN = 'https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard'
@@ -60,17 +59,6 @@ MIN_SIMILAR = 300
 DAYS_AHEAD = 7
 PREFERRED_BOOKS = ('consensus', 'DraftKings', 'ESPN Bet', 'Bovada', 'FanDuel', 'William Hill (New Jersey)')
 
-ALIASES = {
-    'miamifl': 'miami', 'appalachianstate': 'appstate', 'ulmonroe': 'louisianamonroe', 'ulm': 'louisianamonroe',
-    'massachusetts': 'umass', 'southernmississippi': 'southernmiss', 'floridainternational': 'fiu',
-    'northcarolinastate': 'ncstate', 'connecticut': 'uconn', 'mississippi': 'olemiss', 'louisianalafayette': 'louisiana',
-    'ullafayette': 'louisiana', 'texaselpaso': 'utep', 'texassanantonio': 'utsa', 'centralflorida': 'ucf',
-    'brighamyoung': 'byu', 'southerncalifornia': 'usc', 'southernmethodist': 'smu', 'texaschristian': 'tcu',
-    'louisianastateuniversity': 'lsu', 'nevadalasvegas': 'unlv', 'sanjosest': 'sanjosestate', 'hawaii': 'hawaii',
-    'pittsburgh': 'pitt', 'sambhouston': 'samhouston', 'samhoustonstate': 'samhouston', 'gardnerwebb': 'gardnerwebb',
-    'middletennesseestate': 'middletennessee', 'olddominion': 'olddominion', 'jacksonvillest': 'jacksonvillestate',
-}
-
 
 def now_utc() -> datetime:
     return datetime.now(timezone.utc)
@@ -78,14 +66,6 @@ def now_utc() -> datetime:
 
 def r4(x):
     return None if x is None else round(float(x), 4)
-
-
-def norm(name: str) -> str:
-    s = unicodedata.normalize('NFD', str(name or '')).encode('ascii', 'ignore').decode()
-    s = re.sub(r'\bSt\.?$', 'State', s.strip())
-    s = re.sub(r'\bSt\.\s', 'State ', s)
-    s = re.sub(r'[^a-z0-9]', '', s.lower())
-    return ALIASES.get(s, s)
 
 
 def prob_above(center: float, resid: np.ndarray, strike: float) -> float:
