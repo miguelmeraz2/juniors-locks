@@ -524,6 +524,20 @@ function mountPick(slot, g, card) {
       if (k === sport && g.state === "pre") draw(); // the game may have started meanwhile
     });
 }
+// v0.21.51: every Kalshi pick for a game that hasn't started, just above the card's buttons.
+function mountBets(slot, g) {
+  const k = sport,
+    R = window.JLRecommend,
+    P = window.JLPrices;
+  if (!R || g.state !== "pre" || Date.parse(g.date) <= Date.now()) return;
+  Promise.all([R.ready(), P ? P.forGame(g, k) : null]).then(([, prices]) => {
+    if (k !== sport || g.state !== "pre") return; // the game may have started meanwhile
+    const rec = R.forGame(k, g),
+      file = { NFL: "nfl", NBA: "nba", NCAAF: "cfb" }[k],
+      names = [rec.away + " @ " + rec.home, rec.home + " @ " + rec.away];
+    window.JLCard.bets(slot, rec, window.JLResults.saved(k, g), prices, R.props(file).filter((r) => names.includes(r.game)));
+  });
+}
 function summaryPanel(g, card) {
   const panel = el("div", null, card, "probpanel" + (g.state === "pre" ? " gc-panel" : ""));
   // v0.21.12: started or finished games show the final score and how our pick did.
@@ -577,20 +591,6 @@ function breakdown(g, k, f, m, box) {
       (g.venue || "Venue unavailable"),
     box,
   );
-  const rec = window.JLRecommend && window.JLRecommend.forGame(k, g);
-  if (g.state === "pre" && rec && rec.markets && rec.markets.length) {
-    el("h3", "What we checked", box);
-    const t = el("table", null, box, "compare"),
-      hr = el("tr", null, el("thead", null, t)),
-      body = el("tbody", null, t);
-    for (const v of ["Bet", "Kalshi odds", "Result"]) el("th", v, hr);
-    for (const x of rec.markets) {
-      const tr = el("tr", null, body);
-      el("td", x.label, tr);
-      el("td", Number.isFinite(x.ask) ? window.JLPrediction.american(x.ask) : "—", tr);
-      el("td", window.JLCard.TIER[x.call], tr).title = x.reason || "";
-    }
-  }
   // v0.21.19: the breakdown no longer repeats the team model's own projected score and win
   // chance (the card's Our pick box is the one prediction). It shows the team stats behind it.
   if (f && !f.nba && !f.cfb) {
@@ -756,6 +756,7 @@ function updateCard(g, turned, scored) {
   const old = card.querySelector(".probpanel");
   summaryPanel(g, card);
   old.replaceWith(card.lastElementChild);
+  if (g.state !== "pre") card.querySelector(".bets-slot")?.replaceChildren();
   if (g.state === "post") card.querySelector(".jl-injuries")?.remove();
 }
 async function readLive(days) {
@@ -824,6 +825,7 @@ function render() {
       row(g.home, card, pre ? "" : (g.home.score ?? "—"));
       summaryPanel(g, card);
       if (window.JLExtras) window.JLExtras.injuries(card, g, sport); // v0.21.10 key-player injury flags (NFL)
+      mountBets(el("div", null, card, "bets-slot"), g);
       // v0.21.19: the "Model vs Kalshi" strip (kalshi_sport.js outlook) is no longer drawn on game
       // cards: it repeated the model's own numbers next to our pick.
       const actions = el("div", null, card, "actions");

@@ -28,9 +28,6 @@
 .td-prop small{display:block;color:var(--muted);font-size:12.5px}
 .td-n{color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
 .td-pnums{text-align:right;font-variant-numeric:tabular-nums}
-.gc-tag{justify-self:end;border-radius:999px;padding:3px 9px;font-size:12.5px;font-weight:700;white-space:nowrap;color:var(--jl-pass);background:var(--jl-pass-soft)}
-.gc-tag.gc-lean{color:var(--jl-lean);background:var(--jl-lean-soft)}
-.gc-tag.gc-best{color:var(--jl-best);background:var(--jl-best-soft)}
 .td-all{margin-top:10px}
 .td-pick{display:block;font-weight:600;margin:12px 0 0}
 .td-pick select{margin-left:6px}

@@ -6,6 +6,8 @@
      TIER                           {best: "Best Pick", lean: "Lean", pass: "Pass"}
      verdict(parent, row, compact)  the result, the pick with its odds, the three percents and why.
                                     row = JLRecommend.forGame() and friends; null says there is no result yet
+     bets(parent, row, saved, prices, props)
+                                    every Kalshi pick for a game: our side of the moneyline, spread and total
      draw(parent, v)                a whole home page card, v described below
      when(ms, timed)                "Thu, Dec 24 · 5:15 PM PT"
      tint(card, colors)             a thin band in the two teams' colors
@@ -133,6 +135,62 @@
     return box;
   }
 
+  // v0.21.51: our side of each bet with its Kalshi odds. These are the sides graded after the game. Only a
+  // Best Pick or a Lean carries a tag, so the list never reads as three bets to make.
+  //   saved = JLResults.saved(), prices = JLPrices.forGame(), props = this game's rows from JLRecommend.props().
+  const KINDS = [["moneyline", "Moneyline"], ["spread", "Spread"], ["total", "Total"]];
+  const ABOUT = {
+    best: "The Best Pick is the one to bet. The rest is our side of each line, for information.",
+    lean: "The Lean is the closest to a pick. The rest is our side of each line, for information.",
+    pass: "Our side of each line. We’re passing on this game, so none of these is a pick to bet.",
+  };
+  const lineOf = (p) => (p.market === "total" ? p.line : p.spread_home);
+  function quote(prices, p) {
+    const kind = p.market === "winner" ? "moneyline" : p.market, box = prices?.markets?.[kind];
+    const hit = (box?.rows || []).find((r) => kind === "moneyline" || r.line === lineOf(p));
+    return { listed: !!hit, ask: hit?.[p.side]?.ask, url: box?.url };
+  }
+  function ours(p, row, bet) {
+    if (p.market === "winner") return row.win && fin(row.win.chance) ? pct(row.win.chance) + " to win" : "";
+    if (bet && fin(bet.own)) return pct(bet.own) + (p.market === "spread" ? " to cover" : " to hit");
+    const mine = p.market === "total" ? p.model_total : p.model_home_margin, at = p.market === "total" ? p.line : -p.spread_home;
+    if (fin(mine) && fin(at) && (p.lean || mine.toFixed(1) === at.toFixed(1))) return "Our number is right at this line";
+    if (p.market === "total") return fin(p.model_total) ? "We project " + p.model_total.toFixed(1) + " points" : "";
+    const m = p.model_home_margin;
+    if (!fin(m)) return "";
+    return Math.abs(m) < 0.05 ? "We project a tie" : "We project " + (m > 0 ? row.home_name : row.away_name) + " by " + Math.abs(m).toFixed(1);
+  }
+  function bets(parent, row, saved, prices, props) {
+    parent.replaceChildren();
+    if (!row || !TIER[row.call] || row.data_problem || !row.markets?.length) return null;
+    const box = el("section", null, parent, "gc-bets");
+    el("h4", "Kalshi picks", box);
+    el("p", ABOUT[row.call], box);
+    const ul = el("ul", null, box);
+    const line = (kind, label, note, ask, url, call, none) => {
+      const li = el("li", null, ul);
+      const a = el("div", null, li);
+      const top = el("span", kind, a, "gc-kind");
+      if (call === "best" || call === "lean") el("span", TIER[call], top, "gc-tag gc-" + call);
+      el("b", label, a);
+      if (note) el("small", note, a);
+      const text = fin(ask) ? window.JLRecommend.american(ask) : none;
+      const o = el("div", null, li, "gc-odds" + (fin(ask) ? "" : " gc-noodds"));
+      if (fin(ask) && /^https:\/\/kalshi\.com\//.test(url || "")) Object.assign(el("a", text + " ↗", o), { href: url, target: "_blank", rel: "noopener noreferrer" });
+      else el("b", text, o);
+    };
+    for (const [market, name] of KINDS) {
+      const x = row.markets.find((m) => m.market === market);
+      if (!x) { line(name, "No pick", "", null, "", "pass", ""); continue; }
+      const p = (saved?.predictions || []).find((q) => (q.market === "winner" ? "moneyline" : q.market) === market);
+      const bet = row.pick && row.pick.label === x.label ? row.pick : null;
+      const q = p ? quote(prices, p) : {};
+      line(name, x.label, p ? ours(p, row, bet) : "", fin(x.ask) ? x.ask : q.ask, bet?.url || q.url || p?.url, x.call, q.listed ? "No seller" : prices ? "Not listed" : "—");
+    }
+    for (const r of props || []) line("Player prop", r.pick.label, fin(r.pick.own) ? pct(r.pick.own) + " to hit" : "", r.pick.ask, r.pick.url, r.call, "—");
+    return box;
+  }
+
   function draw(parent, v) {
     const live = v.state === "in", pre = v.state === "pre";
     const card = el("article", null, parent, "game gc" + (live ? " gc-live" : "") + (v.row && pre ? " gc-is-" + v.row.call : ""));
@@ -172,5 +230,5 @@
     return card;
   }
 
-  window.JLCard = { TIER, WHY, verdict, draw, when, tint, star, isFav };
+  window.JLCard = { TIER, WHY, verdict, bets, draw, when, tint, star, isFav };
 })();
