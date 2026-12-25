@@ -3,6 +3,7 @@
    checked and availability, and a filter for prices around even money.
    window.JLPrices:
      render(panel, game, league)   one game's prices inside a card panel (game as parsed by slate.js)
+     forGame(game, league)         that game's saved prices, or null (kept after the first read)
      rows(box, kind, near)         the rows to show for one market (pure; tested)
    On kalshi_prices.html it also draws every game. Data: model/kalshi_prices_results.json. */
 (function (root) {
@@ -139,6 +140,9 @@
     };
     draw(false);
   }
+
+  root.JLPrices.forGame = (game, league) =>
+    load().then((d) => d.games.find((x) => x.id === String(game.id) && x.sport === league) || null, () => null);
 
   root.JLPrices.render = async function (panel, game, league) {
     panel.classList.add("kp");

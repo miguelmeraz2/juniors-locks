@@ -79,3 +79,21 @@
 }
 .actions{gap:8px;padding:12px 14px}
 .game .actions button{font-size:13px;border-radius:9px;padding:9px 4px}
+.gc-tag{justify-self:end;border-radius:999px;padding:3px 9px;font-size:12.5px;font-weight:700;white-space:nowrap;color:var(--jl-pass);background:var(--jl-pass-soft)}
+.gc-tag.gc-lean{color:var(--jl-lean);background:var(--jl-lean-soft)}
+.gc-tag.gc-best{color:var(--jl-best);background:var(--jl-best-soft)}
+/* Every Kalshi pick for a game, above the card's buttons. */
+.gc-bets{border-top:1px solid var(--line);padding:14px 18px}
+.game .gc-bets h4{font-size:15px;margin:0}
+.game .gc-bets p{font-size:13px;line-height:1.4;margin:2px 0 10px}
+.gc-bets ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.gc-bets li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;background:var(--jl-raised)}
+.gc-bets li>div:first-child{min-width:0}
+.gc-kind{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.gc-bets li b{display:block;font-size:15px;font-weight:700}
+.gc-bets small{display:block;font-size:12.5px;color:var(--muted)}
+.gc-odds{flex-shrink:0;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.gc-odds a{color:var(--jl-accent)}
+.gc-noodds b{font-size:13px!important;font-weight:500!important;color:var(--muted)}
+@media(min-width:900px){.grid:has(>.game:only-child)>.gs .gc-bets ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.gc-bets{padding:12px 14px}}
