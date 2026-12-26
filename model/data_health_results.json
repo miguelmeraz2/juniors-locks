@@ -1,0 +1,279 @@
+{
+ "schema_version": 1,
+ "generated_at": "2026-12-26T20:18:40+00:00",
+ "sports": {
+  "nfl": {
+   "checks": [
+    {
+     "name": "Refreshes",
+     "status": "ok",
+     "detail": "All 4 jobs succeeded."
+    },
+    {
+     "name": "Missing games",
+     "status": "ok",
+     "detail": "Every finished game ESPN lists is in our data (16 recent games checked)."
+    },
+    {
+     "name": "Duplicate records",
+     "status": "ok",
+     "detail": "None in 23,138 player records."
+    },
+    {
+     "name": "Unexpected stats",
+     "status": "ok",
+     "detail": "All of this season\u2019s box scores are inside possible limits."
+    },
+    {
+     "name": "Missing players",
+     "status": "ok",
+     "detail": "All 32 teams have a full list in their latest game."
+    },
+    {
+     "name": "Duplicate games",
+     "status": "ok",
+     "detail": "None."
+    },
+    {
+     "name": "Player teams",
+     "status": "ok",
+     "detail": "21 players match Kalshi."
+    },
+    {
+     "name": "Starting lineups",
+     "status": "ok",
+     "detail": "Both quarterbacks are listed and available in 2 coming games."
+    },
+    {
+     "name": "Injury report",
+     "status": "ok",
+     "detail": "Every team playing soon has an injury report."
+    },
+    {
+     "name": "Projected scores",
+     "status": "ok",
+     "detail": "All inside realistic limits."
+    },
+    {
+     "name": "Market prices",
+     "status": "ok",
+     "detail": "Prices are current for 2 coming games."
+    },
+    {
+     "name": "Season type",
+     "status": "ok",
+     "detail": "Player history is regular season only.",
+     "reason": "NFL player history mixes in games that are not regular season."
+    }
+   ],
+   "data_through": "2026-12-25",
+   "status": "ok",
+   "reason": null
+  },
+  "nba": {
+   "checks": [
+    {
+     "name": "Refreshes",
+     "status": "ok",
+     "detail": "All 4 jobs succeeded."
+    },
+    {
+     "name": "Missing games",
+     "status": "ok",
+     "detail": "Every finished game ESPN lists is in our data (28 recent games checked)."
+    },
+    {
+     "name": "Duplicate records",
+     "status": "ok",
+     "detail": "None in 89,427 player records."
+    },
+    {
+     "name": "Unexpected stats",
+     "status": "ok",
+     "detail": "All of this season\u2019s box scores are inside possible limits."
+    },
+    {
+     "name": "Missing players",
+     "status": "ok",
+     "detail": "All 30 teams have a full list in their latest game."
+    },
+    {
+     "name": "Duplicate games",
+     "status": "ok",
+     "detail": "None."
+    },
+    {
+     "name": "Player teams",
+     "status": "ok",
+     "detail": "67 players match ESPN's injury report."
+    },
+    {
+     "name": "Starting lineups",
+     "status": "none",
+     "detail": "No free source of confirmed lineups is connected."
+    },
+    {
+     "name": "Injury report",
+     "status": "ok",
+     "detail": "Updated within the last hour.",
+     "reason": "The NBA injury report is 0 hours old."
+    },
+    {
+     "name": "Projected scores",
+     "status": "ok",
+     "detail": "All inside realistic limits."
+    },
+    {
+     "name": "Market prices",
+     "status": "ok",
+     "detail": "Prices are current for 7 coming games."
+    },
+    {
+     "name": "Season type",
+     "status": "ok",
+     "detail": "Player history is regular season only.",
+     "reason": "NBA player history mixes in games that are not regular season."
+    }
+   ],
+   "data_through": "2026-12-25",
+   "status": "ok",
+   "reason": null
+  },
+  "cfb": {
+   "checks": [
+    {
+     "name": "Refreshes",
+     "status": "ok",
+     "detail": "All 3 jobs succeeded."
+    },
+    {
+     "name": "Missing games",
+     "status": "ok",
+     "detail": "Every finished game ESPN lists is in our data (0 recent games checked)."
+    },
+    {
+     "name": "Duplicate records",
+     "status": "ok",
+     "detail": "None in 62,701 player records."
+    },
+    {
+     "name": "Unexpected stats",
+     "status": "ok",
+     "detail": "All of this season\u2019s box scores are inside possible limits."
+    },
+    {
+     "name": "Missing players",
+     "status": "ok",
+     "detail": "All 775 games this season have player stats."
+    },
+    {
+     "name": "Duplicate games",
+     "status": "ok",
+     "detail": "None."
+    },
+    {
+     "name": "Player teams",
+     "status": "none",
+     "detail": "No free source of current college rosters is connected."
+    },
+    {
+     "name": "Starting lineups",
+     "status": "none",
+     "detail": "No free source of college starters is connected."
+    },
+    {
+     "name": "Injury report",
+     "status": "none",
+     "detail": "No free injury source is connected."
+    },
+    {
+     "name": "Projected scores",
+     "status": "ok",
+     "detail": "All inside realistic limits."
+    },
+    {
+     "name": "Market prices",
+     "status": "ok",
+     "detail": "Prices are current for 22 coming games."
+    },
+    {
+     "name": "Season type",
+     "status": "ok",
+     "detail": "Bowl games are kept out of the regular-season data."
+    }
+   ],
+   "data_through": "2026-12-12",
+   "status": "ok",
+   "reason": null
+  },
+  "cdl": {
+   "checks": [
+    {
+     "name": "Refreshes",
+     "status": "ok",
+     "detail": "All 1 job succeeded."
+    },
+    {
+     "name": "Missing games",
+     "status": "ok",
+     "detail": "Every scheduled match that should be over has a result."
+    },
+    {
+     "name": "Market prices",
+     "status": "ok",
+     "detail": "Kalshi sent its CDL prices."
+    }
+   ],
+   "data_through": "2026-12-13",
+   "status": "ok",
+   "reason": null
+  },
+  "laliga": {
+   "checks": [
+    {
+     "name": "Refreshes",
+     "status": "ok",
+     "detail": "All 1 job succeeded."
+    },
+    {
+     "name": "Missing games",
+     "status": "ok",
+     "detail": "Every finished match ESPN lists is in our data (10 checked)."
+    },
+    {
+     "name": "Duplicate games",
+     "status": "ok",
+     "detail": "None."
+    }
+   ],
+   "data_through": "2026-12-21",
+   "status": "ok",
+   "reason": null
+  },
+  "epl": {
+   "checks": [
+    {
+     "name": "Refreshes",
+     "status": "ok",
+     "detail": "All 1 job succeeded."
+    },
+    {
+     "name": "Missing games",
+     "status": "ok",
+     "detail": "Every finished match ESPN lists is in our data (10 checked)."
+    },
+    {
+     "name": "Duplicate games",
+     "status": "ok",
+     "detail": "None."
+    }
+   ],
+   "data_through": "2026-12-26",
+   "status": "ok",
+   "reason": null
+  }
+ },
+ "games": {},
+ "players": {},
+ "note": "Blocked games get no recommendation until the data is fixed. Warnings are shown but change nothing."
+}

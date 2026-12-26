@@ -1,0 +1,1104 @@
+{
+ "schema_version": 1,
+ "generated_at": "2026-12-26T20:17:40+00:00",
+ "frozen": "2026-12-23T18:00:00+00:00",
+ "summary": {
+  "games": 28,
+  "picks": 15,
+  "priced": 0,
+  "judge_after": 150,
+  "avg_gain": null,
+  "gain_low": null,
+  "gain_high": null,
+  "won": 0,
+  "lost": 0,
+  "void": 0,
+  "profit": 0.0,
+  "typical_offered": 7.92,
+  "verdict": null
+ },
+ "ledger": [
+  {
+   "id": "KXNBAGAME-26DEC27ATLSAS",
+   "game": "ATL @ SAS",
+   "date": "2026-12-27",
+   "home": "SAS",
+   "away": "ATL",
+   "starts": "2026-12-28T00:00:00+00:00",
+   "looked_at": "2026-12-23T18:09:43+00:00",
+   "hours_before": 101.8,
+   "home_chance": 0.8006,
+   "quotes": {
+    "SAS": {
+     "ticker": "KXNBAGAME-26DEC27ATLSAS-SAS",
+     "bid": 0.62,
+     "ask": 0.7,
+     "offered": 2.0,
+     "traded": 52.05
+    },
+    "ATL": {
+     "ticker": "KXNBAGAME-26DEC27ATLSAS-ATL",
+     "bid": 0.27,
+     "ask": 0.36,
+     "offered": 1.0,
+     "traded": 0.0
+    }
+   },
+   "data_through": "2026-12-22",
+   "pick": {
+    "team": "SAS",
+    "label": "San Antonio Spurs win",
+    "ticker": "KXNBAGAME-26DEC27ATLSAS-SAS",
+    "url": "https://kalshi.com/markets/kxnbagame/event/kxnbagame-26dec27atlsas",
+    "ask": 0.7,
+    "cost": 0.715,
+    "chance": 0.8006,
+    "edge": 0.0856,
+    "offered": 2.0
+   },
+   "later_price": null,
+   "gain": null,
+   "result": "pending",
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC27BKNNYK",
+   "game": "BKN @ NYK",
+   "date": "2026-12-27",
+   "home": "NYK",
+   "away": "BKN",
+   "starts": "2026-12-27T23:00:00+00:00",
+   "looked_at": "2026-12-23T18:09:43+00:00",
+   "hours_before": 100.8,
+   "home_chance": 0.6548,
+   "quotes": {
+    "NYK": {
+     "ticker": "KXNBAGAME-26DEC27BKNNYK-NYK",
+     "bid": 0.67,
+     "ask": 0.7,
+     "offered": 3.0,
+     "traded": 98.0
+    },
+    "BKN": {
+     "ticker": "KXNBAGAME-26DEC27BKNNYK-BKN",
+     "bid": 0.25,
+     "ask": 0.34,
+     "offered": 5.0,
+     "traded": 0.0
+    }
+   },
+   "data_through": "2026-12-22",
+   "pick": null,
+   "later_price": null,
+   "gain": null,
+   "result": null,
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC27MILORL",
+   "game": "MIL @ ORL",
+   "date": "2026-12-27",
+   "home": "ORL",
+   "away": "MIL",
+   "starts": "2026-12-27T23:00:00+00:00",
+   "looked_at": "2026-12-23T18:09:43+00:00",
+   "hours_before": 100.8,
+   "home_chance": 0.8226,
+   "quotes": {
+    "ORL": {
+     "ticker": "KXNBAGAME-26DEC27MILORL-ORL",
+     "bid": 0.69,
+     "ask": 0.72,
+     "offered": 7.92,
+     "traded": 389.46
+    },
+    "MIL": {
+     "ticker": "KXNBAGAME-26DEC27MILORL-MIL",
+     "bid": 0.27,
+     "ask": 0.31,
+     "offered": 767.9,
+     "traded": 0.1
+    }
+   },
+   "data_through": "2026-12-22",
+   "pick": {
+    "team": "ORL",
+    "label": "Orlando Magic win",
+    "ticker": "KXNBAGAME-26DEC27MILORL-ORL",
+    "url": "https://kalshi.com/markets/kxnbagame/event/kxnbagame-26dec27milorl",
+    "ask": 0.72,
+    "cost": 0.735,
+    "chance": 0.8226,
+    "edge": 0.0876,
+    "offered": 7.92
+   },
+   "later_price": null,
+   "gain": null,
+   "result": "pending",
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC27OKCHOU",
+   "game": "OKC @ HOU",
+   "date": "2026-12-27",
+   "home": "HOU",
+   "away": "OKC",
+   "starts": "2026-12-27T20:30:00+00:00",
+   "looked_at": "2026-12-23T18:09:43+00:00",
+   "hours_before": 98.3,
+   "home_chance": 0.6194,
+   "quotes": {
+    "OKC": {
+     "ticker": "KXNBAGAME-26DEC27OKCHOU-OKC",
+     "bid": 0.27,
+     "ask": 0.31,
+     "offered": 18.0,
+     "traded": 56.0
+    },
+    "HOU": {
+     "ticker": "KXNBAGAME-26DEC27OKCHOU-HOU",
+     "bid": 0.71,
+     "ask": 0.72,
+     "offered": 98.92,
+     "traded": 208.14
+    }
+   },
+   "data_through": "2026-12-22",
+   "pick": {
+    "team": "OKC",
+    "label": "Oklahoma City Thunder win",
+    "ticker": "KXNBAGAME-26DEC27OKCHOU-OKC",
+    "url": "https://kalshi.com/markets/kxnbagame/event/kxnbagame-26dec27okchou",
+    "ask": 0.31,
+    "cost": 0.325,
+    "chance": 0.3806,
+    "edge": 0.0556,
+    "offered": 18.0
+   },
+   "later_price": null,
+   "gain": null,
+   "result": "pending",
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC27UTASAC",
+   "game": "UTA @ SAC",
+   "date": "2026-12-27",
+   "home": "SAC",
+   "away": "UTA",
+   "starts": "2026-12-27T23:00:00+00:00",
+   "looked_at": "2026-12-23T18:09:43+00:00",
+   "hours_before": 100.8,
+   "home_chance": 0.5508,
+   "quotes": {
+    "UTA": {
+     "ticker": "KXNBAGAME-26DEC27UTASAC-UTA",
+     "bid": 0.48,
+     "ask": 0.52,
+     "offered": 1.0,
+     "traded": 102.97
+    },
+    "SAC": {
+     "ticker": "KXNBAGAME-26DEC27UTASAC-SAC",
+     "bid": 0.46,
+     "ask": 0.48,
+     "offered": 3.0,
+     "traded": 65.0
+    }
+   },
+   "data_through": "2026-12-22",
+   "pick": {
+    "team": "SAC",
+    "label": "Sacramento Kings win",
+    "ticker": "KXNBAGAME-26DEC27UTASAC-SAC",
+    "url": "https://kalshi.com/markets/kxnbagame/event/kxnbagame-26dec27utasac",
+    "ask": 0.48,
+    "cost": 0.498,
+    "chance": 0.5508,
+    "edge": 0.0528,
+    "offered": 3.0
+   },
+   "later_price": null,
+   "gain": null,
+   "result": "pending",
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC27WASCLE",
+   "game": "WAS @ CLE",
+   "date": "2026-12-27",
+   "home": "CLE",
+   "away": "WAS",
+   "starts": "2026-12-27T23:00:00+00:00",
+   "looked_at": "2026-12-23T18:09:43+00:00",
+   "hours_before": 100.8,
+   "home_chance": 0.7507,
+   "quotes": {
+    "WAS": {
+     "ticker": "KXNBAGAME-26DEC27WASCLE-WAS",
+     "bid": 0.27,
+     "ask": 0.3,
+     "offered": 18.4,
+     "traded": 154.55
+    },
+    "CLE": {
+     "ticker": "KXNBAGAME-26DEC27WASCLE-CLE",
+     "bid": 0.71,
+     "ask": 0.72,
+     "offered": 115.64,
+     "traded": 259.26
+    }
+   },
+   "data_through": "2026-12-22",
+   "pick": null,
+   "later_price": null,
+   "gain": null,
+   "result": null,
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC27CHAMIA",
+   "game": "CHA @ MIA",
+   "date": "2026-12-27",
+   "home": "MIA",
+   "away": "CHA",
+   "starts": "2026-12-27T23:00:00+00:00",
+   "looked_at": "2026-12-23T19:58:18+00:00",
+   "hours_before": 99.0,
+   "home_chance": 0.7048,
+   "quotes": {
+    "MIA": {
+     "ticker": "KXNBAGAME-26DEC27CHAMIA-MIA",
+     "bid": 0.62,
+     "ask": 0.71,
+     "offered": 2.0,
+     "traded": 164.77
+    },
+    "CHA": {
+     "ticker": "KXNBAGAME-26DEC27CHAMIA-CHA",
+     "bid": 0.25,
+     "ask": 0.33,
+     "offered": 1.0,
+     "traded": 0.0
+    }
+   },
+   "data_through": "2026-12-22",
+   "pick": null,
+   "later_price": null,
+   "gain": null,
+   "result": null,
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC28CLEBOS",
+   "game": "CLE @ BOS",
+   "date": "2026-12-28",
+   "home": "BOS",
+   "away": "CLE",
+   "starts": "2026-12-29T01:00:00+00:00",
+   "looked_at": "2026-12-23T20:26:50+00:00",
+   "hours_before": 124.6,
+   "home_chance": 0.8489,
+   "quotes": {
+    "CLE": {
+     "ticker": "KXNBAGAME-26DEC28CLEBOS-CLE",
+     "bid": 0.25,
+     "ask": 0.31,
+     "offered": 1.0,
+     "traded": 1.0
+    },
+    "BOS": {
+     "ticker": "KXNBAGAME-26DEC28CLEBOS-BOS",
+     "bid": 0.71,
+     "ask": 0.72,
+     "offered": 92.89,
+     "traded": 112.11
+    }
+   },
+   "data_through": "2026-12-22",
+   "pick": {
+    "team": "BOS",
+    "label": "Boston Celtics win",
+    "ticker": "KXNBAGAME-26DEC28CLEBOS-BOS",
+    "url": "https://kalshi.com/markets/kxnbagame/event/kxnbagame-26dec28clebos",
+    "ask": 0.72,
+    "cost": 0.735,
+    "chance": 0.8489,
+    "edge": 0.1139,
+    "offered": 92.89
+   },
+   "later_price": null,
+   "gain": null,
+   "result": "pending",
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC27MEMLAL",
+   "game": "MEM @ LAL",
+   "date": "2026-12-27",
+   "home": "LAL",
+   "away": "MEM",
+   "starts": "2026-12-28T02:00:00+00:00",
+   "looked_at": "2026-12-23T23:17:31+00:00",
+   "hours_before": 98.7,
+   "home_chance": 0.7689,
+   "quotes": {
+    "MEM": {
+     "ticker": "KXNBAGAME-26DEC27MEMLAL-MEM",
+     "bid": 0.31,
+     "ask": 0.36,
+     "offered": 3.0,
+     "traded": 0.0
+    },
+    "LAL": {
+     "ticker": "KXNBAGAME-26DEC27MEMLAL-LAL",
+     "bid": 0.6,
+     "ask": 0.69,
+     "offered": 3.0,
+     "traded": 0.0
+    }
+   },
+   "data_through": "2026-12-22",
+   "pick": {
+    "team": "LAL",
+    "label": "Los Angeles Lakers win",
+    "ticker": "KXNBAGAME-26DEC27MEMLAL-LAL",
+    "url": "https://kalshi.com/markets/kxnbagame/event/kxnbagame-26dec27memlal",
+    "ask": 0.69,
+    "cost": 0.705,
+    "chance": 0.7689,
+    "edge": 0.0639,
+    "offered": 3.0
+   },
+   "later_price": null,
+   "gain": null,
+   "result": "pending",
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC27PHILAC",
+   "game": "PHI @ LAC",
+   "date": "2026-12-27",
+   "home": "LAC",
+   "away": "PHI",
+   "starts": "2026-12-28T02:00:00+00:00",
+   "looked_at": "2026-12-23T23:17:31+00:00",
+   "hours_before": 98.7,
+   "home_chance": 0.3012,
+   "quotes": {
+    "PHI": {
+     "ticker": "KXNBAGAME-26DEC27PHILAC-PHI",
+     "bid": 0.5,
+     "ask": 0.6,
+     "offered": 20.0,
+     "traded": 0.5
+    },
+    "LAC": {
+     "ticker": "KXNBAGAME-26DEC27PHILAC-LAC",
+     "bid": 0.4,
+     "ask": 0.49,
+     "offered": 18.0,
+     "traded": 0.0
+    }
+   },
+   "data_through": "2026-12-22",
+   "pick": {
+    "team": "PHI",
+    "label": "Philadelphia 76ers win",
+    "ticker": "KXNBAGAME-26DEC27PHILAC-PHI",
+    "url": "https://kalshi.com/markets/kxnbagame/event/kxnbagame-26dec27philac",
+    "ask": 0.6,
+    "cost": 0.617,
+    "chance": 0.6988,
+    "edge": 0.0818,
+    "offered": 20.0
+   },
+   "later_price": null,
+   "gain": null,
+   "result": "pending",
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC27INDDEN",
+   "game": "IND @ DEN",
+   "date": "2026-12-27",
+   "home": "DEN",
+   "away": "IND",
+   "starts": "2026-12-28T01:00:00+00:00",
+   "looked_at": "2026-12-24T02:42:26+00:00",
+   "hours_before": 94.3,
+   "home_chance": 0.7039,
+   "quotes": {
+    "IND": {
+     "ticker": "KXNBAGAME-26DEC27INDDEN-IND",
+     "bid": 0.29,
+     "ask": 0.38,
+     "offered": 658.0,
+     "traded": 31.0
+    },
+    "DEN": {
+     "ticker": "KXNBAGAME-26DEC27INDDEN-DEN",
+     "bid": 0.63,
+     "ask": 0.69,
+     "offered": 2.0,
+     "traded": 0.0
+    }
+   },
+   "data_through": "2026-12-22",
+   "pick": null,
+   "later_price": null,
+   "gain": null,
+   "result": null,
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC27PORDET",
+   "game": "POR @ DET",
+   "date": "2026-12-27",
+   "home": "DET",
+   "away": "POR",
+   "starts": "2026-12-28T00:00:00+00:00",
+   "looked_at": "2026-12-24T02:42:26+00:00",
+   "hours_before": 93.3,
+   "home_chance": 0.6813,
+   "quotes": {
+    "POR": {
+     "ticker": "KXNBAGAME-26DEC27PORDET-POR",
+     "bid": 0.38,
+     "ask": 0.45,
+     "offered": 478.62,
+     "traded": 35.0
+    },
+    "DET": {
+     "ticker": "KXNBAGAME-26DEC27PORDET-DET",
+     "bid": 0.54,
+     "ask": 0.61,
+     "offered": 89.0,
+     "traded": 118.0
+    }
+   },
+   "data_through": "2026-12-22",
+   "pick": {
+    "team": "DET",
+    "label": "Detroit Pistons win",
+    "ticker": "KXNBAGAME-26DEC27PORDET-DET",
+    "url": "https://kalshi.com/markets/kxnbagame/event/kxnbagame-26dec27pordet",
+    "ask": 0.61,
+    "cost": 0.627,
+    "chance": 0.6813,
+    "edge": 0.0543,
+    "offered": 89.0
+   },
+   "later_price": null,
+   "gain": null,
+   "result": "pending",
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC27MINGSW",
+   "game": "MIN @ GSW",
+   "date": "2026-12-27",
+   "home": "GSW",
+   "away": "MIN",
+   "starts": "2026-12-28T01:30:00+00:00",
+   "looked_at": "2026-12-24T06:02:08+00:00",
+   "hours_before": 91.5,
+   "home_chance": 0.4308,
+   "quotes": {
+    "MIN": {
+     "ticker": "KXNBAGAME-26DEC27MINGSW-MIN",
+     "bid": 0.5,
+     "ask": 0.54,
+     "offered": 2.0,
+     "traded": 11.74
+    },
+    "GSW": {
+     "ticker": "KXNBAGAME-26DEC27MINGSW-GSW",
+     "bid": 0.47,
+     "ask": 0.5,
+     "offered": 20.0,
+     "traded": 131.3
+    }
+   },
+   "data_through": "2026-12-22",
+   "pick": null,
+   "later_price": null,
+   "gain": null,
+   "result": null,
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC28NOPTOR",
+   "game": "NOP @ TOR",
+   "date": "2026-12-28",
+   "home": "TOR",
+   "away": "NOP",
+   "starts": "2026-12-29T00:30:00+00:00",
+   "looked_at": "2026-12-25T01:11:23+00:00",
+   "hours_before": 95.3,
+   "home_chance": 0.6918,
+   "quotes": {
+    "TOR": {
+     "ticker": "KXNBAGAME-26DEC28NOPTOR-TOR",
+     "bid": 0.57,
+     "ask": 0.63,
+     "offered": 2.0,
+     "traded": 0.0
+    },
+    "NOP": {
+     "ticker": "KXNBAGAME-26DEC28NOPTOR-NOP",
+     "bid": 0.33,
+     "ask": 0.41,
+     "offered": 2.0,
+     "traded": 0.0
+    }
+   },
+   "data_through": "2026-12-23",
+   "pick": {
+    "team": "TOR",
+    "label": "Toronto Raptors win",
+    "ticker": "KXNBAGAME-26DEC28NOPTOR-TOR",
+    "url": "https://kalshi.com/markets/kxnbagame/event/kxnbagame-26dec28noptor",
+    "ask": 0.63,
+    "cost": 0.647,
+    "chance": 0.6918,
+    "edge": 0.0448,
+    "offered": 2.0
+   },
+   "later_price": null,
+   "gain": null,
+   "result": "pending",
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC29CHIATL",
+   "game": "CHI @ ATL",
+   "date": "2026-12-29",
+   "home": "ATL",
+   "away": "CHI",
+   "starts": "2026-12-30T00:00:00+00:00",
+   "looked_at": "2026-12-25T02:37:15+00:00",
+   "hours_before": 117.4,
+   "home_chance": 0.6679,
+   "quotes": {
+    "CHI": {
+     "ticker": "KXNBAGAME-26DEC29CHIATL-CHI",
+     "bid": 0.3,
+     "ask": 0.4,
+     "offered": 1.0,
+     "traded": 0.0
+    },
+    "ATL": {
+     "ticker": "KXNBAGAME-26DEC29CHIATL-ATL",
+     "bid": 0.57,
+     "ask": 0.66,
+     "offered": 2.0,
+     "traded": 0.14
+    }
+   },
+   "data_through": "2026-12-23",
+   "pick": null,
+   "later_price": null,
+   "gain": null,
+   "result": null,
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC28GSWPHX",
+   "game": "GSW @ PHX",
+   "date": "2026-12-28",
+   "home": "PHX",
+   "away": "GSW",
+   "starts": "2026-12-29T02:00:00+00:00",
+   "looked_at": "2026-12-25T04:02:30+00:00",
+   "hours_before": 94.0,
+   "home_chance": 0.7293,
+   "quotes": {
+    "PHX": {
+     "ticker": "KXNBAGAME-26DEC28GSWPHX-PHX",
+     "bid": 0.5,
+     "ask": 0.57,
+     "offered": 60.0,
+     "traded": 0.14
+    },
+    "GSW": {
+     "ticker": "KXNBAGAME-26DEC28GSWPHX-GSW",
+     "bid": 0.42,
+     "ask": 0.52,
+     "offered": 300.0,
+     "traded": 20.16
+    }
+   },
+   "data_through": "2026-12-23",
+   "pick": {
+    "team": "PHX",
+    "label": "Phoenix Suns win",
+    "ticker": "KXNBAGAME-26DEC28GSWPHX-PHX",
+    "url": "https://kalshi.com/markets/kxnbagame/event/kxnbagame-26dec28gswphx",
+    "ask": 0.57,
+    "cost": 0.588,
+    "chance": 0.7293,
+    "edge": 0.1413,
+    "offered": 60.0
+   },
+   "later_price": null,
+   "gain": null,
+   "result": "pending",
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC29MIADAL",
+   "game": "MIA @ DAL",
+   "date": "2026-12-29",
+   "home": "DAL",
+   "away": "MIA",
+   "starts": "2026-12-30T01:00:00+00:00",
+   "looked_at": "2026-12-25T04:30:51+00:00",
+   "hours_before": 116.5,
+   "home_chance": 0.5604,
+   "quotes": {
+    "MIA": {
+     "ticker": "KXNBAGAME-26DEC29MIADAL-MIA",
+     "bid": 0.44,
+     "ask": 0.54,
+     "offered": 12.0,
+     "traded": 0.18
+    },
+    "DAL": {
+     "ticker": "KXNBAGAME-26DEC29MIADAL-DAL",
+     "bid": 0.43,
+     "ask": 0.52,
+     "offered": 2.0,
+     "traded": 0.0
+    }
+   },
+   "data_through": "2026-12-23",
+   "pick": null,
+   "later_price": null,
+   "gain": null,
+   "result": null,
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC28MINDEN",
+   "game": "MIN @ DEN",
+   "date": "2026-12-28",
+   "home": "DEN",
+   "away": "MIN",
+   "starts": "2026-12-29T03:30:00+00:00",
+   "looked_at": "2026-12-25T13:08:46+00:00",
+   "hours_before": 86.4,
+   "home_chance": 0.5822,
+   "quotes": {
+    "MIN": {
+     "ticker": "KXNBAGAME-26DEC28MINDEN-MIN",
+     "bid": 0.36,
+     "ask": 0.46,
+     "offered": 2.0,
+     "traded": 11.98
+    },
+    "DEN": {
+     "ticker": "KXNBAGAME-26DEC28MINDEN-DEN",
+     "bid": 0.54,
+     "ask": 0.6,
+     "offered": 1.0,
+     "traded": 89.78
+    }
+   },
+   "data_through": "2026-12-23",
+   "pick": null,
+   "later_price": null,
+   "gain": null,
+   "result": null,
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC29MILOKC",
+   "game": "MIL @ OKC",
+   "date": "2026-12-29",
+   "home": "OKC",
+   "away": "MIL",
+   "starts": "2026-12-30T01:00:00+00:00",
+   "looked_at": "2026-12-25T22:12:16+00:00",
+   "hours_before": 98.8,
+   "home_chance": 0.8747,
+   "quotes": {
+    "OKC": {
+     "ticker": "KXNBAGAME-26DEC29MILOKC-OKC",
+     "bid": 0.67,
+     "ask": 0.75,
+     "offered": 1.0,
+     "traded": 304.0
+    },
+    "MIL": {
+     "ticker": "KXNBAGAME-26DEC29MILOKC-MIL",
+     "bid": 0.27,
+     "ask": 0.35,
+     "offered": 253.0,
+     "traded": 25.88
+    }
+   },
+   "data_through": "2026-12-23",
+   "pick": {
+    "team": "OKC",
+    "label": "Oklahoma City Thunder win",
+    "ticker": "KXNBAGAME-26DEC29MILOKC-OKC",
+    "url": "https://kalshi.com/markets/kxnbagame/event/kxnbagame-26dec29milokc",
+    "ask": 0.75,
+    "cost": 0.764,
+    "chance": 0.8747,
+    "edge": 0.1107,
+    "offered": 1.0
+   },
+   "later_price": null,
+   "gain": null,
+   "result": "pending",
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC29HOULAL",
+   "game": "HOU @ LAL",
+   "date": "2026-12-29",
+   "home": "LAL",
+   "away": "HOU",
+   "starts": "2026-12-30T03:30:00+00:00",
+   "looked_at": "2026-12-25T22:40:48+00:00",
+   "hours_before": 100.8,
+   "home_chance": 0.4881,
+   "quotes": {
+    "LAL": {
+     "ticker": "KXNBAGAME-26DEC29HOULAL-LAL",
+     "bid": 0.45,
+     "ask": 0.54,
+     "offered": 2.0,
+     "traded": 0.0
+    },
+    "HOU": {
+     "ticker": "KXNBAGAME-26DEC29HOULAL-HOU",
+     "bid": 0.49,
+     "ask": 0.57,
+     "offered": 498.0,
+     "traded": 17.05
+    }
+   },
+   "data_through": "2026-12-23",
+   "pick": null,
+   "later_price": null,
+   "gain": null,
+   "result": null,
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC30NYKUTA",
+   "game": "NYK @ UTA",
+   "date": "2026-12-30",
+   "home": "UTA",
+   "away": "NYK",
+   "starts": "2026-12-31T02:00:00+00:00",
+   "looked_at": "2026-12-25T23:37:45+00:00",
+   "hours_before": 122.4,
+   "home_chance": 0.3587,
+   "quotes": {
+    "UTA": {
+     "ticker": "KXNBAGAME-26DEC30NYKUTA-UTA",
+     "bid": 0.25,
+     "ask": 0.35,
+     "offered": 1.0,
+     "traded": 0.0
+    },
+    "NYK": {
+     "ticker": "KXNBAGAME-26DEC30NYKUTA-NYK",
+     "bid": 0.63,
+     "ask": 0.7,
+     "offered": 2.0,
+     "traded": 0.0
+    }
+   },
+   "data_through": "2026-12-23",
+   "pick": null,
+   "later_price": null,
+   "gain": null,
+   "result": null,
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC29ORLCHA",
+   "game": "ORL @ CHA",
+   "date": "2026-12-29",
+   "home": "CHA",
+   "away": "ORL",
+   "starts": "2026-12-30T00:00:00+00:00",
+   "looked_at": "2026-12-26T00:27:49+00:00",
+   "hours_before": 95.5,
+   "home_chance": 0.4741,
+   "quotes": {
+    "ORL": {
+     "ticker": "KXNBAGAME-26DEC29ORLCHA-ORL",
+     "bid": 0.41,
+     "ask": 0.47,
+     "offered": 2.0,
+     "traded": 0.0
+    },
+    "CHA": {
+     "ticker": "KXNBAGAME-26DEC29ORLCHA-CHA",
+     "bid": 0.5,
+     "ask": 0.59,
+     "offered": 364.0,
+     "traded": 0.0
+    }
+   },
+   "data_through": "2026-12-23",
+   "pick": {
+    "team": "ORL",
+    "label": "Orlando Magic win",
+    "ticker": "KXNBAGAME-26DEC29ORLCHA-ORL",
+    "url": "https://kalshi.com/markets/kxnbagame/event/kxnbagame-26dec29orlcha",
+    "ask": 0.47,
+    "cost": 0.488,
+    "chance": 0.5259,
+    "edge": 0.0379,
+    "offered": 2.0
+   },
+   "later_price": null,
+   "gain": null,
+   "result": "pending",
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC29BKNPOR",
+   "game": "BKN @ POR",
+   "date": "2026-12-29",
+   "home": "POR",
+   "away": "BKN",
+   "starts": "2026-12-30T03:00:00+00:00",
+   "looked_at": "2026-12-26T00:56:49+00:00",
+   "hours_before": 98.1,
+   "home_chance": 0.585,
+   "quotes": {
+    "POR": {
+     "ticker": "KXNBAGAME-26DEC29BKNPOR-POR",
+     "bid": 0.66,
+     "ask": 0.71,
+     "offered": 16.0,
+     "traded": 102.0
+    },
+    "BKN": {
+     "ticker": "KXNBAGAME-26DEC29BKNPOR-BKN",
+     "bid": 0.26,
+     "ask": 0.32,
+     "offered": 1.0,
+     "traded": 0.0
+    }
+   },
+   "data_through": "2026-12-23",
+   "pick": {
+    "team": "BKN",
+    "label": "Brooklyn Nets win",
+    "ticker": "KXNBAGAME-26DEC29BKNPOR-BKN",
+    "url": "https://kalshi.com/markets/kxnbagame/event/kxnbagame-26dec29bknpor",
+    "ask": 0.32,
+    "cost": 0.336,
+    "chance": 0.415,
+    "edge": 0.079,
+    "offered": 1.0
+   },
+   "later_price": null,
+   "gain": null,
+   "result": "pending",
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC29LACIND",
+   "game": "LAC @ IND",
+   "date": "2026-12-29",
+   "home": "IND",
+   "away": "LAC",
+   "starts": "2026-12-30T00:00:00+00:00",
+   "looked_at": "2026-12-26T00:56:49+00:00",
+   "hours_before": 95.1,
+   "home_chance": 0.7635,
+   "quotes": {
+    "LAC": {
+     "ticker": "KXNBAGAME-26DEC29LACIND-LAC",
+     "bid": 0.3,
+     "ask": 0.38,
+     "offered": 2.0,
+     "traded": 0.0
+    },
+    "IND": {
+     "ticker": "KXNBAGAME-26DEC29LACIND-IND",
+     "bid": 0.6,
+     "ask": 0.7,
+     "offered": 209.0,
+     "traded": 0.0
+    }
+   },
+   "data_through": "2026-12-23",
+   "pick": {
+    "team": "IND",
+    "label": "Indiana Pacers win",
+    "ticker": "KXNBAGAME-26DEC29LACIND-IND",
+    "url": "https://kalshi.com/markets/kxnbagame/event/kxnbagame-26dec29lacind",
+    "ask": 0.7,
+    "cost": 0.715,
+    "chance": 0.7635,
+    "edge": 0.0485,
+    "offered": 209.0
+   },
+   "later_price": null,
+   "gain": null,
+   "result": "pending",
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC29PHISAC",
+   "game": "PHI @ SAC",
+   "date": "2026-12-29",
+   "home": "SAC",
+   "away": "PHI",
+   "starts": "2026-12-30T03:00:00+00:00",
+   "looked_at": "2026-12-26T01:25:13+00:00",
+   "hours_before": 97.6,
+   "home_chance": 0.3387,
+   "quotes": {
+    "SAC": {
+     "ticker": "KXNBAGAME-26DEC29PHISAC-SAC",
+     "bid": 0.28,
+     "ask": 0.37,
+     "offered": 12.0,
+     "traded": 0.0
+    },
+    "PHI": {
+     "ticker": "KXNBAGAME-26DEC29PHISAC-PHI",
+     "bid": 0.67,
+     "ask": 0.7,
+     "offered": 6.61,
+     "traded": 36.03
+    }
+   },
+   "data_through": "2026-12-23",
+   "pick": null,
+   "later_price": null,
+   "gain": null,
+   "result": null,
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC29SASMEM",
+   "game": "SAS @ MEM",
+   "date": "2026-12-29",
+   "home": "MEM",
+   "away": "SAS",
+   "starts": "2026-12-30T01:00:00+00:00",
+   "looked_at": "2026-12-26T02:22:16+00:00",
+   "hours_before": 94.6,
+   "home_chance": 0.3693,
+   "quotes": {
+    "SAS": {
+     "ticker": "KXNBAGAME-26DEC29SASMEM-SAS",
+     "bid": 0.6,
+     "ask": 0.68,
+     "offered": 20.0,
+     "traded": 17.75
+    },
+    "MEM": {
+     "ticker": "KXNBAGAME-26DEC29SASMEM-MEM",
+     "bid": 0.3,
+     "ask": 0.4,
+     "offered": 2.0,
+     "traded": 0.0
+    }
+   },
+   "data_through": "2026-12-23",
+   "pick": null,
+   "later_price": null,
+   "gain": null,
+   "result": null,
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC30WASTOR",
+   "game": "WAS @ TOR",
+   "date": "2026-12-30",
+   "home": "TOR",
+   "away": "WAS",
+   "starts": "2026-12-31T00:30:00+00:00",
+   "looked_at": "2026-12-26T02:22:16+00:00",
+   "hours_before": 118.1,
+   "home_chance": 0.6581,
+   "quotes": {
+    "WAS": {
+     "ticker": "KXNBAGAME-26DEC30WASTOR-WAS",
+     "bid": 0.38,
+     "ask": 0.44,
+     "offered": 25.0,
+     "traded": 0.0
+    },
+    "TOR": {
+     "ticker": "KXNBAGAME-26DEC30WASTOR-TOR",
+     "bid": 0.56,
+     "ask": 0.65,
+     "offered": 1.0,
+     "traded": 3.55
+    }
+   },
+   "data_through": "2026-12-23",
+   "pick": null,
+   "later_price": null,
+   "gain": null,
+   "result": null,
+   "payout": null
+  },
+  {
+   "id": "KXNBAGAME-26DEC30NOPDET",
+   "game": "NOP @ DET",
+   "date": "2026-12-30",
+   "home": "DET",
+   "away": "NOP",
+   "starts": "2026-12-31T00:00:00+00:00",
+   "looked_at": "2026-12-26T03:19:13+00:00",
+   "hours_before": 116.7,
+   "home_chance": 0.8024,
+   "quotes": {
+    "NOP": {
+     "ticker": "KXNBAGAME-26DEC30NOPDET-NOP",
+     "bid": 0.28,
+     "ask": 0.35,
+     "offered": 2.0,
+     "traded": 0.26
+    },
+    "DET": {
+     "ticker": "KXNBAGAME-26DEC30NOPDET-DET",
+     "bid": 0.64,
+     "ask": 0.7,
+     "offered": 25.0,
+     "traded": 1.39
+    }
+   },
+   "data_through": "2026-12-23",
+   "pick": {
+    "team": "DET",
+    "label": "Detroit Pistons win",
+    "ticker": "KXNBAGAME-26DEC30NOPDET-DET",
+    "url": "https://kalshi.com/markets/kxnbagame/event/kxnbagame-26dec30nopdet",
+    "ask": 0.7,
+    "cost": 0.715,
+    "chance": 0.8024,
+    "edge": 0.0874,
+    "offered": 25.0
+   },
+   "later_price": null,
+   "gain": null,
+   "result": "pending",
+   "payout": null
+  }
+ ],
+ "errors": [],
+ "rule": {
+  "min_hours": 84.0,
+  "max_gap": 0.1,
+  "min_edge": 0.03,
+  "later_hours": 1.0,
+  "judge_after": 150
+ }
+}

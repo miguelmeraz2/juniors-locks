@@ -1,0 +1,69 @@
+{
+ "schema_version": 1,
+ "sport": "mixed",
+ "generated_at": "2026-12-26T20:18:39+00:00",
+ "kalshi_retrieved_at": "2026-12-26T20:18:39+00:00",
+ "date": "2026-12-26",
+ "markets_seen": 163,
+ "picks": [],
+ "top_picks": [],
+ "eligible": 3,
+ "parlay": {
+  "name": "Today\u2019s parlay",
+  "step": "usual",
+  "legs": [
+   {
+    "ticker": "KXNBAGAME-26DEC26PORWAS-POR",
+    "url": "https://kalshi.com/markets/kxnbagame/event/kxnbagame-26dec26porwas",
+    "side": "yes",
+    "kind": "moneyline",
+    "label": "Portland Trail Blazers to win",
+    "sport": "nba",
+    "game": "POR @ WAS",
+    "key": "nba:2026-12-26:POR@WAS",
+    "team": "POR",
+    "starts": "2026-12-26T18:00:00+00:00",
+    "ask": 0.69,
+    "fee": 0.015,
+    "cost": 0.705,
+    "model_prob": 0.6766,
+    "market_prob": 0.68,
+    "own": 0.7017,
+    "strong": true
+   },
+   {
+    "ticker": "KXNBAGAME-26DEC26MEMLAC-MEM",
+    "url": "https://kalshi.com/markets/kxnbagame/event/kxnbagame-26dec26memlac",
+    "side": "yes",
+    "kind": "moneyline",
+    "label": "Memphis Grizzlies to win",
+    "sport": "nba",
+    "game": "MEM @ LAC",
+    "key": "nba:2026-12-26:MEM@LAC",
+    "team": "MEM",
+    "starts": "2026-12-27T03:30:00+00:00",
+    "ask": 0.77,
+    "fee": 0.013,
+    "cost": 0.783,
+    "model_prob": 0.76,
+    "market_prob": 0.76,
+    "own": 0.743,
+    "strong": true
+   }
+  ],
+  "picked_at": "2026-12-26T13:12:09+00:00",
+  "tested": {
+   "parlays": 85,
+   "hits": 48
+  },
+  "combined_model_prob": 0.5142,
+  "combined_market_prob": 0.5168,
+  "price_product": 0.5313,
+  "price_with_fees": 0.552,
+  "payout_multiple": 1.8822,
+  "ev_per_dollar": -0.0685,
+  "price_now": null,
+  "changed": []
+ },
+ "parlay_note": null
+}

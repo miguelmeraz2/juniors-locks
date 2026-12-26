@@ -1,0 +1,5700 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-26T18:03:22.918318+00:00",
+  "latest_completed_game": "2026-12-12",
+  "games": 3773,
+  "season": 2026,
+  "teams": [
+    {
+      "team": "Air Force",
+      "conference": "Mountain West",
+      "games": 11,
+      "wins": 8.0,
+      "points": 30.8,
+      "allowed": 19,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.45295815295815295,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Akron",
+      "conference": "Mid-American",
+      "games": 11,
+      "wins": 1.0,
+      "points": 19.4,
+      "allowed": 31,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.4014285714285714,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Alabama",
+      "conference": "SEC",
+      "games": 11,
+      "wins": 8.0,
+      "points": 23.2,
+      "allowed": 19,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.6654761904761904,
+      "opponent_coverage": 9
+    },
+    {
+      "team": "App State",
+      "conference": "Sun Belt",
+      "games": 11,
+      "wins": 6.0,
+      "points": 15.2,
+      "allowed": 22,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.2894660894660895,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Arizona",
+      "conference": "Big 12",
+      "games": 11,
+      "wins": 8.0,
+      "points": 34.2,
+      "allowed": 30.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.49952380952380954,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Arizona State",
+      "conference": "Big 12",
+      "games": 11,
+      "wins": 5.0,
+      "points": 22.8,
+      "allowed": 24.4,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.5764790764790765,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Arkansas",
+      "conference": "SEC",
+      "games": 11,
+      "wins": 3.0,
+      "points": 16,
+      "allowed": 27.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.6741666666666667,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Arkansas State",
+      "conference": "Sun Belt",
+      "games": 11,
+      "wins": 4.0,
+      "points": 20,
+      "allowed": 26.8,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.3852092352092352,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Army",
+      "conference": "American Athletic",
+      "games": 11,
+      "wins": 6.0,
+      "points": 22.2,
+      "allowed": 24.8,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.4758297258297258,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Auburn",
+      "conference": "SEC",
+      "games": 11,
+      "wins": 7.0,
+      "points": 25.8,
+      "allowed": 27.6,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.7308641975308642,
+      "opponent_coverage": 9
+    },
+    {
+      "team": "BYU",
+      "conference": "Big 12",
+      "games": 11,
+      "wins": 9.0,
+      "points": 29.6,
+      "allowed": 18.8,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.6191666666666666,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Ball State",
+      "conference": "Mid-American",
+      "games": 11,
+      "wins": 2.0,
+      "points": 21.8,
+      "allowed": 25.6,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.37047619047619046,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Baylor",
+      "conference": "Big 12",
+      "games": 11,
+      "wins": 5.0,
+      "points": 25.4,
+      "allowed": 23.6,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.47174603174603175,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Boise State",
+      "conference": "Pac-12",
+      "games": 12,
+      "wins": 10.0,
+      "points": 41.4,
+      "allowed": 29.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.45618522891250163,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Boston College",
+      "conference": "ACC",
+      "games": 11,
+      "wins": 4.0,
+      "points": 14.2,
+      "allowed": 35.8,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.5852380952380952,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Bowling Green",
+      "conference": "Mid-American",
+      "games": 11,
+      "wins": 3.0,
+      "points": 16,
+      "allowed": 23.4,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.42417027417027414,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Buffalo",
+      "conference": "Mid-American",
+      "games": 11,
+      "wins": 7.0,
+      "points": 27,
+      "allowed": 17,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.4637019546110455,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "California",
+      "conference": "ACC",
+      "games": 11,
+      "wins": 3.0,
+      "points": 21.2,
+      "allowed": 37.4,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.5780864197530864,
+      "opponent_coverage": 9
+    },
+    {
+      "team": "Central Michigan",
+      "conference": "Mid-American",
+      "games": 11,
+      "wins": 5.0,
+      "points": 25.6,
+      "allowed": 18.4,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.39111111111111113,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Charlotte",
+      "conference": "American Athletic",
+      "games": 11,
+      "wins": 1.0,
+      "points": 19.8,
+      "allowed": 29.6,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.5556998556998557,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Cincinnati",
+      "conference": "Big 12",
+      "games": 11,
+      "wins": 5.0,
+      "points": 21.4,
+      "allowed": 38.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.6289285714285714,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Clemson",
+      "conference": "ACC",
+      "games": 11,
+      "wins": 7.0,
+      "points": 20.2,
+      "allowed": 16.8,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.580026455026455,
+      "opponent_coverage": 9
+    },
+    {
+      "team": "Coastal Carolina",
+      "conference": "Sun Belt",
+      "games": 11,
+      "wins": 3.0,
+      "points": 20.2,
+      "allowed": 33.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.38666666666666666,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Colorado",
+      "conference": "Big 12",
+      "games": 11,
+      "wins": 4.0,
+      "points": 30.8,
+      "allowed": 27.8,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.6358906525573192,
+      "opponent_coverage": 9
+    },
+    {
+      "team": "Colorado State",
+      "conference": "Pac-12",
+      "games": 11,
+      "wins": 2.0,
+      "points": 25.8,
+      "allowed": 53.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.4907142857142857,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Delaware",
+      "conference": "Conference USA",
+      "games": 11,
+      "wins": 5.0,
+      "points": 31,
+      "allowed": 27.4,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.3390079365079365,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Duke",
+      "conference": "ACC",
+      "games": 11,
+      "wins": 6.0,
+      "points": 26,
+      "allowed": 18.4,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.5759126984126984,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "East Carolina",
+      "conference": "American Athletic",
+      "games": 11,
+      "wins": 6.0,
+      "points": 16,
+      "allowed": 18,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.3525132275132275,
+      "opponent_coverage": 9
+    },
+    {
+      "team": "Eastern Michigan",
+      "conference": "Mid-American",
+      "games": 11,
+      "wins": 4.0,
+      "points": 17,
+      "allowed": 27.8,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.4419047619047619,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Florida",
+      "conference": "SEC",
+      "games": 11,
+      "wins": 7.0,
+      "points": 19.2,
+      "allowed": 20.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.6533333333333333,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Florida Atlantic",
+      "conference": "American Athletic",
+      "games": 11,
+      "wins": 7.0,
+      "points": 39.8,
+      "allowed": 29,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.46437389770723103,
+      "opponent_coverage": 9
+    },
+    {
+      "team": "Florida International",
+      "conference": "Conference USA",
+      "games": 11,
+      "wins": 4.0,
+      "points": 20.2,
+      "allowed": 28.8,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.3974867724867725,
+      "opponent_coverage": 9
+    },
+    {
+      "team": "Florida State",
+      "conference": "ACC",
+      "games": 11,
+      "wins": 4.0,
+      "points": 18.2,
+      "allowed": 24.8,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.6003968253968254,
+      "opponent_coverage": 9
+    },
+    {
+      "team": "Fresno State",
+      "conference": "Pac-12",
+      "games": 12,
+      "wins": 6.0,
+      "points": 28.4,
+      "allowed": 31.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.3972883597883598,
+      "opponent_coverage": 12
+    },
+    {
+      "team": "Georgia",
+      "conference": "SEC",
+      "games": 12,
+      "wins": 11.0,
+      "points": 44.2,
+      "allowed": 10.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.5469907407407407,
+      "opponent_coverage": 12
+    },
+    {
+      "team": "Georgia Southern",
+      "conference": "Sun Belt",
+      "games": 12,
+      "wins": 8.0,
+      "points": 42,
+      "allowed": 11.4,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.44155844155844154,
+      "opponent_coverage": 12
+    },
+    {
+      "team": "Georgia State",
+      "conference": "Sun Belt",
+      "games": 11,
+      "wins": 4.0,
+      "points": 28.2,
+      "allowed": 31.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.3715873015873016,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Georgia Tech",
+      "conference": "ACC",
+      "games": 11,
+      "wins": 2.0,
+      "points": 15.4,
+      "allowed": 39.4,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.6544532627865961,
+      "opponent_coverage": 9
+    },
+    {
+      "team": "Hawai'i",
+      "conference": "Mountain West",
+      "games": 12,
+      "wins": 4.0,
+      "points": 22,
+      "allowed": 17,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.24646464646464647,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Houston",
+      "conference": "Big 12",
+      "games": 11,
+      "wins": 8.0,
+      "points": 28,
+      "allowed": 29,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.584920634920635,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Illinois",
+      "conference": "Big Ten",
+      "games": 11,
+      "wins": 5.0,
+      "points": 18.4,
+      "allowed": 23.4,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.5682539682539682,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Indiana",
+      "conference": "Big Ten",
+      "games": 12,
+      "wins": 10.0,
+      "points": 29.2,
+      "allowed": 18.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.593939393939394,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Iowa",
+      "conference": "Big Ten",
+      "games": 11,
+      "wins": 9.0,
+      "points": 29.4,
+      "allowed": 8.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.6262786596119929,
+      "opponent_coverage": 9
+    },
+    {
+      "team": "Iowa State",
+      "conference": "Big 12",
+      "games": 11,
+      "wins": 5.0,
+      "points": 35.6,
+      "allowed": 34.4,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.6317460317460317,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Jacksonville State",
+      "conference": "Conference USA",
+      "games": 12,
+      "wins": 9.0,
+      "points": 28.8,
+      "allowed": 19.8,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.3023415977961432,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "James Madison",
+      "conference": "Sun Belt",
+      "games": 11,
+      "wins": 8.0,
+      "points": 38.8,
+      "allowed": 27.4,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.35607142857142854,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Kansas",
+      "conference": "Big 12",
+      "games": 11,
+      "wins": 3.0,
+      "points": 32.2,
+      "allowed": 29.8,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.5073015873015873,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Kansas State",
+      "conference": "Big 12",
+      "games": 11,
+      "wins": 3.0,
+      "points": 22,
+      "allowed": 37.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.4617965367965368,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Kennesaw State",
+      "conference": "Conference USA",
+      "games": 11,
+      "wins": 5.0,
+      "points": 36.4,
+      "allowed": 26,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.3861904761904762,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Kent State",
+      "conference": "Mid-American",
+      "games": 11,
+      "wins": 2.0,
+      "points": 17.6,
+      "allowed": 24.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.3038888888888889,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Kentucky",
+      "conference": "SEC",
+      "games": 11,
+      "wins": 7.0,
+      "points": 18.4,
+      "allowed": 24.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.6351370851370851,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "LSU",
+      "conference": "SEC",
+      "games": 11,
+      "wins": 6.0,
+      "points": 22,
+      "allowed": 21.4,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.7209876543209877,
+      "opponent_coverage": 9
+    },
+    {
+      "team": "Liberty",
+      "conference": "Conference USA",
+      "games": 12,
+      "wins": 10.0,
+      "points": 34.4,
+      "allowed": 20,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.25572609208972846,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Louisiana",
+      "conference": "Sun Belt",
+      "games": 11,
+      "wins": 8.0,
+      "points": 35.8,
+      "allowed": 28.8,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.37077922077922076,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Louisiana Tech",
+      "conference": "Sun Belt",
+      "games": 12,
+      "wins": 8.0,
+      "points": 34.4,
+      "allowed": 26.6,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.4304112554112554,
+      "opponent_coverage": 12
+    },
+    {
+      "team": "Louisville",
+      "conference": "ACC",
+      "games": 11,
+      "wins": 7.0,
+      "points": 35,
+      "allowed": 17.8,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.4976984126984127,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Marshall",
+      "conference": "Sun Belt",
+      "games": 11,
+      "wins": 6.0,
+      "points": 24,
+      "allowed": 27.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.36843033509700174,
+      "opponent_coverage": 9
+    },
+    {
+      "team": "Maryland",
+      "conference": "Big Ten",
+      "games": 11,
+      "wins": 3.0,
+      "points": 24.4,
+      "allowed": 26.4,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.6456168831168831,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Massachusetts",
+      "conference": "Mid-American",
+      "games": 10,
+      "wins": 4.0,
+      "points": 19.2,
+      "allowed": 27.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.2761904761904762,
+      "opponent_coverage": 9
+    },
+    {
+      "team": "Memphis",
+      "conference": "American Athletic",
+      "games": 11,
+      "wins": 7.0,
+      "points": 41.4,
+      "allowed": 34,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.32685185185185184,
+      "opponent_coverage": 9
+    },
+    {
+      "team": "Miami",
+      "conference": "ACC",
+      "games": 12,
+      "wins": 10.0,
+      "points": 32.8,
+      "allowed": 24.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.6921927609427609,
+      "opponent_coverage": 12
+    },
+    {
+      "team": "Miami (OH)",
+      "conference": "Mid-American",
+      "games": 11,
+      "wins": 7.0,
+      "points": 28.2,
+      "allowed": 21,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.4672222222222222,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Michigan",
+      "conference": "Big Ten",
+      "games": 12,
+      "wins": 6.0,
+      "points": 11.8,
+      "allowed": 25.6,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.6070936639118457,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Michigan State",
+      "conference": "Big Ten",
+      "games": 12,
+      "wins": 4.0,
+      "points": 14.2,
+      "allowed": 24.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.6507575757575758,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Middle Tennessee",
+      "conference": "Conference USA",
+      "games": 11,
+      "wins": 6.0,
+      "points": 36.4,
+      "allowed": 35.4,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.304004329004329,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Minnesota",
+      "conference": "Big Ten",
+      "games": 11,
+      "wins": 5.0,
+      "points": 15,
+      "allowed": 28.8,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.6698412698412698,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Mississippi State",
+      "conference": "SEC",
+      "games": 11,
+      "wins": 4.0,
+      "points": 13.4,
+      "allowed": 32.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.6950617283950618,
+      "opponent_coverage": 9
+    },
+    {
+      "team": "Missouri",
+      "conference": "SEC",
+      "games": 11,
+      "wins": 6.0,
+      "points": 26.8,
+      "allowed": 28,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.7661363636363636,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Missouri State",
+      "conference": "Conference USA",
+      "games": 11,
+      "wins": 3.0,
+      "points": 24,
+      "allowed": 24.8,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.3302380952380952,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "NC State",
+      "conference": "ACC",
+      "games": 11,
+      "wins": 4.0,
+      "points": 19.8,
+      "allowed": 26,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.5686111111111111,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Navy",
+      "conference": "American Athletic",
+      "games": 11,
+      "wins": 4.0,
+      "points": 29,
+      "allowed": 31.4,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.46464646464646464,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Nebraska",
+      "conference": "Big Ten",
+      "games": 11,
+      "wins": 6.0,
+      "points": 18.4,
+      "allowed": 20,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.5773809523809523,
+      "opponent_coverage": 9
+    },
+    {
+      "team": "Nevada",
+      "conference": "Mountain West",
+      "games": 11,
+      "wins": 5.0,
+      "points": 12.2,
+      "allowed": 21.4,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.40935064935064935,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "New Mexico",
+      "conference": "Mountain West",
+      "games": 12,
+      "wins": 10.0,
+      "points": 28.8,
+      "allowed": 17.4,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.47250426341335433,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "New Mexico State",
+      "conference": "Conference USA",
+      "games": 11,
+      "wins": 2.0,
+      "points": 20,
+      "allowed": 34.4,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.3551587301587301,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "North Carolina",
+      "conference": "ACC",
+      "games": 11,
+      "wins": 5.0,
+      "points": 29.2,
+      "allowed": 24.4,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.6348015873015873,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "North Dakota State",
+      "conference": "Mountain West",
+      "games": 12,
+      "wins": 9.0,
+      "points": 29.6,
+      "allowed": 21.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.3748484848484849,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "North Texas",
+      "conference": "American Athletic",
+      "games": 12,
+      "wins": 7.0,
+      "points": 30.6,
+      "allowed": 26.6,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.41831955922865016,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Northern Illinois",
+      "conference": "Mountain West",
+      "games": 11,
+      "wins": 1.0,
+      "points": 21.2,
+      "allowed": 28.8,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.38087301587301586,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Northwestern",
+      "conference": "Big Ten",
+      "games": 11,
+      "wins": 6.0,
+      "points": 20.6,
+      "allowed": 24.6,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.5553391053391054,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Notre Dame",
+      "conference": "FBS Independents",
+      "games": 12,
+      "wins": 11.0,
+      "points": 36.6,
+      "allowed": 12.8,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.5508333333333333,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Ohio",
+      "conference": "Mid-American",
+      "games": 11,
+      "wins": 7.0,
+      "points": 27,
+      "allowed": 27.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.2784126984126984,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Ohio State",
+      "conference": "Big Ten",
+      "games": 12,
+      "wins": 8.0,
+      "points": 29.4,
+      "allowed": 24.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.6179489702216975,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Oklahoma",
+      "conference": "SEC",
+      "games": 12,
+      "wins": 8.0,
+      "points": 26.8,
+      "allowed": 20.8,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.7398268398268398,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Oklahoma State",
+      "conference": "Big 12",
+      "games": 11,
+      "wins": 7.0,
+      "points": 44.2,
+      "allowed": 41,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.5992460317460317,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Old Dominion",
+      "conference": "Sun Belt",
+      "games": 11,
+      "wins": 2.0,
+      "points": 15,
+      "allowed": 25.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.45634920634920634,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Ole Miss",
+      "conference": "SEC",
+      "games": 11,
+      "wins": 7.0,
+      "points": 27.4,
+      "allowed": 26.4,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.7056437389770723,
+      "opponent_coverage": 9
+    },
+    {
+      "team": "Oregon",
+      "conference": "Big Ten",
+      "games": 11,
+      "wins": 7.0,
+      "points": 35.6,
+      "allowed": 20.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.6238888888888889,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Oregon State",
+      "conference": "Pac-12",
+      "games": 11,
+      "wins": 6.0,
+      "points": 30.6,
+      "allowed": 32,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.38313692480359146,
+      "opponent_coverage": 9
+    },
+    {
+      "team": "Penn State",
+      "conference": "Big Ten",
+      "games": 12,
+      "wins": 7.0,
+      "points": 30.4,
+      "allowed": 21.4,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.4249206349206349,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Pittsburgh",
+      "conference": "ACC",
+      "games": 11,
+      "wins": 5.0,
+      "points": 18.8,
+      "allowed": 32.4,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.44351851851851853,
+      "opponent_coverage": 9
+    },
+    {
+      "team": "Purdue",
+      "conference": "Big Ten",
+      "games": 11,
+      "wins": 2.0,
+      "points": 15.4,
+      "allowed": 35.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.6509379509379509,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Rice",
+      "conference": "American Athletic",
+      "games": 11,
+      "wins": 1.0,
+      "points": 27.4,
+      "allowed": 37,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.48917748917748916,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Rutgers",
+      "conference": "Big Ten",
+      "games": 11,
+      "wins": 2.0,
+      "points": 15.4,
+      "allowed": 27.8,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.5515584415584416,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "SMU",
+      "conference": "ACC",
+      "games": 11,
+      "wins": 6.0,
+      "points": 24.4,
+      "allowed": 33.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.5081168831168831,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Sacramento State",
+      "conference": "Mid-American",
+      "games": 11,
+      "wins": 1.0,
+      "points": 17,
+      "allowed": 21.6,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.46643939393939393,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Sam Houston",
+      "conference": "Conference USA",
+      "games": 11,
+      "wins": 0.0,
+      "points": 13.6,
+      "allowed": 31.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.5025396825396825,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "San Diego State",
+      "conference": "Pac-12",
+      "games": 12,
+      "wins": 5.0,
+      "points": 21.8,
+      "allowed": 20.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.5422558922558922,
+      "opponent_coverage": 12
+    },
+    {
+      "team": "San Jos\u00e9 State",
+      "conference": "Mountain West",
+      "games": 12,
+      "wins": 4.0,
+      "points": 20.4,
+      "allowed": 25.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.4893939393939394,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "South Alabama",
+      "conference": "Sun Belt",
+      "games": 11,
+      "wins": 6.0,
+      "points": 26.6,
+      "allowed": 25,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.3713924963924964,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "South Carolina",
+      "conference": "SEC",
+      "games": 11,
+      "wins": 5.0,
+      "points": 17.6,
+      "allowed": 24.6,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.6988888888888889,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "South Florida",
+      "conference": "American Athletic",
+      "games": 11,
+      "wins": 6.0,
+      "points": 27.2,
+      "allowed": 28.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.4143979477312811,
+      "opponent_coverage": 9
+    },
+    {
+      "team": "Southern Miss",
+      "conference": "Sun Belt",
+      "games": 11,
+      "wins": 3.0,
+      "points": 30.2,
+      "allowed": 37.6,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.4404040404040404,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Stanford",
+      "conference": "ACC",
+      "games": 11,
+      "wins": 6.0,
+      "points": 34.8,
+      "allowed": 32.8,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.566358024691358,
+      "opponent_coverage": 9
+    },
+    {
+      "team": "Syracuse",
+      "conference": "ACC",
+      "games": 11,
+      "wins": 4.0,
+      "points": 21.8,
+      "allowed": 31,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.5323199527744982,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "TCU",
+      "conference": "Big 12",
+      "games": 11,
+      "wins": 4.0,
+      "points": 22.8,
+      "allowed": 28.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.6072619047619048,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Temple",
+      "conference": "American Athletic",
+      "games": 11,
+      "wins": 2.0,
+      "points": 23.2,
+      "allowed": 31.4,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.3569264069264069,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Tennessee",
+      "conference": "SEC",
+      "games": 11,
+      "wins": 9.0,
+      "points": 26.6,
+      "allowed": 13,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.48373015873015873,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Texas",
+      "conference": "SEC",
+      "games": 13,
+      "wins": 10.0,
+      "points": 26.8,
+      "allowed": 16.8,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.6988726551226552,
+      "opponent_coverage": 12
+    },
+    {
+      "team": "Texas A&M",
+      "conference": "SEC",
+      "games": 11,
+      "wins": 3.0,
+      "points": 9.8,
+      "allowed": 22.8,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.5782106782106782,
+      "opponent_coverage": 9
+    },
+    {
+      "team": "Texas State",
+      "conference": "Pac-12",
+      "games": 11,
+      "wins": 6.0,
+      "points": 39.4,
+      "allowed": 30.6,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.4023809523809524,
+      "opponent_coverage": 9
+    },
+    {
+      "team": "Texas Tech",
+      "conference": "Big 12",
+      "games": 12,
+      "wins": 10.0,
+      "points": 41.2,
+      "allowed": 29.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.5348875661375662,
+      "opponent_coverage": 12
+    },
+    {
+      "team": "Toledo",
+      "conference": "Mid-American",
+      "games": 12,
+      "wins": 10.0,
+      "points": 22.8,
+      "allowed": 12.8,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.31396103896103894,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Troy",
+      "conference": "Sun Belt",
+      "games": 11,
+      "wins": 3.0,
+      "points": 13.8,
+      "allowed": 31,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.4401984126984127,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Tulane",
+      "conference": "American Athletic",
+      "games": 12,
+      "wins": 6.0,
+      "points": 24,
+      "allowed": 33.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.47285714285714286,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Tulsa",
+      "conference": "American Athletic",
+      "games": 11,
+      "wins": 6.0,
+      "points": 39.4,
+      "allowed": 22.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.29694444444444446,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "UAB",
+      "conference": "American Athletic",
+      "games": 11,
+      "wins": 5.0,
+      "points": 18.8,
+      "allowed": 18.8,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.35623015873015873,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "UCF",
+      "conference": "Big 12",
+      "games": 11,
+      "wins": 5.0,
+      "points": 26.2,
+      "allowed": 32.6,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.6239538239538239,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "UCLA",
+      "conference": "Big Ten",
+      "games": 13,
+      "wins": 10.0,
+      "points": 20.6,
+      "allowed": 25.6,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.54038764266037,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "UConn",
+      "conference": "FBS Independents",
+      "games": 11,
+      "wins": 6.0,
+      "points": 27.8,
+      "allowed": 25.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.3345238095238095,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "UL Monroe",
+      "conference": "Sun Belt",
+      "games": 11,
+      "wins": 2.0,
+      "points": 18.8,
+      "allowed": 27.6,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.41757936507936505,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "UNLV",
+      "conference": "Mountain West",
+      "games": 12,
+      "wins": 8.0,
+      "points": 29,
+      "allowed": 23.6,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.4027056277056277,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "USC",
+      "conference": "Big Ten",
+      "games": 12,
+      "wins": 9.0,
+      "points": 26,
+      "allowed": 20,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.5934704184704185,
+      "opponent_coverage": 9
+    },
+    {
+      "team": "UTEP",
+      "conference": "Mountain West",
+      "games": 11,
+      "wins": 0.0,
+      "points": 12.6,
+      "allowed": 31.6,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.4767063492063492,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "UTSA",
+      "conference": "American Athletic",
+      "games": 12,
+      "wins": 10.0,
+      "points": 30,
+      "allowed": 30.6,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.509445646945647,
+      "opponent_coverage": 12
+    },
+    {
+      "team": "Utah",
+      "conference": "Big 12",
+      "games": 12,
+      "wins": 12.0,
+      "points": 38.4,
+      "allowed": 27.4,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.5403646858192312,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Utah State",
+      "conference": "Pac-12",
+      "games": 11,
+      "wins": 5.0,
+      "points": 24.4,
+      "allowed": 23.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.5404040404040404,
+      "opponent_coverage": 11
+    },
+    {
+      "team": "Vanderbilt",
+      "conference": "SEC",
+      "games": 11,
+      "wins": 3.0,
+      "points": 17.4,
+      "allowed": 27.6,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.6083333333333334,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Virginia",
+      "conference": "ACC",
+      "games": 11,
+      "wins": 6.0,
+      "points": 27.4,
+      "allowed": 22.8,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.5568253968253968,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Virginia Tech",
+      "conference": "ACC",
+      "games": 11,
+      "wins": 5.0,
+      "points": 20.6,
+      "allowed": 34.4,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.6078174603174603,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Wake Forest",
+      "conference": "ACC",
+      "games": 12,
+      "wins": 11.0,
+      "points": 43,
+      "allowed": 16.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.5809884559884559,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Washington",
+      "conference": "Big Ten",
+      "games": 11,
+      "wins": 7.0,
+      "points": 24.6,
+      "allowed": 20.6,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.615432098765432,
+      "opponent_coverage": 9
+    },
+    {
+      "team": "Washington State",
+      "conference": "Pac-12",
+      "games": 11,
+      "wins": 2.0,
+      "points": 27.4,
+      "allowed": 24,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.4990299823633157,
+      "opponent_coverage": 9
+    },
+    {
+      "team": "West Virginia",
+      "conference": "Big 12",
+      "games": 11,
+      "wins": 4.0,
+      "points": 29,
+      "allowed": 39.2,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.6507142857142857,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Western Kentucky",
+      "conference": "Conference USA",
+      "games": 11,
+      "wins": 3.0,
+      "points": 28.4,
+      "allowed": 38,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.42231040564373895,
+      "opponent_coverage": 9
+    },
+    {
+      "team": "Western Michigan",
+      "conference": "Mid-American",
+      "games": 11,
+      "wins": 7.0,
+      "points": 32.2,
+      "allowed": 24.8,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.30357142857142855,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Wisconsin",
+      "conference": "Big Ten",
+      "games": 11,
+      "wins": 7.0,
+      "points": 24.4,
+      "allowed": 15.8,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.5472222222222222,
+      "opponent_coverage": 10
+    },
+    {
+      "team": "Wyoming",
+      "conference": "Mountain West",
+      "games": 11,
+      "wins": 6.0,
+      "points": 24.6,
+      "allowed": 21,
+      "recent_games": 5,
+      "opponent_prior_win_rate": 0.45361111111111113,
+      "opponent_coverage": 10
+    }
+  ],
+  "coverage": {
+    "2022": 734,
+    "2023": 750,
+    "2024": 752,
+    "2025": 762,
+    "2026": 775
+  },
+  "folds": [
+    {
+      "season": 2022,
+      "model": "Prior 5-game scoring reference",
+      "games": 521,
+      "score_mae": 9.444897632757518,
+      "margin_mae": 12.95406269993602,
+      "total_mae": 13.153582853486885
+    },
+    {
+      "season": 2022,
+      "model": "Prior league mean",
+      "games": 521,
+      "score_mae": 10.549682240282623,
+      "margin_mae": 14.702495201535509,
+      "total_mae": 14.290272792336735
+    },
+    {
+      "season": 2023,
+      "model": "Prior 5-game scoring reference",
+      "games": 537,
+      "score_mae": 9.594452203600248,
+      "margin_mae": 13.499022346368715,
+      "total_mae": 12.959854127870887
+    },
+    {
+      "season": 2023,
+      "model": "Prior league mean",
+      "games": 537,
+      "score_mae": 10.628747195548515,
+      "margin_mae": 15.677839851024208,
+      "total_mae": 13.816309180402595
+    },
+    {
+      "season": 2024,
+      "model": "Prior 5-game scoring reference",
+      "games": 532,
+      "score_mae": 9.517120927318295,
+      "margin_mae": 12.978665413533834,
+      "total_mae": 13.1953007518797
+    },
+    {
+      "season": 2024,
+      "model": "Prior league mean",
+      "games": 532,
+      "score_mae": 10.436175114392091,
+      "margin_mae": 15.283834586466165,
+      "total_mae": 13.413623824503997
+    },
+    {
+      "season": 2025,
+      "model": "Prior 5-game scoring reference",
+      "games": 541,
+      "score_mae": 9.277179605668515,
+      "margin_mae": 13.768746149106592,
+      "total_mae": 12.5961337030191
+    },
+    {
+      "season": 2025,
+      "model": "Prior league mean",
+      "games": 541,
+      "score_mae": 10.461512644119912,
+      "margin_mae": 15.944547134935306,
+      "total_mae": 13.013408123146252
+    },
+    {
+      "season": 2026,
+      "model": "Prior 5-game scoring reference",
+      "games": 551,
+      "score_mae": 9.28420296430732,
+      "margin_mae": 13.188551119177253,
+      "total_mae": 12.918557168784028
+    },
+    {
+      "season": 2026,
+      "model": "Prior league mean",
+      "games": 551,
+      "score_mae": 10.20255929665248,
+      "margin_mae": 14.676950998185118,
+      "total_mae": 13.856644573164752
+    }
+  ],
+  "aggregate": [
+    {
+      "model": "Prior 5-game scoring reference",
+      "games": 2682,
+      "score_mae": 9.42232320407656,
+      "margin_mae": 13.280564876957495,
+      "total_mae": 12.96233842903306
+    },
+    {
+      "model": "Prior league mean",
+      "games": 2682,
+      "score_mae": 10.453898346375011,
+      "margin_mae": 15.258389261744966,
+      "total_mae": 13.674833327276533
+    }
+  ],
+  "neutral_games": 115,
+  "note": "Completed regular-season FBS-vs-FBS only. FCS opponents and postseason excluded. References use prior UTC dates only; at least three earlier same-season games per team; league mean expands across seasons. Opponent strength is mean opponent pregame win fraction, not adjusted efficiency. Historical summaries; experimental forecast state is separate.",
+  "research_v151": {
+    "folds": [
+      {
+        "season": 2023,
+        "model": "Rolling 5-game",
+        "games": 537,
+        "train_games": 391,
+        "calibration_games": 130,
+        "score_mae": 9.594452203600248,
+        "margin_mae": 13.499022346368715,
+        "total_mae": 12.959854127870885,
+        "winner_accuracy": 0.6964618249534451,
+        "brier": 0.19391380443652578
+      },
+      {
+        "season": 2023,
+        "model": "Ridge 100",
+        "games": 537,
+        "train_games": 391,
+        "calibration_games": 130,
+        "score_mae": 9.251678919607354,
+        "margin_mae": 13.07912657655302,
+        "total_mae": 12.91371557204478,
+        "winner_accuracy": 0.707635009310987,
+        "brier": 0.18710702393611112
+      },
+      {
+        "season": 2023,
+        "model": "Random forest",
+        "games": 537,
+        "train_games": 391,
+        "calibration_games": 130,
+        "score_mae": 9.59616216319669,
+        "margin_mae": 13.365363344088665,
+        "total_mae": 13.297103940745833,
+        "winner_accuracy": 0.7132216014897579,
+        "brier": 0.20236821564787982
+      },
+      {
+        "season": 2023,
+        "model": "Gradient boosting",
+        "games": 537,
+        "train_games": 391,
+        "calibration_games": 130,
+        "score_mae": 10.033545331672642,
+        "margin_mae": 13.874589246018559,
+        "total_mae": 13.96520300721747,
+        "winner_accuracy": 0.6629422718808193,
+        "brier": 0.21352954439116176
+      },
+      {
+        "season": 2023,
+        "model": "Equal ensemble",
+        "games": 537,
+        "train_games": 391,
+        "calibration_games": 130,
+        "score_mae": 9.44451002919208,
+        "margin_mae": 13.074635142241133,
+        "total_mae": 13.126146976612354,
+        "winner_accuracy": 0.6927374301675978,
+        "brier": 0.19642493224155466
+      },
+      {
+        "season": 2024,
+        "model": "Rolling 5-game",
+        "games": 532,
+        "train_games": 800,
+        "calibration_games": 258,
+        "score_mae": 9.517120927318297,
+        "margin_mae": 12.978665413533834,
+        "total_mae": 13.1953007518797,
+        "winner_accuracy": 0.6917293233082706,
+        "brier": 0.19921517781719983
+      },
+      {
+        "season": 2024,
+        "model": "Ridge 100",
+        "games": 532,
+        "train_games": 800,
+        "calibration_games": 258,
+        "score_mae": 9.42941564555695,
+        "margin_mae": 13.129517577337745,
+        "total_mae": 13.428761761760402,
+        "winner_accuracy": 0.6954887218045113,
+        "brier": 0.20202809629242646
+      },
+      {
+        "season": 2024,
+        "model": "Random forest",
+        "games": 532,
+        "train_games": 800,
+        "calibration_games": 258,
+        "score_mae": 9.401791632395994,
+        "margin_mae": 13.114616608400722,
+        "total_mae": 13.315034167287674,
+        "winner_accuracy": 0.6785714285714286,
+        "brier": 0.20396035739397364
+      },
+      {
+        "season": 2024,
+        "model": "Gradient boosting",
+        "games": 532,
+        "train_games": 800,
+        "calibration_games": 258,
+        "score_mae": 9.888627645571342,
+        "margin_mae": 13.40656314613893,
+        "total_mae": 13.845043156115635,
+        "winner_accuracy": 0.6823308270676691,
+        "brier": 0.20549362137456426
+      },
+      {
+        "season": 2024,
+        "model": "Equal ensemble",
+        "games": 532,
+        "train_games": 800,
+        "calibration_games": 258,
+        "score_mae": 9.413473032940402,
+        "margin_mae": 12.981095920014615,
+        "total_mae": 13.313921018985583,
+        "winner_accuracy": 0.6785714285714286,
+        "brier": 0.20087827096084535
+      },
+      {
+        "season": 2025,
+        "model": "Rolling 5-game",
+        "games": 541,
+        "train_games": 1251,
+        "calibration_games": 339,
+        "score_mae": 9.277179605668515,
+        "margin_mae": 13.768746149106592,
+        "total_mae": 12.5961337030191,
+        "winner_accuracy": 0.6876155268022182,
+        "brier": 0.20005862643615785
+      },
+      {
+        "season": 2025,
+        "model": "Ridge 100",
+        "games": 541,
+        "train_games": 1251,
+        "calibration_games": 339,
+        "score_mae": 8.9479136770963,
+        "margin_mae": 12.606916172534708,
+        "total_mae": 12.689342545251211,
+        "winner_accuracy": 0.7171903881700554,
+        "brier": 0.18347856700727846
+      },
+      {
+        "season": 2025,
+        "model": "Random forest",
+        "games": 541,
+        "train_games": 1251,
+        "calibration_games": 339,
+        "score_mae": 9.152008915278273,
+        "margin_mae": 13.267929246431574,
+        "total_mae": 12.597924414722854,
+        "winner_accuracy": 0.7024029574861368,
+        "brier": 0.19254075538522533
+      },
+      {
+        "season": 2025,
+        "model": "Gradient boosting",
+        "games": 541,
+        "train_games": 1251,
+        "calibration_games": 339,
+        "score_mae": 9.476502394148,
+        "margin_mae": 13.744296705883542,
+        "total_mae": 13.291951606932095,
+        "winner_accuracy": 0.6820702402957486,
+        "brier": 0.19630668854857614
+      },
+      {
+        "season": 2025,
+        "model": "Equal ensemble",
+        "games": 541,
+        "train_games": 1251,
+        "calibration_games": 339,
+        "score_mae": 9.049053886211167,
+        "margin_mae": 12.971878570953157,
+        "total_mae": 12.666682743250675,
+        "winner_accuracy": 0.7153419593345656,
+        "brier": 0.18689385321143845
+      },
+      {
+        "season": 2026,
+        "model": "Rolling 5-game",
+        "games": 551,
+        "train_games": 1672,
+        "calibration_games": 459,
+        "score_mae": 9.284202964307319,
+        "margin_mae": 13.188551119177253,
+        "total_mae": 12.918557168784028,
+        "winner_accuracy": 0.6569872958257713,
+        "brier": 0.21701268871013052
+      },
+      {
+        "season": 2026,
+        "model": "Ridge 100",
+        "games": 551,
+        "train_games": 1672,
+        "calibration_games": 459,
+        "score_mae": 8.993261378641462,
+        "margin_mae": 12.269592245186393,
+        "total_mae": 13.118900629662127,
+        "winner_accuracy": 0.6950998185117967,
+        "brier": 0.20193980482388404
+      },
+      {
+        "season": 2026,
+        "model": "Random forest",
+        "games": 551,
+        "train_games": 1672,
+        "calibration_games": 459,
+        "score_mae": 9.208564214959106,
+        "margin_mae": 12.570763028196794,
+        "total_mae": 13.28164306138682,
+        "winner_accuracy": 0.6842105263157895,
+        "brier": 0.20970303450191963
+      },
+      {
+        "season": 2026,
+        "model": "Gradient boosting",
+        "games": 551,
+        "train_games": 1672,
+        "calibration_games": 459,
+        "score_mae": 9.443464306270746,
+        "margin_mae": 12.606566130372402,
+        "total_mae": 13.755005971822579,
+        "winner_accuracy": 0.6733212341197822,
+        "brier": 0.20779779217273342
+      },
+      {
+        "season": 2026,
+        "model": "Equal ensemble",
+        "games": 551,
+        "train_games": 1672,
+        "calibration_games": 459,
+        "score_mae": 9.103908962946434,
+        "margin_mae": 12.311319020096338,
+        "total_mae": 13.227608326904717,
+        "winner_accuracy": 0.6932849364791288,
+        "brier": 0.20394890358293308
+      }
+    ],
+    "aggregate": [
+      {
+        "model": "Rolling 5-game",
+        "games": 2161,
+        "score_mae": 9.416880687953107,
+        "margin_mae": 13.359281968224588,
+        "total_mae": 12.916230911614992,
+        "winner_accuracy": 0.6830171217029153,
+        "brier": 0.2026468745776992
+      },
+      {
+        "model": "Ridge 100",
+        "games": 2161,
+        "score_mae": 9.153497927906521,
+        "margin_mae": 12.766904812212694,
+        "total_mae": 13.036656679023283,
+        "winner_accuracy": 0.7038408144377603,
+        "brier": 0.19365393627494693
+      },
+      {
+        "model": "Random forest",
+        "games": 2161,
+        "score_mae": 9.338291501933968,
+        "margin_mae": 13.076638733133139,
+        "total_mae": 13.122538374996186,
+        "winner_accuracy": 0.6945858398889403,
+        "brier": 0.20217008913024992
+      },
+      {
+        "model": "Gradient boosting",
+        "games": 2161,
+        "score_mae": 9.707959453281541,
+        "margin_mae": 13.403437517156904,
+        "total_mae": 13.713480371936049,
+        "winner_accuracy": 0.6751503933364184,
+        "brier": 0.20577809990804158
+      },
+      {
+        "model": "Equal ensemble",
+        "games": 2161,
+        "score_mae": 9.251023382796932,
+        "margin_mae": 12.831256449694587,
+        "total_mae": 13.083218167868708,
+        "winner_accuracy": 0.6950485886163813,
+        "brier": 0.19705360908212352
+      }
+    ],
+    "features": 32,
+    "note": "Historical only. Earlier seasons train; final 20% by date calibrates. Same-season rolling 3/5/8 scoring, win fraction and opponent pregame Elo; Elo shrinks at season boundaries. Neutral venues have no Elo home adjustment. No EPA, player availability or independent prospective test."
+  },
+  "forecast_state": {
+    "margin_residual_q80": [
+      -19.485725518305408,
+      20.929128506107073
+    ],
+    "total_residual_q80": [
+      -20.48100967301521,
+      21.437567820018266
+    ],
+    "model": "NCAAF v0.3 scoring ratings",
+    "season": 2026,
+    "train_games": 2682,
+    "calibration_games": 2161,
+    "calibration_start": "2023-09-22",
+    "mean": [
+      26.578548347004762,
+      26.49316430524489,
+      0.504847129008202,
+      1500.281763551112,
+      26.69862043251299,
+      26.455971911508797,
+      0.508513547104152,
+      1500.3427013983282,
+      26.762561254927036,
+      26.482980451688558,
+      0.5087647810802178,
+      1500.3678058840073,
+      1503.040075746015,
+      8.250559284116331,
+      6.737509321401939,
+      26.78175490927169,
+      26.528958488690034,
+      0.5075814069102655,
+      1500.0332760706121,
+      26.719289087745462,
+      26.628747203579415,
+      0.5037223465075804,
+      1500.1269788348018,
+      26.709612140904092,
+      26.6556039380704,
+      0.5031217818969492,
+      1500.1723332323436,
+      1499.9985826363275,
+      8.3027591349739,
+      6.741983594332588,
+      0.02870991797166294,
+      0.9235645041014169,
+      0.22949089378623372,
+      -0.4692385262017048,
+      -0.0606020406071366,
+      -0.15004142415894373
+    ],
+    "scale": [
+      8.971681847070496,
+      8.688244835079825,
+      0.32667554951892697,
+      27.194834706385404,
+      8.199799736606833,
+      7.903800321247023,
+      0.290348694088689,
+      21.524150342951497,
+      7.914133598978945,
+      7.6354445160495485,
+      0.27500922299069247,
+      17.723233445836854,
+      51.04900601509729,
+      2.740832741473197,
+      2.352209249369925,
+      9.017843234230224,
+      8.821280588318663,
+      0.3321575461310448,
+      27.651584292782317,
+      8.217670440303499,
+      7.949585645565259,
+      0.29040808650220207,
+      21.415917778561724,
+      7.929909132121483,
+      7.670847727653393,
+      0.27365635174157094,
+      17.661527635540505,
+      50.71926726683565,
+      2.8314679727723644,
+      2.3304114533411444,
+      0.1669899954539894,
+      0.26569364099527343,
+      5.210308616568496,
+      4.7933129145833675,
+      5.264895405849229,
+      4.807352016821017
+    ],
+    "coef": [
+      [
+        1.0539709950682905,
+        -0.3445020102053634,
+        -0.007830649540904696,
+        0.1257873519084747,
+        0.3642875171376126,
+        0.12890624258999134,
+        -0.384484972071243,
+        0.16107182700750428,
+        0.4671775599158163,
+        0.1383521603396426,
+        0.6349450197288896,
+        0.6474138250015966,
+        1.4910499821366234,
+        0.696578212736692,
+        -0.4340241624553508,
+        -0.17445135854594263,
+        0.3247632540003195,
+        0.3501755710079579,
+        0.31069491550182254,
+        -1.5910416244602896,
+        0.33342170303273927,
+        1.0225454165083245,
+        -0.3268413984629815,
+        -1.8907382531915975,
+        0.6047006745180269,
+        0.02203188406151463,
+        -1.0215917728991462,
+        -1.488684304677243,
+        -0.017341456775648096,
+        0.08208035439501626,
+        -0.8654624190955815,
+        -0.8104519451313047,
+        3.133496016668796,
+        -4.450557762654853,
+        -1.7956630762686272,
+        3.563194775157595
+      ],
+      [
+        -0.177789834972754,
+        0.44851749816067776,
+        -0.07810881518508841,
+        -0.4227789144349682,
+        1.5032034241426318,
+        0.8173089596086364,
+        0.4518720488616685,
+        0.25423690399528415,
+        1.0960904025027873,
+        0.6412708778827956,
+        -0.9424471653053933,
+        -0.05738045422907764,
+        -0.5682439327565451,
+        -0.4827881573542677,
+        -0.7883810252986481,
+        0.5193542102757117,
+        -0.9473878777985852,
+        -0.8321815687456974,
+        -0.4667553131321198,
+        0.8414947934165823,
+        0.7439815825921171,
+        1.8521637540761078,
+        -0.11389208240673986,
+        -1.4091122611817335,
+        2.026080377106588,
+        0.5515963397470387,
+        0.4471991637595312,
+        -1.6844642012650244,
+        -0.2479981180233681,
+        0.6994559994132578,
+        -0.22786178113780994,
+        0.21158013798371708,
+        2.5280592805285447,
+        1.6200371636161808,
+        3.4004001777320014,
+        1.2287470050327791
+      ]
+    ],
+    "intercept": [
+      3.3150633855331844,
+      53.114466815809095
+    ],
+    "logit_coef": 0.11186957705696711,
+    "logit_intercept": 0.06616779581063248,
+    "teams": [
+      {
+        "team": "TCU",
+        "team_id": "2628",
+        "conference": "Big 12",
+        "features": [
+          21.333333333333332,
+          32.0,
+          0.3333333333333333,
+          1573.0091161394166,
+          22.8,
+          28.2,
+          0.4,
+          1547.085844083082,
+          20.125,
+          23.5,
+          0.375,
+          1536.3649053871545,
+          1499.257299525948
+        ],
+        "ratings": [
+          -2.2298536591988607,
+          -4.80247191752432
+        ],
+        "games": 11,
+        "last_date": "2026-11-27"
+      },
+      {
+        "team": "North Carolina",
+        "team_id": "153",
+        "conference": "ACC",
+        "features": [
+          24.333333333333332,
+          21.0,
+          0.3333333333333333,
+          1510.5787094082389,
+          29.2,
+          24.4,
+          0.4,
+          1527.658101434193,
+          27.625,
+          23.75,
+          0.5,
+          1523.4807248244313,
+          1478.8465813341522
+        ],
+        "ratings": [
+          0.6567337947976362,
+          -3.2928344674287153
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Stanford",
+        "team_id": "24",
+        "conference": "ACC",
+        "features": [
+          39.666666666666664,
+          28.0,
+          1.0,
+          1499.4708424681019,
+          34.8,
+          32.8,
+          0.8,
+          1505.4375751689888,
+          27.25,
+          38.25,
+          0.625,
+          1520.4019436902695,
+          1484.6404448775381
+        ],
+        "ratings": [
+          -0.0027850195558948754,
+          4.844568657482621
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Hawai'i",
+        "team_id": "62",
+        "conference": "Mountain West",
+        "features": [
+          12.333333333333334,
+          16.666666666666668,
+          0.3333333333333333,
+          1462.5388744240147,
+          22.0,
+          17.0,
+          0.6,
+          1434.664550578752,
+          18.5,
+          19.5,
+          0.375,
+          1459.8792400707566,
+          1452.4321260815473
+        ],
+        "ratings": [
+          -6.930116125304229,
+          -0.9757136176049631
+        ],
+        "games": 12,
+        "last_date": "2026-11-29"
+      },
+      {
+        "team": "Virginia",
+        "team_id": "258",
+        "conference": "ACC",
+        "features": [
+          38.0,
+          14.666666666666666,
+          1.0,
+          1471.0443858071637,
+          27.4,
+          22.8,
+          0.6,
+          1499.064563616235,
+          23.125,
+          25.0,
+          0.5,
+          1499.4512931113566,
+          1517.4658285381417
+        ],
+        "ratings": [
+          0.9804517677700959,
+          -4.170084711035494
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "NC State",
+        "team_id": "152",
+        "conference": "ACC",
+        "features": [
+          21.666666666666668,
+          26.333333333333332,
+          0.3333333333333333,
+          1471.920115443285,
+          19.8,
+          26.0,
+          0.4,
+          1488.7230461875827,
+          21.5,
+          28.375,
+          0.375,
+          1491.55364100097,
+          1479.4350986146035
+        ],
+        "ratings": [
+          -0.7539580933335347,
+          1.2198952008970692
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "USC",
+        "team_id": "30",
+        "conference": "Big Ten",
+        "features": [
+          31.0,
+          19.333333333333332,
+          0.6666666666666666,
+          1537.6573660068773,
+          26.0,
+          20.0,
+          0.6,
+          1547.031119674411,
+          26.625,
+          23.125,
+          0.625,
+          1550.6819048639304,
+          1588.2437001826283
+        ],
+        "ratings": [
+          6.525727745766497,
+          -4.40908093745757
+        ],
+        "games": 12,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "San Jos\u00e9 State",
+        "team_id": "23",
+        "conference": "Mountain West",
+        "features": [
+          18.666666666666668,
+          28.666666666666668,
+          0.0,
+          1538.0449607247726,
+          20.4,
+          25.2,
+          0.2,
+          1511.83035146265,
+          19.0,
+          22.625,
+          0.25,
+          1477.064030500203,
+          1430.7089735786533
+        ],
+        "ratings": [
+          -5.848643911515349,
+          1.6401266407454234
+        ],
+        "games": 12,
+        "last_date": "2026-11-27"
+      },
+      {
+        "team": "Florida State",
+        "team_id": "52",
+        "conference": "ACC",
+        "features": [
+          12.0,
+          21.333333333333332,
+          0.3333333333333333,
+          1502.814372740974,
+          18.2,
+          24.8,
+          0.4,
+          1498.319231320216,
+          23.0,
+          27.25,
+          0.375,
+          1514.1254602087095,
+          1456.7001248809295
+        ],
+        "ratings": [
+          -0.935999454394167,
+          -0.027187927001053738
+        ],
+        "games": 11,
+        "last_date": "2026-11-27"
+      },
+      {
+        "team": "New Mexico State",
+        "team_id": "166",
+        "conference": "Conference USA",
+        "features": [
+          28.666666666666668,
+          39.333333333333336,
+          0.0,
+          1469.7042594063578,
+          20.0,
+          34.4,
+          0.0,
+          1497.8864314492796,
+          20.875,
+          28.875,
+          0.25,
+          1486.579522640327,
+          1401.2095649341488
+        ],
+        "ratings": [
+          -4.833904404374716,
+          4.9844502483016
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "North Dakota State",
+        "team_id": "2449",
+        "conference": "Mountain West",
+        "features": [
+          32.0,
+          28.666666666666668,
+          0.6666666666666666,
+          1462.9043881211282,
+          29.6,
+          21.2,
+          0.8,
+          1445.7407925726345,
+          25.25,
+          19.625,
+          0.625,
+          1469.0170453507558,
+          1545.534873203844
+        ],
+        "ratings": [
+          0.6034351890038295,
+          -3.6056646702581485
+        ],
+        "games": 12,
+        "last_date": "2026-12-05"
+      },
+      {
+        "team": "Jacksonville State",
+        "team_id": "55",
+        "conference": "Conference USA",
+        "features": [
+          24.333333333333332,
+          17.0,
+          1.0,
+          1513.194006042548,
+          28.8,
+          19.8,
+          0.8,
+          1485.9677074103054,
+          27.75,
+          18.625,
+          0.875,
+          1480.7782327293164,
+          1571.7032379355212
+        ],
+        "ratings": [
+          -1.0582549938775794,
+          -3.3717899896452876
+        ],
+        "games": 12,
+        "last_date": "2026-12-04"
+      },
+      {
+        "team": "Eastern Michigan",
+        "team_id": "2199",
+        "conference": "Mid-American",
+        "features": [
+          17.0,
+          27.0,
+          0.3333333333333333,
+          1464.513686373687,
+          17.0,
+          27.8,
+          0.2,
+          1494.178539356838,
+          19.75,
+          28.75,
+          0.375,
+          1472.4721980538607,
+          1447.8848181836547
+        ],
+        "ratings": [
+          -6.1896503700049195,
+          3.6881590324461357
+        ],
+        "games": 11,
+        "last_date": "2026-11-25"
+      },
+      {
+        "team": "Sacramento State",
+        "team_id": "16",
+        "conference": "Mid-American",
+        "features": [
+          12.333333333333334,
+          21.333333333333332,
+          0.0,
+          1484.630920086381,
+          17.0,
+          21.6,
+          0.2,
+          1459.4871797268916,
+          13.5,
+          28.625,
+          0.125,
+          1463.2204554031337,
+          1416.7386204034024
+        ],
+        "ratings": [
+          -9.978875217140011,
+          4.82350855229735
+        ],
+        "games": 11,
+        "last_date": "2026-11-29"
+      },
+      {
+        "team": "UNLV",
+        "team_id": "2439",
+        "conference": "Mountain West",
+        "features": [
+          26.333333333333332,
+          17.666666666666668,
+          1.0,
+          1484.255522632633,
+          29.0,
+          23.6,
+          0.8,
+          1466.0599883814746,
+          28.5,
+          24.625,
+          0.75,
+          1481.00680335752,
+          1568.0508741954684
+        ],
+        "ratings": [
+          1.001015075208322,
+          0.37943746176928844
+        ],
+        "games": 12,
+        "last_date": "2026-11-29"
+      },
+      {
+        "team": "Memphis",
+        "team_id": "235",
+        "conference": "American Athletic",
+        "features": [
+          39.0,
+          38.0,
+          0.3333333333333333,
+          1469.6201833918687,
+          41.4,
+          34.0,
+          0.6,
+          1488.3842462166358,
+          40.125,
+          27.75,
+          0.625,
+          1480.8816096195405,
+          1547.8094866083263
+        ],
+        "ratings": [
+          7.244545415838541,
+          3.542568309291201
+        ],
+        "games": 11,
+        "last_date": "2026-11-27"
+      },
+      {
+        "team": "Wake Forest",
+        "team_id": "154",
+        "conference": "ACC",
+        "features": [
+          38.333333333333336,
+          22.333333333333332,
+          1.0,
+          1548.3602043802118,
+          43.0,
+          16.2,
+          1.0,
+          1543.0966174111745,
+          43.875,
+          13.125,
+          1.0,
+          1521.910286740977,
+          1591.9808063675587
+        ],
+        "ratings": [
+          11.287360519492374,
+          -8.26561637066883
+        ],
+        "games": 12,
+        "last_date": "2026-12-05"
+      },
+      {
+        "team": "Akron",
+        "team_id": "2006",
+        "conference": "Mid-American",
+        "features": [
+          19.0,
+          30.666666666666668,
+          0.3333333333333333,
+          1477.2699750587174,
+          19.4,
+          31.0,
+          0.2,
+          1480.9927415899547,
+          18.875,
+          31.875,
+          0.125,
+          1481.0624401015357,
+          1384.892990226278
+        ],
+        "ratings": [
+          -6.800119158782387,
+          6.8725834307502245
+        ],
+        "games": 11,
+        "last_date": "2026-11-27"
+      },
+      {
+        "team": "Rutgers",
+        "team_id": "164",
+        "conference": "Big Ten",
+        "features": [
+          15.333333333333334,
+          26.666666666666668,
+          0.3333333333333333,
+          1487.1666077623925,
+          15.4,
+          27.8,
+          0.2,
+          1503.0344110287763,
+          17.875,
+          32.25,
+          0.25,
+          1508.2540917855533,
+          1426.70972508291
+        ],
+        "ratings": [
+          -1.9566085709218726,
+          4.678109442767084
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Massachusetts",
+        "team_id": "113",
+        "conference": "Mid-American",
+        "features": [
+          16.333333333333332,
+          23.666666666666668,
+          0.3333333333333333,
+          1458.780226365142,
+          19.2,
+          27.2,
+          0.4,
+          1462.5601218827226,
+          18.375,
+          27.375,
+          0.25,
+          1465.6323256605444,
+          1392.1923604033693
+        ],
+        "ratings": [
+          -7.377695646969708,
+          3.377180532592558
+        ],
+        "games": 10,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Georgia Tech",
+        "team_id": "59",
+        "conference": "ACC",
+        "features": [
+          16.333333333333332,
+          39.666666666666664,
+          0.3333333333333333,
+          1589.2731431461416,
+          15.4,
+          39.4,
+          0.2,
+          1563.410387812306,
+          19.5,
+          38.125,
+          0.25,
+          1537.1144651261757,
+          1466.8789094403633
+        ],
+        "ratings": [
+          -1.7061654351297966,
+          5.879495752102291
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Colorado",
+        "team_id": "38",
+        "conference": "Big 12",
+        "features": [
+          39.0,
+          31.666666666666668,
+          0.6666666666666666,
+          1501.7322283761332,
+          30.8,
+          27.8,
+          0.6,
+          1507.2171455066734,
+          26.125,
+          31.5,
+          0.375,
+          1517.3176849509593,
+          1456.3551657140958
+        ],
+        "ratings": [
+          -1.2103696196522025,
+          1.3506191578508677
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Illinois",
+        "team_id": "356",
+        "conference": "Big Ten",
+        "features": [
+          16.0,
+          29.0,
+          0.0,
+          1540.5643197482732,
+          18.4,
+          23.4,
+          0.4,
+          1509.4857092385978,
+          21.0,
+          23.5,
+          0.5,
+          1500.2989787366398,
+          1512.2108081401786
+        ],
+        "ratings": [
+          -0.22690619625900132,
+          -1.8251622030762777
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "UAB",
+        "team_id": "5",
+        "conference": "American Athletic",
+        "features": [
+          20.333333333333332,
+          17.333333333333332,
+          0.3333333333333333,
+          1500.0973385270638,
+          18.8,
+          18.8,
+          0.4,
+          1484.1240932740088,
+          20.125,
+          21.125,
+          0.5,
+          1501.8893435473149,
+          1451.0006799605735
+        ],
+        "ratings": [
+          -6.434339102626064,
+          -1.7835400185606975
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Alabama",
+        "team_id": "333",
+        "conference": "SEC",
+        "features": [
+          25.0,
+          16.333333333333332,
+          0.6666666666666666,
+          1519.2234405882111,
+          23.2,
+          19.0,
+          0.6,
+          1533.6582747625655,
+          29.75,
+          19.5,
+          0.625,
+          1535.7507336563951,
+          1597.521464002119
+        ],
+        "ratings": [
+          6.146039810356453,
+          -6.490224685649199
+        ],
+        "games": 11,
+        "last_date": "2026-11-29"
+      },
+      {
+        "team": "East Carolina",
+        "team_id": "151",
+        "conference": "American Athletic",
+        "features": [
+          14.333333333333334,
+          21.333333333333332,
+          0.6666666666666666,
+          1457.2226459793662,
+          16.0,
+          18.0,
+          0.8,
+          1464.8391261081792,
+          19.875,
+          21.625,
+          0.625,
+          1468.8279962447587,
+          1513.828149198532
+        ],
+        "ratings": [
+          -5.596604278143153,
+          -1.9965244603718333
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Auburn",
+        "team_id": "2",
+        "conference": "SEC",
+        "features": [
+          32.333333333333336,
+          18.333333333333332,
+          1.0,
+          1501.3635605665668,
+          25.8,
+          27.6,
+          0.6,
+          1527.6739319164633,
+          23.875,
+          25.125,
+          0.625,
+          1546.3213916964844,
+          1513.7275446805231
+        ],
+        "ratings": [
+          3.2363904638594803,
+          -2.699781416761509
+        ],
+        "games": 11,
+        "last_date": "2026-11-29"
+      },
+      {
+        "team": "Baylor",
+        "team_id": "239",
+        "conference": "Big 12",
+        "features": [
+          14.666666666666666,
+          26.0,
+          0.0,
+          1580.870576086758,
+          25.4,
+          23.6,
+          0.4,
+          1547.27277016181,
+          26.5,
+          22.375,
+          0.375,
+          1529.1295111990482,
+          1480.7860287889182
+        ],
+        "ratings": [
+          0.9939256595822398,
+          -4.6816306620442205
+        ],
+        "games": 11,
+        "last_date": "2026-11-29"
+      },
+      {
+        "team": "Florida",
+        "team_id": "57",
+        "conference": "SEC",
+        "features": [
+          27.0,
+          17.0,
+          1.0,
+          1496.0370024155284,
+          19.2,
+          20.2,
+          0.6,
+          1531.711619177079,
+          19.875,
+          26.0,
+          0.5,
+          1533.3067865647088,
+          1519.5665245022253
+        ],
+        "ratings": [
+          2.2780429957985757,
+          -2.917828700963562
+        ],
+        "games": 11,
+        "last_date": "2026-11-27"
+      },
+      {
+        "team": "Florida Atlantic",
+        "team_id": "2226",
+        "conference": "American Athletic",
+        "features": [
+          32.666666666666664,
+          22.666666666666668,
+          0.6666666666666666,
+          1497.497314603913,
+          39.8,
+          29.0,
+          0.6,
+          1519.219842809376,
+          39.875,
+          33.375,
+          0.625,
+          1493.3516391271178,
+          1484.5914796943314
+        ],
+        "ratings": [
+          7.630767705770636,
+          5.692537122802281
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "LSU",
+        "team_id": "99",
+        "conference": "SEC",
+        "features": [
+          19.666666666666668,
+          19.666666666666668,
+          0.3333333333333333,
+          1539.6274540732195,
+          22.0,
+          21.4,
+          0.4,
+          1541.8125877641403,
+          26.25,
+          18.5,
+          0.5,
+          1532.747853457861,
+          1533.9418100718765
+        ],
+        "ratings": [
+          3.5721518849630938,
+          -6.220652766858264
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Clemson",
+        "team_id": "228",
+        "conference": "ACC",
+        "features": [
+          15.666666666666666,
+          15.666666666666666,
+          0.6666666666666666,
+          1506.8371255224677,
+          20.2,
+          16.8,
+          0.8,
+          1492.2408047248714,
+          19.25,
+          19.375,
+          0.625,
+          1502.7272010769288,
+          1553.91662684458
+        ],
+        "ratings": [
+          -4.543018955992963,
+          -5.780645127671768
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Mississippi State",
+        "team_id": "344",
+        "conference": "SEC",
+        "features": [
+          16.333333333333332,
+          35.666666666666664,
+          0.0,
+          1520.5999039822711,
+          13.4,
+          32.2,
+          0.0,
+          1540.4048723086307,
+          15.125,
+          34.0,
+          0.125,
+          1548.2474134478366,
+          1443.8932494261485
+        ],
+        "ratings": [
+          -2.1454632475722506,
+          2.8902929366861576
+        ],
+        "games": 11,
+        "last_date": "2026-11-27"
+      },
+      {
+        "team": "UL Monroe",
+        "team_id": "2433",
+        "conference": "Sun Belt",
+        "features": [
+          18.0,
+          28.666666666666668,
+          0.0,
+          1502.191874534001,
+          18.8,
+          27.6,
+          0.2,
+          1484.6081707166852,
+          18.75,
+          28.5,
+          0.25,
+          1484.9610805656525,
+          1386.097168209813
+        ],
+        "ratings": [
+          -8.561256418310876,
+          5.956770530229384
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Oklahoma",
+        "team_id": "201",
+        "conference": "SEC",
+        "features": [
+          28.666666666666668,
+          18.333333333333332,
+          1.0,
+          1552.5153430586734,
+          26.8,
+          20.8,
+          0.8,
+          1529.8274312738188,
+          24.625,
+          20.5,
+          0.75,
+          1531.64176107568,
+          1583.5497600591684
+        ],
+        "ratings": [
+          0.5198123804608954,
+          -6.816271737218678
+        ],
+        "games": 12,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "UTEP",
+        "team_id": "2638",
+        "conference": "Mountain West",
+        "features": [
+          14.0,
+          36.666666666666664,
+          0.0,
+          1461.9929237012539,
+          12.6,
+          31.6,
+          0.0,
+          1473.2239462053392,
+          11.75,
+          34.125,
+          0.0,
+          1470.8744881253904,
+          1342.7383182284896
+        ],
+        "ratings": [
+          -9.223020976104966,
+          8.95419362703691
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "South Carolina",
+        "team_id": "2579",
+        "conference": "SEC",
+        "features": [
+          9.666666666666666,
+          29.666666666666668,
+          0.0,
+          1539.9645313527096,
+          17.6,
+          24.6,
+          0.4,
+          1543.7306647175897,
+          23.375,
+          25.125,
+          0.5,
+          1535.568243758057,
+          1490.1597609558069
+        ],
+        "ratings": [
+          1.2807333174799242,
+          -0.5582525970386636
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Kent State",
+        "team_id": "2309",
+        "conference": "Mid-American",
+        "features": [
+          14.333333333333334,
+          23.333333333333332,
+          0.0,
+          1466.655259858919,
+          17.6,
+          24.2,
+          0.2,
+          1447.3074739011572,
+          13.375,
+          25.125,
+          0.125,
+          1475.4990810344802,
+          1390.9263332410976
+        ],
+        "ratings": [
+          -10.536741906805451,
+          4.334379184367525
+        ],
+        "games": 11,
+        "last_date": "2026-11-25"
+      },
+      {
+        "team": "Texas",
+        "team_id": "251",
+        "conference": "SEC",
+        "features": [
+          26.0,
+          14.333333333333334,
+          0.6666666666666666,
+          1536.0454253352616,
+          26.8,
+          16.8,
+          0.8,
+          1541.8887746022706,
+          27.875,
+          17.625,
+          0.75,
+          1534.7239576471698,
+          1619.9092584622836
+        ],
+        "ratings": [
+          4.493580167355492,
+          -8.817270206500147
+        ],
+        "games": 13,
+        "last_date": "2026-12-05"
+      },
+      {
+        "team": "Texas State",
+        "team_id": "326",
+        "conference": "Pac-12",
+        "features": [
+          36.666666666666664,
+          28.666666666666668,
+          0.6666666666666666,
+          1476.1260224793175,
+          39.4,
+          30.6,
+          0.6,
+          1496.6690321377314,
+          39.0,
+          28.5,
+          0.625,
+          1483.5387353577285,
+          1503.7657234039173
+        ],
+        "ratings": [
+          7.866999366592854,
+          3.47960205043564
+        ],
+        "games": 11,
+        "last_date": "2026-11-29"
+      },
+      {
+        "team": "Texas A&M",
+        "team_id": "245",
+        "conference": "SEC",
+        "features": [
+          6.666666666666667,
+          22.0,
+          0.0,
+          1585.1899862855846,
+          9.8,
+          22.8,
+          0.0,
+          1569.4794866389068,
+          11.875,
+          22.875,
+          0.125,
+          1546.6279701318288,
+          1504.0343006388443
+        ],
+        "ratings": [
+          -2.980716014574319,
+          -5.26046410515766
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Missouri State",
+        "team_id": "2623",
+        "conference": "Conference USA",
+        "features": [
+          25.333333333333332,
+          32.666666666666664,
+          0.3333333333333333,
+          1510.006571135789,
+          24.0,
+          24.8,
+          0.4,
+          1480.7776614862594,
+          24.375,
+          30.0,
+          0.375,
+          1478.9053340313067,
+          1460.2531526448581
+        ],
+        "ratings": [
+          -2.6212743689818008,
+          5.3125274443357275
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Tulsa",
+        "team_id": "202",
+        "conference": "American Athletic",
+        "features": [
+          34.0,
+          21.0,
+          0.6666666666666666,
+          1469.1153060012464,
+          39.4,
+          22.2,
+          0.6,
+          1498.1805431749106,
+          38.125,
+          25.875,
+          0.5,
+          1494.5086311029204,
+          1460.3534453579227
+        ],
+        "ratings": [
+          2.5286403441543674,
+          -1.5885495065640716
+        ],
+        "games": 11,
+        "last_date": "2026-11-27"
+      },
+      {
+        "team": "Oklahoma State",
+        "team_id": "197",
+        "conference": "Big 12",
+        "features": [
+          35.333333333333336,
+          42.0,
+          0.6666666666666666,
+          1530.737606027602,
+          44.2,
+          41.0,
+          0.6,
+          1520.6147134878993,
+          44.0,
+          36.5,
+          0.625,
+          1507.9780800733488,
+          1474.4816439117556
+        ],
+        "ratings": [
+          9.41545615683012,
+          3.7244031625031915
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Cincinnati",
+        "team_id": "2132",
+        "conference": "Big 12",
+        "features": [
+          19.333333333333332,
+          37.0,
+          0.3333333333333333,
+          1522.2441756874784,
+          21.4,
+          38.2,
+          0.2,
+          1538.8329197874984,
+          24.125,
+          36.75,
+          0.25,
+          1536.5929253757697,
+          1485.5547217919204
+        ],
+        "ratings": [
+          1.4280896923354565,
+          3.0763143160031436
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Boston College",
+        "team_id": "103",
+        "conference": "ACC",
+        "features": [
+          15.0,
+          33.666666666666664,
+          0.3333333333333333,
+          1573.1971382120353,
+          14.2,
+          35.8,
+          0.2,
+          1544.3615654412529,
+          20.375,
+          31.5,
+          0.375,
+          1538.6704170515286,
+          1443.8571979273688
+        ],
+        "ratings": [
+          -5.003608672798477,
+          2.065620479424682
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Houston",
+        "team_id": "248",
+        "conference": "Big 12",
+        "features": [
+          32.0,
+          33.333333333333336,
+          0.6666666666666666,
+          1467.3297769141761,
+          28.0,
+          29.0,
+          0.6,
+          1496.2078180745252,
+          29.625,
+          26.25,
+          0.75,
+          1491.6882628443823,
+          1552.08528010764
+        ],
+        "ratings": [
+          4.114596906101896,
+          -2.8123631151057276
+        ],
+        "games": 11,
+        "last_date": "2026-11-29"
+      },
+      {
+        "team": "Oregon State",
+        "team_id": "204",
+        "conference": "Pac-12",
+        "features": [
+          36.666666666666664,
+          26.666666666666668,
+          0.6666666666666666,
+          1533.3082662020772,
+          30.6,
+          32.0,
+          0.4,
+          1521.8098463260621,
+          40.375,
+          28.75,
+          0.625,
+          1498.6290598974479,
+          1470.3298935930611
+        ],
+        "ratings": [
+          5.187601518859075,
+          1.2019786094333325
+        ],
+        "games": 11,
+        "last_date": "2026-11-29"
+      },
+      {
+        "team": "West Virginia",
+        "team_id": "277",
+        "conference": "Big 12",
+        "features": [
+          24.333333333333332,
+          41.0,
+          0.0,
+          1535.8987503509707,
+          29.0,
+          39.2,
+          0.2,
+          1544.363868725227,
+          32.875,
+          41.875,
+          0.25,
+          1535.8643105341362,
+          1456.786595125523
+        ],
+        "ratings": [
+          4.240652540149024,
+          6.467728854763557
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Coastal Carolina",
+        "team_id": "324",
+        "conference": "Sun Belt",
+        "features": [
+          20.666666666666668,
+          41.666666666666664,
+          0.3333333333333333,
+          1528.7449338928097,
+          20.2,
+          33.2,
+          0.4,
+          1495.6559553527636,
+          23.0,
+          31.625,
+          0.375,
+          1492.1507597779387,
+          1452.1593636259836
+        ],
+        "ratings": [
+          -3.9006702232327735,
+          4.705585016375521
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Miami",
+        "team_id": "2390",
+        "conference": "ACC",
+        "features": [
+          34.666666666666664,
+          21.666666666666668,
+          0.6666666666666666,
+          1501.2866759503504,
+          32.8,
+          24.2,
+          0.6,
+          1536.8402467904377,
+          37.125,
+          26.75,
+          0.75,
+          1519.7503171811566,
+          1609.1133218244977
+        ],
+        "ratings": [
+          11.37289625278443,
+          -4.630133128634214
+        ],
+        "games": 12,
+        "last_date": "2026-12-05"
+      },
+      {
+        "team": "Pittsburgh",
+        "team_id": "221",
+        "conference": "ACC",
+        "features": [
+          12.333333333333334,
+          33.0,
+          0.0,
+          1488.7349298273273,
+          18.8,
+          32.4,
+          0.2,
+          1509.4655219631159,
+          20.875,
+          30.375,
+          0.25,
+          1492.8447625848935,
+          1492.1444571923676
+        ],
+        "ratings": [
+          -2.032320708617346,
+          -0.4387807617826066
+        ],
+        "games": 11,
+        "last_date": "2026-11-29"
+      },
+      {
+        "team": "Miami (OH)",
+        "team_id": "193",
+        "conference": "Mid-American",
+        "features": [
+          27.333333333333332,
+          14.666666666666666,
+          1.0,
+          1505.8261058426433,
+          28.2,
+          21.0,
+          0.8,
+          1492.7733717210735,
+          26.875,
+          20.25,
+          0.75,
+          1465.970556962037,
+          1538.488006876968
+        ],
+        "ratings": [
+          -1.4758774025997379,
+          0.3268156957187112
+        ],
+        "games": 11,
+        "last_date": "2026-11-25"
+      },
+      {
+        "team": "Duke",
+        "team_id": "150",
+        "conference": "ACC",
+        "features": [
+          14.0,
+          29.0,
+          0.0,
+          1570.4700253354702,
+          26.0,
+          18.4,
+          0.4,
+          1534.1418948857888,
+          24.25,
+          20.0,
+          0.375,
+          1519.844614888506,
+          1537.1228722599124
+        ],
+        "ratings": [
+          1.7841041749225857,
+          -5.654456537832798
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Tulane",
+        "team_id": "2655",
+        "conference": "American Athletic",
+        "features": [
+          24.0,
+          25.0,
+          0.6666666666666666,
+          1486.646169745007,
+          24.0,
+          33.2,
+          0.6,
+          1459.2182711831106,
+          23.375,
+          30.625,
+          0.5,
+          1487.7395811487147,
+          1549.5187588888484
+        ],
+        "ratings": [
+          -3.831401972681846,
+          0.7749126012631605
+        ],
+        "games": 12,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Indiana",
+        "team_id": "84",
+        "conference": "Big Ten",
+        "features": [
+          32.0,
+          20.666666666666668,
+          0.6666666666666666,
+          1489.5737262484365,
+          29.2,
+          18.2,
+          0.8,
+          1514.4565234729016,
+          24.25,
+          16.625,
+          0.75,
+          1535.5817734723648,
+          1628.374669465692
+        ],
+        "ratings": [
+          4.710513040097835,
+          -9.326224802159746
+        ],
+        "games": 12,
+        "last_date": "2026-12-06"
+      },
+      {
+        "team": "North Texas",
+        "team_id": "249",
+        "conference": "American Athletic",
+        "features": [
+          28.333333333333332,
+          25.0,
+          0.3333333333333333,
+          1524.4932649745735,
+          30.6,
+          26.6,
+          0.4,
+          1504.3120182801424,
+          37.5,
+          27.875,
+          0.625,
+          1486.3356872261725,
+          1542.7774310161992
+        ],
+        "ratings": [
+          8.002387068198532,
+          2.765841223698767
+        ],
+        "games": 12,
+        "last_date": "2026-12-06"
+      },
+      {
+        "team": "Iowa",
+        "team_id": "2294",
+        "conference": "Big Ten",
+        "features": [
+          31.0,
+          10.333333333333334,
+          1.0,
+          1482.3682327383892,
+          29.4,
+          8.2,
+          1.0,
+          1493.1935157180392,
+          26.5,
+          13.625,
+          0.75,
+          1514.448182252382,
+          1593.55496345227
+        ],
+        "ratings": [
+          2.4381579479384095,
+          -10.367082533665835
+        ],
+        "games": 11,
+        "last_date": "2026-11-27"
+      },
+      {
+        "team": "Northern Illinois",
+        "team_id": "2459",
+        "conference": "Mountain West",
+        "features": [
+          21.0,
+          27.666666666666668,
+          0.3333333333333333,
+          1437.4647040974805,
+          21.2,
+          28.8,
+          0.2,
+          1462.183321006977,
+          19.625,
+          33.625,
+          0.125,
+          1461.8318683002828,
+          1383.626473659812
+        ],
+        "ratings": [
+          -6.8197884693502395,
+          7.722154173310767
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Michigan",
+        "team_id": "130",
+        "conference": "Big Ten",
+        "features": [
+          8.333333333333334,
+          30.666666666666668,
+          0.3333333333333333,
+          1590.396734522139,
+          11.8,
+          25.6,
+          0.4,
+          1529.7279563539792,
+          12.5,
+          22.375,
+          0.375,
+          1536.451358028212,
+          1545.3683876601594
+        ],
+        "ratings": [
+          -5.442757100363761,
+          -4.80940738445606
+        ],
+        "games": 12,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Western Michigan",
+        "team_id": "2711",
+        "conference": "Mid-American",
+        "features": [
+          33.333333333333336,
+          23.0,
+          0.6666666666666666,
+          1453.950394135177,
+          32.2,
+          24.8,
+          0.6,
+          1468.8318917807796,
+          30.0,
+          20.25,
+          0.75,
+          1463.5814491501178,
+          1532.9340201802509
+        ],
+        "ratings": [
+          -0.8422252295941598,
+          -0.8543761991308791
+        ],
+        "games": 11,
+        "last_date": "2026-11-25"
+      },
+      {
+        "team": "Michigan State",
+        "team_id": "127",
+        "conference": "Big Ten",
+        "features": [
+          15.333333333333334,
+          29.0,
+          0.3333333333333333,
+          1527.502892671095,
+          14.2,
+          24.2,
+          0.4,
+          1535.9375715132808,
+          16.5,
+          26.75,
+          0.25,
+          1522.525214481265,
+          1439.4182796350947
+        ],
+        "ratings": [
+          -3.9039088964906,
+          -0.6370839421289861
+        ],
+        "games": 12,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Toledo",
+        "team_id": "2649",
+        "conference": "Mid-American",
+        "features": [
+          23.333333333333332,
+          15.666666666666666,
+          1.0,
+          1509.1535848259336,
+          22.8,
+          12.8,
+          1.0,
+          1472.6991484670011,
+          25.125,
+          17.375,
+          0.875,
+          1477.6329199797888,
+          1581.817804701065
+        ],
+        "ratings": [
+          0.31793032968213986,
+          -1.9793280770600834
+        ],
+        "games": 12,
+        "last_date": "2026-12-05"
+      },
+      {
+        "team": "Nebraska",
+        "team_id": "158",
+        "conference": "Big Ten",
+        "features": [
+          23.0,
+          19.666666666666668,
+          0.6666666666666666,
+          1544.5651189047933,
+          18.4,
+          20.0,
+          0.4,
+          1539.2711083176446,
+          21.375,
+          20.0,
+          0.375,
+          1542.9896671917168,
+          1507.8169923206824
+        ],
+        "ratings": [
+          0.8567387020808046,
+          -5.952106959057559
+        ],
+        "games": 11,
+        "last_date": "2026-11-27"
+      },
+      {
+        "team": "Ohio",
+        "team_id": "195",
+        "conference": "Mid-American",
+        "features": [
+          27.666666666666668,
+          32.0,
+          0.3333333333333333,
+          1493.5756297822948,
+          27.0,
+          27.2,
+          0.6,
+          1467.844377223273,
+          28.375,
+          20.875,
+          0.75,
+          1463.572112681818,
+          1549.0619935299844
+        ],
+        "ratings": [
+          -0.39578025735776773,
+          1.9786316147277967
+        ],
+        "games": 11,
+        "last_date": "2026-11-27"
+      },
+      {
+        "team": "Ohio State",
+        "team_id": "194",
+        "conference": "Big Ten",
+        "features": [
+          33.666666666666664,
+          16.666666666666668,
+          0.6666666666666666,
+          1520.0169543827972,
+          29.4,
+          24.2,
+          0.4,
+          1545.0104226081826,
+          30.25,
+          20.75,
+          0.625,
+          1543.3348075314702,
+          1608.2613665188321
+        ],
+        "ratings": [
+          8.730007843242266,
+          -7.278456642187441
+        ],
+        "games": 12,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Ball State",
+        "team_id": "2050",
+        "conference": "Mid-American",
+        "features": [
+          15.0,
+          26.666666666666668,
+          0.0,
+          1504.7949588505942,
+          21.8,
+          25.6,
+          0.2,
+          1468.3169543821402,
+          22.375,
+          30.375,
+          0.25,
+          1479.9037174166738,
+          1396.2693414876915
+        ],
+        "ratings": [
+          -5.869233809129681,
+          6.857315524595893
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Oregon",
+        "team_id": "2483",
+        "conference": "Big Ten",
+        "features": [
+          34.333333333333336,
+          15.666666666666666,
+          0.6666666666666666,
+          1511.2829431727405,
+          35.6,
+          20.2,
+          0.8,
+          1534.948324702826,
+          27.5,
+          19.125,
+          0.625,
+          1526.8774438925232,
+          1607.6794507002787
+        ],
+        "ratings": [
+          7.238736032170366,
+          -5.829418902658141
+        ],
+        "games": 11,
+        "last_date": "2026-11-29"
+      },
+      {
+        "team": "Boise State",
+        "team_id": "68",
+        "conference": "Pac-12",
+        "features": [
+          32.333333333333336,
+          22.333333333333332,
+          0.6666666666666666,
+          1463.659810966784,
+          41.4,
+          29.2,
+          0.8,
+          1453.8624326537158,
+          40.25,
+          29.0,
+          0.875,
+          1468.8450179785464,
+          1606.2368653218
+        ],
+        "ratings": [
+          5.8319443691925095,
+          -0.34117603450199013
+        ],
+        "games": 12,
+        "last_date": "2026-12-05"
+      },
+      {
+        "team": "Penn State",
+        "team_id": "213",
+        "conference": "Big Ten",
+        "features": [
+          31.0,
+          21.666666666666668,
+          0.6666666666666666,
+          1454.8896748983298,
+          30.4,
+          21.4,
+          0.8,
+          1464.8838362454285,
+          25.75,
+          24.125,
+          0.5,
+          1492.8977589372967,
+          1535.4469019936816
+        ],
+        "ratings": [
+          2.5210733446920064,
+          -3.1929201598844994
+        ],
+        "games": 12,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Marshall",
+        "team_id": "276",
+        "conference": "Sun Belt",
+        "features": [
+          23.666666666666668,
+          21.333333333333332,
+          0.6666666666666666,
+          1432.145008638384,
+          24.0,
+          27.2,
+          0.6,
+          1453.7467689227794,
+          22.25,
+          27.625,
+          0.5,
+          1476.360781896262,
+          1506.162027527633
+        ],
+        "ratings": [
+          -4.065067271780549,
+          3.2511773248015086
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Fresno State",
+        "team_id": "278",
+        "conference": "Pac-12",
+        "features": [
+          31.333333333333332,
+          39.0,
+          0.3333333333333333,
+          1455.303834416489,
+          28.4,
+          31.2,
+          0.4,
+          1462.9260317384967,
+          27.75,
+          28.25,
+          0.375,
+          1479.342578105875,
+          1502.996634175653
+        ],
+        "ratings": [
+          -0.8911413154862923,
+          -0.3796082491413688
+        ],
+        "games": 12,
+        "last_date": "2026-11-29"
+      },
+      {
+        "team": "Colorado State",
+        "team_id": "36",
+        "conference": "Pac-12",
+        "features": [
+          25.666666666666668,
+          57.0,
+          0.0,
+          1511.7362465691115,
+          25.8,
+          53.2,
+          0.0,
+          1520.7042563011503,
+          29.75,
+          54.625,
+          0.125,
+          1500.9007839892108,
+          1398.8155239086595
+        ],
+        "ratings": [
+          2.9250305816192523,
+          17.081786823052546
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Wyoming",
+        "team_id": "2751",
+        "conference": "Mountain West",
+        "features": [
+          18.0,
+          18.666666666666668,
+          0.3333333333333333,
+          1474.706101139368,
+          24.6,
+          21.0,
+          0.6,
+          1496.6330362588328,
+          22.5,
+          21.125,
+          0.625,
+          1487.8952861852958,
+          1475.4306742583667
+        ],
+        "ratings": [
+          -6.648472823274562,
+          -2.2471403375832293
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Arkansas State",
+        "team_id": "2032",
+        "conference": "Sun Belt",
+        "features": [
+          15.0,
+          27.666666666666668,
+          0.3333333333333333,
+          1485.9725292133282,
+          20.0,
+          26.8,
+          0.4,
+          1458.3240618527593,
+          24.0,
+          28.25,
+          0.375,
+          1464.4870356924646,
+          1463.4971255088644
+        ],
+        "ratings": [
+          -5.34469511999401,
+          1.755592788608629
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "South Florida",
+        "team_id": "58",
+        "conference": "American Athletic",
+        "features": [
+          29.666666666666668,
+          37.0,
+          0.3333333333333333,
+          1528.2932760707902,
+          27.2,
+          28.2,
+          0.4,
+          1507.685408527592,
+          25.25,
+          23.875,
+          0.375,
+          1488.5018611703301,
+          1514.5291280174988
+        ],
+        "ratings": [
+          -0.16458177607959332,
+          -1.1462685871851794
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Florida International",
+        "team_id": "2229",
+        "conference": "Conference USA",
+        "features": [
+          22.666666666666668,
+          25.0,
+          0.3333333333333333,
+          1448.277840522943,
+          20.2,
+          28.8,
+          0.4,
+          1471.1833950417247,
+          21.25,
+          25.0,
+          0.375,
+          1471.1308362959523,
+          1460.0951759453126
+        ],
+        "ratings": [
+          -5.930497878997091,
+          -0.8136693811419068
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "James Madison",
+        "team_id": "256",
+        "conference": "Sun Belt",
+        "features": [
+          47.333333333333336,
+          26.333333333333332,
+          0.6666666666666666,
+          1463.7172938101685,
+          38.8,
+          27.4,
+          0.4,
+          1473.3311961947463,
+          39.375,
+          25.0,
+          0.625,
+          1476.1766788422399,
+          1593.659816035856
+        ],
+        "ratings": [
+          9.744942109961853,
+          -2.1516755859064856
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Liberty",
+        "team_id": "2335",
+        "conference": "Conference USA",
+        "features": [
+          38.0,
+          21.0,
+          0.6666666666666666,
+          1507.7869052875676,
+          34.4,
+          20.0,
+          0.8,
+          1481.9884901973605,
+          36.25,
+          14.875,
+          0.875,
+          1473.2019768402001,
+          1558.5659136361805
+        ],
+        "ratings": [
+          2.960432842132505,
+          -4.326354114292076
+        ],
+        "games": 12,
+        "last_date": "2026-12-04"
+      },
+      {
+        "team": "Troy",
+        "team_id": "2653",
+        "conference": "Sun Belt",
+        "features": [
+          9.333333333333334,
+          31.0,
+          0.0,
+          1477.8794576110174,
+          13.8,
+          31.0,
+          0.2,
+          1510.9827485284836,
+          18.0,
+          30.375,
+          0.25,
+          1487.5232570754001,
+          1462.6898717082665
+        ],
+        "ratings": [
+          -7.915258348362216,
+          1.8747549424154963
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Sam Houston",
+        "team_id": "2534",
+        "conference": "Conference USA",
+        "features": [
+          17.0,
+          28.333333333333332,
+          0.0,
+          1459.480029630503,
+          13.6,
+          31.2,
+          0.0,
+          1479.5718097288277,
+          12.25,
+          29.625,
+          0.0,
+          1480.35380974533,
+          1375.5828302331188
+        ],
+        "ratings": [
+          -9.163566065047263,
+          3.955748192792236
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Ole Miss",
+        "team_id": "145",
+        "conference": "SEC",
+        "features": [
+          21.666666666666668,
+          27.666666666666668,
+          0.3333333333333333,
+          1545.4681346535644,
+          27.4,
+          26.4,
+          0.4,
+          1541.0486648734127,
+          31.0,
+          25.5,
+          0.5,
+          1536.3257276271115,
+          1583.1913880092811
+        ],
+        "ratings": [
+          7.243753685697195,
+          -2.2331613402629986
+        ],
+        "games": 11,
+        "last_date": "2026-11-27"
+      },
+      {
+        "team": "Louisville",
+        "team_id": "97",
+        "conference": "ACC",
+        "features": [
+          26.333333333333332,
+          16.0,
+          0.6666666666666666,
+          1500.216275469097,
+          35.0,
+          17.8,
+          0.8,
+          1486.6596574221492,
+          35.125,
+          20.75,
+          0.75,
+          1484.467080192659,
+          1551.31034528231
+        ],
+        "ratings": [
+          6.054106703475517,
+          -3.3296283480001914
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "California",
+        "team_id": "25",
+        "conference": "ACC",
+        "features": [
+          25.333333333333332,
+          32.333333333333336,
+          0.3333333333333333,
+          1485.357380025221,
+          21.2,
+          37.4,
+          0.2,
+          1503.5936360848755,
+          21.125,
+          35.875,
+          0.25,
+          1509.8333310308358,
+          1456.4577370114644
+        ],
+        "ratings": [
+          -3.155757219586116,
+          4.682366563362606
+        ],
+        "games": 11,
+        "last_date": "2026-11-29"
+      },
+      {
+        "team": "UCLA",
+        "team_id": "26",
+        "conference": "Big Ten",
+        "features": [
+          15.666666666666666,
+          31.333333333333332,
+          0.0,
+          1580.4838785050706,
+          20.6,
+          25.6,
+          0.4,
+          1559.843467882361,
+          21.875,
+          18.125,
+          0.625,
+          1521.1300027855552,
+          1534.628074189739
+        ],
+        "ratings": [
+          1.0481716766204567,
+          -4.028196551362275
+        ],
+        "games": 13,
+        "last_date": "2026-12-06"
+      },
+      {
+        "team": "Washington",
+        "team_id": "264",
+        "conference": "Big Ten",
+        "features": [
+          27.0,
+          21.666666666666668,
+          1.0,
+          1564.2301257901627,
+          24.6,
+          20.6,
+          0.8,
+          1545.0808334554526,
+          25.75,
+          24.375,
+          0.625,
+          1533.6067732142112,
+          1562.8862652713085
+        ],
+        "ratings": [
+          2.4940562276030565,
+          -3.5786675428858863
+        ],
+        "games": 11,
+        "last_date": "2026-11-29"
+      },
+      {
+        "team": "Washington State",
+        "team_id": "265",
+        "conference": "Pac-12",
+        "features": [
+          35.666666666666664,
+          21.0,
+          0.6666666666666666,
+          1477.1285393187165,
+          27.4,
+          24.0,
+          0.4,
+          1498.03451087743,
+          23.625,
+          26.375,
+          0.25,
+          1494.5758523145648,
+          1442.6729900372172
+        ],
+        "ratings": [
+          -3.903711684629411,
+          -2.1661857558587645
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Notre Dame",
+        "team_id": "87",
+        "conference": "FBS Independents",
+        "features": [
+          39.0,
+          9.0,
+          1.0,
+          1490.7189552468033,
+          36.6,
+          12.8,
+          1.0,
+          1516.998169203756,
+          37.75,
+          15.625,
+          0.875,
+          1513.2872431599717,
+          1641.9359206832123
+        ],
+        "ratings": [
+          10.026457359658892,
+          -10.176095276119137
+        ],
+        "games": 12,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Wisconsin",
+        "team_id": "275",
+        "conference": "Big Ten",
+        "features": [
+          30.333333333333332,
+          13.0,
+          0.6666666666666666,
+          1444.191220042104,
+          24.4,
+          15.8,
+          0.6,
+          1465.7278624515359,
+          23.0,
+          13.25,
+          0.625,
+          1486.8263618691444,
+          1510.4861168379634
+        ],
+        "ratings": [
+          -1.588970710202243,
+          -8.178991160697128
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Nevada",
+        "team_id": "2440",
+        "conference": "Mountain West",
+        "features": [
+          19.333333333333332,
+          16.333333333333332,
+          0.6666666666666666,
+          1469.1447042568243,
+          12.2,
+          21.4,
+          0.4,
+          1500.176087031551,
+          17.0,
+          20.5,
+          0.5,
+          1486.5943219335445,
+          1435.8742177887966
+        ],
+        "ratings": [
+          -7.219180628787192,
+          -1.0191464417346994
+        ],
+        "games": 11,
+        "last_date": "2026-11-29"
+      },
+      {
+        "team": "Western Kentucky",
+        "team_id": "98",
+        "conference": "Conference USA",
+        "features": [
+          26.333333333333332,
+          34.666666666666664,
+          0.3333333333333333,
+          1534.4839851592253,
+          28.4,
+          38.0,
+          0.2,
+          1503.620125106167,
+          25.625,
+          30.0,
+          0.375,
+          1482.449247361476,
+          1476.1853574232641
+        ],
+        "ratings": [
+          -1.3213337958805416,
+          5.677887597505503
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "New Mexico",
+        "team_id": "167",
+        "conference": "Mountain West",
+        "features": [
+          32.0,
+          21.0,
+          1.0,
+          1525.3225130679577,
+          28.8,
+          17.4,
+          0.8,
+          1509.4831131013493,
+          25.875,
+          16.125,
+          0.875,
+          1498.8768444865636,
+          1577.0550965990296
+        ],
+        "ratings": [
+          2.9848678849336396,
+          -5.379475562377446
+        ],
+        "games": 12,
+        "last_date": "2026-12-05"
+      },
+      {
+        "team": "Central Michigan",
+        "team_id": "2117",
+        "conference": "Mid-American",
+        "features": [
+          22.0,
+          19.0,
+          0.6666666666666666,
+          1446.7233470041617,
+          25.6,
+          18.4,
+          0.6,
+          1461.4161962527614,
+          24.625,
+          20.125,
+          0.5,
+          1474.3359548065255,
+          1476.0187235190804
+        ],
+        "ratings": [
+          -5.831454708060071,
+          -0.43193614215531495
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "SMU",
+        "team_id": "2567",
+        "conference": "ACC",
+        "features": [
+          14.666666666666666,
+          36.0,
+          0.0,
+          1551.4288733334513,
+          24.4,
+          33.2,
+          0.2,
+          1522.7154121598073,
+          28.625,
+          26.875,
+          0.5,
+          1506.414495582072,
+          1542.4333169367017
+        ],
+        "ratings": [
+          2.741952164628341,
+          -0.51014015681961
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Southern Miss",
+        "team_id": "2572",
+        "conference": "Sun Belt",
+        "features": [
+          31.0,
+          37.666666666666664,
+          0.3333333333333333,
+          1486.658682237318,
+          30.2,
+          37.6,
+          0.4,
+          1491.7787628031492,
+          29.125,
+          37.125,
+          0.375,
+          1494.044718684849,
+          1432.3445307018164
+        ],
+        "ratings": [
+          -0.10815942127763499,
+          7.615875573804966
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Georgia",
+        "team_id": "61",
+        "conference": "SEC",
+        "features": [
+          43.666666666666664,
+          7.666666666666667,
+          1.0,
+          1534.8984680725782,
+          44.2,
+          10.2,
+          1.0,
+          1550.3191365722225,
+          36.5,
+          12.875,
+          0.875,
+          1543.048862409991,
+          1668.529037708903
+        ],
+        "ratings": [
+          11.57510290448788,
+          -11.549127777267541
+        ],
+        "games": 12,
+        "last_date": "2026-12-05"
+      },
+      {
+        "team": "Kentucky",
+        "team_id": "96",
+        "conference": "SEC",
+        "features": [
+          17.333333333333332,
+          23.333333333333332,
+          0.3333333333333333,
+          1530.8820324980736,
+          18.4,
+          24.2,
+          0.4,
+          1531.5588187224494,
+          22.875,
+          25.25,
+          0.625,
+          1530.6846673683767,
+          1513.6752610041037
+        ],
+        "ratings": [
+          -0.008580117755520412,
+          -1.7851897353672839
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Charlotte",
+        "team_id": "2429",
+        "conference": "American Athletic",
+        "features": [
+          18.666666666666668,
+          29.0,
+          0.0,
+          1492.70757663874,
+          19.8,
+          29.6,
+          0.0,
+          1495.6485592782387,
+          19.375,
+          36.0,
+          0.125,
+          1498.6311013355169,
+          1363.5835475929346
+        ],
+        "ratings": [
+          -7.272448773085342,
+          7.478888215441101
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Minnesota",
+        "team_id": "135",
+        "conference": "Big Ten",
+        "features": [
+          13.0,
+          29.0,
+          0.3333333333333333,
+          1511.4668410814818,
+          15.0,
+          28.8,
+          0.2,
+          1538.559965741715,
+          15.125,
+          26.125,
+          0.375,
+          1530.4503261908314,
+          1499.2083016358376
+        ],
+        "ratings": [
+          -3.3045136053123696,
+          -0.7134630179900999
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Kansas",
+        "team_id": "2305",
+        "conference": "Big 12",
+        "features": [
+          37.666666666666664,
+          31.333333333333332,
+          0.3333333333333333,
+          1514.8149237073255,
+          32.2,
+          29.8,
+          0.2,
+          1502.711967088537,
+          29.25,
+          31.125,
+          0.25,
+          1510.151689175693,
+          1444.5486225962914
+        ],
+        "ratings": [
+          3.269482358705178,
+          -0.6448291293829804
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Missouri",
+        "team_id": "142",
+        "conference": "SEC",
+        "features": [
+          26.666666666666668,
+          32.0,
+          0.3333333333333333,
+          1575.2103242909543,
+          26.8,
+          28.0,
+          0.4,
+          1552.5090959913905,
+          26.125,
+          24.25,
+          0.5,
+          1552.8548009220324,
+          1539.5438110010502
+        ],
+        "ratings": [
+          3.2229789067413486,
+          -2.1140482405333882
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Tennessee",
+        "team_id": "2633",
+        "conference": "SEC",
+        "features": [
+          25.0,
+          10.666666666666666,
+          1.0,
+          1517.1050232720897,
+          26.6,
+          13.0,
+          0.8,
+          1512.920969262795,
+          25.875,
+          13.25,
+          0.875,
+          1510.3682551034049,
+          1595.9252857634847
+        ],
+        "ratings": [
+          4.0237807546661815,
+          -8.265497009233806
+        ],
+        "games": 11,
+        "last_date": "2026-11-29"
+      },
+      {
+        "team": "Arizona State",
+        "team_id": "9",
+        "conference": "Big 12",
+        "features": [
+          24.666666666666668,
+          28.333333333333332,
+          0.3333333333333333,
+          1494.7280732230975,
+          22.8,
+          24.4,
+          0.4,
+          1504.8201437212288,
+          24.625,
+          25.5,
+          0.5,
+          1511.7719810014205,
+          1516.7771078182966
+        ],
+        "ratings": [
+          -0.23565741353058922,
+          -0.8738306154428811
+        ],
+        "games": 11,
+        "last_date": "2026-11-29"
+      },
+      {
+        "team": "Vanderbilt",
+        "team_id": "238",
+        "conference": "SEC",
+        "features": [
+          15.0,
+          27.0,
+          0.0,
+          1563.745685035439,
+          17.4,
+          27.6,
+          0.2,
+          1537.0628087218972,
+          17.375,
+          32.375,
+          0.125,
+          1539.8753070456066,
+          1480.252875157689
+        ],
+        "ratings": [
+          -1.816171361877795,
+          0.384044155476401
+        ],
+        "games": 11,
+        "last_date": "2026-11-29"
+      },
+      {
+        "team": "Delaware",
+        "team_id": "48",
+        "conference": "Conference USA",
+        "features": [
+          26.666666666666668,
+          24.666666666666668,
+          0.6666666666666666,
+          1479.148850967046,
+          31.0,
+          27.4,
+          0.6,
+          1482.5742509829993,
+          32.5,
+          29.75,
+          0.5,
+          1478.8645283452383,
+          1483.3969865072772
+        ],
+        "ratings": [
+          1.0313950474623228,
+          4.081184551805907
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Kansas State",
+        "team_id": "2306",
+        "conference": "Big 12",
+        "features": [
+          19.333333333333332,
+          31.0,
+          0.0,
+          1520.0769643584397,
+          22.0,
+          37.2,
+          0.0,
+          1489.377587136593,
+          22.25,
+          34.125,
+          0.125,
+          1495.1166298187343,
+          1461.058865767193
+        ],
+        "ratings": [
+          -0.10944052773048785,
+          1.8097324882443049
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Texas Tech",
+        "team_id": "2641",
+        "conference": "Big 12",
+        "features": [
+          33.666666666666664,
+          23.666666666666668,
+          0.6666666666666666,
+          1543.2047636333857,
+          41.2,
+          29.2,
+          0.8,
+          1515.7867473364226,
+          39.625,
+          29.25,
+          0.75,
+          1519.9439501263728,
+          1613.066265245738
+        ],
+        "ratings": [
+          9.401189259142505,
+          -3.8272793178763678
+        ],
+        "games": 12,
+        "last_date": "2026-12-05"
+      },
+      {
+        "team": "Iowa State",
+        "team_id": "66",
+        "conference": "Big 12",
+        "features": [
+          32.0,
+          27.0,
+          0.6666666666666666,
+          1474.905670545102,
+          35.6,
+          34.4,
+          0.6,
+          1474.349144142377,
+          29.5,
+          34.625,
+          0.5,
+          1499.0146066235209,
+          1515.0264870874753
+        ],
+        "ratings": [
+          2.2542707760304324,
+          0.5926819019414878
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "UCF",
+        "team_id": "2116",
+        "conference": "Big 12",
+        "features": [
+          29.666666666666668,
+          30.0,
+          0.3333333333333333,
+          1497.6160462375353,
+          26.2,
+          32.6,
+          0.4,
+          1486.7397722858323,
+          26.875,
+          32.875,
+          0.375,
+          1500.111359092278,
+          1465.6333309234956
+        ],
+        "ratings": [
+          1.363528616138312,
+          0.9783460632475357
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "BYU",
+        "team_id": "252",
+        "conference": "Big 12",
+        "features": [
+          33.666666666666664,
+          15.333333333333334,
+          1.0,
+          1484.5349078943807,
+          29.6,
+          18.8,
+          0.8,
+          1515.8219277945457,
+          28.875,
+          20.875,
+          0.75,
+          1523.2737244552197,
+          1607.8209674135612
+        ],
+        "ratings": [
+          3.3655069033499565,
+          -7.295499983167769
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Arizona",
+        "team_id": "12",
+        "conference": "Big 12",
+        "features": [
+          38.666666666666664,
+          29.666666666666668,
+          0.6666666666666666,
+          1535.963816198845,
+          34.2,
+          30.2,
+          0.6,
+          1541.8154815294406,
+          37.0,
+          24.0,
+          0.75,
+          1527.4252309447666,
+          1564.1541551426417
+        ],
+        "ratings": [
+          6.557909466459401,
+          -3.2019635764941623
+        ],
+        "games": 11,
+        "last_date": "2026-11-29"
+      },
+      {
+        "team": "Syracuse",
+        "team_id": "183",
+        "conference": "ACC",
+        "features": [
+          22.0,
+          36.666666666666664,
+          0.3333333333333333,
+          1520.8523781832591,
+          21.8,
+          31.0,
+          0.4,
+          1535.6168820134094,
+          23.875,
+          30.875,
+          0.375,
+          1525.160848213013,
+          1462.8277783375493
+        ],
+        "ratings": [
+          -0.18379659525851225,
+          3.267147650393319
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Georgia Southern",
+        "team_id": "290",
+        "conference": "Sun Belt",
+        "features": [
+          42.333333333333336,
+          9.0,
+          1.0,
+          1516.3181109450716,
+          42.0,
+          11.4,
+          1.0,
+          1498.8976994010386,
+          34.5,
+          12.75,
+          0.875,
+          1511.621176061611,
+          1546.058106604158
+        ],
+        "ratings": [
+          3.672703663428319,
+          -5.475258029469303
+        ],
+        "games": 12,
+        "last_date": "2026-12-05"
+      },
+      {
+        "team": "Virginia Tech",
+        "team_id": "259",
+        "conference": "ACC",
+        "features": [
+          18.333333333333332,
+          35.0,
+          0.0,
+          1522.5866577697273,
+          20.6,
+          34.4,
+          0.2,
+          1535.0394344790761,
+          23.75,
+          32.0,
+          0.25,
+          1524.8329662958424,
+          1459.2983063047693
+        ],
+        "ratings": [
+          -0.5488871942512281,
+          2.5656268564239912
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Old Dominion",
+        "team_id": "295",
+        "conference": "Sun Belt",
+        "features": [
+          17.333333333333332,
+          21.333333333333332,
+          0.3333333333333333,
+          1462.813428837805,
+          15.0,
+          25.2,
+          0.2,
+          1476.9240202645797,
+          13.75,
+          24.25,
+          0.25,
+          1473.1321053692407,
+          1452.3428023792928
+        ],
+        "ratings": [
+          -8.198166450547543,
+          -0.5618638767771118
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Purdue",
+        "team_id": "2509",
+        "conference": "Big Ten",
+        "features": [
+          10.333333333333334,
+          37.0,
+          0.0,
+          1560.9738148675522,
+          15.4,
+          35.2,
+          0.0,
+          1522.9820819270003,
+          21.0,
+          30.5,
+          0.25,
+          1522.3769411694266,
+          1384.6604574256617
+        ],
+        "ratings": [
+          -0.7949579026828368,
+          5.122309311813014
+        ],
+        "games": 11,
+        "last_date": "2026-11-29"
+      },
+      {
+        "team": "Bowling Green",
+        "team_id": "189",
+        "conference": "Mid-American",
+        "features": [
+          15.333333333333334,
+          21.0,
+          0.3333333333333333,
+          1449.790895956686,
+          16.0,
+          23.4,
+          0.2,
+          1469.2534552213158,
+          21.625,
+          22.375,
+          0.375,
+          1465.2016243543367,
+          1430.0655853873457
+        ],
+        "ratings": [
+          -8.49164703735369,
+          2.667912967194285
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Temple",
+        "team_id": "218",
+        "conference": "American Athletic",
+        "features": [
+          24.0,
+          32.666666666666664,
+          0.3333333333333333,
+          1471.5073261973387,
+          23.2,
+          31.4,
+          0.2,
+          1479.963018795977,
+          23.0,
+          30.25,
+          0.25,
+          1478.56383243532,
+          1399.5940996446998
+        ],
+        "ratings": [
+          -2.9097959781142313,
+          4.741280783736387
+        ],
+        "games": 11,
+        "last_date": "2026-11-27"
+      },
+      {
+        "team": "San Diego State",
+        "team_id": "21",
+        "conference": "Pac-12",
+        "features": [
+          17.666666666666668,
+          22.666666666666668,
+          0.3333333333333333,
+          1547.1800056608456,
+          21.8,
+          20.2,
+          0.6,
+          1513.555494884335,
+          24.75,
+          30.75,
+          0.5,
+          1497.0018813356776,
+          1489.2786026467068
+        ],
+        "ratings": [
+          -2.704513779143782,
+          -0.040285103351531446
+        ],
+        "games": 12,
+        "last_date": "2026-12-05"
+      },
+      {
+        "team": "UConn",
+        "team_id": "41",
+        "conference": "FBS Independents",
+        "features": [
+          30.666666666666668,
+          17.666666666666668,
+          1.0,
+          1519.7470216522468,
+          27.8,
+          25.2,
+          0.6,
+          1505.6729922886175,
+          31.125,
+          25.5,
+          0.625,
+          1477.1557500909798,
+          1520.5926330894333
+        ],
+        "ratings": [
+          3.007794240749871,
+          0.5330005240969795
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Maryland",
+        "team_id": "120",
+        "conference": "Big Ten",
+        "features": [
+          23.666666666666668,
+          27.666666666666668,
+          0.3333333333333333,
+          1534.1700823178162,
+          24.4,
+          26.4,
+          0.4,
+          1507.6974747290012,
+          23.875,
+          32.75,
+          0.25,
+          1514.6882147340534,
+          1424.6699581655575
+        ],
+        "ratings": [
+          -0.2778225073417636,
+          3.1444850551294348
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Utah State",
+        "team_id": "328",
+        "conference": "Pac-12",
+        "features": [
+          24.666666666666668,
+          30.666666666666668,
+          0.3333333333333333,
+          1481.1806386920096,
+          24.4,
+          23.2,
+          0.6,
+          1481.207117013851,
+          21.75,
+          23.625,
+          0.5,
+          1489.9635426536395,
+          1479.9149871396367
+        ],
+        "ratings": [
+          -5.7115901099392055,
+          -2.8461193542653924
+        ],
+        "games": 11,
+        "last_date": "2026-11-29"
+      },
+      {
+        "team": "Rice",
+        "team_id": "242",
+        "conference": "American Athletic",
+        "features": [
+          21.666666666666668,
+          27.333333333333332,
+          0.3333333333333333,
+          1480.6066331456404,
+          27.4,
+          37.0,
+          0.2,
+          1491.550498520586,
+          22.5,
+          33.375,
+          0.125,
+          1488.5007558347857,
+          1397.4460838547293
+        ],
+        "ratings": [
+          -4.900996069964953,
+          5.2384536445927745
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "UTSA",
+        "team_id": "2636",
+        "conference": "American Athletic",
+        "features": [
+          28.666666666666668,
+          25.666666666666668,
+          1.0,
+          1494.472764610727,
+          30.0,
+          30.6,
+          0.8,
+          1501.0199280236586,
+          32.625,
+          28.75,
+          0.875,
+          1514.8441956044041,
+          1573.3639787575967
+        ],
+        "ratings": [
+          2.3151107089575724,
+          0.7253930043258462
+        ],
+        "games": 12,
+        "last_date": "2026-12-06"
+      },
+      {
+        "team": "Army",
+        "team_id": "349",
+        "conference": "American Athletic",
+        "features": [
+          22.666666666666668,
+          17.0,
+          0.6666666666666666,
+          1479.9952912501667,
+          22.2,
+          24.8,
+          0.4,
+          1499.7275515792048,
+          28.125,
+          25.0,
+          0.625,
+          1496.792732460787,
+          1522.0592029785837
+        ],
+        "ratings": [
+          -0.7638556935002719,
+          -2.012744803520737
+        ],
+        "games": 11,
+        "last_date": "2026-12-12"
+      },
+      {
+        "team": "Navy",
+        "team_id": "2426",
+        "conference": "American Athletic",
+        "features": [
+          30.0,
+          29.0,
+          0.6666666666666666,
+          1485.7720318577021,
+          29.0,
+          31.4,
+          0.6,
+          1495.603510097248,
+          31.5,
+          33.75,
+          0.5,
+          1498.9335151982718,
+          1508.197077363098
+        ],
+        "ratings": [
+          1.1200470035715704,
+          2.3514965810456796
+        ],
+        "games": 11,
+        "last_date": "2026-12-12"
+      },
+      {
+        "team": "App State",
+        "team_id": "2026",
+        "conference": "Sun Belt",
+        "features": [
+          16.666666666666668,
+          17.333333333333332,
+          0.6666666666666666,
+          1461.3718962078976,
+          15.2,
+          22.0,
+          0.4,
+          1459.223121171698,
+          18.5,
+          22.875,
+          0.5,
+          1482.8640381546243,
+          1486.9897105349341
+        ],
+        "ratings": [
+          -5.438438311394394,
+          -0.06840883625111599
+        ],
+        "games": 11,
+        "last_date": "2026-11-27"
+      },
+      {
+        "team": "South Alabama",
+        "team_id": "6",
+        "conference": "Sun Belt",
+        "features": [
+          29.0,
+          20.666666666666668,
+          1.0,
+          1472.4246342691843,
+          26.6,
+          25.0,
+          0.6,
+          1486.4628231011193,
+          31.75,
+          28.625,
+          0.625,
+          1476.3046341225304,
+          1489.0059456948738
+        ],
+        "ratings": [
+          0.5577344357802492,
+          4.338804330127056
+        ],
+        "games": 11,
+        "last_date": "2026-11-27"
+      },
+      {
+        "team": "Buffalo",
+        "team_id": "2084",
+        "conference": "Mid-American",
+        "features": [
+          24.333333333333332,
+          15.666666666666666,
+          0.6666666666666666,
+          1480.1205222018846,
+          27.0,
+          17.0,
+          0.8,
+          1476.2844367369623,
+          26.75,
+          16.875,
+          0.875,
+          1471.6441055818316,
+          1509.4314516473669
+        ],
+        "ratings": [
+          -3.8565069552062123,
+          -0.27802497153461564
+        ],
+        "games": 11,
+        "last_date": "2026-12-05"
+      },
+      {
+        "team": "Louisiana Tech",
+        "team_id": "2348",
+        "conference": "Sun Belt",
+        "features": [
+          22.666666666666668,
+          28.333333333333332,
+          0.3333333333333333,
+          1509.4038270313513,
+          34.4,
+          26.6,
+          0.6,
+          1493.3902812688962,
+          32.125,
+          19.125,
+          0.75,
+          1478.2568731764989,
+          1520.8918118484353
+        ],
+        "ratings": [
+          3.7868266478231862,
+          -0.8481160463957563
+        ],
+        "games": 12,
+        "last_date": "2026-12-05"
+      },
+      {
+        "team": "Kennesaw State",
+        "team_id": "338",
+        "conference": "Conference USA",
+        "features": [
+          32.0,
+          20.666666666666668,
+          1.0,
+          1450.1062587252952,
+          36.4,
+          26.0,
+          1.0,
+          1457.7939345037726,
+          29.375,
+          26.875,
+          0.625,
+          1475.7309045858883,
+          1506.4126746412949
+        ],
+        "ratings": [
+          -0.21925410019598052,
+          1.355623417094748
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Georgia State",
+        "team_id": "2247",
+        "conference": "Sun Belt",
+        "features": [
+          27.333333333333332,
+          34.0,
+          0.0,
+          1511.5203979034534,
+          28.2,
+          31.2,
+          0.2,
+          1496.3054028736165,
+          29.625,
+          31.625,
+          0.25,
+          1507.9187654632894,
+          1409.3270109440089
+        ],
+        "ratings": [
+          1.387401590543576,
+          5.0424681043366695
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Middle Tennessee",
+        "team_id": "2393",
+        "conference": "Conference USA",
+        "features": [
+          34.333333333333336,
+          30.333333333333332,
+          0.6666666666666666,
+          1449.7370864241766,
+          36.4,
+          35.4,
+          0.6,
+          1460.1267469993134,
+          30.125,
+          35.625,
+          0.625,
+          1464.4303886359457,
+          1464.0036359684543
+        ],
+        "ratings": [
+          0.6274828368863228,
+          6.824970954495248
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Utah",
+        "team_id": "254",
+        "conference": "Big 12",
+        "features": [
+          41.333333333333336,
+          26.0,
+          1.0,
+          1532.5122517375148,
+          38.4,
+          27.4,
+          1.0,
+          1550.3059471489546,
+          36.125,
+          24.875,
+          1.0,
+          1532.8536994412545,
+          1638.667423678058
+        ],
+        "ratings": [
+          10.129216655870021,
+          -4.705839175930894
+        ],
+        "games": 12,
+        "last_date": "2026-12-05"
+      },
+      {
+        "team": "Arkansas",
+        "team_id": "8",
+        "conference": "SEC",
+        "features": [
+          15.666666666666666,
+          25.333333333333332,
+          0.3333333333333333,
+          1552.4171684665523,
+          16.0,
+          27.2,
+          0.2,
+          1537.933360877325,
+          16.875,
+          26.875,
+          0.25,
+          1539.0307204610306,
+          1423.1989152627375
+        ],
+        "ratings": [
+          -2.723003427449927,
+          -0.3301458631404704
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Louisiana",
+        "team_id": "309",
+        "conference": "Sun Belt",
+        "features": [
+          40.0,
+          27.666666666666668,
+          1.0,
+          1430.2571196283977,
+          35.8,
+          28.8,
+          0.8,
+          1435.916741957161,
+          33.25,
+          25.25,
+          0.75,
+          1456.4392228690335,
+          1542.638345923464
+        ],
+        "ratings": [
+          1.6864357244521166,
+          1.301419444497376
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      },
+      {
+        "team": "Air Force",
+        "team_id": "2005",
+        "conference": "Mountain West",
+        "features": [
+          31.666666666666668,
+          16.0,
+          0.6666666666666666,
+          1457.0049882808087,
+          30.8,
+          19.0,
+          0.8,
+          1481.9294541289237,
+          29.625,
+          20.125,
+          0.75,
+          1483.415391708693,
+          1518.6514302428652
+        ],
+        "ratings": [
+          0.7962401727401243,
+          -1.5831924017463923
+        ],
+        "games": 11,
+        "last_date": "2026-11-27"
+      },
+      {
+        "team": "Northwestern",
+        "team_id": "77",
+        "conference": "Big Ten",
+        "features": [
+          22.333333333333332,
+          21.666666666666668,
+          0.3333333333333333,
+          1542.6223698346432,
+          20.6,
+          24.6,
+          0.2,
+          1555.815859475611,
+          26.75,
+          21.5,
+          0.5,
+          1511.6438612453767,
+          1499.97602232749
+        ],
+        "ratings": [
+          1.5398618887178184,
+          -4.347015986755746
+        ],
+        "games": 11,
+        "last_date": "2026-11-28"
+      }
+    ],
+    "note": "Trained on completed regular-season FBS games of the last four seasons and this one. The scoring ratings also count games against FCS teams. Rest is measured from the last FBS game. No injuries, opt-outs or transfers. Bowl games are forecast from regular-season numbers."
+  },
+  "sources": {
+    "2022": "cached",
+    "2023": "cached",
+    "2024": "cached",
+    "2025": "cached",
+    "2026": "saved file, nothing new to download"
+  }
+}

@@ -1,0 +1,1179 @@
+{
+ "schema_version": 1,
+ "sport": "nba",
+ "generated_at": "2026-12-26T20:17:35+00:00",
+ "source": "ESPN NBA injuries",
+ "source_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries",
+ "teams": [
+  {
+   "team_id": "1",
+   "team": "Atlanta Hawks",
+   "abbreviation": "ATL",
+   "players": [
+    {
+     "player": "Aaron Wiggins",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Left Achilles Tendinitis",
+     "comment": "Wiggins has been diagnosed with left Achilles tendinitis and will be re-evaluated in 10-14 days, Brad Rowland of the Locked On Podcast Network reports.",
+     "return_date": "2027-01-10",
+     "updated": "2026-12-19T21:43Z"
+    },
+    {
+     "player": "Asa Newell",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Left Toe",
+     "comment": "Newell underwent surgery Tuesday for a plantar plate tear in his left great toe, and he will be re-evaluated in approximately four months, Brad Rowland of the Locked On Podcast Network reports.",
+     "return_date": "2027-03-17",
+     "updated": "2026-11-17T21:16Z"
+    },
+    {
+     "player": "CJ McCollum",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Left Calf Strain",
+     "comment": "The Hawks announced Tuesday that McCollum (calf) has progressed to basketball activities and will be re-evaluated in approximately 10-to-14 days.",
+     "return_date": "2026-12-29",
+     "updated": "2026-12-15T18:49Z"
+    },
+    {
+     "player": "Henri Veesaar",
+     "pos": "C",
+     "status": "Out",
+     "detail": "Right Knee",
+     "comment": "Veesaar was diagnosed with a torn right ACL and is expected to miss the 2026-27 season, the Hawks announced Monday.",
+     "return_date": "2027-07-01",
+     "updated": "2026-09-21T19:50Z"
+    },
+    {
+     "player": "Jalen Johnson",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Left Ankle Sprain",
+     "comment": "Johnson will be re-evaluated in approximately 10-14 days due to a sprained left ankle, Kevin Chouinard of the Hawks' official site reports.",
+     "return_date": "2026-12-29",
+     "updated": "2026-12-14T23:24Z"
+    },
+    {
+     "player": "Mouhamed Gueye",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Left Foot Fracture",
+     "comment": "Atlanta recalled Gueye (foot) from the G League's College Park Skyhawks on Tuesday.",
+     "return_date": "2027-01-07",
+     "updated": "2026-12-16T15:46Z"
+    }
+   ]
+  },
+  {
+   "team_id": "2",
+   "team": "Boston Celtics",
+   "abbreviation": "BOS",
+   "players": [
+    {
+     "player": "Amari Williams",
+     "pos": "F",
+     "status": "Day-To-Day",
+     "detail": "Teeth Surgery",
+     "comment": "Williams (teeth) is out for Friday's game against the Heat, Bobby Krivitsky of Forbes.com reports.",
+     "return_date": "2026-12-28",
+     "updated": "2026-12-26T16:29Z"
+    }
+   ]
+  },
+  {
+   "team_id": "17",
+   "team": "Brooklyn Nets",
+   "abbreviation": "BKN",
+   "players": [
+    {
+     "player": "Nolan Traore",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Right Hamstring Strain",
+     "comment": "Traore will be re-evaluated in approximately 8-10 weeks due to a right hamstring strain, Michael Scotto of HoopsHype.com reports.",
+     "return_date": "2027-01-27",
+     "updated": "2026-11-23T15:22Z"
+    }
+   ]
+  },
+  {
+   "team_id": "30",
+   "team": "Charlotte Hornets",
+   "abbreviation": "CHA",
+   "players": [
+    {
+     "player": "Coby White",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Left Groin Strain",
+     "comment": "White (groin) will be re-evaluated after Sunday's game at Miami, Owen Watterson of Buzz City Breakdown reports.",
+     "return_date": "2026-12-29",
+     "updated": "2026-12-26T19:42Z"
+    },
+    {
+     "player": "Grayson Allen",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Right Knee Inflammation",
+     "comment": "Allen (knee) has been ruled out for Saturday's game at Atlanta.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-26T19:03Z"
+    },
+    {
+     "player": "Kon Knueppel",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Left Hamstring Strain",
+     "comment": "Knueppel (hamstring) is listed as out for Monday's game against the 76ers.",
+     "return_date": "2026-12-29",
+     "updated": "2026-12-20T22:08Z"
+    },
+    {
+     "player": "Moussa Diabate",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Concussion",
+     "comment": "Diabate (concussion) has been ruled out for Saturday's game against the Hawks.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-25T22:28Z"
+    }
+   ]
+  },
+  {
+   "team_id": "4",
+   "team": "Chicago Bulls",
+   "abbreviation": "CHI",
+   "players": [
+    {
+     "player": "Caleb Wilson",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Right Hand",
+     "comment": "Wilson (hand) has been upgraded to probable for Saturday's game against the Pistons.",
+     "return_date": "2026-12-26",
+     "updated": "2026-12-26T17:38Z"
+    },
+    {
+     "player": "Jalen Smith",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Left Calf Strain",
+     "comment": "Smith (calf) has been ruled out for Saturday's game against the Pistons.",
+     "return_date": "2026-12-29",
+     "updated": "2026-12-25T23:13Z"
+    },
+    {
+     "player": "Patrick Williams",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Right Hamstring Soreness",
+     "comment": "Williams (hamstring) has been ruled out for Saturday's game against Detroit.",
+     "return_date": "2026-12-29",
+     "updated": "2026-12-26T17:46Z"
+    },
+    {
+     "player": "Noa Essengue",
+     "pos": "F",
+     "status": "Day-To-Day",
+     "detail": "Left Hip Bruise",
+     "comment": "Essengue (hip) has been upgraded to probable for Saturday's game against Detroit.",
+     "return_date": "2026-12-26",
+     "updated": "2026-12-26T17:50Z"
+    }
+   ]
+  },
+  {
+   "team_id": "5",
+   "team": "Cleveland Cavaliers",
+   "abbreviation": "CLE",
+   "players": [
+    {
+     "player": "Jaylon Tyson",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Right Ankle",
+     "comment": "Tyson is expected to miss at least the next 7-10 days while continuing treatment and rehabilitation of his right ankle.",
+     "return_date": "2026-12-31",
+     "updated": "2026-12-23T17:26Z"
+    },
+    {
+     "player": "Nae'Qwan Tomlin",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Back",
+     "comment": "Tomlin (back) has been ruled out for Tuesday's game against the Spurs.",
+     "return_date": "2027-01-06",
+     "updated": "2026-12-14T22:05Z"
+    }
+   ]
+  },
+  {
+   "team_id": "6",
+   "team": "Dallas Mavericks",
+   "abbreviation": "DAL",
+   "players": [
+    {
+     "player": "Dereck Lively II",
+     "pos": "C",
+     "status": "Out",
+     "detail": "Right Foot Surgery",
+     "comment": "Lively (foot) has been cleared for full-contact practices and scrimmages.",
+     "return_date": "2026-12-29",
+     "updated": "2026-12-21T15:08Z"
+    },
+    {
+     "player": "Jett Howard",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Right Knee Sprain",
+     "comment": "Howard (knee) has been ruled out for Wednesday's game against the Kings.",
+     "return_date": "2026-12-29",
+     "updated": "2026-12-23T21:07Z"
+    },
+    {
+     "player": "Kyrie Irving",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Left Knee Not Specified",
+     "comment": "Irving (knee) has been ruled out for Saturday's game against the Suns.",
+     "return_date": "2026-12-29",
+     "updated": "2026-12-25T23:27Z"
+    },
+    {
+     "player": "P.J. Washington",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Left Finger Sprain",
+     "comment": "Washington (finger) will miss at least one week, Mike Curtis of The Dallas Morning News reports.",
+     "return_date": "2026-12-29",
+     "updated": "2026-12-16T23:07Z"
+    },
+    {
+     "player": "Tarik Biberovic",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Right Heel Inflammation",
+     "comment": "Biberovic (heel) has been upgraded to probable for Saturday's game against the Suns.",
+     "return_date": "2026-12-26",
+     "updated": "2026-12-26T17:57Z"
+    },
+    {
+     "player": "Naji Marshall",
+     "pos": "F",
+     "status": "Day-To-Day",
+     "detail": "Right Shoulder Stinger",
+     "comment": "Marshall (shoulder) has been upgraded to probable for Saturday's game against Phoenix.",
+     "return_date": "2026-12-26",
+     "updated": "2026-12-26T17:44Z"
+    },
+    {
+     "player": "Tobi Lawal",
+     "pos": "F",
+     "status": "Day-To-Day",
+     "detail": "Right Ankle Pinched Nerve",
+     "comment": "Lawal (ankle) has been downgraded to doubtful for Saturday's game against Phoenix.",
+     "return_date": "2026-12-26",
+     "updated": "2026-12-26T17:53Z"
+    }
+   ]
+  },
+  {
+   "team_id": "7",
+   "team": "Denver Nuggets",
+   "abbreviation": "DEN",
+   "players": [
+    {
+     "player": "DeMar DeRozan",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Personal",
+     "comment": "DeRozan will be away from the Nuggets while both sides work through a potential separation, Shams Charania of ESPN reports.",
+     "return_date": "2027-01-02",
+     "updated": "2026-12-24T23:30Z"
+    },
+    {
+     "player": "Spencer Jones",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Left Thumb Sprain",
+     "comment": "Jones (thumb) has been ruled out for Friday's game against Golden State.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-25T01:03Z"
+    },
+    {
+     "player": "Trevon Brazile",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Right Thumb Sprain",
+     "comment": "Brazile (thumb) has been ruled out for Friday's game against Golden State.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-25T00:53Z"
+    },
+    {
+     "player": "Rui Hachimura",
+     "pos": "F",
+     "status": "Day-To-Day",
+     "detail": "Illness",
+     "comment": "Hachimura (illness) has been ruled out for Friday's game against the Warriors.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-26T16:31Z"
+    }
+   ]
+  },
+  {
+   "team_id": "8",
+   "team": "Detroit Pistons",
+   "abbreviation": "DET",
+   "players": [
+    {
+     "player": "Cade Cunningham",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Right Knee",
+     "comment": "Cunningham (knee) will miss at least two more weeks, per Shams Charania of ESPN.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-10T20:24Z"
+    },
+    {
+     "player": "Jalen Duren",
+     "pos": "C",
+     "status": "Out",
+     "detail": "Right Hamstring",
+     "comment": "Duren (hamstring) has been ruled out for Saturday's game against the Bulls",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-25T22:58Z"
+    },
+    {
+     "player": "Taurean Prince",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Right Knee Surgery",
+     "comment": "Prince underwent arthroscopic right knee surgery Nov. 18 and will be re-evaluated in four weeks, Eric Vincent of ClutchPoints.com reports.",
+     "return_date": "2026-12-27",
+     "updated": "2026-11-24T18:33Z"
+    }
+   ]
+  },
+  {
+   "team_id": "9",
+   "team": "Golden State Warriors",
+   "abbreviation": "GS",
+   "players": [
+    {
+     "player": "De'Anthony Melton",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Left Knee Soreness",
+     "comment": "Melton (knee) has been ruled out for Friday's game against Denver.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-25T00:52Z"
+    },
+    {
+     "player": "Jimmy Butler III",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Right Knee Surgery",
+     "comment": "Butler (knee) has been gradually increasing the intensity of his on-court workouts and could be cleared for certain periods of team practice within the next few weeks.",
+     "return_date": "2027-01-15",
+     "updated": "2026-12-11T01:02Z"
+    },
+    {
+     "player": "Kristaps Porzingis",
+     "pos": "C",
+     "status": "Out",
+     "detail": "Illness",
+     "comment": "Porzingis announced on his social media that he's stepping away from basketball.",
+     "return_date": "2027-01-02",
+     "updated": "2026-11-06T21:26Z"
+    },
+    {
+     "player": "Moses Moody",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Left Knee Surgery",
+     "comment": "Moody (knee) participated in parts of Wednesday's practice and will continue to increase his on-court workload during practice in the coming weeks.",
+     "return_date": "2027-01-15",
+     "updated": "2026-12-11T01:09Z"
+    }
+   ]
+  },
+  {
+   "team_id": "10",
+   "team": "Houston Rockets",
+   "abbreviation": "HOU",
+   "players": [
+    {
+     "player": "Jabari Smith Jr.",
+     "pos": "F",
+     "status": "Day-To-Day",
+     "detail": "Right Ankle Sprain",
+     "comment": "Head coach Ime Udoka said Saturday that Smith (ankle) was a full participant in practice and will likely be listed as probable for Sunday's game against the Thunder, Ben DuBose of USA Today reports.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-26T18:28Z"
+    }
+   ]
+  },
+  {
+   "team_id": "11",
+   "team": "Indiana Pacers",
+   "abbreviation": "IND",
+   "players": [
+    {
+     "player": "Ben Sheppard",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Left Knee",
+     "comment": "Head coach Rick Carlise confirmed Sheppard will miss \"months\" after undergoing surgery to repair a torn meniscus in his left knee, Tony East of Forbes.com reports.",
+     "return_date": "2027-01-02",
+     "updated": "2026-10-28T21:41Z"
+    },
+    {
+     "player": "Quenton Jackson",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Foot Fracture",
+     "comment": "Jackson (foot) is expected to miss 10-to-12 weeks, per Dustin Dopirak of The Indianapolis Star.",
+     "return_date": "2027-03-02",
+     "updated": "2026-12-04T18:42Z"
+    },
+    {
+     "player": "Tyrese Haliburton",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Left Hamstring Strain",
+     "comment": "Haliburton (hamstring) will be re-evaluated in approximately three weeks, Tony East of Forbes.com reports.",
+     "return_date": "2027-01-09",
+     "updated": "2026-12-19T00:26Z"
+    }
+   ]
+  },
+  {
+   "team_id": "12",
+   "team": "LA Clippers",
+   "abbreviation": "LAC",
+   "players": [
+    {
+     "player": "Bradley Beal",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Right Knee Inflammation",
+     "comment": "Beal (knee) will not be ready for the start of the regular season, NBA writer Justin Russo reports.",
+     "return_date": "2026-12-31",
+     "updated": "2026-10-15T01:03Z"
+    },
+    {
+     "player": "Darius Garland",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Left Ankle Sprain",
+     "comment": "Garland (ankle) is listed as out for Saturday's game versus Memphis.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-26T01:43Z"
+    },
+    {
+     "player": "Isaiah Jackson",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Illness",
+     "comment": "Jackson (illness) has been ruled out for Saturday's game against the Grizzlies.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-26T01:37Z"
+    },
+    {
+     "player": "Jordan Miller",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Left Shoulder Surgery",
+     "comment": "Miller underwent surgery Wednesday to repair a torn left rotator cuff and will be re-evaluated in six months, per Law Murray of The Athletic.",
+     "return_date": "2027-03-02",
+     "updated": "2026-08-26T20:04Z"
+    }
+   ]
+  },
+  {
+   "team_id": "13",
+   "team": "Los Angeles Lakers",
+   "abbreviation": "LAL",
+   "players": [
+    {
+     "player": "Luka Doncic",
+     "pos": "G",
+     "status": "Day-To-Day",
+     "detail": "Right Quadriceps Bruise",
+     "comment": "Doncic (quadriceps) has been ruled out for Friday's game against the 76ers.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-26T16:30Z"
+    }
+   ]
+  },
+  {
+   "team_id": "29",
+   "team": "Memphis Grizzlies",
+   "abbreviation": "MEM",
+   "players": [
+    {
+     "player": "GG Jackson",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Left Foot Surgery",
+     "comment": "Jackson underwent a procedure Wednesday to repair a broken fifth metatarsal in his left foot. He is expected to recover fully and will be re-evaluated in approximately three months.",
+     "return_date": "2027-01-18",
+     "updated": "2026-11-17T23:18Z"
+    },
+    {
+     "player": "Karim Lopez",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Right Hamstring Strain",
+     "comment": "Lopez (hamstring) has been ruled out for Monday's game at New Orleans.",
+     "return_date": "2026-12-29",
+     "updated": "2026-12-21T19:11Z"
+    },
+    {
+     "player": "Quinten Post",
+     "pos": "C",
+     "status": "Out",
+     "detail": "Left Ankle Sprain",
+     "comment": "Post (ankle) is listed as out for Saturday's game versus the Clippers.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-26T01:09Z"
+    },
+    {
+     "player": "Richie Saunders",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Right Knee Surgery",
+     "comment": "Saunders signed a two-way contract with the Grizzlies on Saturday, Shams Charania of ESPN reports.",
+     "return_date": "2027-01-18",
+     "updated": "2026-11-07T17:24Z"
+    },
+    {
+     "player": "Ty Jerome",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Right Hamstring Strain",
+     "comment": "Jerome will miss at least three weeks due to a moderate right hamstring strain, NBA reporter Marc Stein reports.",
+     "return_date": "2027-01-03",
+     "updated": "2026-12-10T19:22Z"
+    },
+    {
+     "player": "Lawson Lovering",
+     "pos": "C",
+     "status": "Day-To-Day",
+     "detail": "Right Toe Sprain",
+     "comment": "Lovering will come off the bench in Tuesday's tilt with the 76ers.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-15T15:22Z"
+    }
+   ]
+  },
+  {
+   "team_id": "15",
+   "team": "Milwaukee Bucks",
+   "abbreviation": "MIL",
+   "players": [
+    {
+     "player": "Caris LeVert",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Left Knee",
+     "comment": "LeVert (knee) has been ruled out for Wednesday's game against Minnesota.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-22T22:51Z"
+    },
+    {
+     "player": "Jaime Jaquez Jr.",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Left Ankle Inflammation",
+     "comment": "Jaquez (ankle) is out for Wednesday's game against Minnesota.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-22T22:51Z"
+    },
+    {
+     "player": "Myles Turner",
+     "pos": "C",
+     "status": "Out",
+     "detail": "Right Knee Sprain",
+     "comment": "The Bucks announced Monday that Turner sustained a sprained right MCL sprain according to Marc J. Spears of ESPN.com during Saturday's 119-111 win over Oklahoma City. An MRI confirmed the injury, and Turner will undergo treatment before being re-evaluated in six weeks.",
+     "return_date": "2027-01-12",
+     "updated": "2026-11-30T19:18Z"
+    },
+    {
+     "player": "Tyler Herro",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Back Spasms",
+     "comment": "Herro (lumbar spine spasm) is out for Wednesday's game against the Timberwolves.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-23T19:07Z"
+    },
+    {
+     "player": "Nate Ament",
+     "pos": "F",
+     "status": "Day-To-Day",
+     "detail": "Back",
+     "comment": "Ament (back) has been ruled out for Wednesday's meeting with Minnesota, Cameron Ezeir of CBS 58 News reports.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-26T16:33Z"
+    }
+   ]
+  },
+  {
+   "team_id": "16",
+   "team": "Minnesota Timberwolves",
+   "abbreviation": "MIN",
+   "players": [
+    {
+     "player": "Anthony Edwards",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Right Knee Surgery",
+     "comment": "Edwards (knee) is aiming for a mid-to-late January return, Shams Charania of ESPN reports.",
+     "return_date": "2027-01-18",
+     "updated": "2026-12-24T19:06Z"
+    },
+    {
+     "player": "Joan Beringer",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Left Knee Sprain",
+     "comment": "Beringer (knee) has been ruled out for Friday's game against Oklahoma City.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-24T23:06Z"
+    },
+    {
+     "player": "Bones Hyland",
+     "pos": "G",
+     "status": "Day-To-Day",
+     "detail": "Right Ankle Sprain",
+     "comment": "Hyland (right ankle sprain) is out for Friday's game against the Thunder.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-26T03:55Z"
+    },
+    {
+     "player": "Jaylen Clark",
+     "pos": "G",
+     "status": "Day-To-Day",
+     "detail": "Right Hamstring Soreness",
+     "comment": "Clark (hamstring) won't return to Friday's game versus the Thunder. He finished with three points (1-6 FG, 1-5 3Pt), two rebounds, two assists and one steal over 16 minutes.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-26T03:56Z"
+    },
+    {
+     "player": "Jonathan Kuminga",
+     "pos": "F",
+     "status": "Day-To-Day",
+     "detail": "Foot",
+     "comment": "Kuminga (foot/heel) has been ruled out for Friday's game against the Thunder.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-26T03:56Z"
+    },
+    {
+     "player": "Terrence Shannon Jr.",
+     "pos": "G",
+     "status": "Day-To-Day",
+     "detail": "Left Wrist Bruise",
+     "comment": "Shannon (wrist) has been ruled out for Friday's game against Oklahoma City.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-26T03:55Z"
+    }
+   ]
+  },
+  {
+   "team_id": "18",
+   "team": "New York Knicks",
+   "abbreviation": "NY",
+   "players": [
+    {
+     "player": "Landry Shamet",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Right Calf",
+     "comment": "Shamet (calf) won't play Friday against the Spurs.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-24T21:50Z"
+    },
+    {
+     "player": "Miles McBride",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Left Groin",
+     "comment": "McBride (groin) won't play in Friday's game against the Spurs.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-24T21:52Z"
+    },
+    {
+     "player": "Mohamed Diawara",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Left Calf Strain",
+     "comment": "Diawara (calf) will miss at least one week, Kristian Winfield of the New York Daily News reports.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-18T22:56Z"
+    }
+   ]
+  },
+  {
+   "team_id": "25",
+   "team": "Oklahoma City Thunder",
+   "abbreviation": "OKC",
+   "players": [
+    {
+     "player": "Ajay Mitchell",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Left Knee",
+     "comment": "The Thunder announced that Mitchell suffered a torn ACL and MCL in his left knee and will miss the remainder of the season, Shams Charania of ESPN reports.",
+     "return_date": "2027-10-01",
+     "updated": "2026-12-19T19:23Z"
+    },
+    {
+     "player": "Cason Wallace",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Left Shoulder Surgery",
+     "comment": "Wallace underwent surgery Friday to repair a torn labrum in his left shoulder and will be re-evaluated before the end of the regular season, Clemente Almanza of USA Today reports.",
+     "return_date": "2027-03-02",
+     "updated": "2026-10-31T01:16Z"
+    },
+    {
+     "player": "Chet Holmgren",
+     "pos": "C",
+     "status": "Out",
+     "detail": "Right Knee",
+     "comment": "Holmgren underwent a biological treatment Friday to address a small patellar tendon tear and will miss at least 8-10 weeks, Nick Crain of Slam reports.",
+     "return_date": "2027-01-02",
+     "updated": "2026-10-31T01:02Z"
+    },
+    {
+     "player": "Jalen Williams",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Left Leg Fracture",
+     "comment": "Williams (ankle) has been ruled out for Monday's game against the Pacers, according to the NBA's official injury report.",
+     "return_date": "2027-03-02",
+     "updated": "2026-11-23T18:43Z"
+    },
+    {
+     "player": "Jaylin Williams",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Illness",
+     "comment": "Williams (illness) is out for Friday's game against the Timberwolves, per Clemente Almanza of USA Today.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-24T22:04Z"
+    },
+    {
+     "player": "Thomas Sorber",
+     "pos": "C",
+     "status": "Out",
+     "detail": "Knee",
+     "comment": "Sorber underwent an arthroscopic knee procedure Tuesday to address inflammation at the patellofemoral joint in his right knee, and he's expected to return to on-court activities in 6-8 weeks, Steve McGehee of News 9 Oklahoma City reports.",
+     "return_date": "2027-01-31",
+     "updated": "2026-11-18T00:01Z"
+    }
+   ]
+  },
+  {
+   "team_id": "19",
+   "team": "Orlando Magic",
+   "abbreviation": "ORL",
+   "players": [
+    {
+     "player": "Franz Wagner",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Left Ankle Sprain",
+     "comment": "Wagner (ankle) is progressing well in his recovery and is expected to be back on the court some time next week, Philip Rossman-Reich of OrlandoMagicDaily.com reports.",
+     "return_date": "2026-12-29",
+     "updated": "2026-12-23T16:18Z"
+    },
+    {
+     "player": "Goga Bitadze",
+     "pos": "C",
+     "status": "Out",
+     "detail": "Left Pectoral Ruptured",
+     "comment": "Bitadze was diagnosed with a ruptured left pectoral tendon and will miss the remainder of the 2026-27 campaign, Jason Beede of the Orlando Sentinel reports.",
+     "return_date": "2027-10-01",
+     "updated": "2026-12-20T20:01Z"
+    },
+    {
+     "player": "Izaiyah Nelson",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Left Ankle Surgery",
+     "comment": "Nelson recently underwent a second surgery on his left ankle and is without a timetable for a return, Jason Beede of the Orlando Sentinel reports.",
+     "return_date": "2027-01-01",
+     "updated": "2026-12-11T04:48Z"
+    },
+    {
+     "player": "Jase Richardson",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Concussion",
+     "comment": "Richardson (concussion) has been ruled out for Saturday's game against Toronto.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-26T16:51Z"
+    },
+    {
+     "player": "Jonathan Isaac",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Left Knee Not Specified",
+     "comment": "Isaac (knee) won't play Wednesday versus the Cavs.",
+     "return_date": "2026-12-29",
+     "updated": "2026-12-15T22:34Z"
+    },
+    {
+     "player": "Noah Penda",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Right Hamstring Strain",
+     "comment": "Penda (hamstring) has been ruled out for Wednesday's game against Cleveland.",
+     "return_date": "2027-01-06",
+     "updated": "2026-12-15T22:37Z"
+    },
+    {
+     "player": "Paolo Banchero",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Right Ankle Sprain",
+     "comment": "Banchero (ankle) has been ruled out for Monday's game against the Kings.",
+     "return_date": "2026-12-29",
+     "updated": "2026-12-21T16:20Z"
+    }
+   ]
+  },
+  {
+   "team_id": "20",
+   "team": "Philadelphia 76ers",
+   "abbreviation": "PHI",
+   "players": [
+    {
+     "player": "Ariel Hukporti",
+     "pos": "C",
+     "status": "Out",
+     "detail": "Right Achilles Surgery",
+     "comment": "Hukporti has sustained a season-ending ruptured right Achilles tendon, per Shams Charania of ESPN.",
+     "return_date": "2027-10-01",
+     "updated": "2026-10-06T19:17Z"
+    },
+    {
+     "player": "Joel Embiid",
+     "pos": "C",
+     "status": "Out",
+     "detail": "Left Ankle Sprain",
+     "comment": "Embiid (ankle) has been ruled out for Friday's game against the Lakers, per the official NBA injury report.",
+     "return_date": "2026-12-29",
+     "updated": "2026-12-25T16:11Z"
+    }
+   ]
+  },
+  {
+   "team_id": "21",
+   "team": "Phoenix Suns",
+   "abbreviation": "PHX",
+   "players": [
+    {
+     "player": "Collin Gillespie",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Right Ankle Sprain",
+     "comment": "Gillespie (ankle) is questionable for Saturday's game against the Mavericks.",
+     "return_date": "2026-12-26",
+     "updated": "2026-12-25T23:48Z"
+    },
+    {
+     "player": "Dillon Brooks",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Left Knee Strain",
+     "comment": "Brooks remains week-to-week in his recovery from a left knee strain, Hayden Cilley of ClutchPoints.com reports.",
+     "return_date": "2026-12-30",
+     "updated": "2026-12-24T00:34Z"
+    },
+    {
+     "player": "Koa Peat",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Left Ankle",
+     "comment": "Peat (ankle) remains week-to-week in his recover from a left ankle boney edema, Hayden Cilley of ClutchPoints.com reports.",
+     "return_date": "2026-12-30",
+     "updated": "2026-12-24T00:29Z"
+    },
+    {
+     "player": "Mark Williams",
+     "pos": "C",
+     "status": "Out",
+     "detail": "Left Shoulder Surgery",
+     "comment": "Williams underwent surgery Thursday to repair a torn labrum in his left shoulder and will miss an extended period of time, Shams Charania of ESPN reports.",
+     "return_date": "2027-02-03",
+     "updated": "2026-09-11T16:03Z"
+    }
+   ]
+  },
+  {
+   "team_id": "22",
+   "team": "Portland Trail Blazers",
+   "abbreviation": "POR",
+   "players": [
+    {
+     "player": "Damian Lillard",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Right Calf Soreness",
+     "comment": "Lillard (calf) is under review by the NBA's fitness-to-play panel over the possibility of a new blood clot in the same calf he dealt with in 2025 and is awaiting clearance, per Shams Charania of ESPN.",
+     "return_date": "2027-01-02",
+     "updated": "2026-12-15T20:08Z"
+    },
+    {
+     "player": "Shaedon Sharpe",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Right Knee Surgery",
+     "comment": "Sharpe suffered a torn meniscus in his knee and is expected to miss six months, per Shams Charania of ESPN.",
+     "return_date": "2027-03-02",
+     "updated": "2026-08-24T20:23Z"
+    },
+    {
+     "player": "Vit Krejci",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Left Ankle",
+     "comment": "Krejci underwent surgery on his fractured left ankle Wednesday and will be re-evaluated in eight weeks, Brett Siegel of ClutchPoints.com reports.",
+     "return_date": "2027-01-12",
+     "updated": "2026-11-11T19:56Z"
+    }
+   ]
+  },
+  {
+   "team_id": "23",
+   "team": "Sacramento Kings",
+   "abbreviation": "SAC",
+   "players": [
+    {
+     "player": "Ben Simmons",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Right Achilles Surgery",
+     "comment": "Simmons underwent successful surgery Tuesday to repair a torn right Achilles tendon, James Ham of ESPN 1320 Sacramento reports.",
+     "return_date": "2027-10-01",
+     "updated": "2026-10-21T04:22Z"
+    },
+    {
+     "player": "Keegan Murray",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Left Ankle",
+     "comment": "Murray will miss at least one more week as he continues to recover from a left ankle injury, Sean Cunningham of Fox 40 Sacramento reports.",
+     "return_date": "2026-12-31",
+     "updated": "2026-12-24T01:01Z"
+    },
+    {
+     "player": "Leaky Black",
+     "pos": "F",
+     "status": "Day-To-Day",
+     "detail": "Left Ankle Soreness",
+     "comment": "Black (ankle) is listed as out for Wednesday's game against Dallas.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-26T16:36Z"
+    }
+   ]
+  },
+  {
+   "team_id": "24",
+   "team": "San Antonio Spurs",
+   "abbreviation": "SA",
+   "players": [
+    {
+     "player": "De'Aaron Fox",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Right Hamstring Strain",
+     "comment": "Fox is expected to miss several weeks due to a right hamstring strain, Shams Charania of ESPN reports.",
+     "return_date": "2027-01-06",
+     "updated": "2026-12-14T17:28Z"
+    },
+    {
+     "player": "Jayden Quaintance",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Right Knee Surgery",
+     "comment": "Quaintance (knee) has been ruled out for Tuesday's game against the Cavaliers, Matt Guzman of SI.com reports.",
+     "return_date": "2027-01-01",
+     "updated": "2026-12-14T22:27Z"
+    },
+    {
+     "player": "Keldon Johnson",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Right Hamstring Strain",
+     "comment": "Johnson will miss at least a few weeks due to a right hamstring strain, Shams Charania of ESPN reports.",
+     "return_date": "2027-01-01",
+     "updated": "2026-12-10T16:22Z"
+    },
+    {
+     "player": "Maliq Brown",
+     "pos": "F",
+     "status": "Day-To-Day",
+     "detail": "Left Lower Leg",
+     "comment": "Brown (back) scored eight points (3-3 FG, 2-2 3Pt) and added a rebound across 10 minutes off the bench in Saturday's 102-98 preseason loss to the Suns.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-22T16:11Z"
+    }
+   ]
+  },
+  {
+   "team_id": "28",
+   "team": "Toronto Raptors",
+   "abbreviation": "TOR",
+   "players": [
+    {
+     "player": "Jakob Poeltl",
+     "pos": "C",
+     "status": "Out",
+     "detail": "Right Oblique Strain",
+     "comment": "Poeltl (oblique) is questionable for Saturday's game against Orlando.",
+     "return_date": "2026-12-26",
+     "updated": "2026-12-25T21:55Z"
+    },
+    {
+     "player": "Kawhi Leonard",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Left Knee Surgery",
+     "comment": "Leonard (knee) will be sidelined until at least the All-Star break after undergoing arthroscopic surgery to address swelling, NBA reporter Marc Stein reports.",
+     "return_date": "2027-02-26",
+     "updated": "2026-12-17T19:26Z"
+    },
+    {
+     "player": "Scottie Barnes",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Right Knee",
+     "comment": "Head coach Darko Rajakovic said Sunday that Barnes will miss at least one more week due to a right knee hyperextension, though he avoided structural damage, per NBA reporter Marc Stein.",
+     "return_date": "2026-12-28",
+     "updated": "2026-12-20T19:05Z"
+    },
+    {
+     "player": "Trayce Jackson-Davis",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Left Ankle Sprain",
+     "comment": "Jackson-Davis (ankle) has been ruled out for Tuesday's game at Washington, Blake Murphy of Sportsnet.ca reports.",
+     "return_date": "2026-12-28",
+     "updated": "2026-12-21T21:33Z"
+    },
+    {
+     "player": "Jamison Battle",
+     "pos": "F",
+     "status": "Day-To-Day",
+     "detail": "Left Ankle",
+     "comment": "Battle (ankle) is considered questionable for Saturday's game against the Magic.",
+     "return_date": "2026-12-26",
+     "updated": "2026-12-25T22:11Z"
+    }
+   ]
+  },
+  {
+   "team_id": "26",
+   "team": "Utah Jazz",
+   "abbreviation": "UTAH",
+   "players": [
+    {
+     "player": "Darryn Peterson",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Right Groin Strain",
+     "comment": "Peterson (adductor) will be re-evaluated in one week.",
+     "return_date": "2027-01-04",
+     "updated": "2026-12-26T20:06Z"
+    },
+    {
+     "player": "Josh Green",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Right Ankle Sprain",
+     "comment": "Green (ankle) was cleared to return to practice Saturday.",
+     "return_date": "2026-12-30",
+     "updated": "2026-12-26T20:08Z"
+    },
+    {
+     "player": "Jusuf Nurkic",
+     "pos": "C",
+     "status": "Day-To-Day",
+     "detail": "Right Foot",
+     "comment": "Nurkic is questionable for Saturday's game against the Pacers due to a right foot injury.",
+     "return_date": "2026-12-26",
+     "updated": "2026-12-26T00:15Z"
+    },
+    {
+     "player": "Lauri Markkanen",
+     "pos": "F",
+     "status": "Day-To-Day",
+     "detail": "Left Calf Bruise",
+     "comment": "Markkanen (calf) is listed as questionable for Saturday's game versus Indiana.",
+     "return_date": "2026-12-26",
+     "updated": "2026-12-26T00:21Z"
+    }
+   ]
+  },
+  {
+   "team_id": "27",
+   "team": "Washington Wizards",
+   "abbreviation": "WSH",
+   "players": [
+    {
+     "player": "Anthony Davis",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Back Soreness",
+     "comment": "Davis (back) has been ruled out for Saturday's game against the Trail Blazers.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-26T17:07Z"
+    },
+    {
+     "player": "Jamir Watkins",
+     "pos": "G",
+     "status": "Out",
+     "detail": "Left Knee Surgery",
+     "comment": "The Wizards announced Thursday that Watkins has undergone surgery for a torn ACL.",
+     "return_date": "2027-04-02",
+     "updated": "2026-07-30T20:11Z"
+    },
+    {
+     "player": "Justin Champagnie",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Right Foot Not Specified",
+     "comment": "Champagnie (foot) is expected to miss several months, per Josh Robbins of The Athletic.",
+     "return_date": "2027-02-25",
+     "updated": "2026-10-28T18:38Z"
+    },
+    {
+     "player": "Kyshawn George",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Right Groin Soreness",
+     "comment": "George (groin) has been ruled out for Saturday's game against Portland.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-26T17:07Z"
+    },
+    {
+     "player": "Tristan Vukcevic",
+     "pos": "F",
+     "status": "Out",
+     "detail": "Left Hip Pinched Nerve",
+     "comment": "Vukcevic (hip) has been ruled out for Thursday's game at Miami.",
+     "return_date": "2026-12-27",
+     "updated": "2026-12-02T20:48Z"
+    }
+   ]
+  }
+ ],
+ "players": 108,
+ "note": "Statuses as ESPN lists them. The NBA model does not adjust for injuries or late scratches."
+}

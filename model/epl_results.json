@@ -1,0 +1,8438 @@
+{
+ "schema_version": 1,
+ "generated_at": "2026-12-26T20:18:09+00:00",
+ "season": "2026-27",
+ "league": "epl",
+ "league_name": "Premier League",
+ "latest_completed_game": "2026-12-26",
+ "data_through": "2026-12-26",
+ "games": 1274,
+ "season_games": 161,
+ "teams_in_season": 20,
+ "params": {
+  "half_life": 365,
+  "ridge": 4.0,
+  "rho": 0.0,
+  "promoted_att": -0.15,
+  "promoted_def": 0.15,
+  "mu": 0.2642,
+  "home": 0.1757,
+  "avg_home_goals": 1.553,
+  "avg_away_goals": 1.302
+ },
+ "teams": [
+  {
+   "team": "Arsenal FC",
+   "short": "Arsenal",
+   "attack": 0.278,
+   "defence": -0.531,
+   "rating": 0.809,
+   "xgf": 1.88,
+   "xga": 0.84,
+   "vs_avg": {
+    "home": 0.619,
+    "draw": 0.219,
+    "away": 0.162
+   },
+   "played": 16,
+   "w": 11,
+   "d": 4,
+   "l": 1,
+   "gf": 28,
+   "ga": 14,
+   "pts": 37,
+   "rank": 1
+  },
+  {
+   "team": "Manchester City FC",
+   "short": "Man City",
+   "attack": 0.342,
+   "defence": -0.281,
+   "rating": 0.624,
+   "xgf": 2.01,
+   "xga": 1.08,
+   "vs_avg": {
+    "home": 0.589,
+    "draw": 0.213,
+    "away": 0.198
+   },
+   "played": 16,
+   "w": 9,
+   "d": 4,
+   "l": 3,
+   "gf": 32,
+   "ga": 21,
+   "pts": 31,
+   "rank": 2
+  },
+  {
+   "team": "Liverpool FC",
+   "short": "Liverpool",
+   "attack": 0.242,
+   "defence": -0.161,
+   "rating": 0.403,
+   "xgf": 1.82,
+   "xga": 1.22,
+   "vs_avg": {
+    "home": 0.515,
+    "draw": 0.23,
+    "away": 0.255
+   },
+   "played": 16,
+   "w": 8,
+   "d": 5,
+   "l": 3,
+   "gf": 24,
+   "ga": 17,
+   "pts": 29,
+   "rank": 3
+  },
+  {
+   "team": "Brighton & Hove Albion FC",
+   "short": "Brighton",
+   "attack": 0.166,
+   "defence": -0.232,
+   "rating": 0.398,
+   "xgf": 1.68,
+   "xga": 1.13,
+   "vs_avg": {
+    "home": 0.502,
+    "draw": 0.242,
+    "away": 0.256
+   },
+   "played": 17,
+   "w": 10,
+   "d": 3,
+   "l": 4,
+   "gf": 36,
+   "ga": 11,
+   "pts": 33,
+   "rank": 4
+  },
+  {
+   "team": "Hull City AFC",
+   "short": "Hull City",
+   "attack": -0.005,
+   "defence": -0.264,
+   "rating": 0.259,
+   "xgf": 1.42,
+   "xga": 1.1,
+   "vs_avg": {
+    "home": 0.444,
+    "draw": 0.265,
+    "away": 0.291
+   },
+   "played": 16,
+   "w": 6,
+   "d": 6,
+   "l": 4,
+   "gf": 23,
+   "ga": 17,
+   "pts": 24,
+   "rank": 5
+  },
+  {
+   "team": "Brentford FC",
+   "short": "Brentford",
+   "attack": 0.156,
+   "defence": -0.082,
+   "rating": 0.239,
+   "xgf": 1.67,
+   "xga": 1.31,
+   "vs_avg": {
+    "home": 0.457,
+    "draw": 0.24,
+    "away": 0.302
+   },
+   "played": 17,
+   "w": 6,
+   "d": 8,
+   "l": 3,
+   "gf": 29,
+   "ga": 17,
+   "pts": 26,
+   "rank": 6
+  },
+  {
+   "team": "Aston Villa FC",
+   "short": "Aston Villa",
+   "attack": 0.193,
+   "defence": -0.037,
+   "rating": 0.23,
+   "xgf": 1.73,
+   "xga": 1.38,
+   "vs_avg": {
+    "home": 0.459,
+    "draw": 0.235,
+    "away": 0.306
+   },
+   "played": 16,
+   "w": 7,
+   "d": 6,
+   "l": 3,
+   "gf": 31,
+   "ga": 23,
+   "pts": 27,
+   "rank": 7
+  },
+  {
+   "team": "Newcastle United FC",
+   "short": "Newcastle",
+   "attack": 0.162,
+   "defence": -0.02,
+   "rating": 0.181,
+   "xgf": 1.68,
+   "xga": 1.4,
+   "vs_avg": {
+    "home": 0.441,
+    "draw": 0.238,
+    "away": 0.321
+   },
+   "played": 16,
+   "w": 7,
+   "d": 4,
+   "l": 5,
+   "gf": 25,
+   "ga": 21,
+   "pts": 25,
+   "rank": 8
+  },
+  {
+   "team": "Chelsea FC",
+   "short": "Chelsea",
+   "attack": 0.197,
+   "defence": 0.022,
+   "rating": 0.176,
+   "xgf": 1.74,
+   "xga": 1.46,
+   "vs_avg": {
+    "home": 0.443,
+    "draw": 0.233,
+    "away": 0.324
+   },
+   "played": 16,
+   "w": 7,
+   "d": 2,
+   "l": 7,
+   "gf": 30,
+   "ga": 29,
+   "pts": 23,
+   "rank": 9
+  },
+  {
+   "team": "Leeds United FC",
+   "short": "Leeds",
+   "attack": -0.003,
+   "defence": -0.15,
+   "rating": 0.147,
+   "xgf": 1.42,
+   "xga": 1.23,
+   "vs_avg": {
+    "home": 0.415,
+    "draw": 0.26,
+    "away": 0.325
+   },
+   "played": 16,
+   "w": 7,
+   "d": 5,
+   "l": 4,
+   "gf": 22,
+   "ga": 14,
+   "pts": 26,
+   "rank": 10
+  },
+  {
+   "team": "AFC Bournemouth",
+   "short": "Bournemouth",
+   "attack": 0.072,
+   "defence": -0.031,
+   "rating": 0.103,
+   "xgf": 1.53,
+   "xga": 1.38,
+   "vs_avg": {
+    "home": 0.41,
+    "draw": 0.247,
+    "away": 0.343
+   },
+   "played": 17,
+   "w": 6,
+   "d": 5,
+   "l": 6,
+   "gf": 22,
+   "ga": 23,
+   "pts": 23,
+   "rank": 11
+  },
+  {
+   "team": "Nottingham Forest FC",
+   "short": "Forest",
+   "attack": -0.03,
+   "defence": -0.063,
+   "rating": 0.034,
+   "xgf": 1.39,
+   "xga": 1.34,
+   "vs_avg": {
+    "home": 0.382,
+    "draw": 0.257,
+    "away": 0.361
+   },
+   "played": 15,
+   "w": 4,
+   "d": 5,
+   "l": 6,
+   "gf": 17,
+   "ga": 21,
+   "pts": 17,
+   "rank": 12
+  },
+  {
+   "team": "Manchester United FC",
+   "short": "Man United",
+   "attack": 0.079,
+   "defence": 0.078,
+   "rating": 0.001,
+   "xgf": 1.54,
+   "xga": 1.54,
+   "vs_avg": {
+    "home": 0.381,
+    "draw": 0.24,
+    "away": 0.38
+   },
+   "played": 16,
+   "w": 2,
+   "d": 5,
+   "l": 9,
+   "gf": 21,
+   "ga": 35,
+   "pts": 11,
+   "rank": 13
+  },
+  {
+   "team": "Tottenham Hotspur FC",
+   "short": "Tottenham",
+   "attack": -0.032,
+   "defence": -0.003,
+   "rating": -0.029,
+   "xgf": 1.38,
+   "xga": 1.42,
+   "vs_avg": {
+    "home": 0.364,
+    "draw": 0.253,
+    "away": 0.383
+   },
+   "played": 15,
+   "w": 6,
+   "d": 3,
+   "l": 6,
+   "gf": 18,
+   "ga": 17,
+   "pts": 21,
+   "rank": 14
+  },
+  {
+   "team": "Everton FC",
+   "short": "Everton",
+   "attack": -0.169,
+   "defence": -0.072,
+   "rating": -0.097,
+   "xgf": 1.2,
+   "xga": 1.33,
+   "vs_avg": {
+    "home": 0.337,
+    "draw": 0.268,
+    "away": 0.395
+   },
+   "played": 16,
+   "w": 4,
+   "d": 5,
+   "l": 7,
+   "gf": 18,
+   "ga": 25,
+   "pts": 17,
+   "rank": 15
+  },
+  {
+   "team": "Fulham FC",
+   "short": "Fulham",
+   "attack": -0.145,
+   "defence": 0.019,
+   "rating": -0.164,
+   "xgf": 1.24,
+   "xga": 1.45,
+   "vs_avg": {
+    "home": 0.321,
+    "draw": 0.258,
+    "away": 0.422
+   },
+   "played": 16,
+   "w": 2,
+   "d": 6,
+   "l": 8,
+   "gf": 15,
+   "ga": 27,
+   "pts": 12,
+   "rank": 16
+  },
+  {
+   "team": "Sunderland AFC",
+   "short": "Sunderland",
+   "attack": -0.217,
+   "defence": -0.031,
+   "rating": -0.186,
+   "xgf": 1.15,
+   "xga": 1.38,
+   "vs_avg": {
+    "home": 0.311,
+    "draw": 0.266,
+    "away": 0.422
+   },
+   "played": 17,
+   "w": 4,
+   "d": 5,
+   "l": 8,
+   "gf": 16,
+   "ga": 25,
+   "pts": 17,
+   "rank": 17
+  },
+  {
+   "team": "Crystal Palace FC",
+   "short": "Crystal Palace",
+   "attack": -0.007,
+   "defence": 0.191,
+   "rating": -0.197,
+   "xgf": 1.42,
+   "xga": 1.73,
+   "vs_avg": {
+    "home": 0.317,
+    "draw": 0.234,
+    "away": 0.449
+   },
+   "played": 15,
+   "w": 3,
+   "d": 2,
+   "l": 10,
+   "gf": 22,
+   "ga": 38,
+   "pts": 11,
+   "rank": 18
+  },
+  {
+   "team": "Coventry City FC",
+   "short": "Coventry",
+   "attack": -0.221,
+   "defence": 0.344,
+   "rating": -0.565,
+   "xgf": 1.14,
+   "xga": 2.01,
+   "vs_avg": {
+    "home": 0.212,
+    "draw": 0.214,
+    "away": 0.574
+   },
+   "played": 16,
+   "w": 5,
+   "d": 1,
+   "l": 10,
+   "gf": 17,
+   "ga": 34,
+   "pts": 16,
+   "rank": 19
+  },
+  {
+   "team": "Ipswich Town FC",
+   "short": "Ipswich",
+   "attack": -0.317,
+   "defence": 0.331,
+   "rating": -0.648,
+   "xgf": 1.04,
+   "xga": 1.99,
+   "vs_avg": {
+    "home": 0.193,
+    "draw": 0.214,
+    "away": 0.593
+   },
+   "played": 17,
+   "w": 3,
+   "d": 4,
+   "l": 10,
+   "gf": 18,
+   "ga": 35,
+   "pts": 13,
+   "rank": 20
+  }
+ ],
+ "upcoming": [
+  {
+   "date": "2026-12-26",
+   "home": "Newcastle United FC",
+   "away": "Manchester City FC",
+   "home_short": "Newcastle",
+   "away_short": "Man City",
+   "event_ticker": "KXEPLGAME-26DEC26NEWMCI",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.2955,
+    "draw": 0.2299,
+    "away": 0.4746,
+    "xg_home": 1.38,
+    "xg_away": 1.8,
+    "scores": [
+     [
+      "1-1",
+      0.1035
+     ],
+     [
+      "1-2",
+      0.093
+     ],
+     [
+      "0-1",
+      0.0751
+     ],
+     [
+      "2-1",
+      0.0713
+     ],
+     [
+      "0-2",
+      0.0675
+     ],
+     [
+      "2-2",
+      0.0641
+     ]
+    ],
+    "over": {
+     "0.5": 0.9582,
+     "1.5": 0.8256,
+     "2.5": 0.6149,
+     "3.5": 0.392,
+     "4.5": 0.215,
+     "5.5": 0.1026,
+     "6.5": 0.0431
+    },
+    "home_by": {
+     "1": 0.2955,
+     "2": 0.1304,
+     "3": 0.046,
+     "4": 0.0134,
+     "5": 0.0033
+    },
+    "away_by": {
+     "1": 0.4746,
+     "2": 0.2591,
+     "3": 0.1154,
+     "4": 0.0427,
+     "5": 0.0134
+    },
+    "btts": 0.6239
+   },
+   "markets": [
+    {
+     "label": "Newcastle wins",
+     "ticker": "KXEPLGAME-26DEC26NEWMCI-NEW",
+     "model": 0.2955,
+     "ask": 0.11,
+     "bid": 0.1,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0069,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-26DEC26NEWMCI-TIE",
+     "model": 0.2299,
+     "ask": 0.21,
+     "bid": 0.2,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0117,
+     "rank": 1
+    },
+    {
+     "label": "Man City wins",
+     "ticker": "KXEPLGAME-26DEC26NEWMCI-MCI",
+     "model": 0.4746,
+     "ask": 0.72,
+     "bid": 0.71,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0142,
+     "rank": 2
+    }
+   ],
+   "best": null,
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2026-12-26T20:00:00Z",
+   "started": true
+  },
+  {
+   "date": "2026-12-27",
+   "home": "Coventry City FC",
+   "away": "Chelsea FC",
+   "home_short": "Coventry",
+   "away_short": "Chelsea",
+   "event_ticker": "KXEPLGAME-26DEC27COVCFC",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.2091,
+    "draw": 0.1986,
+    "away": 0.5924,
+    "xg_home": 1.27,
+    "xg_away": 2.24,
+    "scores": [
+     [
+      "1-2",
+      0.0953
+     ],
+     [
+      "1-1",
+      0.0851
+     ],
+     [
+      "0-2",
+      0.0749
+     ],
+     [
+      "1-3",
+      0.0711
+     ],
+     [
+      "0-1",
+      0.067
+     ],
+     [
+      "2-2",
+      0.0605
+     ]
+    ],
+    "over": {
+     "0.5": 0.9701,
+     "1.5": 0.8651,
+     "2.5": 0.6808,
+     "3.5": 0.4653,
+     "4.5": 0.2763,
+     "5.5": 0.1436,
+     "6.5": 0.066
+    },
+    "home_by": {
+     "1": 0.2091,
+     "2": 0.0842,
+     "3": 0.0272,
+     "4": 0.0072,
+     "5": 0.0016
+    },
+    "away_by": {
+     "1": 0.5924,
+     "2": 0.3726,
+     "3": 0.1959,
+     "4": 0.087,
+     "5": 0.0331
+    },
+    "btts": 0.6428
+   },
+   "markets": [
+    {
+     "label": "Coventry wins",
+     "ticker": "KXEPLGAME-26DEC27COVCFC-COV",
+     "model": 0.2091,
+     "ask": 0.2,
+     "bid": 0.19,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0112,
+     "edge": -0.0021,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-26DEC27COVCFC-TIE",
+     "model": 0.1986,
+     "ask": 0.23,
+     "bid": 0.22,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0124,
+     "edge": -0.0438,
+     "rank": 1
+    },
+    {
+     "label": "Chelsea wins",
+     "ticker": "KXEPLGAME-26DEC27COVCFC-CFC",
+     "model": 0.5924,
+     "ask": 0.59,
+     "bid": 0.58,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.017,
+     "edge": -0.0146,
+     "rank": 2
+    },
+    {
+     "label": "Chelsea wins by 2+",
+     "ticker": "KXEPLSPREAD-26DEC27COVCFC-CFC2",
+     "model": 0.3726,
+     "ask": 0.34,
+     "bid": 0.33,
+     "url": "https://kalshi.com/markets/kxeplspread",
+     "fee": 0.0158,
+     "edge": 0.0168
+    },
+    {
+     "label": "Coventry wins by 2+",
+     "ticker": "KXEPLSPREAD-26DEC27COVCFC-COV2",
+     "model": 0.0842,
+     "ask": 0.08,
+     "bid": 0.07,
+     "url": "https://kalshi.com/markets/kxeplspread",
+     "fee": 0.0052,
+     "edge": -0.001
+    },
+    {
+     "label": "Coventry wins by 3+",
+     "ticker": "KXEPLSPREAD-26DEC27COVCFC-COV3",
+     "model": 0.0272,
+     "ask": 0.03,
+     "bid": 0.01,
+     "url": "https://kalshi.com/markets/kxeplspread",
+     "fee": 0.0021,
+     "edge": -0.0049
+    },
+    {
+     "label": "Chelsea wins by 3+",
+     "ticker": "KXEPLSPREAD-26DEC27COVCFC-CFC3",
+     "model": 0.1959,
+     "ask": 0.17,
+     "bid": 0.16,
+     "url": "https://kalshi.com/markets/kxeplspread",
+     "fee": 0.0099,
+     "edge": 0.016
+    },
+    {
+     "label": "Over 0.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC27COVCFC-1",
+     "model": 0.9701,
+     "ask": 0.96,
+     "bid": 0.95,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0027,
+     "edge": 0.0074
+    },
+    {
+     "label": "Over 1.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC27COVCFC-2",
+     "model": 0.8651,
+     "ask": 0.83,
+     "bid": 0.82,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0099,
+     "edge": 0.0252
+    },
+    {
+     "label": "Over 2.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC27COVCFC-3",
+     "model": 0.6808,
+     "ask": 0.61,
+     "bid": 0.6,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0167,
+     "edge": 0.0541
+    },
+    {
+     "label": "Over 3.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC27COVCFC-4",
+     "model": 0.4653,
+     "ask": 0.38,
+     "bid": 0.37,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0165,
+     "edge": 0.0688
+    },
+    {
+     "label": "Over 4.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC27COVCFC-5",
+     "model": 0.2763,
+     "ask": 0.21,
+     "bid": 0.2,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0117,
+     "edge": 0.0546
+    },
+    {
+     "label": "Over 5.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC27COVCFC-6",
+     "model": 0.1436,
+     "ask": 0.1,
+     "bid": 0.09,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0063,
+     "edge": 0.0373
+    },
+    {
+     "label": "Both teams score",
+     "ticker": "KXEPLBTTS-26DEC27COVCFC-BTTS",
+     "model": 0.6428,
+     "ask": 0.6,
+     "bid": 0.59,
+     "url": "https://kalshi.com/markets/kxeplbtts",
+     "fee": 0.0168,
+     "edge": 0.026
+    }
+   ],
+   "best": {
+    "label": "Over 3.5 goals",
+    "ticker": "KXEPLTOTAL-26DEC27COVCFC-4",
+    "model": 0.4653,
+    "ask": 0.38,
+    "bid": 0.37,
+    "url": "https://kalshi.com/markets/kxepltotal",
+    "fee": 0.0165,
+    "edge": 0.0688
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2026-12-27T14:00:00Z",
+   "started": false
+  },
+  {
+   "date": "2026-12-27",
+   "home": "Crystal Palace FC",
+   "away": "Arsenal FC",
+   "home_short": "Crystal Palace",
+   "away_short": "Arsenal",
+   "event_ticker": "KXEPLGAME-26DEC27CRYARS",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.1544,
+    "draw": 0.2011,
+    "away": 0.6445,
+    "xg_home": 0.91,
+    "xg_away": 2.08,
+    "scores": [
+     [
+      "0-2",
+      0.1091
+     ],
+     [
+      "0-1",
+      0.1049
+     ],
+     [
+      "1-2",
+      0.099
+     ],
+     [
+      "1-1",
+      0.0952
+     ],
+     [
+      "0-3",
+      0.0757
+     ],
+     [
+      "1-3",
+      0.0686
+     ]
+    ],
+    "over": {
+     "0.5": 0.9496,
+     "1.5": 0.7989,
+     "2.5": 0.5739,
+     "3.5": 0.3498,
+     "4.5": 0.1825,
+     "5.5": 0.0826,
+     "6.5": 0.0328
+    },
+    "home_by": {
+     "1": 0.1544,
+     "2": 0.0496,
+     "3": 0.0123,
+     "4": 0.0025,
+     "5": 0.0004
+    },
+    "away_by": {
+     "1": 0.6445,
+     "2": 0.4042,
+     "3": 0.208,
+     "4": 0.0892,
+     "5": 0.0325
+    },
+    "btts": 0.5218
+   },
+   "markets": [
+    {
+     "label": "Crystal Palace wins",
+     "ticker": "KXEPLGAME-26DEC27CRYARS-CRY",
+     "model": 0.1544,
+     "ask": 0.12,
+     "bid": 0.11,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0074,
+     "edge": 0.027,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-26DEC27CRYARS-TIE",
+     "model": 0.2011,
+     "ask": 0.19,
+     "bid": 0.18,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0108,
+     "edge": 0.0003,
+     "rank": 1
+    },
+    {
+     "label": "Arsenal wins",
+     "ticker": "KXEPLGAME-26DEC27CRYARS-ARS",
+     "model": 0.6445,
+     "ask": 0.7,
+     "bid": 0.69,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0147,
+     "edge": -0.0702,
+     "rank": 2
+    },
+    {
+     "label": "Crystal Palace wins by 2+",
+     "ticker": "KXEPLSPREAD-26DEC27CRYARS-CRY2",
+     "model": 0.0496,
+     "ask": 0.04,
+     "bid": 0.03,
+     "url": "https://kalshi.com/markets/kxeplspread",
+     "fee": 0.0027,
+     "edge": 0.0069
+    },
+    {
+     "label": "Arsenal wins by 2+",
+     "ticker": "KXEPLSPREAD-26DEC27CRYARS-ARS2",
+     "model": 0.4042,
+     "ask": 0.46,
+     "bid": 0.45,
+     "url": "https://kalshi.com/markets/kxeplspread",
+     "fee": 0.0174,
+     "edge": -0.0732
+    },
+    {
+     "label": "Crystal Palace wins by 3+",
+     "ticker": "KXEPLSPREAD-26DEC27CRYARS-CRY3",
+     "model": 0.0123,
+     "ask": 0.01,
+     "bid": null,
+     "url": "https://kalshi.com/markets/kxeplspread",
+     "fee": 0.0007,
+     "edge": 0.0016
+    },
+    {
+     "label": "Arsenal wins by 3+",
+     "ticker": "KXEPLSPREAD-26DEC27CRYARS-ARS3",
+     "model": 0.208,
+     "ask": 0.25,
+     "bid": 0.24,
+     "url": "https://kalshi.com/markets/kxeplspread",
+     "fee": 0.0132,
+     "edge": -0.0552
+    },
+    {
+     "label": "Arsenal wins by 4+",
+     "ticker": "KXEPLSPREAD-26DEC27CRYARS-ARS4",
+     "model": 0.0892,
+     "ask": 0.12,
+     "bid": 0.1,
+     "url": "https://kalshi.com/markets/kxeplspread",
+     "fee": 0.0074,
+     "edge": -0.0382
+    },
+    {
+     "label": "Over 0.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC27CRYARS-1",
+     "model": 0.9496,
+     "ask": 0.96,
+     "bid": 0.95,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0027,
+     "edge": -0.0131
+    },
+    {
+     "label": "Over 1.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC27CRYARS-2",
+     "model": 0.7989,
+     "ask": 0.83,
+     "bid": 0.82,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0099,
+     "edge": -0.041
+    },
+    {
+     "label": "Over 2.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC27CRYARS-3",
+     "model": 0.5739,
+     "ask": 0.6,
+     "bid": 0.59,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0168,
+     "edge": -0.0429
+    },
+    {
+     "label": "Over 3.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC27CRYARS-4",
+     "model": 0.3498,
+     "ask": 0.37,
+     "bid": 0.36,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0164,
+     "edge": -0.0366
+    },
+    {
+     "label": "Over 4.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC27CRYARS-5",
+     "model": 0.1825,
+     "ask": 0.2,
+     "bid": 0.19,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0112,
+     "edge": -0.0287
+    },
+    {
+     "label": "Over 5.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC27CRYARS-6",
+     "model": 0.0826,
+     "ask": 0.09,
+     "bid": 0.08,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0058,
+     "edge": -0.0132
+    },
+    {
+     "label": "Both teams score",
+     "ticker": "KXEPLBTTS-26DEC27CRYARS-BTTS",
+     "model": 0.5218,
+     "ask": 0.53,
+     "bid": 0.52,
+     "url": "https://kalshi.com/markets/kxeplbtts",
+     "fee": 0.0175,
+     "edge": -0.0257
+    }
+   ],
+   "best": {
+    "label": "Crystal Palace wins",
+    "ticker": "KXEPLGAME-26DEC27CRYARS-CRY",
+    "model": 0.1544,
+    "ask": 0.12,
+    "bid": 0.11,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.0074,
+    "edge": 0.027,
+    "rank": 0
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2026-12-27T19:00:00Z",
+   "started": false
+  },
+  {
+   "date": "2026-12-27",
+   "home": "Manchester United FC",
+   "away": "Nottingham Forest FC",
+   "home_short": "Man United",
+   "away_short": "Forest",
+   "event_ticker": "KXEPLGAME-26DEC27MUNNFO",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.4246,
+    "draw": 0.2442,
+    "away": 0.3313,
+    "xg_home": 1.58,
+    "xg_away": 1.37,
+    "scores": [
+     [
+      "1-1",
+      0.1135
+     ],
+     [
+      "2-1",
+      0.0895
+     ],
+     [
+      "1-0",
+      0.0831
+     ],
+     [
+      "1-2",
+      0.0776
+     ],
+     [
+      "0-1",
+      0.072
+     ],
+     [
+      "2-0",
+      0.0655
+     ]
+    ],
+    "over": {
+     "0.5": 0.9473,
+     "1.5": 0.7922,
+     "2.5": 0.564,
+     "3.5": 0.3401,
+     "4.5": 0.1753,
+     "5.5": 0.0783,
+     "6.5": 0.0307
+    },
+    "home_by": {
+     "1": 0.4246,
+     "2": 0.2134,
+     "3": 0.0861,
+     "4": 0.0286,
+     "5": 0.008
+    },
+    "away_by": {
+     "1": 0.3313,
+     "2": 0.1483,
+     "3": 0.0528,
+     "4": 0.0154,
+     "5": 0.0038
+    },
+    "btts": 0.5911
+   },
+   "markets": [
+    {
+     "label": "Man United wins",
+     "ticker": "KXEPLGAME-26DEC27MUNNFO-MUN",
+     "model": 0.4246,
+     "ask": 0.46,
+     "bid": 0.45,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0174,
+     "edge": -0.0528,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-26DEC27MUNNFO-TIE",
+     "model": 0.2442,
+     "ask": 0.26,
+     "bid": 0.25,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0135,
+     "edge": -0.0293,
+     "rank": 1
+    },
+    {
+     "label": "Forest wins",
+     "ticker": "KXEPLGAME-26DEC27MUNNFO-NFO",
+     "model": 0.3313,
+     "ask": 0.29,
+     "bid": 0.28,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0145,
+     "edge": 0.0268,
+     "rank": 2
+    },
+    {
+     "label": "Forest wins by 2+",
+     "ticker": "KXEPLSPREAD-26DEC27MUNNFO-NFO2",
+     "model": 0.1483,
+     "ask": 0.12,
+     "bid": 0.11,
+     "url": "https://kalshi.com/markets/kxeplspread",
+     "fee": 0.0074,
+     "edge": 0.0209
+    },
+    {
+     "label": "Man United wins by 2+",
+     "ticker": "KXEPLSPREAD-26DEC27MUNNFO-MUN2",
+     "model": 0.2134,
+     "ask": 0.24,
+     "bid": 0.23,
+     "url": "https://kalshi.com/markets/kxeplspread",
+     "fee": 0.0128,
+     "edge": -0.0394
+    },
+    {
+     "label": "Man United wins by 3+",
+     "ticker": "KXEPLSPREAD-26DEC27MUNNFO-MUN3",
+     "model": 0.0861,
+     "ask": 0.11,
+     "bid": 0.1,
+     "url": "https://kalshi.com/markets/kxeplspread",
+     "fee": 0.0069,
+     "edge": -0.0308
+    },
+    {
+     "label": "Forest wins by 3+",
+     "ticker": "KXEPLSPREAD-26DEC27MUNNFO-NFO3",
+     "model": 0.0528,
+     "ask": 0.05,
+     "bid": 0.04,
+     "url": "https://kalshi.com/markets/kxeplspread",
+     "fee": 0.0034,
+     "edge": -0.0006
+    },
+    {
+     "label": "Over 0.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC27MUNNFO-1",
+     "model": 0.9473,
+     "ask": 0.95,
+     "bid": 0.94,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0034,
+     "edge": -0.0061
+    },
+    {
+     "label": "Over 1.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC27MUNNFO-2",
+     "model": 0.7922,
+     "ask": 0.82,
+     "bid": 0.81,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0104,
+     "edge": -0.0382
+    },
+    {
+     "label": "Over 2.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC27MUNNFO-3",
+     "model": 0.564,
+     "ask": 0.6,
+     "bid": 0.59,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0168,
+     "edge": -0.0528
+    },
+    {
+     "label": "Over 3.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC27MUNNFO-4",
+     "model": 0.3401,
+     "ask": 0.38,
+     "bid": 0.37,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0165,
+     "edge": -0.0564
+    },
+    {
+     "label": "Over 4.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC27MUNNFO-5",
+     "model": 0.1753,
+     "ask": 0.2,
+     "bid": 0.19,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0112,
+     "edge": -0.0359
+    },
+    {
+     "label": "Over 5.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC27MUNNFO-6",
+     "model": 0.0783,
+     "ask": 0.09,
+     "bid": 0.08,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0058,
+     "edge": -0.0175
+    },
+    {
+     "label": "Both teams score",
+     "ticker": "KXEPLBTTS-26DEC27MUNNFO-BTTS",
+     "model": 0.5911,
+     "ask": 0.63,
+     "bid": 0.62,
+     "url": "https://kalshi.com/markets/kxeplbtts",
+     "fee": 0.0164,
+     "edge": -0.0553
+    }
+   ],
+   "best": {
+    "label": "Forest wins",
+    "ticker": "KXEPLGAME-26DEC27MUNNFO-NFO",
+    "model": 0.3313,
+    "ask": 0.29,
+    "bid": 0.28,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.0145,
+    "edge": 0.0268,
+    "rank": 2
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2026-12-27T16:30:00Z",
+   "started": false
+  },
+  {
+   "date": "2026-12-29",
+   "home": "Everton FC",
+   "away": "Manchester City FC",
+   "home_short": "Everton",
+   "away_short": "Man City",
+   "event_ticker": "KXEPLGAME-26DEC29EVEMCI",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.2183,
+    "draw": 0.2395,
+    "away": 0.5421,
+    "xg_home": 0.99,
+    "xg_away": 1.71,
+    "scores": [
+     [
+      "0-1",
+      0.1152
+     ],
+     [
+      "1-1",
+      0.1139
+     ],
+     [
+      "0-2",
+      0.0983
+     ],
+     [
+      "1-2",
+      0.0972
+     ],
+     [
+      "0-0",
+      0.0675
+     ],
+     [
+      "1-0",
+      0.0668
+     ]
+    ],
+    "over": {
+     "0.5": 0.9325,
+     "1.5": 0.7506,
+     "2.5": 0.5054,
+     "3.5": 0.285,
+     "4.5": 0.1365,
+     "5.5": 0.0564,
+     "6.5": 0.0204
+    },
+    "home_by": {
+     "1": 0.2183,
+     "2": 0.0769,
+     "3": 0.0209,
+     "4": 0.0046,
+     "5": 0.0008
+    },
+    "away_by": {
+     "1": 0.5421,
+     "2": 0.2982,
+     "3": 0.1315,
+     "4": 0.0477,
+     "5": 0.0145
+    },
+    "btts": 0.5142
+   },
+   "markets": [
+    {
+     "label": "Everton wins",
+     "ticker": "KXEPLGAME-26DEC29EVEMCI-EVE",
+     "model": 0.2183,
+     "ask": 0.2,
+     "bid": 0.19,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0112,
+     "edge": 0.0071,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-26DEC29EVEMCI-TIE",
+     "model": 0.2395,
+     "ask": 0.23,
+     "bid": 0.22,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0124,
+     "edge": -0.0029,
+     "rank": 1
+    },
+    {
+     "label": "Man City wins",
+     "ticker": "KXEPLGAME-26DEC29EVEMCI-MCI",
+     "model": 0.5421,
+     "ask": 0.59,
+     "bid": 0.58,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.017,
+     "edge": -0.0649,
+     "rank": 2
+    },
+    {
+     "label": "Everton wins by 2+",
+     "ticker": "KXEPLSPREAD-26DEC29EVEMCI-EVE2",
+     "model": 0.0769,
+     "ask": 0.07,
+     "bid": 0.06,
+     "url": "https://kalshi.com/markets/kxeplspread",
+     "fee": 0.0046,
+     "edge": 0.0023
+    },
+    {
+     "label": "Man City wins by 2+",
+     "ticker": "KXEPLSPREAD-26DEC29EVEMCI-MCI2",
+     "model": 0.2982,
+     "ask": 0.34,
+     "bid": 0.33,
+     "url": "https://kalshi.com/markets/kxeplspread",
+     "fee": 0.0158,
+     "edge": -0.0576
+    },
+    {
+     "label": "Everton wins by 3+",
+     "ticker": "KXEPLSPREAD-26DEC29EVEMCI-EVE3",
+     "model": 0.0209,
+     "ask": 0.03,
+     "bid": 0.01,
+     "url": "https://kalshi.com/markets/kxeplspread",
+     "fee": 0.0021,
+     "edge": -0.0112
+    },
+    {
+     "label": "Man City wins by 3+",
+     "ticker": "KXEPLSPREAD-26DEC29EVEMCI-MCI3",
+     "model": 0.1315,
+     "ask": 0.17,
+     "bid": 0.15,
+     "url": "https://kalshi.com/markets/kxeplspread",
+     "fee": 0.0099,
+     "edge": -0.0484
+    },
+    {
+     "label": "Over 0.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC29EVEMCI-1",
+     "model": 0.9325,
+     "ask": 0.96,
+     "bid": 0.95,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0027,
+     "edge": -0.0302
+    },
+    {
+     "label": "Over 1.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC29EVEMCI-2",
+     "model": 0.7506,
+     "ask": 0.82,
+     "bid": 0.8,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0104,
+     "edge": -0.0798
+    },
+    {
+     "label": "Over 2.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC29EVEMCI-3",
+     "model": 0.5054,
+     "ask": 0.6,
+     "bid": 0.58,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0168,
+     "edge": -0.1114
+    },
+    {
+     "label": "Over 3.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC29EVEMCI-4",
+     "model": 0.285,
+     "ask": 0.37,
+     "bid": 0.35,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0164,
+     "edge": -0.1014
+    },
+    {
+     "label": "Over 4.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC29EVEMCI-5",
+     "model": 0.1365,
+     "ask": 0.2,
+     "bid": 0.18,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0112,
+     "edge": -0.0747
+    },
+    {
+     "label": "Over 5.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC29EVEMCI-6",
+     "model": 0.0564,
+     "ask": 0.09,
+     "bid": 0.08,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0058,
+     "edge": -0.0394
+    },
+    {
+     "label": "Both teams score",
+     "ticker": "KXEPLBTTS-26DEC29EVEMCI-BTTS",
+     "model": 0.5142,
+     "ask": 0.59,
+     "bid": 0.57,
+     "url": "https://kalshi.com/markets/kxeplbtts",
+     "fee": 0.017,
+     "edge": -0.0928
+    }
+   ],
+   "best": {
+    "label": "Everton wins",
+    "ticker": "KXEPLGAME-26DEC29EVEMCI-EVE",
+    "model": 0.2183,
+    "ask": 0.2,
+    "bid": 0.19,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.0112,
+    "edge": 0.0071,
+    "rank": 0
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2026-12-29T20:15:00Z",
+   "started": false
+  },
+  {
+   "date": "2026-12-29",
+   "home": "Hull City AFC",
+   "away": "Leeds United FC",
+   "home_short": "Hull City",
+   "away_short": "Leeds",
+   "event_ticker": "KXEPLGAME-26DEC29HULLEE",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.4431,
+    "draw": 0.2769,
+    "away": 0.2801,
+    "xg_home": 1.33,
+    "xg_away": 1.0,
+    "scores": [
+     [
+      "1-0",
+      0.1299
+     ],
+     [
+      "1-1",
+      0.1294
+     ],
+     [
+      "0-0",
+      0.0977
+     ],
+     [
+      "0-1",
+      0.0974
+     ],
+     [
+      "2-0",
+      0.0864
+     ],
+     [
+      "2-1",
+      0.086
+     ]
+    ],
+    "over": {
+     "0.5": 0.9023,
+     "1.5": 0.675,
+     "2.5": 0.4107,
+     "3.5": 0.2059,
+     "4.5": 0.0868,
+     "5.5": 0.0314,
+     "6.5": 0.0099
+    },
+    "home_by": {
+     "1": 0.4431,
+     "2": 0.2059,
+     "3": 0.0745,
+     "4": 0.0218,
+     "5": 0.0053
+    },
+    "away_by": {
+     "1": 0.2801,
+     "2": 0.1024,
+     "3": 0.0286,
+     "4": 0.0064,
+     "5": 0.0012
+    },
+    "btts": 0.4638
+   },
+   "markets": [
+    {
+     "label": "Hull City wins",
+     "ticker": "KXEPLGAME-26DEC29HULLEE-HUL",
+     "model": 0.4431,
+     "ask": 0.21,
+     "bid": 0.2,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0117,
+     "edge": 0.2214,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-26DEC29HULLEE-TIE",
+     "model": 0.2769,
+     "ask": 0.28,
+     "bid": 0.26,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0142,
+     "edge": -0.0173,
+     "rank": 1
+    },
+    {
+     "label": "Leeds wins",
+     "ticker": "KXEPLGAME-26DEC29HULLEE-LEE",
+     "model": 0.2801,
+     "ask": 0.53,
+     "bid": 0.52,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0175,
+     "edge": -0.2674,
+     "rank": 2
+    },
+    {
+     "label": "Leeds wins by 2+",
+     "ticker": "KXEPLSPREAD-26DEC29HULLEE-LEE2",
+     "model": 0.1024,
+     "ask": 0.28,
+     "bid": 0.26,
+     "url": "https://kalshi.com/markets/kxeplspread",
+     "fee": 0.0142,
+     "edge": -0.1918
+    },
+    {
+     "label": "Hull City wins by 2+",
+     "ticker": "KXEPLSPREAD-26DEC29HULLEE-HUL2",
+     "model": 0.2059,
+     "ask": 0.07,
+     "bid": 0.06,
+     "url": "https://kalshi.com/markets/kxeplspread",
+     "fee": 0.0046,
+     "edge": 0.1313
+    },
+    {
+     "label": "Leeds wins by 3+",
+     "ticker": "KXEPLSPREAD-26DEC29HULLEE-LEE3",
+     "model": 0.0286,
+     "ask": 0.12,
+     "bid": 0.1,
+     "url": "https://kalshi.com/markets/kxeplspread",
+     "fee": 0.0074,
+     "edge": -0.0988
+    },
+    {
+     "label": "Hull City wins by 3+",
+     "ticker": "KXEPLSPREAD-26DEC29HULLEE-HUL3",
+     "model": 0.0745,
+     "ask": 0.02,
+     "bid": 0.01,
+     "url": "https://kalshi.com/markets/kxeplspread",
+     "fee": 0.0014,
+     "edge": 0.0531
+    },
+    {
+     "label": "Over 0.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC29HULLEE-1",
+     "model": 0.9023,
+     "ask": 0.92,
+     "bid": 0.91,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0052,
+     "edge": -0.0229
+    },
+    {
+     "label": "Over 1.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC29HULLEE-2",
+     "model": 0.675,
+     "ask": 0.72,
+     "bid": 0.7,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0142,
+     "edge": -0.0592
+    },
+    {
+     "label": "Over 2.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC29HULLEE-3",
+     "model": 0.4107,
+     "ask": 0.46,
+     "bid": 0.44,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0174,
+     "edge": -0.0667
+    },
+    {
+     "label": "Over 3.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC29HULLEE-4",
+     "model": 0.2059,
+     "ask": 0.25,
+     "bid": 0.23,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0132,
+     "edge": -0.0573
+    },
+    {
+     "label": "Over 4.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC29HULLEE-5",
+     "model": 0.0868,
+     "ask": 0.11,
+     "bid": 0.09,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0069,
+     "edge": -0.0301
+    },
+    {
+     "label": "Over 5.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC29HULLEE-6",
+     "model": 0.0314,
+     "ask": 0.05,
+     "bid": 0.03,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0034,
+     "edge": -0.022
+    },
+    {
+     "label": "Both teams score",
+     "ticker": "KXEPLBTTS-26DEC29HULLEE-BTTS",
+     "model": 0.4638,
+     "ask": 0.5,
+     "bid": 0.48,
+     "url": "https://kalshi.com/markets/kxeplbtts",
+     "fee": 0.0175,
+     "edge": -0.0537
+    }
+   ],
+   "best": {
+    "label": "Hull City wins",
+    "ticker": "KXEPLGAME-26DEC29HULLEE-HUL",
+    "model": 0.4431,
+    "ask": 0.21,
+    "bid": 0.2,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.0117,
+    "edge": 0.2214,
+    "rank": 0
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2026-12-29T19:30:00Z",
+   "started": false
+  },
+  {
+   "date": "2026-12-29",
+   "home": "Tottenham Hotspur FC",
+   "away": "Brighton & Hove Albion FC",
+   "home_short": "Tottenham",
+   "away_short": "Brighton",
+   "event_ticker": "KXEPLGAME-26DEC29TOTBRI",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.2959,
+    "draw": 0.2526,
+    "away": 0.4515,
+    "xg_home": 1.19,
+    "xg_away": 1.53,
+    "scores": [
+     [
+      "1-1",
+      0.1198
+     ],
+     [
+      "0-1",
+      0.1005
+     ],
+     [
+      "1-2",
+      0.0918
+     ],
+     [
+      "1-0",
+      0.0782
+     ],
+     [
+      "0-2",
+      0.077
+     ],
+     [
+      "2-1",
+      0.0714
+     ]
+    ],
+    "over": {
+     "0.5": 0.9344,
+     "1.5": 0.7557,
+     "2.5": 0.5122,
+     "3.5": 0.2912,
+     "4.5": 0.1407,
+     "5.5": 0.0587,
+     "6.5": 0.0214
+    },
+    "home_by": {
+     "1": 0.2959,
+     "2": 0.121,
+     "3": 0.0387,
+     "4": 0.01,
+     "5": 0.0022
+    },
+    "away_by": {
+     "1": 0.4515,
+     "2": 0.2266,
+     "3": 0.0906,
+     "4": 0.0296,
+     "5": 0.0081
+    },
+    "btts": 0.5459
+   },
+   "markets": [
+    {
+     "label": "Tottenham wins",
+     "ticker": "KXEPLGAME-26DEC29TOTBRI-TOT",
+     "model": 0.2959,
+     "ask": 0.35,
+     "bid": 0.33,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.016,
+     "edge": -0.0701,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-26DEC29TOTBRI-TIE",
+     "model": 0.2526,
+     "ask": 0.29,
+     "bid": 0.27,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0145,
+     "edge": -0.0519,
+     "rank": 1
+    },
+    {
+     "label": "Brighton wins",
+     "ticker": "KXEPLGAME-26DEC29TOTBRI-BRI",
+     "model": 0.4515,
+     "ask": 0.39,
+     "bid": 0.38,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0167,
+     "edge": 0.0448,
+     "rank": 2
+    },
+    {
+     "label": "Tottenham wins by 2+",
+     "ticker": "KXEPLSPREAD-26DEC29TOTBRI-TOT2",
+     "model": 0.121,
+     "ask": 0.16,
+     "bid": 0.14,
+     "url": "https://kalshi.com/markets/kxeplspread",
+     "fee": 0.0095,
+     "edge": -0.0485
+    },
+    {
+     "label": "Brighton wins by 2+",
+     "ticker": "KXEPLSPREAD-26DEC29TOTBRI-BRI2",
+     "model": 0.2266,
+     "ask": 0.19,
+     "bid": 0.17,
+     "url": "https://kalshi.com/markets/kxeplspread",
+     "fee": 0.0108,
+     "edge": 0.0258
+    },
+    {
+     "label": "Tottenham wins by 3+",
+     "ticker": "KXEPLSPREAD-26DEC29TOTBRI-TOT3",
+     "model": 0.0387,
+     "ask": 0.06,
+     "bid": 0.04,
+     "url": "https://kalshi.com/markets/kxeplspread",
+     "fee": 0.004,
+     "edge": -0.0253
+    },
+    {
+     "label": "Brighton wins by 3+",
+     "ticker": "KXEPLSPREAD-26DEC29TOTBRI-BRI3",
+     "model": 0.0906,
+     "ask": 0.08,
+     "bid": 0.06,
+     "url": "https://kalshi.com/markets/kxeplspread",
+     "fee": 0.0052,
+     "edge": 0.0054
+    },
+    {
+     "label": "Over 0.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC29TOTBRI-1",
+     "model": 0.9344,
+     "ask": 0.94,
+     "bid": 0.93,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.004,
+     "edge": -0.0096
+    },
+    {
+     "label": "Over 1.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC29TOTBRI-2",
+     "model": 0.7557,
+     "ask": 0.79,
+     "bid": 0.78,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0117,
+     "edge": -0.046
+    },
+    {
+     "label": "Over 2.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC29TOTBRI-3",
+     "model": 0.5122,
+     "ask": 0.55,
+     "bid": 0.54,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0174,
+     "edge": -0.0552
+    },
+    {
+     "label": "Over 3.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC29TOTBRI-4",
+     "model": 0.2912,
+     "ask": 0.32,
+     "bid": 0.31,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0153,
+     "edge": -0.0441
+    },
+    {
+     "label": "Over 4.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC29TOTBRI-5",
+     "model": 0.1407,
+     "ask": 0.16,
+     "bid": 0.15,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0095,
+     "edge": -0.0288
+    },
+    {
+     "label": "Over 5.5 goals",
+     "ticker": "KXEPLTOTAL-26DEC29TOTBRI-6",
+     "model": 0.0587,
+     "ask": 0.07,
+     "bid": 0.06,
+     "url": "https://kalshi.com/markets/kxepltotal",
+     "fee": 0.0046,
+     "edge": -0.0159
+    },
+    {
+     "label": "Both teams score",
+     "ticker": "KXEPLBTTS-26DEC29TOTBRI-BTTS",
+     "model": 0.5459,
+     "ask": 0.6,
+     "bid": 0.59,
+     "url": "https://kalshi.com/markets/kxeplbtts",
+     "fee": 0.0168,
+     "edge": -0.0709
+    }
+   ],
+   "best": {
+    "label": "Brighton wins",
+    "ticker": "KXEPLGAME-26DEC29TOTBRI-BRI",
+    "model": 0.4515,
+    "ask": 0.39,
+    "bid": 0.38,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.0167,
+    "edge": 0.0448,
+    "rank": 2
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2026-12-29T19:30:00Z",
+   "started": false
+  },
+  {
+   "date": "2026-12-30",
+   "home": "Aston Villa FC",
+   "away": "Liverpool FC",
+   "home_short": "Aston Villa",
+   "away_short": "Liverpool",
+   "event_ticker": "KXEPLGAME-26DEC30AVLLFC",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.3839,
+    "draw": 0.2342,
+    "away": 0.3819,
+    "xg_home": 1.6,
+    "xg_away": 1.6,
+    "scores": [
+     [
+      "1-1",
+      0.1043
+     ],
+     [
+      "2-1",
+      0.0836
+     ],
+     [
+      "1-2",
+      0.0834
+     ],
+     [
+      "2-2",
+      0.0668
+     ],
+     [
+      "1-0",
+      0.0652
+     ],
+     [
+      "0-1",
+      0.065
+     ]
+    ],
+    "over": {
+     "0.5": 0.9593,
+     "1.5": 0.8291,
+     "2.5": 0.6205,
+     "3.5": 0.398,
+     "4.5": 0.2198,
+     "5.5": 0.1056,
+     "6.5": 0.0447
+    },
+    "home_by": {
+     "1": 0.3839,
+     "2": 0.1907,
+     "3": 0.0767,
+     "4": 0.0255,
+     "5": 0.0072
+    },
+    "away_by": {
+     "1": 0.3819,
+     "2": 0.1893,
+     "3": 0.0759,
+     "4": 0.0252,
+     "5": 0.0071
+    },
+    "btts": 0.6373
+   },
+   "markets": [
+    {
+     "label": "Aston Villa wins",
+     "ticker": "KXEPLGAME-26DEC30AVLLFC-AVL",
+     "model": 0.3839,
+     "ask": 0.37,
+     "bid": 0.36,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0164,
+     "edge": -0.0025,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-26DEC30AVLLFC-TIE",
+     "model": 0.2342,
+     "ask": 0.26,
+     "bid": 0.25,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0135,
+     "edge": -0.0393,
+     "rank": 1
+    },
+    {
+     "label": "Liverpool wins",
+     "ticker": "KXEPLGAME-26DEC30AVLLFC-LFC",
+     "model": 0.3819,
+     "ask": 0.39,
+     "bid": 0.38,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0167,
+     "edge": -0.0248,
+     "rank": 2
+    }
+   ],
+   "best": {
+    "label": "Aston Villa wins",
+    "ticker": "KXEPLGAME-26DEC30AVLLFC-AVL",
+    "model": 0.3839,
+    "ask": 0.37,
+    "bid": 0.36,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.0164,
+    "edge": -0.0025,
+    "rank": 0
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2026-12-30T20:15:00Z",
+   "started": false
+  },
+  {
+   "date": "2026-12-30",
+   "home": "Coventry City FC",
+   "away": "Brentford FC",
+   "home_short": "Coventry",
+   "away_short": "Brentford",
+   "event_ticker": "KXEPLGAME-26DEC30COVBRE",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.195,
+    "draw": 0.2027,
+    "away": 0.6023,
+    "xg_home": 1.15,
+    "xg_away": 2.15,
+    "scores": [
+     [
+      "1-2",
+      0.0981
+     ],
+     [
+      "1-1",
+      0.0914
+     ],
+     [
+      "0-2",
+      0.0856
+     ],
+     [
+      "0-1",
+      0.0797
+     ],
+     [
+      "1-3",
+      0.0702
+     ],
+     [
+      "0-3",
+      0.0613
+     ]
+    ],
+    "over": {
+     "0.5": 0.9629,
+     "1.5": 0.8406,
+     "2.5": 0.6392,
+     "3.5": 0.4182,
+     "4.5": 0.2362,
+     "5.5": 0.1163,
+     "6.5": 0.0505
+    },
+    "home_by": {
+     "1": 0.195,
+     "2": 0.0737,
+     "3": 0.022,
+     "4": 0.0054,
+     "5": 0.0011
+    },
+    "away_by": {
+     "1": 0.6023,
+     "2": 0.3749,
+     "3": 0.1935,
+     "4": 0.0838,
+     "5": 0.031
+    },
+    "btts": 0.6024
+   },
+   "markets": [
+    {
+     "label": "Coventry wins",
+     "ticker": "KXEPLGAME-26DEC30COVBRE-COV",
+     "model": 0.195,
+     "ask": 0.25,
+     "bid": 0.23,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0132,
+     "edge": -0.0682,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-26DEC30COVBRE-TIE",
+     "model": 0.2027,
+     "ask": 0.24,
+     "bid": 0.23,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0128,
+     "edge": -0.0501,
+     "rank": 1
+    },
+    {
+     "label": "Brentford wins",
+     "ticker": "KXEPLGAME-26DEC30COVBRE-BRE",
+     "model": 0.6023,
+     "ask": 0.53,
+     "bid": 0.52,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0175,
+     "edge": 0.0548,
+     "rank": 2
+    }
+   ],
+   "best": {
+    "label": "Brentford wins",
+    "ticker": "KXEPLGAME-26DEC30COVBRE-BRE",
+    "model": 0.6023,
+    "ask": 0.53,
+    "bid": 0.52,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.0175,
+    "edge": 0.0548,
+    "rank": 2
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2026-12-30T19:30:00Z",
+   "started": false
+  },
+  {
+   "date": "2026-12-30",
+   "home": "Crystal Palace FC",
+   "away": "AFC Bournemouth",
+   "home_short": "Crystal Palace",
+   "away_short": "Bournemouth",
+   "event_ticker": "KXEPLGAME-26DEC30CRYBOU",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.3409,
+    "draw": 0.2335,
+    "away": 0.4256,
+    "xg_home": 1.5,
+    "xg_away": 1.69,
+    "scores": [
+     [
+      "1-1",
+      0.1044
+     ],
+     [
+      "1-2",
+      0.0884
+     ],
+     [
+      "2-1",
+      0.078
+     ],
+     [
+      "0-1",
+      0.0698
+     ],
+     [
+      "2-2",
+      0.0661
+     ],
+     [
+      "1-0",
+      0.0616
+     ]
+    ],
+    "over": {
+     "0.5": 0.9588,
+     "1.5": 0.8274,
+     "2.5": 0.6179,
+     "3.5": 0.3951,
+     "4.5": 0.2175,
+     "5.5": 0.1042,
+     "6.5": 0.044
+    },
+    "home_by": {
+     "1": 0.3409,
+     "2": 0.1604,
+     "3": 0.0608,
+     "4": 0.019,
+     "5": 0.005
+    },
+    "away_by": {
+     "1": 0.4256,
+     "2": 0.2211,
+     "3": 0.0934,
+     "4": 0.0327,
+     "5": 0.0097
+    },
+    "btts": 0.6332
+   },
+   "markets": [
+    {
+     "label": "Crystal Palace wins",
+     "ticker": "KXEPLGAME-26DEC30CRYBOU-CRY",
+     "model": 0.3409,
+     "ask": 0.27,
+     "bid": 0.25,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0138,
+     "edge": 0.0571,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-26DEC30CRYBOU-TIE",
+     "model": 0.2335,
+     "ask": 0.25,
+     "bid": 0.24,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0132,
+     "edge": -0.0297,
+     "rank": 1
+    },
+    {
+     "label": "Bournemouth wins",
+     "ticker": "KXEPLGAME-26DEC30CRYBOU-BOU",
+     "model": 0.4256,
+     "ask": 0.5,
+     "bid": 0.49,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0175,
+     "edge": -0.0919,
+     "rank": 2
+    }
+   ],
+   "best": {
+    "label": "Crystal Palace wins",
+    "ticker": "KXEPLGAME-26DEC30CRYBOU-CRY",
+    "model": 0.3409,
+    "ask": 0.27,
+    "bid": 0.25,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.0138,
+    "edge": 0.0571,
+    "rank": 0
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2026-12-30T19:30:00Z",
+   "started": false
+  },
+  {
+   "date": "2026-12-30",
+   "home": "Fulham FC",
+   "away": "Arsenal FC",
+   "home_short": "Fulham",
+   "away_short": "Arsenal",
+   "event_ticker": "KXEPLGAME-26DEC30FULARS",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.1654,
+    "draw": 0.2317,
+    "away": 0.6029,
+    "xg_home": 0.79,
+    "xg_away": 1.75,
+    "scores": [
+     [
+      "0-1",
+      0.1379
+     ],
+     [
+      "0-2",
+      0.1208
+     ],
+     [
+      "1-1",
+      0.1089
+     ],
+     [
+      "1-2",
+      0.0954
+     ],
+     [
+      "0-0",
+      0.0787
+     ],
+     [
+      "0-3",
+      0.0705
+     ]
+    ],
+    "over": {
+     "0.5": 0.9213,
+     "1.5": 0.7212,
+     "2.5": 0.4669,
+     "3.5": 0.2514,
+     "4.5": 0.1145,
+     "5.5": 0.0449,
+     "6.5": 0.0154
+    },
+    "home_by": {
+     "1": 0.1654,
+     "2": 0.0491,
+     "3": 0.011,
+     "4": 0.002,
+     "5": 0.0003
+    },
+    "away_by": {
+     "1": 0.6029,
+     "2": 0.3448,
+     "3": 0.1577,
+     "4": 0.0591,
+     "5": 0.0186
+    },
+    "btts": 0.4515
+   },
+   "markets": [
+    {
+     "label": "Fulham wins",
+     "ticker": "KXEPLGAME-26DEC30FULARS-FUL",
+     "model": 0.1654,
+     "ask": 0.15,
+     "bid": 0.14,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.009,
+     "edge": 0.0064,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-26DEC30FULARS-TIE",
+     "model": 0.2317,
+     "ask": 0.21,
+     "bid": 0.2,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0117,
+     "edge": 0.01,
+     "rank": 1
+    },
+    {
+     "label": "Arsenal wins",
+     "ticker": "KXEPLGAME-26DEC30FULARS-ARS",
+     "model": 0.6029,
+     "ask": 0.66,
+     "bid": 0.65,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0158,
+     "edge": -0.0729,
+     "rank": 2
+    }
+   ],
+   "best": {
+    "label": "Draw",
+    "ticker": "KXEPLGAME-26DEC30FULARS-TIE",
+    "model": 0.2317,
+    "ask": 0.21,
+    "bid": 0.2,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.0117,
+    "edge": 0.01,
+    "rank": 1
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2026-12-30T19:30:00Z",
+   "started": false
+  },
+  {
+   "date": "2026-12-30",
+   "home": "Ipswich Town FC",
+   "away": "Chelsea FC",
+   "home_short": "Ipswich",
+   "away_short": "Chelsea",
+   "event_ticker": "KXEPLGAME-26DEC30IPSCFC",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.1896,
+    "draw": 0.198,
+    "away": 0.6124,
+    "xg_home": 1.16,
+    "xg_away": 2.21,
+    "scores": [
+     [
+      "1-2",
+      0.0975
+     ],
+     [
+      "1-1",
+      0.0883
+     ],
+     [
+      "0-2",
+      0.0844
+     ],
+     [
+      "0-1",
+      0.0764
+     ],
+     [
+      "1-3",
+      0.0718
+     ],
+     [
+      "0-3",
+      0.0621
+     ]
+    ],
+    "over": {
+     "0.5": 0.9654,
+     "1.5": 0.849,
+     "2.5": 0.6532,
+     "3.5": 0.4337,
+     "4.5": 0.2491,
+     "5.5": 0.1249,
+     "6.5": 0.0553
+    },
+    "home_by": {
+     "1": 0.1896,
+     "2": 0.0717,
+     "3": 0.0215,
+     "4": 0.0053,
+     "5": 0.0011
+    },
+    "away_by": {
+     "1": 0.6124,
+     "2": 0.387,
+     "3": 0.2036,
+     "4": 0.0901,
+     "5": 0.0341
+    },
+    "btts": 0.6097
+   },
+   "markets": [
+    {
+     "label": "Ipswich wins",
+     "ticker": "KXEPLGAME-26DEC30IPSCFC-IPS",
+     "model": 0.1896,
+     "ask": 0.21,
+     "bid": 0.2,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0117,
+     "edge": -0.0321,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-26DEC30IPSCFC-TIE",
+     "model": 0.198,
+     "ask": 0.22,
+     "bid": 0.21,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0121,
+     "edge": -0.0341,
+     "rank": 1
+    },
+    {
+     "label": "Chelsea wins",
+     "ticker": "KXEPLGAME-26DEC30IPSCFC-CFC",
+     "model": 0.6124,
+     "ask": 0.59,
+     "bid": 0.58,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.017,
+     "edge": 0.0054,
+     "rank": 2
+    }
+   ],
+   "best": {
+    "label": "Chelsea wins",
+    "ticker": "KXEPLGAME-26DEC30IPSCFC-CFC",
+    "model": 0.6124,
+    "ask": 0.59,
+    "bid": 0.58,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.017,
+    "edge": 0.0054,
+    "rank": 2
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2026-12-30T20:15:00Z",
+   "started": false
+  },
+  {
+   "date": "2026-12-30",
+   "home": "Manchester United FC",
+   "away": "Sunderland AFC",
+   "home_short": "Man United",
+   "away_short": "Sunderland",
+   "event_ticker": "KXEPLGAME-26DEC30MUNSUN",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.489,
+    "draw": 0.246,
+    "away": 0.265,
+    "xg_home": 1.63,
+    "xg_away": 1.13,
+    "scores": [
+     [
+      "1-1",
+      0.1166
+     ],
+     [
+      "1-0",
+      0.1029
+     ],
+     [
+      "2-1",
+      0.0949
+     ],
+     [
+      "2-0",
+      0.0838
+     ],
+     [
+      "0-1",
+      0.0716
+     ],
+     [
+      "1-2",
+      0.066
+     ]
+    ],
+    "over": {
+     "0.5": 0.9368,
+     "1.5": 0.7622,
+     "2.5": 0.5212,
+     "3.5": 0.2994,
+     "4.5": 0.1463,
+     "5.5": 0.0618,
+     "6.5": 0.0229
+    },
+    "home_by": {
+     "1": 0.489,
+     "2": 0.257,
+     "3": 0.1081,
+     "4": 0.0374,
+     "5": 0.0109
+    },
+    "away_by": {
+     "1": 0.265,
+     "2": 0.1036,
+     "3": 0.0316,
+     "4": 0.0078,
+     "5": 0.0016
+    },
+    "btts": 0.5448
+   },
+   "markets": [
+    {
+     "label": "Man United wins",
+     "ticker": "KXEPLGAME-26DEC30MUNSUN-MUN",
+     "model": 0.489,
+     "ask": 0.6,
+     "bid": 0.59,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0168,
+     "edge": -0.1278,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-26DEC30MUNSUN-TIE",
+     "model": 0.246,
+     "ask": 0.24,
+     "bid": 0.23,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0128,
+     "edge": -0.0068,
+     "rank": 1
+    },
+    {
+     "label": "Sunderland wins",
+     "ticker": "KXEPLGAME-26DEC30MUNSUN-SUN",
+     "model": 0.265,
+     "ask": 0.18,
+     "bid": 0.17,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0104,
+     "edge": 0.0746,
+     "rank": 2
+    }
+   ],
+   "best": {
+    "label": "Sunderland wins",
+    "ticker": "KXEPLGAME-26DEC30MUNSUN-SUN",
+    "model": 0.265,
+    "ask": 0.18,
+    "bid": 0.17,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.0104,
+    "edge": 0.0746,
+    "rank": 2
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2026-12-30T19:30:00Z",
+   "started": false
+  },
+  {
+   "date": "2026-12-30",
+   "home": "Newcastle United FC",
+   "away": "Nottingham Forest FC",
+   "home_short": "Newcastle",
+   "away_short": "Forest",
+   "event_ticker": "KXEPLGAME-26DEC30NEWNFO",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.485,
+    "draw": 0.2378,
+    "away": 0.2772,
+    "xg_home": 1.71,
+    "xg_away": 1.24,
+    "scores": [
+     [
+      "1-1",
+      0.1109
+     ],
+     [
+      "2-1",
+      0.0949
+     ],
+     [
+      "1-0",
+      0.0894
+     ],
+     [
+      "2-0",
+      0.0766
+     ],
+     [
+      "1-2",
+      0.0687
+     ],
+     [
+      "0-1",
+      0.0647
+     ]
+    ],
+    "over": {
+     "0.5": 0.9478,
+     "1.5": 0.7937,
+     "2.5": 0.5661,
+     "3.5": 0.3421,
+     "4.5": 0.1768,
+     "5.5": 0.0792,
+     "6.5": 0.0312
+    },
+    "home_by": {
+     "1": 0.485,
+     "2": 0.2604,
+     "3": 0.113,
+     "4": 0.0405,
+     "5": 0.0123
+    },
+    "away_by": {
+     "1": 0.2772,
+     "2": 0.1147,
+     "3": 0.0375,
+     "4": 0.01,
+     "5": 0.0022
+    },
+    "btts": 0.5824
+   },
+   "markets": [
+    {
+     "label": "Newcastle wins",
+     "ticker": "KXEPLGAME-26DEC30NEWNFO-NEW",
+     "model": 0.485,
+     "ask": 0.46,
+     "bid": 0.44,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0174,
+     "edge": 0.0076,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-26DEC30NEWNFO-TIE",
+     "model": 0.2378,
+     "ask": 0.27,
+     "bid": 0.26,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0138,
+     "edge": -0.046,
+     "rank": 1
+    },
+    {
+     "label": "Forest wins",
+     "ticker": "KXEPLGAME-26DEC30NEWNFO-NFO",
+     "model": 0.2772,
+     "ask": 0.29,
+     "bid": 0.28,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0145,
+     "edge": -0.0273,
+     "rank": 2
+    }
+   ],
+   "best": {
+    "label": "Newcastle wins",
+    "ticker": "KXEPLGAME-26DEC30NEWNFO-NEW",
+    "model": 0.485,
+    "ask": 0.46,
+    "bid": 0.44,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.0174,
+    "edge": 0.0076,
+    "rank": 0
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2026-12-30T19:30:00Z",
+   "started": false
+  },
+  {
+   "date": "2027-01-01",
+   "home": "Leeds United FC",
+   "away": "Everton FC",
+   "home_short": "Leeds",
+   "away_short": "Everton",
+   "event_ticker": "KXEPLGAME-27JAN01LEEEVE",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.4852,
+    "draw": 0.2671,
+    "away": 0.2477,
+    "xg_home": 1.44,
+    "xg_away": 0.95,
+    "scores": [
+     [
+      "1-0",
+      0.1325
+     ],
+     [
+      "1-1",
+      0.1253
+     ],
+     [
+      "2-0",
+      0.0954
+     ],
+     [
+      "0-0",
+      0.092
+     ],
+     [
+      "2-1",
+      0.0902
+     ],
+     [
+      "0-1",
+      0.0871
+     ]
+    ],
+    "over": {
+     "0.5": 0.908,
+     "1.5": 0.6884,
+     "2.5": 0.4266,
+     "3.5": 0.2183,
+     "4.5": 0.0941,
+     "5.5": 0.0348,
+     "6.5": 0.0113
+    },
+    "home_by": {
+     "1": 0.4852,
+     "2": 0.2395,
+     "3": 0.0928,
+     "4": 0.0291,
+     "5": 0.0076
+    },
+    "away_by": {
+     "1": 0.2477,
+     "2": 0.0863,
+     "3": 0.0229,
+     "4": 0.0049,
+     "5": 0.0009
+    },
+    "btts": 0.4667
+   },
+   "markets": [
+    {
+     "label": "Leeds wins",
+     "ticker": "KXEPLGAME-27JAN01LEEEVE-LEE",
+     "model": 0.4852,
+     "ask": 0.58,
+     "bid": 0.48,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0171,
+     "edge": -0.1119,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-27JAN01LEEEVE-TIE",
+     "model": 0.2671,
+     "ask": 0.33,
+     "bid": 0.19,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0155,
+     "edge": -0.0784,
+     "rank": 1
+    },
+    {
+     "label": "Everton wins",
+     "ticker": "KXEPLGAME-27JAN01LEEEVE-EVE",
+     "model": 0.2477,
+     "ask": 0.27,
+     "bid": 0.16,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0138,
+     "edge": -0.0361,
+     "rank": 2
+    }
+   ],
+   "best": {
+    "label": "Everton wins",
+    "ticker": "KXEPLGAME-27JAN01LEEEVE-EVE",
+    "model": 0.2477,
+    "ask": 0.27,
+    "bid": 0.16,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.0138,
+    "edge": -0.0361,
+    "rank": 2
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2027-01-01T20:00:00Z",
+   "started": false
+  },
+  {
+   "date": "2027-01-02",
+   "home": "AFC Bournemouth",
+   "away": "Aston Villa FC",
+   "home_short": "Bournemouth",
+   "away_short": "Aston Villa",
+   "event_ticker": "KXEPLGAME-27JAN02BOUAVL",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.398,
+    "draw": 0.2366,
+    "away": 0.3654,
+    "xg_home": 1.61,
+    "xg_away": 1.53,
+    "scores": [
+     [
+      "1-1",
+      0.1066
+     ],
+     [
+      "2-1",
+      0.0857
+     ],
+     [
+      "1-2",
+      0.0817
+     ],
+     [
+      "1-0",
+      0.0696
+     ],
+     [
+      "0-1",
+      0.0663
+     ],
+     [
+      "2-2",
+      0.0657
+     ]
+    ],
+    "over": {
+     "0.5": 0.9567,
+     "1.5": 0.8208,
+     "2.5": 0.6074,
+     "3.5": 0.3841,
+     "4.5": 0.2088,
+     "5.5": 0.0987,
+     "6.5": 0.0411
+    },
+    "home_by": {
+     "1": 0.398,
+     "2": 0.1993,
+     "3": 0.0807,
+     "4": 0.027,
+     "5": 0.0076
+    },
+    "away_by": {
+     "1": 0.3654,
+     "2": 0.1761,
+     "3": 0.0683,
+     "4": 0.0219,
+     "5": 0.0059
+    },
+    "btts": 0.6269
+   },
+   "markets": [
+    {
+     "label": "Bournemouth wins",
+     "ticker": "KXEPLGAME-27JAN02BOUAVL-BOU",
+     "model": 0.398,
+     "ask": 0.46,
+     "bid": 0.33,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0174,
+     "edge": -0.0794,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-27JAN02BOUAVL-TIE",
+     "model": 0.2366,
+     "ask": 0.32,
+     "bid": 0.2,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0153,
+     "edge": -0.0987,
+     "rank": 1
+    },
+    {
+     "label": "Aston Villa wins",
+     "ticker": "KXEPLGAME-27JAN02BOUAVL-AVL",
+     "model": 0.3654,
+     "ask": 0.34,
+     "bid": 0.28,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0158,
+     "edge": 0.0096,
+     "rank": 2
+    }
+   ],
+   "best": {
+    "label": "Aston Villa wins",
+    "ticker": "KXEPLGAME-27JAN02BOUAVL-AVL",
+    "model": 0.3654,
+    "ask": 0.34,
+    "bid": 0.28,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.0158,
+    "edge": 0.0096,
+    "rank": 2
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2027-01-02T17:30:00Z",
+   "started": false
+  },
+  {
+   "date": "2027-01-02",
+   "home": "Arsenal FC",
+   "away": "Ipswich Town FC",
+   "home_short": "Arsenal",
+   "away_short": "Ipswich",
+   "event_ticker": "KXEPLGAME-27JAN02ARSIPS",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.8418,
+    "draw": 0.1106,
+    "away": 0.0476,
+    "xg_home": 2.85,
+    "xg_away": 0.56,
+    "scores": [
+     [
+      "2-0",
+      0.1344
+     ],
+     [
+      "3-0",
+      0.1278
+     ],
+     [
+      "1-0",
+      0.0943
+     ],
+     [
+      "4-0",
+      0.0912
+     ],
+     [
+      "2-1",
+      0.075
+     ],
+     [
+      "3-1",
+      0.0713
+     ]
+    ],
+    "over": {
+     "0.5": 0.967,
+     "1.5": 0.8543,
+     "2.5": 0.6622,
+     "3.5": 0.4438,
+     "4.5": 0.2576,
+     "5.5": 0.1306,
+     "6.5": 0.0584
+    },
+    "home_by": {
+     "1": 0.8418,
+     "2": 0.6499,
+     "3": 0.4284,
+     "4": 0.2409,
+     "5": 0.1166
+    },
+    "away_by": {
+     "1": 0.0476,
+     "2": 0.0101,
+     "3": 0.0016,
+     "4": 0.0002,
+     "5": 0.0
+    },
+    "btts": 0.4028
+   },
+   "markets": [
+    {
+     "label": "Arsenal wins",
+     "ticker": "KXEPLGAME-27JAN02ARSIPS-ARS",
+     "model": 0.8418,
+     "ask": 0.86,
+     "bid": 0.8,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0085,
+     "edge": -0.0267,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-27JAN02ARSIPS-TIE",
+     "model": 0.1106,
+     "ask": 0.14,
+     "bid": 0.11,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0085,
+     "edge": -0.0379,
+     "rank": 1
+    },
+    {
+     "label": "Ipswich wins",
+     "ticker": "KXEPLGAME-27JAN02ARSIPS-IPS",
+     "model": 0.0476,
+     "ask": 0.07,
+     "bid": 0.05,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0046,
+     "edge": -0.027,
+     "rank": 2
+    }
+   ],
+   "best": {
+    "label": "Arsenal wins",
+    "ticker": "KXEPLGAME-27JAN02ARSIPS-ARS",
+    "model": 0.8418,
+    "ask": 0.86,
+    "bid": 0.8,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.0085,
+    "edge": -0.0267,
+    "rank": 0
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2027-01-02T15:00:00Z",
+   "started": false
+  },
+  {
+   "date": "2027-01-02",
+   "home": "Brentford FC",
+   "away": "Crystal Palace FC",
+   "home_short": "Brentford",
+   "away_short": "Crystal Palace",
+   "event_ticker": "KXEPLGAME-27JAN02BRECRY",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.6018,
+    "draw": 0.1999,
+    "away": 0.1983,
+    "xg_home": 2.2,
+    "xg_away": 1.19,
+    "scores": [
+     [
+      "2-1",
+      0.0971
+     ],
+     [
+      "1-1",
+      0.0884
+     ],
+     [
+      "2-0",
+      0.0815
+     ],
+     [
+      "1-0",
+      0.0742
+     ],
+     [
+      "3-1",
+      0.0711
+     ],
+     [
+      "3-0",
+      0.0597
+     ]
+    ],
+    "over": {
+     "0.5": 0.9662,
+     "1.5": 0.8518,
+     "2.5": 0.6579,
+     "3.5": 0.4389,
+     "4.5": 0.2535,
+     "5.5": 0.1279,
+     "6.5": 0.057
+    },
+    "home_by": {
+     "1": 0.6018,
+     "2": 0.3776,
+     "3": 0.1973,
+     "4": 0.0867,
+     "5": 0.0326
+    },
+    "away_by": {
+     "1": 0.1983,
+     "2": 0.0767,
+     "3": 0.0236,
+     "4": 0.006,
+     "5": 0.0013
+    },
+    "btts": 0.6188
+   },
+   "markets": [
+    {
+     "label": "Brentford wins",
+     "ticker": "KXEPLGAME-27JAN02BRECRY-BRE",
+     "model": 0.6018,
+     "ask": 0.65,
+     "bid": 0.53,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.016,
+     "edge": -0.0642,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-27JAN02BRECRY-TIE",
+     "model": 0.1999,
+     "ask": 0.3,
+     "bid": 0.17,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0147,
+     "edge": -0.1148,
+     "rank": 1
+    },
+    {
+     "label": "Crystal Palace wins",
+     "ticker": "KXEPLGAME-27JAN02BRECRY-CRY",
+     "model": 0.1983,
+     "ask": 0.23,
+     "bid": 0.16,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0124,
+     "edge": -0.0441,
+     "rank": 2
+    }
+   ],
+   "best": {
+    "label": "Crystal Palace wins",
+    "ticker": "KXEPLGAME-27JAN02BRECRY-CRY",
+    "model": 0.1983,
+    "ask": 0.23,
+    "bid": 0.16,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.0124,
+    "edge": -0.0441,
+    "rank": 2
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2027-01-02T15:00:00Z",
+   "started": false
+  },
+  {
+   "date": "2027-01-02",
+   "home": "Brighton & Hove Albion FC",
+   "away": "Manchester United FC",
+   "home_short": "Brighton",
+   "away_short": "Man United",
+   "event_ticker": "KXEPLGAME-27JAN02BRIMUN",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.5738,
+    "draw": 0.216,
+    "away": 0.2102,
+    "xg_home": 1.98,
+    "xg_away": 1.12,
+    "scores": [
+     [
+      "1-1",
+      0.0999
+     ],
+     [
+      "2-1",
+      0.0989
+     ],
+     [
+      "1-0",
+      0.0894
+     ],
+     [
+      "2-0",
+      0.0885
+     ],
+     [
+      "3-1",
+      0.0653
+     ],
+     [
+      "3-0",
+      0.0584
+     ]
+    ],
+    "over": {
+     "0.5": 0.9548,
+     "1.5": 0.8149,
+     "2.5": 0.5982,
+     "3.5": 0.3745,
+     "4.5": 0.2013,
+     "5.5": 0.094,
+     "6.5": 0.0386
+    },
+    "home_by": {
+     "1": 0.5738,
+     "2": 0.3414,
+     "3": 0.1666,
+     "4": 0.0677,
+     "5": 0.0234
+    },
+    "away_by": {
+     "1": 0.2102,
+     "2": 0.0791,
+     "3": 0.0234,
+     "4": 0.0056,
+     "5": 0.0011
+    },
+    "btts": 0.5799
+   },
+   "markets": [
+    {
+     "label": "Brighton wins",
+     "ticker": "KXEPLGAME-27JAN02BRIMUN-BRI",
+     "model": 0.5738,
+     "ask": 0.58,
+     "bid": 0.53,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0171,
+     "edge": -0.0233,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-27JAN02BRIMUN-TIE",
+     "model": 0.216,
+     "ask": 0.25,
+     "bid": 0.17,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0132,
+     "edge": -0.0472,
+     "rank": 1
+    },
+    {
+     "label": "Man United wins",
+     "ticker": "KXEPLGAME-27JAN02BRIMUN-MUN",
+     "model": 0.2102,
+     "ask": 0.24,
+     "bid": 0.17,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0128,
+     "edge": -0.0426,
+     "rank": 2
+    }
+   ],
+   "best": {
+    "label": "Brighton wins",
+    "ticker": "KXEPLGAME-27JAN02BRIMUN-BRI",
+    "model": 0.5738,
+    "ask": 0.58,
+    "bid": 0.53,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.0171,
+    "edge": -0.0233,
+    "rank": 0
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2027-01-02T12:30:00Z",
+   "started": false
+  },
+  {
+   "date": "2027-01-02",
+   "home": "Liverpool FC",
+   "away": "Coventry City FC",
+   "home_short": "Liverpool",
+   "away_short": "Coventry",
+   "event_ticker": "KXEPLGAME-27JAN02LFCCOV",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.7686,
+    "draw": 0.1392,
+    "away": 0.0922,
+    "xg_home": 2.79,
+    "xg_away": 0.89,
+    "scores": [
+     [
+      "2-0",
+      0.0983
+     ],
+     [
+      "3-0",
+      0.0915
+     ],
+     [
+      "2-1",
+      0.0874
+     ],
+     [
+      "3-1",
+      0.0813
+     ],
+     [
+      "1-0",
+      0.0705
+     ],
+     [
+      "4-0",
+      0.0638
+     ]
+    ],
+    "over": {
+     "0.5": 0.9747,
+     "1.5": 0.8818,
+     "2.5": 0.7109,
+     "3.5": 0.5013,
+     "4.5": 0.3085,
+     "5.5": 0.1667,
+     "6.5": 0.0798
+    },
+    "home_by": {
+     "1": 0.7686,
+     "2": 0.5662,
+     "3": 0.3568,
+     "4": 0.1925,
+     "5": 0.0897
+    },
+    "away_by": {
+     "1": 0.0922,
+     "2": 0.0278,
+     "3": 0.0066,
+     "4": 0.0013,
+     "5": 0.0002
+    },
+    "btts": 0.5525
+   },
+   "markets": [
+    {
+     "label": "Liverpool wins",
+     "ticker": "KXEPLGAME-27JAN02LFCCOV-LFC",
+     "model": 0.7686,
+     "ask": 0.8,
+     "bid": 0.68,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0112,
+     "edge": -0.0426,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-27JAN02LFCCOV-TIE",
+     "model": 0.1392,
+     "ask": 0.21,
+     "bid": 0.13,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0117,
+     "edge": -0.0825,
+     "rank": 1
+    },
+    {
+     "label": "Coventry wins",
+     "ticker": "KXEPLGAME-27JAN02LFCCOV-COV",
+     "model": 0.0922,
+     "ask": 0.1,
+     "bid": 0.09,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0063,
+     "edge": -0.0141,
+     "rank": 2
+    }
+   ],
+   "best": {
+    "label": "Coventry wins",
+    "ticker": "KXEPLGAME-27JAN02LFCCOV-COV",
+    "model": 0.0922,
+    "ask": 0.1,
+    "bid": 0.09,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.0063,
+    "edge": -0.0141,
+    "rank": 2
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2027-01-02T15:00:00Z",
+   "started": false
+  },
+  {
+   "date": "2027-01-02",
+   "home": "Nottingham Forest FC",
+   "away": "Fulham FC",
+   "home_short": "Forest",
+   "away_short": "Fulham",
+   "event_ticker": "KXEPLGAME-27JAN02NFOFUL",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.4834,
+    "draw": 0.2553,
+    "away": 0.2612,
+    "xg_home": 1.54,
+    "xg_away": 1.06,
+    "scores": [
+     [
+      "1-1",
+      0.1214
+     ],
+     [
+      "1-0",
+      0.1148
+     ],
+     [
+      "2-1",
+      0.0933
+     ],
+     [
+      "2-0",
+      0.0882
+     ],
+     [
+      "0-1",
+      0.079
+     ],
+     [
+      "0-0",
+      0.0747
+     ]
+    ],
+    "over": {
+     "0.5": 0.9253,
+     "1.5": 0.7315,
+     "2.5": 0.4801,
+     "3.5": 0.2627,
+     "4.5": 0.1217,
+     "5.5": 0.0486,
+     "6.5": 0.017
+    },
+    "home_by": {
+     "1": 0.4834,
+     "2": 0.2464,
+     "3": 0.0997,
+     "4": 0.0329,
+     "5": 0.0091
+    },
+    "away_by": {
+     "1": 0.2612,
+     "2": 0.098,
+     "3": 0.0284,
+     "4": 0.0066,
+     "5": 0.0013
+    },
+    "btts": 0.5123
+   },
+   "markets": [
+    {
+     "label": "Forest wins",
+     "ticker": "KXEPLGAME-27JAN02NFOFUL-NFO",
+     "model": 0.4834,
+     "ask": 0.52,
+     "bid": 0.42,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0175,
+     "edge": -0.0541,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-27JAN02NFOFUL-TIE",
+     "model": 0.2553,
+     "ask": 0.33,
+     "bid": 0.2,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0155,
+     "edge": -0.0902,
+     "rank": 1
+    },
+    {
+     "label": "Fulham wins",
+     "ticker": "KXEPLGAME-27JAN02NFOFUL-FUL",
+     "model": 0.2612,
+     "ask": 0.32,
+     "bid": 0.19,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0153,
+     "edge": -0.0741,
+     "rank": 2
+    }
+   ],
+   "best": {
+    "label": "Forest wins",
+    "ticker": "KXEPLGAME-27JAN02NFOFUL-NFO",
+    "model": 0.4834,
+    "ask": 0.52,
+    "bid": 0.42,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.0175,
+    "edge": -0.0541,
+    "rank": 0
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2027-01-02T15:00:00Z",
+   "started": false
+  },
+  {
+   "date": "2027-01-02",
+   "home": "Sunderland AFC",
+   "away": "Hull City AFC",
+   "home_short": "Sunderland",
+   "away_short": "Hull City",
+   "event_ticker": "KXEPLGAME-27JAN02SUNHUL",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.2829,
+    "draw": 0.2859,
+    "away": 0.4312,
+    "xg_home": 0.96,
+    "xg_away": 1.26,
+    "scores": [
+     [
+      "0-1",
+      0.1371
+     ],
+     [
+      "1-1",
+      0.1315
+     ],
+     [
+      "0-0",
+      0.1091
+     ],
+     [
+      "1-0",
+      0.1047
+     ],
+     [
+      "0-2",
+      0.0861
+     ],
+     [
+      "1-2",
+      0.0826
+     ]
+    ],
+    "over": {
+     "0.5": 0.8909,
+     "1.5": 0.6491,
+     "2.5": 0.3814,
+     "3.5": 0.1836,
+     "4.5": 0.0742,
+     "5.5": 0.0256,
+     "6.5": 0.0077
+    },
+    "home_by": {
+     "1": 0.2829,
+     "2": 0.1011,
+     "3": 0.0274,
+     "4": 0.0059,
+     "5": 0.0011
+    },
+    "away_by": {
+     "1": 0.4312,
+     "2": 0.1932,
+     "3": 0.0669,
+     "4": 0.0186,
+     "5": 0.0043
+    },
+    "btts": 0.4411
+   },
+   "markets": [
+    {
+     "label": "Sunderland wins",
+     "ticker": "KXEPLGAME-27JAN02SUNHUL-SUN",
+     "model": 0.2829,
+     "ask": 0.48,
+     "bid": 0.45,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0175,
+     "edge": -0.2146,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-27JAN02SUNHUL-TIE",
+     "model": 0.2859,
+     "ask": 0.3,
+     "bid": 0.25,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0147,
+     "edge": -0.0288,
+     "rank": 1
+    },
+    {
+     "label": "Hull City wins",
+     "ticker": "KXEPLGAME-27JAN02SUNHUL-HUL",
+     "model": 0.4312,
+     "ask": 0.26,
+     "bid": 0.24,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0135,
+     "edge": 0.1577,
+     "rank": 2
+    }
+   ],
+   "best": {
+    "label": "Hull City wins",
+    "ticker": "KXEPLGAME-27JAN02SUNHUL-HUL",
+    "model": 0.4312,
+    "ask": 0.26,
+    "bid": 0.24,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.0135,
+    "edge": 0.1577,
+    "rank": 2
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2027-01-02T15:00:00Z",
+   "started": false
+  },
+  {
+   "date": "2027-01-03",
+   "home": "Chelsea FC",
+   "away": "Newcastle United FC",
+   "home_short": "Chelsea",
+   "away_short": "Newcastle",
+   "event_ticker": "KXEPLGAME-27JAN03CFCNEW",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.4483,
+    "draw": 0.2234,
+    "away": 0.3283,
+    "xg_home": 1.85,
+    "xg_away": 1.56,
+    "scores": [
+     [
+      "1-1",
+      0.095
+     ],
+     [
+      "2-1",
+      0.0881
+     ],
+     [
+      "1-2",
+      0.0743
+     ],
+     [
+      "2-2",
+      0.0689
+     ],
+     [
+      "1-0",
+      0.0608
+     ],
+     [
+      "2-0",
+      0.0563
+     ]
+    ],
+    "over": {
+     "0.5": 0.9672,
+     "1.5": 0.8552,
+     "2.5": 0.6638,
+     "3.5": 0.4457,
+     "4.5": 0.2593,
+     "5.5": 0.1318,
+     "6.5": 0.0592
+    },
+    "home_by": {
+     "1": 0.4483,
+     "2": 0.2449,
+     "3": 0.11,
+     "4": 0.0413,
+     "5": 0.0132
+    },
+    "away_by": {
+     "1": 0.3283,
+     "2": 0.1567,
+     "3": 0.0608,
+     "4": 0.0196,
+     "5": 0.0053
+    },
+    "btts": 0.6669
+   },
+   "markets": [
+    {
+     "label": "Chelsea wins",
+     "ticker": "KXEPLGAME-27JAN03CFCNEW-CFC",
+     "model": 0.4483,
+     "ask": 0.55,
+     "bid": 0.42,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0174,
+     "edge": -0.1191,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-27JAN03CFCNEW-TIE",
+     "model": 0.2234,
+     "ask": 0.32,
+     "bid": 0.18,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0153,
+     "edge": -0.1119,
+     "rank": 1
+    },
+    {
+     "label": "Newcastle wins",
+     "ticker": "KXEPLGAME-27JAN03CFCNEW-NEW",
+     "model": 0.3283,
+     "ask": 0.33,
+     "bid": 0.21,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0155,
+     "edge": -0.0172,
+     "rank": 2
+    }
+   ],
+   "best": {
+    "label": "Newcastle wins",
+    "ticker": "KXEPLGAME-27JAN03CFCNEW-NEW",
+    "model": 0.3283,
+    "ask": 0.33,
+    "bid": 0.21,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.0155,
+    "edge": -0.0172,
+    "rank": 2
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2027-01-03T14:00:00Z",
+   "started": false
+  },
+  {
+   "date": "2027-01-03",
+   "home": "Manchester City FC",
+   "away": "Tottenham Hotspur FC",
+   "home_short": "Man City",
+   "away_short": "Tottenham",
+   "event_ticker": "KXEPLGAME-27JAN03MCITOT",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.6535,
+    "draw": 0.1936,
+    "away": 0.153,
+    "xg_home": 2.18,
+    "xg_away": 0.95,
+    "scores": [
+     [
+      "2-0",
+      0.1037
+     ],
+     [
+      "2-1",
+      0.0987
+     ],
+     [
+      "1-0",
+      0.0952
+     ],
+     [
+      "1-1",
+      0.0906
+     ],
+     [
+      "3-0",
+      0.0753
+     ],
+     [
+      "3-1",
+      0.0717
+     ]
+    ],
+    "over": {
+     "0.5": 0.9563,
+     "1.5": 0.8196,
+     "2.5": 0.6056,
+     "3.5": 0.3822,
+     "4.5": 0.2073,
+     "5.5": 0.0977,
+     "6.5": 0.0406
+    },
+    "home_by": {
+     "1": 0.6535,
+     "2": 0.4189,
+     "3": 0.2221,
+     "4": 0.0986,
+     "5": 0.0373
+    },
+    "away_by": {
+     "1": 0.153,
+     "2": 0.0505,
+     "3": 0.013,
+     "4": 0.0027,
+     "5": 0.0005
+    },
+    "btts": 0.5445
+   },
+   "markets": [
+    {
+     "label": "Man City wins",
+     "ticker": "KXEPLGAME-27JAN03MCITOT-MCI",
+     "model": 0.6535,
+     "ask": 0.65,
+     "bid": 0.52,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.016,
+     "edge": -0.0125,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-27JAN03MCITOT-TIE",
+     "model": 0.1936,
+     "ask": 0.27,
+     "bid": 0.16,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0138,
+     "edge": -0.0902,
+     "rank": 1
+    },
+    {
+     "label": "Tottenham wins",
+     "ticker": "KXEPLGAME-27JAN03MCITOT-TOT",
+     "model": 0.153,
+     "ask": 0.23,
+     "bid": 0.15,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0124,
+     "edge": -0.0894,
+     "rank": 2
+    }
+   ],
+   "best": {
+    "label": "Man City wins",
+    "ticker": "KXEPLGAME-27JAN03MCITOT-MCI",
+    "model": 0.6535,
+    "ask": 0.65,
+    "bid": 0.52,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.016,
+    "edge": -0.0125,
+    "rank": 0
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2027-01-03T16:30:00Z",
+   "started": false
+  },
+  {
+   "date": "2027-01-05",
+   "home": "Arsenal FC",
+   "away": "Brentford FC",
+   "home_short": "Arsenal",
+   "away_short": "Brentford",
+   "event_ticker": "KXEPLGAME-27JAN05ARSBRE",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.6068,
+    "draw": 0.2198,
+    "away": 0.1733,
+    "xg_home": 1.89,
+    "xg_away": 0.9,
+    "scores": [
+     [
+      "1-0",
+      0.1168
+     ],
+     [
+      "2-0",
+      0.1102
+     ],
+     [
+      "1-1",
+      0.1045
+     ],
+     [
+      "2-1",
+      0.0987
+     ],
+     [
+      "3-0",
+      0.0693
+     ],
+     [
+      "3-1",
+      0.0621
+     ]
+    ],
+    "over": {
+     "0.5": 0.9381,
+     "1.5": 0.766,
+     "2.5": 0.5264,
+     "3.5": 0.3042,
+     "4.5": 0.1496,
+     "5.5": 0.0636,
+     "6.5": 0.0237
+    },
+    "home_by": {
+     "1": 0.6068,
+     "2": 0.3594,
+     "3": 0.1724,
+     "4": 0.0683,
+     "5": 0.0229
+    },
+    "away_by": {
+     "1": 0.1733,
+     "2": 0.0559,
+     "3": 0.0139,
+     "4": 0.0028,
+     "5": 0.0005
+    },
+    "btts": 0.5019
+   },
+   "markets": [
+    {
+     "label": "Arsenal wins",
+     "ticker": "KXEPLGAME-27JAN05ARSBRE-ARS",
+     "model": 0.6068,
+     "ask": 0.86,
+     "bid": 0.08,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0085,
+     "edge": -0.2617,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-27JAN05ARSBRE-TIE",
+     "model": 0.2198,
+     "ask": 0.86,
+     "bid": 0.06,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0085,
+     "edge": -0.6487,
+     "rank": 1
+    },
+    {
+     "label": "Brentford wins",
+     "ticker": "KXEPLGAME-27JAN05ARSBRE-BRE",
+     "model": 0.1733,
+     "ask": 0.82,
+     "bid": 0.09,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0104,
+     "edge": -0.6571,
+     "rank": 2
+    }
+   ],
+   "best": {
+    "label": "Arsenal wins",
+    "ticker": "KXEPLGAME-27JAN05ARSBRE-ARS",
+    "model": 0.6068,
+    "ask": 0.86,
+    "bid": 0.08,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.0085,
+    "edge": -0.2617,
+    "rank": 0
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2027-01-05T19:30:00Z",
+   "started": false
+  },
+  {
+   "date": "2027-01-05",
+   "home": "Brighton & Hove Albion FC",
+   "away": "AFC Bournemouth",
+   "home_short": "Brighton",
+   "away_short": "Bournemouth",
+   "event_ticker": "KXEPLGAME-27JAN05BRIBOU",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.5299,
+    "draw": 0.2334,
+    "away": 0.2367,
+    "xg_home": 1.78,
+    "xg_away": 1.11,
+    "scores": [
+     [
+      "1-1",
+      0.11
+     ],
+     [
+      "1-0",
+      0.0991
+     ],
+     [
+      "2-1",
+      0.0977
+     ],
+     [
+      "2-0",
+      0.088
+     ],
+     [
+      "0-1",
+      0.0619
+     ],
+     [
+      "1-2",
+      0.061
+     ]
+    ],
+    "over": {
+     "0.5": 0.9442,
+     "1.5": 0.7832,
+     "2.5": 0.5509,
+     "3.5": 0.3274,
+     "4.5": 0.166,
+     "5.5": 0.0729,
+     "6.5": 0.0281
+    },
+    "home_by": {
+     "1": 0.5299,
+     "2": 0.2952,
+     "3": 0.133,
+     "4": 0.0495,
+     "5": 0.0156
+    },
+    "away_by": {
+     "1": 0.2367,
+     "2": 0.0901,
+     "3": 0.0268,
+     "4": 0.0065,
+     "5": 0.0013
+    },
+    "btts": 0.5569
+   },
+   "markets": [
+    {
+     "label": "Brighton wins",
+     "ticker": "KXEPLGAME-27JAN05BRIBOU-BRI",
+     "model": 0.5299,
+     "ask": 0.53,
+     "bid": 0.06,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0175,
+     "edge": -0.0176,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-27JAN05BRIBOU-TIE",
+     "model": 0.2334,
+     "ask": 0.92,
+     "bid": 0.07,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0052,
+     "edge": -0.6918,
+     "rank": 1
+    },
+    {
+     "label": "Bournemouth wins",
+     "ticker": "KXEPLGAME-27JAN05BRIBOU-BOU",
+     "model": 0.2367,
+     "ask": 0.93,
+     "bid": 0.06,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0046,
+     "edge": -0.6979,
+     "rank": 2
+    }
+   ],
+   "best": {
+    "label": "Brighton wins",
+    "ticker": "KXEPLGAME-27JAN05BRIBOU-BRI",
+    "model": 0.5299,
+    "ask": 0.53,
+    "bid": 0.06,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.0175,
+    "edge": -0.0176,
+    "rank": 0
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2027-01-05T19:30:00Z",
+   "started": false
+  },
+  {
+   "date": "2027-01-05",
+   "home": "Everton FC",
+   "away": "Aston Villa FC",
+   "home_short": "Everton",
+   "away_short": "Aston Villa",
+   "event_ticker": "KXEPLGAME-27JAN05EVEAVL",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.3251,
+    "draw": 0.2548,
+    "away": 0.4201,
+    "xg_home": 1.26,
+    "xg_away": 1.47,
+    "scores": [
+     [
+      "1-1",
+      0.1207
+     ],
+     [
+      "0-1",
+      0.0956
+     ],
+     [
+      "1-2",
+      0.0887
+     ],
+     [
+      "1-0",
+      0.0821
+     ],
+     [
+      "2-1",
+      0.0762
+     ],
+     [
+      "0-2",
+      0.0703
+     ]
+    ],
+    "over": {
+     "0.5": 0.935,
+     "1.5": 0.7573,
+     "2.5": 0.5144,
+     "3.5": 0.2932,
+     "4.5": 0.142,
+     "5.5": 0.0594,
+     "6.5": 0.0218
+    },
+    "home_by": {
+     "1": 0.3251,
+     "2": 0.1392,
+     "3": 0.0468,
+     "4": 0.0128,
+     "5": 0.0029
+    },
+    "away_by": {
+     "1": 0.4201,
+     "2": 0.2036,
+     "3": 0.0784,
+     "4": 0.0247,
+     "5": 0.0065
+    },
+    "btts": 0.5523
+   },
+   "markets": [
+    {
+     "label": "Everton wins",
+     "ticker": "KXEPLGAME-27JAN05EVEAVL-EVE",
+     "model": 0.3251,
+     "ask": 0.86,
+     "bid": 0.06,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0085,
+     "edge": -0.5434,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-27JAN05EVEAVL-TIE",
+     "model": 0.2548,
+     "ask": 0.93,
+     "bid": 0.06,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0046,
+     "edge": -0.6798,
+     "rank": 1
+    },
+    {
+     "label": "Aston Villa wins",
+     "ticker": "KXEPLGAME-27JAN05EVEAVL-AVL",
+     "model": 0.4201,
+     "ask": 0.82,
+     "bid": 0.06,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0104,
+     "edge": -0.4103,
+     "rank": 2
+    }
+   ],
+   "best": {
+    "label": "Aston Villa wins",
+    "ticker": "KXEPLGAME-27JAN05EVEAVL-AVL",
+    "model": 0.4201,
+    "ask": 0.82,
+    "bid": 0.06,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.0104,
+    "edge": -0.4103,
+    "rank": 2
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2027-01-05T19:30:00Z",
+   "started": false
+  },
+  {
+   "date": "2027-01-05",
+   "home": "Nottingham Forest FC",
+   "away": "Hull City AFC",
+   "home_short": "Forest",
+   "away_short": "Hull City",
+   "event_ticker": "KXEPLGAME-27JAN05NFOHUL",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.3464,
+    "draw": 0.2783,
+    "away": 0.3753,
+    "xg_home": 1.16,
+    "xg_away": 1.22,
+    "scores": [
+     [
+      "1-1",
+      0.1311
+     ],
+     [
+      "0-1",
+      0.1133
+     ],
+     [
+      "1-0",
+      0.1078
+     ],
+     [
+      "0-0",
+      0.0932
+     ],
+     [
+      "1-2",
+      0.0797
+     ],
+     [
+      "2-1",
+      0.0759
+     ]
+    ],
+    "over": {
+     "0.5": 0.9068,
+     "1.5": 0.6857,
+     "2.5": 0.4234,
+     "3.5": 0.2158,
+     "4.5": 0.0926,
+     "5.5": 0.0341,
+     "6.5": 0.011
+    },
+    "home_by": {
+     "1": 0.3464,
+     "2": 0.1427,
+     "3": 0.0454,
+     "4": 0.0116,
+     "5": 0.0025
+    },
+    "away_by": {
+     "1": 0.3753,
+     "2": 0.1612,
+     "3": 0.0537,
+     "4": 0.0144,
+     "5": 0.0032
+    },
+    "btts": 0.4825
+   },
+   "markets": [
+    {
+     "label": "Forest wins",
+     "ticker": "KXEPLGAME-27JAN05NFOHUL-NFO",
+     "model": 0.3464,
+     "ask": 0.87,
+     "bid": 0.13,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.008,
+     "edge": -0.5316,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-27JAN05NFOHUL-TIE",
+     "model": 0.2783,
+     "ask": 0.88,
+     "bid": 0.07,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0074,
+     "edge": -0.6091,
+     "rank": 1
+    },
+    {
+     "label": "Hull City wins",
+     "ticker": "KXEPLGAME-27JAN05NFOHUL-HUL",
+     "model": 0.3753,
+     "ask": 0.8,
+     "bid": 0.09,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0112,
+     "edge": -0.4359,
+     "rank": 2
+    }
+   ],
+   "best": {
+    "label": "Hull City wins",
+    "ticker": "KXEPLGAME-27JAN05NFOHUL-HUL",
+    "model": 0.3753,
+    "ask": 0.8,
+    "bid": 0.09,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.0112,
+    "edge": -0.4359,
+    "rank": 2
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2027-01-05T19:30:00Z",
+   "started": false
+  },
+  {
+   "date": "2027-01-05",
+   "home": "Sunderland AFC",
+   "away": "Liverpool FC",
+   "home_short": "Sunderland",
+   "away_short": "Liverpool",
+   "event_ticker": "KXEPLGAME-27JAN05SUNLFC",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.2512,
+    "draw": 0.2486,
+    "away": 0.5002,
+    "xg_home": 1.06,
+    "xg_away": 1.61,
+    "scores": [
+     [
+      "1-1",
+      0.1182
+     ],
+     [
+      "0-1",
+      0.1112
+     ],
+     [
+      "1-2",
+      0.0951
+     ],
+     [
+      "0-2",
+      0.0894
+     ],
+     [
+      "1-0",
+      0.0735
+     ],
+     [
+      "0-0",
+      0.0691
+     ]
+    ],
+    "over": {
+     "0.5": 0.9309,
+     "1.5": 0.7462,
+     "2.5": 0.4995,
+     "3.5": 0.2797,
+     "4.5": 0.1329,
+     "5.5": 0.0545,
+     "6.5": 0.0196
+    },
+    "home_by": {
+     "1": 0.2512,
+     "2": 0.094,
+     "3": 0.0273,
+     "4": 0.0064,
+     "5": 0.0012
+    },
+    "away_by": {
+     "1": 0.5002,
+     "2": 0.2626,
+     "3": 0.1101,
+     "4": 0.0378,
+     "5": 0.0109
+    },
+    "btts": 0.5237
+   },
+   "markets": [
+    {
+     "label": "Sunderland wins",
+     "ticker": "KXEPLGAME-27JAN05SUNLFC-SUN",
+     "model": 0.2512,
+     "ask": 0.92,
+     "bid": 0.18,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0052,
+     "edge": -0.674,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-27JAN05SUNLFC-TIE",
+     "model": 0.2486,
+     "ask": 0.92,
+     "bid": 0.06,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0052,
+     "edge": -0.6766,
+     "rank": 1
+    },
+    {
+     "label": "Liverpool wins",
+     "ticker": "KXEPLGAME-27JAN05SUNLFC-LFC",
+     "model": 0.5002,
+     "ask": 0.82,
+     "bid": 0.06,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0104,
+     "edge": -0.3302,
+     "rank": 2
+    }
+   ],
+   "best": {
+    "label": "Liverpool wins",
+    "ticker": "KXEPLGAME-27JAN05SUNLFC-LFC",
+    "model": 0.5002,
+    "ask": 0.82,
+    "bid": 0.06,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.0104,
+    "edge": -0.3302,
+    "rank": 2
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2027-01-05T20:15:00Z",
+   "started": false
+  },
+  {
+   "date": "2027-01-06",
+   "home": "Crystal Palace FC",
+   "away": "Chelsea FC",
+   "home_short": "Crystal Palace",
+   "away_short": "Chelsea",
+   "event_ticker": "KXEPLGAME-27JAN06CRYCFC",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.3198,
+    "draw": 0.2198,
+    "away": 0.4604,
+    "xg_home": 1.58,
+    "xg_away": 1.92,
+    "scores": [
+     [
+      "1-1",
+      0.0918
+     ],
+     [
+      "1-2",
+      0.0881
+     ],
+     [
+      "2-1",
+      0.0723
+     ],
+     [
+      "2-2",
+      0.0694
+     ],
+     [
+      "0-1",
+      0.0582
+     ],
+     [
+      "1-3",
+      0.0564
+     ]
+    ],
+    "over": {
+     "0.5": 0.9697,
+     "1.5": 0.8637,
+     "2.5": 0.6784,
+     "3.5": 0.4624,
+     "4.5": 0.2737,
+     "5.5": 0.1418,
+     "6.5": 0.065
+    },
+    "home_by": {
+     "1": 0.3198,
+     "2": 0.1525,
+     "3": 0.0592,
+     "4": 0.0191,
+     "5": 0.0052
+    },
+    "away_by": {
+     "1": 0.4604,
+     "2": 0.2566,
+     "3": 0.1181,
+     "4": 0.0456,
+     "5": 0.015
+    },
+    "btts": 0.6769
+   },
+   "markets": [
+    {
+     "label": "Crystal Palace wins",
+     "ticker": "KXEPLGAME-27JAN06CRYCFC-CRY",
+     "model": 0.3198,
+     "ask": 0.84,
+     "bid": 0.06,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0095,
+     "edge": -0.5297,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-27JAN06CRYCFC-TIE",
+     "model": 0.2198,
+     "ask": 0.89,
+     "bid": 0.06,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0069,
+     "edge": -0.6771,
+     "rank": 1
+    },
+    {
+     "label": "Chelsea wins",
+     "ticker": "KXEPLGAME-27JAN06CRYCFC-CFC",
+     "model": 0.4604,
+     "ask": 0.77,
+     "bid": 0.14,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0124,
+     "edge": -0.322,
+     "rank": 2
+    }
+   ],
+   "best": {
+    "label": "Chelsea wins",
+    "ticker": "KXEPLGAME-27JAN06CRYCFC-CFC",
+    "model": 0.4604,
+    "ask": 0.77,
+    "bid": 0.14,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.0124,
+    "edge": -0.322,
+    "rank": 2
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2027-01-06T19:30:00Z",
+   "started": false
+  },
+  {
+   "date": "2027-01-06",
+   "home": "Fulham FC",
+   "away": "Tottenham Hotspur FC",
+   "home_short": "Fulham",
+   "away_short": "Tottenham",
+   "event_ticker": "KXEPLGAME-27JAN06FULTOT",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.3815,
+    "draw": 0.2624,
+    "away": 0.3562,
+    "xg_home": 1.34,
+    "xg_away": 1.29,
+    "scores": [
+     [
+      "1-1",
+      0.1248
+     ],
+     [
+      "1-0",
+      0.0971
+     ],
+     [
+      "0-1",
+      0.0931
+     ],
+     [
+      "2-1",
+      0.0835
+     ],
+     [
+      "1-2",
+      0.0802
+     ],
+     [
+      "0-0",
+      0.0725
+     ]
+    ],
+    "over": {
+     "0.5": 0.9275,
+     "1.5": 0.7373,
+     "2.5": 0.4877,
+     "3.5": 0.2693,
+     "4.5": 0.1261,
+     "5.5": 0.0509,
+     "6.5": 0.018
+    },
+    "home_by": {
+     "1": 0.3815,
+     "2": 0.1731,
+     "3": 0.0618,
+     "4": 0.0179,
+     "5": 0.0044
+    },
+    "away_by": {
+     "1": 0.3562,
+     "2": 0.1563,
+     "3": 0.0538,
+     "4": 0.015,
+     "5": 0.0035
+    },
+    "btts": 0.5338
+   },
+   "markets": [
+    {
+     "label": "Fulham wins",
+     "ticker": "KXEPLGAME-27JAN06FULTOT-FUL",
+     "model": 0.3815,
+     "ask": 0.87,
+     "bid": 0.06,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.008,
+     "edge": -0.4965,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-27JAN06FULTOT-TIE",
+     "model": 0.2624,
+     "ask": 0.93,
+     "bid": 0.06,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0046,
+     "edge": -0.6722,
+     "rank": 1
+    },
+    {
+     "label": "Tottenham wins",
+     "ticker": "KXEPLGAME-27JAN06FULTOT-TOT",
+     "model": 0.3562,
+     "ask": 0.76,
+     "bid": 0.06,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0128,
+     "edge": -0.4166,
+     "rank": 2
+    }
+   ],
+   "best": {
+    "label": "Tottenham wins",
+    "ticker": "KXEPLGAME-27JAN06FULTOT-TOT",
+    "model": 0.3562,
+    "ask": 0.76,
+    "bid": 0.06,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.0128,
+    "edge": -0.4166,
+    "rank": 2
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2027-01-06T19:30:00Z",
+   "started": false
+  },
+  {
+   "date": "2027-01-06",
+   "home": "Ipswich Town FC",
+   "away": "Coventry City FC",
+   "home_short": "Ipswich",
+   "away_short": "Coventry",
+   "event_ticker": "KXEPLGAME-27JAN06IPSCOV",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.4109,
+    "draw": 0.2402,
+    "away": 0.3489,
+    "xg_home": 1.59,
+    "xg_away": 1.45,
+    "scores": [
+     [
+      "1-1",
+      0.11
+     ],
+     [
+      "2-1",
+      0.0877
+     ],
+     [
+      "1-2",
+      0.0799
+     ],
+     [
+      "1-0",
+      0.0757
+     ],
+     [
+      "0-1",
+      0.069
+     ],
+     [
+      "2-2",
+      0.0637
+     ]
+    ],
+    "over": {
+     "0.5": 0.9525,
+     "1.5": 0.8078,
+     "2.5": 0.5873,
+     "3.5": 0.3633,
+     "4.5": 0.1927,
+     "5.5": 0.0887,
+     "6.5": 0.0359
+    },
+    "home_by": {
+     "1": 0.4109,
+     "2": 0.2062,
+     "3": 0.0834,
+     "4": 0.0278,
+     "5": 0.0078
+    },
+    "away_by": {
+     "1": 0.3489,
+     "2": 0.1625,
+     "3": 0.0606,
+     "4": 0.0186,
+     "5": 0.0048
+    },
+    "btts": 0.6105
+   },
+   "markets": [
+    {
+     "label": "Ipswich wins",
+     "ticker": "KXEPLGAME-27JAN06IPSCOV-IPS",
+     "model": 0.4109,
+     "ask": 0.87,
+     "bid": 0.06,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.008,
+     "edge": -0.4671,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-27JAN06IPSCOV-TIE",
+     "model": 0.2402,
+     "ask": 0.92,
+     "bid": 0.06,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0052,
+     "edge": -0.685,
+     "rank": 1
+    },
+    {
+     "label": "Coventry wins",
+     "ticker": "KXEPLGAME-27JAN06IPSCOV-COV",
+     "model": 0.3489,
+     "ask": 0.86,
+     "bid": 0.06,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0085,
+     "edge": -0.5196,
+     "rank": 2
+    }
+   ],
+   "best": {
+    "label": "Ipswich wins",
+    "ticker": "KXEPLGAME-27JAN06IPSCOV-IPS",
+    "model": 0.4109,
+    "ask": 0.87,
+    "bid": 0.06,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.008,
+    "edge": -0.4671,
+    "rank": 0
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2027-01-06T19:30:00Z",
+   "started": false
+  },
+  {
+   "date": "2027-01-06",
+   "home": "Leeds United FC",
+   "away": "Manchester City FC",
+   "home_short": "Leeds",
+   "away_short": "Man City",
+   "event_ticker": "KXEPLGAME-27JAN06LEEMCI",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.2821,
+    "draw": 0.2495,
+    "away": 0.4684,
+    "xg_home": 1.17,
+    "xg_away": 1.58,
+    "scores": [
+     [
+      "1-1",
+      0.1183
+     ],
+     [
+      "0-1",
+      0.1013
+     ],
+     [
+      "1-2",
+      0.0933
+     ],
+     [
+      "0-2",
+      0.0799
+     ],
+     [
+      "1-0",
+      0.075
+     ],
+     [
+      "2-1",
+      0.0691
+     ]
+    ],
+    "over": {
+     "0.5": 0.9358,
+     "1.5": 0.7596,
+     "2.5": 0.5176,
+     "3.5": 0.2961,
+     "4.5": 0.144,
+     "5.5": 0.0605,
+     "6.5": 0.0223
+    },
+    "home_by": {
+     "1": 0.2821,
+     "2": 0.1132,
+     "3": 0.0355,
+     "4": 0.009,
+     "5": 0.0019
+    },
+    "away_by": {
+     "1": 0.4684,
+     "2": 0.2403,
+     "3": 0.0984,
+     "4": 0.0331,
+     "5": 0.0093
+    },
+    "btts": 0.5468
+   },
+   "markets": [
+    {
+     "label": "Leeds wins",
+     "ticker": "KXEPLGAME-27JAN06LEEMCI-LEE",
+     "model": 0.2821,
+     "ask": 0.31,
+     "bid": 0.06,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.015,
+     "edge": -0.0429,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-27JAN06LEEMCI-TIE",
+     "model": 0.2495,
+     "ask": 0.31,
+     "bid": 0.06,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.015,
+     "edge": -0.0755,
+     "rank": 1
+    },
+    {
+     "label": "Man City wins",
+     "ticker": "KXEPLGAME-27JAN06LEEMCI-MCI",
+     "model": 0.4684,
+     "ask": 0.8,
+     "bid": 0.49,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0112,
+     "edge": -0.3428,
+     "rank": 2
+    }
+   ],
+   "best": {
+    "label": "Leeds wins",
+    "ticker": "KXEPLGAME-27JAN06LEEMCI-LEE",
+    "model": 0.2821,
+    "ask": 0.31,
+    "bid": 0.06,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.015,
+    "edge": -0.0429,
+    "rank": 0
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2027-01-06T20:15:00Z",
+   "started": false
+  },
+  {
+   "date": "2027-01-07",
+   "home": "Manchester United FC",
+   "away": "Newcastle United FC",
+   "home_short": "Man United",
+   "away_short": "Newcastle",
+   "event_ticker": "KXEPLGAME-27JAN07MUNNEW",
+   "url": "https://kalshi.com/markets/kxeplgame",
+   "model": {
+    "home": 0.3835,
+    "draw": 0.2302,
+    "away": 0.3863,
+    "xg_home": 1.65,
+    "xg_away": 1.65,
+    "scores": [
+     [
+      "1-1",
+      0.1004
+     ],
+     [
+      "1-2",
+      0.083
+     ],
+     [
+      "2-1",
+      0.0827
+     ],
+     [
+      "2-2",
+      0.0684
+     ],
+     [
+      "0-1",
+      0.0609
+     ],
+     [
+      "1-0",
+      0.0607
+     ]
+    ],
+    "over": {
+     "0.5": 0.9632,
+     "1.5": 0.8416,
+     "2.5": 0.6408,
+     "3.5": 0.42,
+     "4.5": 0.2376,
+     "5.5": 0.1173,
+     "6.5": 0.0511
+    },
+    "home_by": {
+     "1": 0.3835,
+     "2": 0.1928,
+     "3": 0.0788,
+     "4": 0.0267,
+     "5": 0.0077
+    },
+    "away_by": {
+     "1": 0.3863,
+     "2": 0.1949,
+     "3": 0.08,
+     "4": 0.0272,
+     "5": 0.0079
+    },
+    "btts": 0.653
+   },
+   "markets": [
+    {
+     "label": "Man United wins",
+     "ticker": "KXEPLGAME-27JAN07MUNNEW-MUN",
+     "model": 0.3835,
+     "ask": 0.54,
+     "bid": 0.49,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0174,
+     "edge": -0.1739,
+     "rank": 0
+    },
+    {
+     "label": "Draw",
+     "ticker": "KXEPLGAME-27JAN07MUNNEW-TIE",
+     "model": 0.2302,
+     "ask": 0.22,
+     "bid": 0.21,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0121,
+     "edge": -0.0019,
+     "rank": 1
+    },
+    {
+     "label": "Newcastle wins",
+     "ticker": "KXEPLGAME-27JAN07MUNNEW-NEW",
+     "model": 0.3863,
+     "ask": 0.73,
+     "bid": 0.24,
+     "url": "https://kalshi.com/markets/kxeplgame",
+     "fee": 0.0138,
+     "edge": -0.3575,
+     "rank": 2
+    }
+   ],
+   "best": {
+    "label": "Draw",
+    "ticker": "KXEPLGAME-27JAN07MUNNEW-TIE",
+    "model": 0.2302,
+    "ask": 0.22,
+    "bid": 0.21,
+    "url": "https://kalshi.com/markets/kxeplgame",
+    "fee": 0.0121,
+    "edge": -0.0019,
+    "rank": 1
+   },
+   "known": {
+    "home": true,
+    "away": true
+   },
+   "kickoff": "2027-01-07T20:00:00Z",
+   "started": false
+  }
+ ],
+ "results": [
+  {
+   "date": "2026-12-26",
+   "home": "Tottenham Hotspur FC",
+   "away": "AFC Bournemouth",
+   "home_short": "Tottenham",
+   "away_short": "Bournemouth",
+   "hg": 1,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.385,
+    "draw": 0.247,
+    "away": 0.368
+   },
+   "xg": [
+    1.48,
+    1.44
+   ]
+  },
+  {
+   "date": "2026-12-26",
+   "home": "Ipswich Town FC",
+   "away": "Brentford FC",
+   "home_short": "Ipswich",
+   "away_short": "Brentford",
+   "hg": 0,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.173,
+    "draw": 0.193,
+    "away": 0.634
+   },
+   "xg": [
+    1.1,
+    2.25
+   ]
+  },
+  {
+   "date": "2026-12-26",
+   "home": "Hull City AFC",
+   "away": "Liverpool FC",
+   "home_short": "Hull City",
+   "away_short": "Liverpool",
+   "hg": 1,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.381,
+    "draw": 0.263,
+    "away": 0.356
+   },
+   "xg": [
+    1.34,
+    1.28
+   ]
+  },
+  {
+   "date": "2026-12-26",
+   "home": "Fulham FC",
+   "away": "Brighton & Hove Albion FC",
+   "home_short": "Fulham",
+   "away_short": "Brighton",
+   "hg": 0,
+   "ag": 4,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.284,
+    "draw": 0.261,
+    "away": 0.455
+   },
+   "xg": [
+    1.1,
+    1.46
+   ]
+  },
+  {
+   "date": "2026-12-26",
+   "home": "Everton FC",
+   "away": "Sunderland AFC",
+   "home_short": "Everton",
+   "away_short": "Sunderland",
+   "hg": 0,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.457,
+    "draw": 0.28,
+    "away": 0.263
+   },
+   "xg": [
+    1.32,
+    0.93
+   ]
+  },
+  {
+   "date": "2026-12-26",
+   "home": "Aston Villa FC",
+   "away": "Leeds United FC",
+   "home_short": "Aston Villa",
+   "away_short": "Leeds",
+   "hg": 2,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.436,
+    "draw": 0.244,
+    "away": 0.32
+   },
+   "xg": [
+    1.59,
+    1.33
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "home": "Chelsea FC",
+   "away": "Aston Villa FC",
+   "home_short": "Chelsea",
+   "away_short": "Aston Villa",
+   "hg": 0,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.464,
+    "draw": 0.218,
+    "away": 0.318
+   },
+   "xg": [
+    1.94,
+    1.58
+   ]
+  },
+  {
+   "date": "2026-12-20",
+   "home": "Sunderland AFC",
+   "away": "Crystal Palace FC",
+   "home_short": "Sunderland",
+   "away_short": "Crystal Palace",
+   "hg": 2,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.416,
+    "draw": 0.258,
+    "away": 0.326
+   },
+   "xg": [
+    1.44,
+    1.24
+   ]
+  },
+  {
+   "date": "2026-12-20",
+   "home": "Nottingham Forest FC",
+   "away": "Everton FC",
+   "home_short": "Forest",
+   "away_short": "Everton",
+   "hg": 2,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.437,
+    "draw": 0.272,
+    "away": 0.29
+   },
+   "xg": [
+    1.35,
+    1.05
+   ]
+  },
+  {
+   "date": "2026-12-20",
+   "home": "Brighton & Hove Albion FC",
+   "away": "Ipswich Town FC",
+   "home_short": "Brighton",
+   "away_short": "Ipswich",
+   "hg": 4,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.735,
+    "draw": 0.161,
+    "away": 0.104
+   },
+   "xg": [
+    2.47,
+    0.82
+   ]
+  },
+  {
+   "date": "2026-12-20",
+   "home": "Arsenal FC",
+   "away": "Manchester United FC",
+   "home_short": "Arsenal",
+   "away_short": "Man United",
+   "hg": 3,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.689,
+    "draw": 0.187,
+    "away": 0.124
+   },
+   "xg": [
+    2.17,
+    0.79
+   ]
+  },
+  {
+   "date": "2026-12-19",
+   "home": "Manchester City FC",
+   "away": "Hull City AFC",
+   "home_short": "Man City",
+   "away_short": "Hull City",
+   "hg": 2,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.559,
+    "draw": 0.234,
+    "away": 0.206
+   },
+   "xg": [
+    1.76,
+    0.97
+   ]
+  },
+  {
+   "date": "2026-12-19",
+   "home": "Liverpool FC",
+   "away": "Tottenham Hotspur FC",
+   "home_short": "Liverpool",
+   "away_short": "Tottenham",
+   "hg": 2,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.584,
+    "draw": 0.213,
+    "away": 0.203
+   },
+   "xg": [
+    2.01,
+    1.1
+   ]
+  },
+  {
+   "date": "2026-12-19",
+   "home": "Leeds United FC",
+   "away": "Fulham FC",
+   "home_short": "Leeds",
+   "away_short": "Fulham",
+   "hg": 3,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.482,
+    "draw": 0.261,
+    "away": 0.257
+   },
+   "xg": [
+    1.49,
+    1.01
+   ]
+  },
+  {
+   "date": "2026-12-19",
+   "home": "Brentford FC",
+   "away": "Newcastle United FC",
+   "home_short": "Brentford",
+   "away_short": "Newcastle",
+   "hg": 1,
+   "ag": 4,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.5,
+    "draw": 0.226,
+    "away": 0.275
+   },
+   "xg": [
+    1.87,
+    1.34
+   ]
+  },
+  {
+   "date": "2026-12-19",
+   "home": "AFC Bournemouth",
+   "away": "Coventry City FC",
+   "home_short": "Bournemouth",
+   "away_short": "Coventry",
+   "hg": 1,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.709,
+    "draw": 0.163,
+    "away": 0.128
+   },
+   "xg": [
+    2.57,
+    1.02
+   ]
+  },
+  {
+   "date": "2026-12-14",
+   "home": "Hull City AFC",
+   "away": "Tottenham Hotspur FC",
+   "home_short": "Hull City",
+   "away_short": "Tottenham",
+   "hg": 2,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.493,
+    "draw": 0.254,
+    "away": 0.253
+   },
+   "xg": [
+    1.55,
+    1.04
+   ]
+  },
+  {
+   "date": "2026-12-13",
+   "home": "Sunderland AFC",
+   "away": "Nottingham Forest FC",
+   "home_short": "Sunderland",
+   "away_short": "Forest",
+   "hg": 2,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.336,
+    "draw": 0.285,
+    "away": 0.378
+   },
+   "xg": [
+    1.09,
+    1.18
+   ]
+  },
+  {
+   "date": "2026-12-13",
+   "home": "Crystal Palace FC",
+   "away": "Manchester United FC",
+   "home_short": "Crystal Palace",
+   "away_short": "Man United",
+   "hg": 2,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.374,
+    "draw": 0.23,
+    "away": 0.397
+   },
+   "xg": [
+    1.63,
+    1.68
+   ]
+  },
+  {
+   "date": "2026-12-13",
+   "home": "Coventry City FC",
+   "away": "Aston Villa FC",
+   "home_short": "Coventry",
+   "away_short": "Aston Villa",
+   "hg": 0,
+   "ag": 6,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.273,
+    "draw": 0.221,
+    "away": 0.506
+   },
+   "xg": [
+    1.37,
+    1.94
+   ]
+  },
+  {
+   "date": "2026-12-13",
+   "home": "Brighton & Hove Albion FC",
+   "away": "Everton FC",
+   "home_short": "Brighton",
+   "away_short": "Everton",
+   "hg": 2,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.532,
+    "draw": 0.252,
+    "away": 0.216
+   },
+   "xg": [
+    1.58,
+    0.91
+   ]
+  },
+  {
+   "date": "2026-12-13",
+   "home": "Arsenal FC",
+   "away": "AFC Bournemouth",
+   "home_short": "Arsenal",
+   "away_short": "Bournemouth",
+   "hg": 4,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.629,
+    "draw": 0.216,
+    "away": 0.155
+   },
+   "xg": [
+    1.9,
+    0.82
+   ]
+  },
+  {
+   "date": "2026-12-12",
+   "home": "Manchester City FC",
+   "away": "Chelsea FC",
+   "home_short": "Man City",
+   "away_short": "Chelsea",
+   "hg": 3,
+   "ag": 3,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.612,
+    "draw": 0.199,
+    "away": 0.189
+   },
+   "xg": [
+    2.2,
+    1.15
+   ]
+  },
+  {
+   "date": "2026-12-12",
+   "home": "Liverpool FC",
+   "away": "Leeds United FC",
+   "home_short": "Liverpool",
+   "away_short": "Leeds",
+   "hg": 0,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.538,
+    "draw": 0.226,
+    "away": 0.236
+   },
+   "xg": [
+    1.86,
+    1.16
+   ]
+  },
+  {
+   "date": "2026-12-12",
+   "home": "Ipswich Town FC",
+   "away": "Newcastle United FC",
+   "home_short": "Ipswich",
+   "away_short": "Newcastle",
+   "hg": 0,
+   "ag": 3,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.24,
+    "draw": 0.215,
+    "away": 0.545
+   },
+   "xg": [
+    1.28,
+    2.02
+   ]
+  },
+  {
+   "date": "2026-12-12",
+   "home": "Fulham FC",
+   "away": "Brentford FC",
+   "home_short": "Fulham",
+   "away_short": "Brentford",
+   "hg": 0,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.333,
+    "draw": 0.251,
+    "away": 0.416
+   },
+   "xg": [
+    1.32,
+    1.5
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "home": "Tottenham Hotspur FC",
+   "away": "Arsenal FC",
+   "home_short": "Tottenham",
+   "away_short": "Arsenal",
+   "hg": 1,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.192,
+    "draw": 0.238,
+    "away": 0.571
+   },
+   "xg": [
+    0.88,
+    1.71
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "home": "Newcastle United FC",
+   "away": "Sunderland AFC",
+   "home_short": "Newcastle",
+   "away_short": "Sunderland",
+   "hg": 0,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.56,
+    "draw": 0.233,
+    "away": 0.207
+   },
+   "xg": [
+    1.78,
+    0.98
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "home": "Everton FC",
+   "away": "Fulham FC",
+   "home_short": "Everton",
+   "away_short": "Fulham",
+   "hg": 2,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.419,
+    "draw": 0.282,
+    "away": 0.3
+   },
+   "xg": [
+    1.27,
+    1.03
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "home": "Nottingham Forest FC",
+   "away": "Brighton & Hove Albion FC",
+   "home_short": "Forest",
+   "away_short": "Brighton",
+   "hg": 0,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.338,
+    "draw": 0.257,
+    "away": 0.404
+   },
+   "xg": [
+    1.28,
+    1.42
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "home": "Manchester United FC",
+   "away": "Coventry City FC",
+   "home_short": "Man United",
+   "away_short": "Coventry",
+   "hg": 3,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.609,
+    "draw": 0.198,
+    "away": 0.192
+   },
+   "xg": [
+    2.21,
+    1.17
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "home": "Leeds United FC",
+   "away": "Ipswich Town FC",
+   "home_short": "Leeds",
+   "away_short": "Ipswich",
+   "hg": 2,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.659,
+    "draw": 0.188,
+    "away": 0.153
+   },
+   "xg": [
+    2.26,
+    0.99
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "home": "Chelsea FC",
+   "away": "Liverpool FC",
+   "home_short": "Chelsea",
+   "away_short": "Liverpool",
+   "hg": 3,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.348,
+    "draw": 0.227,
+    "away": 0.425
+   },
+   "xg": [
+    1.59,
+    1.78
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "home": "Brentford FC",
+   "away": "Manchester City FC",
+   "home_short": "Brentford",
+   "away_short": "Man City",
+   "hg": 1,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.318,
+    "draw": 0.235,
+    "away": 0.446
+   },
+   "xg": [
+    1.41,
+    1.7
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "home": "Aston Villa FC",
+   "away": "Crystal Palace FC",
+   "home_short": "Aston Villa",
+   "away_short": "Crystal Palace",
+   "hg": 3,
+   "ag": 3,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.575,
+    "draw": 0.208,
+    "away": 0.218
+   },
+   "xg": [
+    2.11,
+    1.23
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "home": "AFC Bournemouth",
+   "away": "Hull City AFC",
+   "home_short": "Bournemouth",
+   "away_short": "Hull City",
+   "hg": 0,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.455,
+    "draw": 0.249,
+    "away": 0.296
+   },
+   "xg": [
+    1.57,
+    1.22
+   ]
+  },
+  {
+   "date": "2026-12-03",
+   "home": "Tottenham Hotspur FC",
+   "away": "Fulham FC",
+   "home_short": "Tottenham",
+   "away_short": "Fulham",
+   "hg": 1,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.439,
+    "draw": 0.256,
+    "away": 0.304
+   },
+   "xg": [
+    1.48,
+    1.19
+   ]
+  },
+  {
+   "date": "2026-12-02",
+   "home": "Newcastle United FC",
+   "away": "Manchester United FC",
+   "home_short": "Newcastle",
+   "away_short": "Man United",
+   "hg": 2,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.493,
+    "draw": 0.223,
+    "away": 0.284
+   },
+   "xg": [
+    1.9,
+    1.4
+   ]
+  },
+  {
+   "date": "2026-12-02",
+   "home": "Manchester City FC",
+   "away": "Leeds United FC",
+   "home_short": "Man City",
+   "away_short": "Leeds",
+   "hg": 2,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.599,
+    "draw": 0.214,
+    "away": 0.187
+   },
+   "xg": [
+    1.98,
+    1.01
+   ]
+  },
+  {
+   "date": "2026-12-02",
+   "home": "Liverpool FC",
+   "away": "Sunderland AFC",
+   "home_short": "Liverpool",
+   "away_short": "Sunderland",
+   "hg": 2,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.659,
+    "draw": 0.2,
+    "away": 0.141
+   },
+   "xg": [
+    2.05,
+    0.83
+   ]
+  },
+  {
+   "date": "2026-12-02",
+   "home": "Hull City AFC",
+   "away": "Nottingham Forest FC",
+   "home_short": "Hull City",
+   "away_short": "Forest",
+   "hg": 1,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.454,
+    "draw": 0.262,
+    "away": 0.284
+   },
+   "xg": [
+    1.45,
+    1.09
+   ]
+  },
+  {
+   "date": "2026-12-02",
+   "home": "Chelsea FC",
+   "away": "Crystal Palace FC",
+   "home_short": "Chelsea",
+   "away_short": "Crystal Palace",
+   "hg": 2,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.592,
+    "draw": 0.199,
+    "away": 0.21
+   },
+   "xg": [
+    2.24,
+    1.27
+   ]
+  },
+  {
+   "date": "2026-12-02",
+   "home": "Brentford FC",
+   "away": "Arsenal FC",
+   "home_short": "Brentford",
+   "away_short": "Arsenal",
+   "hg": 1,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.259,
+    "draw": 0.252,
+    "away": 0.489
+   },
+   "xg": [
+    1.07,
+    1.57
+   ]
+  },
+  {
+   "date": "2026-12-02",
+   "home": "Aston Villa FC",
+   "away": "Everton FC",
+   "home_short": "Aston Villa",
+   "away_short": "Everton",
+   "hg": 2,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.478,
+    "draw": 0.253,
+    "away": 0.269
+   },
+   "xg": [
+    1.55,
+    1.1
+   ]
+  },
+  {
+   "date": "2026-12-02",
+   "home": "AFC Bournemouth",
+   "away": "Brighton & Hove Albion FC",
+   "home_short": "Bournemouth",
+   "away_short": "Brighton",
+   "hg": 0,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.399,
+    "draw": 0.244,
+    "away": 0.357
+   },
+   "xg": [
+    1.53,
+    1.44
+   ]
+  },
+  {
+   "date": "2026-12-01",
+   "home": "Coventry City FC",
+   "away": "Ipswich Town FC",
+   "home_short": "Coventry",
+   "away_short": "Ipswich",
+   "hg": 2,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.468,
+    "draw": 0.226,
+    "away": 0.306
+   },
+   "xg": [
+    1.84,
+    1.45
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "home": "Sunderland AFC",
+   "away": "Tottenham Hotspur FC",
+   "home_short": "Sunderland",
+   "away_short": "Tottenham",
+   "hg": 0,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.369,
+    "draw": 0.269,
+    "away": 0.362
+   },
+   "xg": [
+    1.26,
+    1.25
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "home": "Fulham FC",
+   "away": "AFC Bournemouth",
+   "home_short": "Fulham",
+   "away_short": "Bournemouth",
+   "hg": 1,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.363,
+    "draw": 0.254,
+    "away": 0.383
+   },
+   "xg": [
+    1.36,
+    1.41
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "home": "Everton FC",
+   "away": "Liverpool FC",
+   "home_short": "Everton",
+   "away_short": "Liverpool",
+   "hg": 1,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.296,
+    "draw": 0.257,
+    "away": 0.447
+   },
+   "xg": [
+    1.16,
+    1.49
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "home": "Crystal Palace FC",
+   "away": "Hull City AFC",
+   "home_short": "Crystal Palace",
+   "away_short": "Hull City",
+   "hg": 2,
+   "ag": 3,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.334,
+    "draw": 0.264,
+    "away": 0.402
+   },
+   "xg": [
+    1.22,
+    1.36
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "home": "Brighton & Hove Albion FC",
+   "away": "Newcastle United FC",
+   "home_short": "Brighton",
+   "away_short": "Newcastle",
+   "hg": 0,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.525,
+    "draw": 0.221,
+    "away": 0.254
+   },
+   "xg": [
+    1.93,
+    1.28
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "home": "Arsenal FC",
+   "away": "Manchester City FC",
+   "home_short": "Arsenal",
+   "away_short": "Man City",
+   "hg": 2,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.485,
+    "draw": 0.261,
+    "away": 0.254
+   },
+   "xg": [
+    1.49,
+    1.0
+   ]
+  },
+  {
+   "date": "2026-11-28",
+   "home": "Manchester United FC",
+   "away": "Brentford FC",
+   "home_short": "Man United",
+   "away_short": "Brentford",
+   "hg": 0,
+   "ag": 4,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.412,
+    "draw": 0.234,
+    "away": 0.353
+   },
+   "xg": [
+    1.66,
+    1.52
+   ]
+  },
+  {
+   "date": "2026-11-28",
+   "home": "Leeds United FC",
+   "away": "Coventry City FC",
+   "home_short": "Leeds",
+   "away_short": "Coventry",
+   "hg": 3,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.596,
+    "draw": 0.209,
+    "away": 0.195
+   },
+   "xg": [
+    2.06,
+    1.09
+   ]
+  },
+  {
+   "date": "2026-11-28",
+   "home": "Ipswich Town FC",
+   "away": "Aston Villa FC",
+   "home_short": "Ipswich",
+   "away_short": "Aston Villa",
+   "hg": 2,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.238,
+    "draw": 0.214,
+    "away": 0.548
+   },
+   "xg": [
+    1.28,
+    2.03
+   ]
+  },
+  {
+   "date": "2026-11-27",
+   "home": "Nottingham Forest FC",
+   "away": "Chelsea FC",
+   "home_short": "Forest",
+   "away_short": "Chelsea",
+   "hg": 3,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.387,
+    "draw": 0.245,
+    "away": 0.368
+   },
+   "xg": [
+    1.5,
+    1.45
+   ]
+  },
+  {
+   "date": "2026-11-23",
+   "home": "Brentford FC",
+   "away": "Everton FC",
+   "home_short": "Brentford",
+   "away_short": "Everton",
+   "hg": 4,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.473,
+    "draw": 0.255,
+    "away": 0.272
+   },
+   "xg": [
+    1.53,
+    1.1
+   ]
+  },
+  {
+   "date": "2026-11-22",
+   "home": "Liverpool FC",
+   "away": "Manchester United FC",
+   "home_short": "Liverpool",
+   "away_short": "Man United",
+   "hg": 4,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.561,
+    "draw": 0.212,
+    "away": 0.228
+   },
+   "xg": [
+    2.06,
+    1.25
+   ]
+  },
+  {
+   "date": "2026-11-22",
+   "home": "Hull City AFC",
+   "away": "Brighton & Hove Albion FC",
+   "home_short": "Hull City",
+   "away_short": "Brighton",
+   "hg": 2,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.299,
+    "draw": 0.263,
+    "away": 0.438
+   },
+   "xg": [
+    1.13,
+    1.42
+   ]
+  },
+  {
+   "date": "2026-11-21",
+   "home": "Tottenham Hotspur FC",
+   "away": "Ipswich Town FC",
+   "home_short": "Tottenham",
+   "away_short": "Ipswich",
+   "hg": 2,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.597,
+    "draw": 0.202,
+    "away": 0.201
+   },
+   "xg": [
+    2.16,
+    1.18
+   ]
+  },
+  {
+   "date": "2026-11-21",
+   "home": "Newcastle United FC",
+   "away": "Arsenal FC",
+   "home_short": "Newcastle",
+   "away_short": "Arsenal",
+   "hg": 2,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.209,
+    "draw": 0.238,
+    "away": 0.553
+   },
+   "xg": [
+    0.96,
+    1.72
+   ]
+  },
+  {
+   "date": "2026-11-21",
+   "home": "Manchester City FC",
+   "away": "Fulham FC",
+   "home_short": "Man City",
+   "away_short": "Fulham",
+   "hg": 1,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.662,
+    "draw": 0.196,
+    "away": 0.142
+   },
+   "xg": [
+    2.11,
+    0.86
+   ]
+  },
+  {
+   "date": "2026-11-21",
+   "home": "Coventry City FC",
+   "away": "Crystal Palace FC",
+   "home_short": "Coventry",
+   "away_short": "Crystal Palace",
+   "hg": 3,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.368,
+    "draw": 0.243,
+    "away": 0.389
+   },
+   "xg": [
+    1.47,
+    1.52
+   ]
+  },
+  {
+   "date": "2026-11-21",
+   "home": "Chelsea FC",
+   "away": "Leeds United FC",
+   "home_short": "Chelsea",
+   "away_short": "Leeds",
+   "hg": 1,
+   "ag": 4,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.499,
+    "draw": 0.235,
+    "away": 0.266
+   },
+   "xg": [
+    1.75,
+    1.21
+   ]
+  },
+  {
+   "date": "2026-11-21",
+   "home": "Aston Villa FC",
+   "away": "Sunderland AFC",
+   "home_short": "Aston Villa",
+   "away_short": "Sunderland",
+   "hg": 0,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.561,
+    "draw": 0.228,
+    "away": 0.212
+   },
+   "xg": [
+    1.84,
+    1.04
+   ]
+  },
+  {
+   "date": "2026-11-21",
+   "home": "AFC Bournemouth",
+   "away": "Nottingham Forest FC",
+   "home_short": "Bournemouth",
+   "away_short": "Forest",
+   "hg": 2,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.479,
+    "draw": 0.241,
+    "away": 0.28
+   },
+   "xg": [
+    1.68,
+    1.23
+   ]
+  },
+  {
+   "date": "2026-11-08",
+   "home": "Sunderland AFC",
+   "away": "Chelsea FC",
+   "home_short": "Sunderland",
+   "away_short": "Chelsea",
+   "hg": 1,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.279,
+    "draw": 0.241,
+    "away": 0.479
+   },
+   "xg": [
+    1.22,
+    1.67
+   ]
+  },
+  {
+   "date": "2026-11-08",
+   "home": "Manchester United FC",
+   "away": "Aston Villa FC",
+   "home_short": "Man United",
+   "away_short": "Aston Villa",
+   "hg": 4,
+   "ag": 4,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.422,
+    "draw": 0.241,
+    "away": 0.336
+   },
+   "xg": [
+    1.6,
+    1.41
+   ]
+  },
+  {
+   "date": "2026-11-08",
+   "home": "Ipswich Town FC",
+   "away": "AFC Bournemouth",
+   "home_short": "Ipswich",
+   "away_short": "Bournemouth",
+   "hg": 1,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.24,
+    "draw": 0.21,
+    "away": 0.549
+   },
+   "xg": [
+    1.33,
+    2.09
+   ]
+  },
+  {
+   "date": "2026-11-08",
+   "home": "Crystal Palace FC",
+   "away": "Liverpool FC",
+   "home_short": "Crystal Palace",
+   "away_short": "Liverpool",
+   "hg": 1,
+   "ag": 3,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.252,
+    "draw": 0.222,
+    "away": 0.526
+   },
+   "xg": [
+    1.27,
+    1.92
+   ]
+  },
+  {
+   "date": "2026-11-08",
+   "home": "Brighton & Hove Albion FC",
+   "away": "Brentford FC",
+   "home_short": "Brighton",
+   "away_short": "Brentford",
+   "hg": 2,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.497,
+    "draw": 0.229,
+    "away": 0.274
+   },
+   "xg": [
+    1.82,
+    1.3
+   ]
+  },
+  {
+   "date": "2026-11-07",
+   "home": "Nottingham Forest FC",
+   "away": "Manchester City FC",
+   "home_short": "Forest",
+   "away_short": "Man City",
+   "hg": 3,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.222,
+    "draw": 0.235,
+    "away": 0.543
+   },
+   "xg": [
+    1.03,
+    1.76
+   ]
+  },
+  {
+   "date": "2026-11-07",
+   "home": "Leeds United FC",
+   "away": "Tottenham Hotspur FC",
+   "home_short": "Leeds",
+   "away_short": "Tottenham",
+   "hg": 1,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.455,
+    "draw": 0.244,
+    "away": 0.301
+   },
+   "xg": [
+    1.62,
+    1.27
+   ]
+  },
+  {
+   "date": "2026-11-07",
+   "home": "Fulham FC",
+   "away": "Newcastle United FC",
+   "home_short": "Fulham",
+   "away_short": "Newcastle",
+   "hg": 1,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.378,
+    "draw": 0.245,
+    "away": 0.377
+   },
+   "xg": [
+    1.48,
+    1.48
+   ]
+  },
+  {
+   "date": "2026-11-07",
+   "home": "Arsenal FC",
+   "away": "Hull City AFC",
+   "home_short": "Arsenal",
+   "away_short": "Hull City",
+   "hg": 1,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.679,
+    "draw": 0.205,
+    "away": 0.115
+   },
+   "xg": [
+    1.92,
+    0.64
+   ]
+  },
+  {
+   "date": "2026-11-06",
+   "home": "Everton FC",
+   "away": "Coventry City FC",
+   "home_short": "Everton",
+   "away_short": "Coventry",
+   "hg": 3,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.518,
+    "draw": 0.257,
+    "away": 0.226
+   },
+   "xg": [
+    1.54,
+    0.92
+   ]
+  },
+  {
+   "date": "2026-11-02",
+   "home": "Newcastle United FC",
+   "away": "Everton FC",
+   "home_short": "Newcastle",
+   "away_short": "Everton",
+   "hg": 0,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.475,
+    "draw": 0.248,
+    "away": 0.277
+   },
+   "xg": [
+    1.6,
+    1.16
+   ]
+  },
+  {
+   "date": "2026-11-01",
+   "home": "Liverpool FC",
+   "away": "Arsenal FC",
+   "home_short": "Liverpool",
+   "away_short": "Arsenal",
+   "hg": 0,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.291,
+    "draw": 0.258,
+    "away": 0.452
+   },
+   "xg": [
+    1.14,
+    1.49
+   ]
+  },
+  {
+   "date": "2026-10-31",
+   "home": "Tottenham Hotspur FC",
+   "away": "Crystal Palace FC",
+   "home_short": "Tottenham",
+   "away_short": "Crystal Palace",
+   "hg": 2,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.472,
+    "draw": 0.232,
+    "away": 0.296
+   },
+   "xg": [
+    1.77,
+    1.36
+   ]
+  },
+  {
+   "date": "2026-10-31",
+   "home": "Manchester City FC",
+   "away": "Brighton & Hove Albion FC",
+   "home_short": "Man City",
+   "away_short": "Brighton",
+   "hg": 0,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.575,
+    "draw": 0.215,
+    "away": 0.21
+   },
+   "xg": [
+    1.99,
+    1.12
+   ]
+  },
+  {
+   "date": "2026-10-31",
+   "home": "Hull City AFC",
+   "away": "Ipswich Town FC",
+   "home_short": "Hull City",
+   "away_short": "Ipswich",
+   "hg": 2,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.591,
+    "draw": 0.219,
+    "away": 0.19
+   },
+   "xg": [
+    1.92,
+    0.99
+   ]
+  },
+  {
+   "date": "2026-10-31",
+   "home": "Coventry City FC",
+   "away": "Sunderland AFC",
+   "home_short": "Coventry",
+   "away_short": "Sunderland",
+   "hg": 3,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.322,
+    "draw": 0.282,
+    "away": 0.396
+   },
+   "xg": [
+    1.08,
+    1.23
+   ]
+  },
+  {
+   "date": "2026-10-31",
+   "home": "Chelsea FC",
+   "away": "Manchester United FC",
+   "home_short": "Chelsea",
+   "away_short": "Man United",
+   "hg": 2,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.471,
+    "draw": 0.229,
+    "away": 0.301
+   },
+   "xg": [
+    1.81,
+    1.41
+   ]
+  },
+  {
+   "date": "2026-10-31",
+   "home": "Brentford FC",
+   "away": "Nottingham Forest FC",
+   "home_short": "Brentford",
+   "away_short": "Forest",
+   "hg": 2,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.481,
+    "draw": 0.24,
+    "away": 0.279
+   },
+   "xg": [
+    1.69,
+    1.23
+   ]
+  },
+  {
+   "date": "2026-10-31",
+   "home": "Aston Villa FC",
+   "away": "Fulham FC",
+   "home_short": "Aston Villa",
+   "away_short": "Fulham",
+   "hg": 1,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.502,
+    "draw": 0.24,
+    "away": 0.258
+   },
+   "xg": [
+    1.7,
+    1.15
+   ]
+  },
+  {
+   "date": "2026-10-31",
+   "home": "AFC Bournemouth",
+   "away": "Leeds United FC",
+   "home_short": "Bournemouth",
+   "away_short": "Leeds",
+   "hg": 2,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.462,
+    "draw": 0.239,
+    "away": 0.299
+   },
+   "xg": [
+    1.68,
+    1.31
+   ]
+  },
+  {
+   "date": "2026-10-25",
+   "home": "Sunderland AFC",
+   "away": "Leeds United FC",
+   "home_short": "Sunderland",
+   "away_short": "Leeds",
+   "hg": 0,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.336,
+    "draw": 0.259,
+    "away": 0.405
+   },
+   "xg": [
+    1.26,
+    1.41
+   ]
+  },
+  {
+   "date": "2026-10-25",
+   "home": "Manchester United FC",
+   "away": "AFC Bournemouth",
+   "home_short": "Man United",
+   "away_short": "Bournemouth",
+   "hg": 0,
+   "ag": 3,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.466,
+    "draw": 0.234,
+    "away": 0.3
+   },
+   "xg": [
+    1.75,
+    1.36
+   ]
+  },
+  {
+   "date": "2026-10-25",
+   "home": "Liverpool FC",
+   "away": "Brighton & Hove Albion FC",
+   "home_short": "Liverpool",
+   "away_short": "Brighton",
+   "hg": 2,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.46,
+    "draw": 0.23,
+    "away": 0.31
+   },
+   "xg": [
+    1.79,
+    1.43
+   ]
+  },
+  {
+   "date": "2026-10-25",
+   "home": "Hull City AFC",
+   "away": "Brentford FC",
+   "home_short": "Hull City",
+   "away_short": "Brentford",
+   "hg": 1,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.384,
+    "draw": 0.253,
+    "away": 0.363
+   },
+   "xg": [
+    1.42,
+    1.38
+   ]
+  },
+  {
+   "date": "2026-10-25",
+   "home": "Crystal Palace FC",
+   "away": "Newcastle United FC",
+   "home_short": "Crystal Palace",
+   "away_short": "Newcastle",
+   "hg": 0,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.365,
+    "draw": 0.229,
+    "away": 0.406
+   },
+   "xg": [
+    1.61,
+    1.71
+   ]
+  },
+  {
+   "date": "2026-10-24",
+   "home": "Coventry City FC",
+   "away": "Fulham FC",
+   "home_short": "Coventry",
+   "away_short": "Fulham",
+   "hg": 0,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.334,
+    "draw": 0.268,
+    "away": 0.398
+   },
+   "xg": [
+    1.19,
+    1.33
+   ]
+  },
+  {
+   "date": "2026-10-24",
+   "home": "Chelsea FC",
+   "away": "Tottenham Hotspur FC",
+   "home_short": "Chelsea",
+   "away_short": "Tottenham",
+   "hg": 0,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.577,
+    "draw": 0.205,
+    "away": 0.218
+   },
+   "xg": [
+    2.14,
+    1.25
+   ]
+  },
+  {
+   "date": "2026-10-24",
+   "home": "Aston Villa FC",
+   "away": "Manchester City FC",
+   "home_short": "Aston Villa",
+   "away_short": "Man City",
+   "hg": 2,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.247,
+    "draw": 0.228,
+    "away": 0.526
+   },
+   "xg": [
+    1.2,
+    1.85
+   ]
+  },
+  {
+   "date": "2026-10-24",
+   "home": "Arsenal FC",
+   "away": "Everton FC",
+   "home_short": "Arsenal",
+   "away_short": "Everton",
+   "hg": 2,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.642,
+    "draw": 0.227,
+    "away": 0.131
+   },
+   "xg": [
+    1.74,
+    0.64
+   ]
+  },
+  {
+   "date": "2026-10-23",
+   "home": "Ipswich Town FC",
+   "away": "Nottingham Forest FC",
+   "home_short": "Ipswich",
+   "away_short": "Forest",
+   "hg": 1,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.267,
+    "draw": 0.233,
+    "away": 0.499
+   },
+   "xg": [
+    1.24,
+    1.77
+   ]
+  },
+  {
+   "date": "2026-10-19",
+   "home": "Tottenham Hotspur FC",
+   "away": "Coventry City FC",
+   "home_short": "Tottenham",
+   "away_short": "Coventry",
+   "hg": 3,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.503,
+    "draw": 0.242,
+    "away": 0.255
+   },
+   "xg": [
+    1.68,
+    1.13
+   ]
+  },
+  {
+   "date": "2026-10-18",
+   "home": "Nottingham Forest FC",
+   "away": "Arsenal FC",
+   "home_short": "Forest",
+   "away_short": "Arsenal",
+   "hg": 0,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.201,
+    "draw": 0.247,
+    "away": 0.551
+   },
+   "xg": [
+    0.88,
+    1.63
+   ]
+  },
+  {
+   "date": "2026-10-18",
+   "home": "Leeds United FC",
+   "away": "Manchester United FC",
+   "home_short": "Leeds",
+   "away_short": "Man United",
+   "hg": 1,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.398,
+    "draw": 0.244,
+    "away": 0.358
+   },
+   "xg": [
+    1.53,
+    1.44
+   ]
+  },
+  {
+   "date": "2026-10-18",
+   "home": "Brighton & Hove Albion FC",
+   "away": "Crystal Palace FC",
+   "home_short": "Brighton",
+   "away_short": "Crystal Palace",
+   "hg": 5,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.559,
+    "draw": 0.218,
+    "away": 0.223
+   },
+   "xg": [
+    1.97,
+    1.17
+   ]
+  },
+  {
+   "date": "2026-10-18",
+   "home": "AFC Bournemouth",
+   "away": "Sunderland AFC",
+   "home_short": "Bournemouth",
+   "away_short": "Sunderland",
+   "hg": 2,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.519,
+    "draw": 0.234,
+    "away": 0.248
+   },
+   "xg": [
+    1.77,
+    1.15
+   ]
+  },
+  {
+   "date": "2026-10-17",
+   "home": "Newcastle United FC",
+   "away": "Aston Villa FC",
+   "home_short": "Newcastle",
+   "away_short": "Aston Villa",
+   "hg": 0,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.461,
+    "draw": 0.225,
+    "away": 0.314
+   },
+   "xg": [
+    1.85,
+    1.5
+   ]
+  },
+  {
+   "date": "2026-10-17",
+   "home": "Manchester City FC",
+   "away": "Ipswich Town FC",
+   "home_short": "Man City",
+   "away_short": "Ipswich",
+   "hg": 3,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.847,
+    "draw": 0.101,
+    "away": 0.052
+   },
+   "xg": [
+    3.18,
+    0.72
+   ]
+  },
+  {
+   "date": "2026-10-17",
+   "home": "Fulham FC",
+   "away": "Hull City AFC",
+   "home_short": "Fulham",
+   "away_short": "Hull City",
+   "hg": 1,
+   "ag": 0,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.375,
+    "draw": 0.256,
+    "away": 0.37
+   },
+   "xg": [
+    1.38,
+    1.37
+   ]
+  },
+  {
+   "date": "2026-10-17",
+   "home": "Everton FC",
+   "away": "Chelsea FC",
+   "home_short": "Everton",
+   "away_short": "Chelsea",
+   "hg": 0,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.365,
+    "draw": 0.256,
+    "away": 0.378
+   },
+   "xg": [
+    1.35,
+    1.38
+   ]
+  },
+  {
+   "date": "2026-10-17",
+   "home": "Brentford FC",
+   "away": "Liverpool FC",
+   "home_short": "Brentford",
+   "away_short": "Liverpool",
+   "hg": 1,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.374,
+    "draw": 0.231,
+    "away": 0.396
+   },
+   "xg": [
+    1.62,
+    1.67
+   ]
+  },
+  {
+   "date": "2026-10-12",
+   "home": "Coventry City FC",
+   "away": "Newcastle United FC",
+   "home_short": "Coventry",
+   "away_short": "Newcastle",
+   "hg": 4,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.17,
+    "draw": 0.226,
+    "away": 0.605
+   },
+   "xg": [
+    0.84,
+    1.82
+   ]
+  },
+  {
+   "date": "2026-10-11",
+   "home": "Liverpool FC",
+   "away": "Manchester City FC",
+   "home_short": "Liverpool",
+   "away_short": "Man City",
+   "hg": 0,
+   "ag": 3,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.33,
+    "draw": 0.237,
+    "away": 0.433
+   },
+   "xg": [
+    1.43,
+    1.67
+   ]
+  },
+  {
+   "date": "2026-10-11",
+   "home": "Hull City AFC",
+   "away": "Everton FC",
+   "home_short": "Hull City",
+   "away_short": "Everton",
+   "hg": 2,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.426,
+    "draw": 0.283,
+    "away": 0.291
+   },
+   "xg": [
+    1.27,
+    1.0
+   ]
+  },
+  {
+   "date": "2026-10-11",
+   "home": "Crystal Palace FC",
+   "away": "Nottingham Forest FC",
+   "home_short": "Crystal Palace",
+   "away_short": "Forest",
+   "hg": 3,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.374,
+    "draw": 0.253,
+    "away": 0.373
+   },
+   "xg": [
+    1.4,
+    1.39
+   ]
+  },
+  {
+   "date": "2026-10-10",
+   "home": "Sunderland AFC",
+   "away": "Brighton & Hove Albion FC",
+   "home_short": "Sunderland",
+   "away_short": "Brighton",
+   "hg": 0,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.303,
+    "draw": 0.247,
+    "away": 0.45
+   },
+   "xg": [
+    1.26,
+    1.58
+   ]
+  },
+  {
+   "date": "2026-10-10",
+   "home": "Manchester United FC",
+   "away": "Tottenham Hotspur FC",
+   "home_short": "Man United",
+   "away_short": "Tottenham",
+   "hg": 1,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.545,
+    "draw": 0.219,
+    "away": 0.236
+   },
+   "xg": [
+    1.96,
+    1.22
+   ]
+  },
+  {
+   "date": "2026-10-10",
+   "home": "Ipswich Town FC",
+   "away": "Fulham FC",
+   "home_short": "Ipswich",
+   "away_short": "Fulham",
+   "hg": 2,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.259,
+    "draw": 0.234,
+    "away": 0.506
+   },
+   "xg": [
+    1.2,
+    1.76
+   ]
+  },
+  {
+   "date": "2026-10-10",
+   "home": "Chelsea FC",
+   "away": "AFC Bournemouth",
+   "home_short": "Chelsea",
+   "away_short": "Bournemouth",
+   "hg": 5,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.458,
+    "draw": 0.228,
+    "away": 0.314
+   },
+   "xg": [
+    1.81,
+    1.47
+   ]
+  },
+  {
+   "date": "2026-10-10",
+   "home": "Aston Villa FC",
+   "away": "Brentford FC",
+   "home_short": "Aston Villa",
+   "away_short": "Brentford",
+   "hg": 2,
+   "ag": 2,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.421,
+    "draw": 0.234,
+    "away": 0.345
+   },
+   "xg": [
+    1.68,
+    1.5
+   ]
+  },
+  {
+   "date": "2026-10-10",
+   "home": "Arsenal FC",
+   "away": "Leeds United FC",
+   "home_short": "Arsenal",
+   "away_short": "Leeds",
+   "hg": 2,
+   "ag": 1,
+   "src": "kalshi",
+   "pre": {
+    "home": 0.653,
+    "draw": 0.206,
+    "away": 0.141
+   },
+   "xg": [
+    1.98,
+    0.79
+   ]
+  },
+  {
+   "date": "2026-09-20",
+   "home": "Manchester City FC",
+   "away": "Sunderland AFC",
+   "home_short": "Man City",
+   "away_short": "Sunderland",
+   "hg": 5,
+   "ag": 3,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.683,
+    "draw": 0.195,
+    "away": 0.122
+   },
+   "xg": [
+    2.06,
+    0.73
+   ]
+  },
+  {
+   "date": "2026-09-20",
+   "home": "Fulham FC",
+   "away": "Manchester United FC",
+   "home_short": "Fulham",
+   "away_short": "Man United",
+   "hg": 1,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.349,
+    "draw": 0.248,
+    "away": 0.403
+   },
+   "xg": [
+    1.39,
+    1.51
+   ]
+  },
+  {
+   "date": "2026-09-20",
+   "home": "AFC Bournemouth",
+   "away": "Liverpool FC",
+   "home_short": "Bournemouth",
+   "away_short": "Liverpool",
+   "hg": 0,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.351,
+    "draw": 0.227,
+    "away": 0.422
+   },
+   "xg": [
+    1.59,
+    1.76
+   ]
+  },
+  {
+   "date": "2026-09-19",
+   "home": "Tottenham Hotspur FC",
+   "away": "Aston Villa FC",
+   "home_short": "Tottenham",
+   "away_short": "Aston Villa",
+   "hg": 2,
+   "ag": 3,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.356,
+    "draw": 0.24,
+    "away": 0.404
+   },
+   "xg": [
+    1.48,
+    1.59
+   ]
+  },
+  {
+   "date": "2026-09-19",
+   "home": "Nottingham Forest FC",
+   "away": "Coventry City FC",
+   "home_short": "Forest",
+   "away_short": "Coventry",
+   "hg": 0,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.721,
+    "draw": 0.183,
+    "away": 0.096
+   },
+   "xg": [
+    2.1,
+    0.61
+   ]
+  },
+  {
+   "date": "2026-09-19",
+   "home": "Newcastle United FC",
+   "away": "Hull City AFC",
+   "home_short": "Newcastle",
+   "away_short": "Hull City",
+   "hg": 2,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.434,
+    "draw": 0.249,
+    "away": 0.317
+   },
+   "xg": [
+    1.54,
+    1.28
+   ]
+  },
+  {
+   "date": "2026-09-19",
+   "home": "Everton FC",
+   "away": "Ipswich Town FC",
+   "home_short": "Everton",
+   "away_short": "Ipswich",
+   "hg": 1,
+   "ag": 0,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.624,
+    "draw": 0.21,
+    "away": 0.166
+   },
+   "xg": [
+    2.0,
+    0.92
+   ]
+  },
+  {
+   "date": "2026-09-19",
+   "home": "Brighton & Hove Albion FC",
+   "away": "Arsenal FC",
+   "home_short": "Brighton",
+   "away_short": "Arsenal",
+   "hg": 3,
+   "ag": 0,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.224,
+    "draw": 0.246,
+    "away": 0.53
+   },
+   "xg": [
+    0.97,
+    1.64
+   ]
+  },
+  {
+   "date": "2026-09-18",
+   "home": "Brentford FC",
+   "away": "Chelsea FC",
+   "home_short": "Brentford",
+   "away_short": "Chelsea",
+   "hg": 3,
+   "ag": 0,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.414,
+    "draw": 0.228,
+    "away": 0.358
+   },
+   "xg": [
+    1.73,
+    1.6
+   ]
+  },
+  {
+   "date": "2026-09-14",
+   "home": "Leeds United FC",
+   "away": "Newcastle United FC",
+   "home_short": "Leeds",
+   "away_short": "Newcastle",
+   "hg": 4,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.364,
+    "draw": 0.238,
+    "away": 0.398
+   },
+   "xg": [
+    1.52,
+    1.59
+   ]
+  },
+  {
+   "date": "2026-09-13",
+   "home": "Manchester United FC",
+   "away": "Manchester City FC",
+   "home_short": "Man United",
+   "away_short": "Man City",
+   "hg": 0,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.261,
+    "draw": 0.232,
+    "away": 0.508
+   },
+   "xg": [
+    1.23,
+    1.8
+   ]
+  },
+  {
+   "date": "2026-09-13",
+   "home": "Coventry City FC",
+   "away": "Brighton & Hove Albion FC",
+   "home_short": "Coventry",
+   "away_short": "Brighton",
+   "hg": 0,
+   "ag": 5,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.219,
+    "draw": 0.267,
+    "away": 0.515
+   },
+   "xg": [
+    0.85,
+    1.46
+   ]
+  },
+  {
+   "date": "2026-09-12",
+   "home": "Sunderland AFC",
+   "away": "Arsenal FC",
+   "home_short": "Sunderland",
+   "away_short": "Arsenal",
+   "hg": 0,
+   "ag": 2,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.164,
+    "draw": 0.242,
+    "away": 0.594
+   },
+   "xg": [
+    0.74,
+    1.66
+   ]
+  },
+  {
+   "date": "2026-09-12",
+   "home": "Crystal Palace FC",
+   "away": "Ipswich Town FC",
+   "home_short": "Crystal Palace",
+   "away_short": "Ipswich",
+   "hg": 2,
+   "ag": 3,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.647,
+    "draw": 0.192,
+    "away": 0.161
+   },
+   "xg": [
+    2.23,
+    1.02
+   ]
+  },
+  {
+   "date": "2026-09-12",
+   "home": "Chelsea FC",
+   "away": "Hull City AFC",
+   "home_short": "Chelsea",
+   "away_short": "Hull City",
+   "hg": 2,
+   "ag": 2,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.418,
+    "draw": 0.263,
+    "away": 0.32
+   },
+   "xg": [
+    1.4,
+    1.19
+   ]
+  },
+  {
+   "date": "2026-09-12",
+   "home": "Aston Villa FC",
+   "away": "Nottingham Forest FC",
+   "home_short": "Aston Villa",
+   "away_short": "Forest",
+   "hg": 1,
+   "ag": 2,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.45,
+    "draw": 0.245,
+    "away": 0.304
+   },
+   "xg": [
+    1.6,
+    1.27
+   ]
+  },
+  {
+   "date": "2026-09-12",
+   "home": "AFC Bournemouth",
+   "away": "Brentford FC",
+   "home_short": "Bournemouth",
+   "away_short": "Brentford",
+   "hg": 2,
+   "ag": 2,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.447,
+    "draw": 0.23,
+    "away": 0.323
+   },
+   "xg": [
+    1.76,
+    1.47
+   ]
+  },
+  {
+   "date": "2026-09-06",
+   "home": "Everton FC",
+   "away": "Manchester United FC",
+   "home_short": "Everton",
+   "away_short": "Man United",
+   "hg": 2,
+   "ag": 2,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.373,
+    "draw": 0.266,
+    "away": 0.361
+   },
+   "xg": [
+    1.29,
+    1.27
+   ]
+  },
+  {
+   "date": "2026-09-06",
+   "home": "Arsenal FC",
+   "away": "Chelsea FC",
+   "home_short": "Arsenal",
+   "away_short": "Chelsea",
+   "hg": 2,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.636,
+    "draw": 0.206,
+    "away": 0.158
+   },
+   "xg": [
+    2.03,
+    0.9
+   ]
+  },
+  {
+   "date": "2026-09-05",
+   "home": "Newcastle United FC",
+   "away": "AFC Bournemouth",
+   "home_short": "Newcastle",
+   "away_short": "Bournemouth",
+   "hg": 2,
+   "ag": 2,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.469,
+    "draw": 0.225,
+    "away": 0.306
+   },
+   "xg": [
+    1.85,
+    1.46
+   ]
+  },
+  {
+   "date": "2026-09-05",
+   "home": "Manchester City FC",
+   "away": "Coventry City FC",
+   "home_short": "Man City",
+   "away_short": "Coventry",
+   "hg": 1,
+   "ag": 0,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.819,
+    "draw": 0.125,
+    "away": 0.056
+   },
+   "xg": [
+    2.68,
+    0.57
+   ]
+  },
+  {
+   "date": "2026-09-05",
+   "home": "Fulham FC",
+   "away": "Crystal Palace FC",
+   "home_short": "Fulham",
+   "away_short": "Crystal Palace",
+   "hg": 2,
+   "ag": 3,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.447,
+    "draw": 0.253,
+    "away": 0.3
+   },
+   "xg": [
+    1.52,
+    1.2
+   ]
+  },
+  {
+   "date": "2026-09-05",
+   "home": "Brighton & Hove Albion FC",
+   "away": "Leeds United FC",
+   "home_short": "Brighton",
+   "away_short": "Leeds",
+   "hg": 1,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.498,
+    "draw": 0.234,
+    "away": 0.268
+   },
+   "xg": [
+    1.76,
+    1.23
+   ]
+  },
+  {
+   "date": "2026-09-05",
+   "home": "Brentford FC",
+   "away": "Sunderland AFC",
+   "home_short": "Brentford",
+   "away_short": "Sunderland",
+   "hg": 1,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.517,
+    "draw": 0.238,
+    "away": 0.245
+   },
+   "xg": [
+    1.72,
+    1.11
+   ]
+  },
+  {
+   "date": "2026-09-04",
+   "home": "Ipswich Town FC",
+   "away": "Liverpool FC",
+   "home_short": "Ipswich",
+   "away_short": "Liverpool",
+   "hg": 0,
+   "ag": 2,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.138,
+    "draw": 0.162,
+    "away": 0.699
+   },
+   "xg": [
+    1.12,
+    2.65
+   ]
+  },
+  {
+   "date": "2026-08-31",
+   "home": "Aston Villa FC",
+   "away": "Arsenal FC",
+   "home_short": "Aston Villa",
+   "away_short": "Arsenal",
+   "hg": 0,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.217,
+    "draw": 0.239,
+    "away": 0.544
+   },
+   "xg": [
+    0.99,
+    1.71
+   ]
+  },
+  {
+   "date": "2026-08-30",
+   "home": "Sunderland AFC",
+   "away": "Fulham FC",
+   "home_short": "Sunderland",
+   "away_short": "Fulham",
+   "hg": 1,
+   "ag": 0,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.382,
+    "draw": 0.268,
+    "away": 0.35
+   },
+   "xg": [
+    1.3,
+    1.23
+   ]
+  },
+  {
+   "date": "2026-08-30",
+   "home": "Manchester United FC",
+   "away": "Ipswich Town FC",
+   "home_short": "Man United",
+   "away_short": "Ipswich",
+   "hg": 5,
+   "ag": 2,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.71,
+    "draw": 0.169,
+    "away": 0.121
+   },
+   "xg": [
+    2.44,
+    0.91
+   ]
+  },
+  {
+   "date": "2026-08-30",
+   "home": "Leeds United FC",
+   "away": "Brentford FC",
+   "home_short": "Leeds",
+   "away_short": "Brentford",
+   "hg": 1,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.39,
+    "draw": 0.236,
+    "away": 0.374
+   },
+   "xg": [
+    1.6,
+    1.56
+   ]
+  },
+  {
+   "date": "2026-08-30",
+   "home": "Chelsea FC",
+   "away": "Brighton & Hove Albion FC",
+   "home_short": "Chelsea",
+   "away_short": "Brighton",
+   "hg": 4,
+   "ag": 3,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.448,
+    "draw": 0.241,
+    "away": 0.311
+   },
+   "xg": [
+    1.65,
+    1.34
+   ]
+  },
+  {
+   "date": "2026-08-29",
+   "home": "Tottenham Hotspur FC",
+   "away": "Newcastle United FC",
+   "home_short": "Tottenham",
+   "away_short": "Newcastle",
+   "hg": 0,
+   "ag": 2,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.356,
+    "draw": 0.229,
+    "away": 0.415
+   },
+   "xg": [
+    1.59,
+    1.74
+   ]
+  },
+  {
+   "date": "2026-08-29",
+   "home": "Liverpool FC",
+   "away": "Nottingham Forest FC",
+   "home_short": "Liverpool",
+   "away_short": "Forest",
+   "hg": 2,
+   "ag": 2,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.561,
+    "draw": 0.217,
+    "away": 0.222
+   },
+   "xg": [
+    1.98,
+    1.17
+   ]
+  },
+  {
+   "date": "2026-08-29",
+   "home": "Coventry City FC",
+   "away": "Hull City AFC",
+   "home_short": "Coventry",
+   "away_short": "Hull City",
+   "hg": 0,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.233,
+    "draw": 0.246,
+    "away": 0.521
+   },
+   "xg": [
+    1.01,
+    1.65
+   ]
+  },
+  {
+   "date": "2026-08-29",
+   "home": "AFC Bournemouth",
+   "away": "Everton FC",
+   "home_short": "Bournemouth",
+   "away_short": "Everton",
+   "hg": 1,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.466,
+    "draw": 0.254,
+    "away": 0.28
+   },
+   "xg": [
+    1.53,
+    1.13
+   ]
+  },
+  {
+   "date": "2026-08-28",
+   "home": "Crystal Palace FC",
+   "away": "Manchester City FC",
+   "home_short": "Crystal Palace",
+   "away_short": "Man City",
+   "hg": 1,
+   "ag": 4,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.204,
+    "draw": 0.225,
+    "away": 0.571
+   },
+   "xg": [
+    1.02,
+    1.87
+   ]
+  },
+  {
+   "date": "2026-08-24",
+   "home": "Fulham FC",
+   "away": "Chelsea FC",
+   "home_short": "Fulham",
+   "away_short": "Chelsea",
+   "hg": 2,
+   "ag": 3,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.365,
+    "draw": 0.251,
+    "away": 0.384
+   },
+   "xg": [
+    1.4,
+    1.44
+   ]
+  },
+  {
+   "date": "2026-08-23",
+   "home": "Newcastle United FC",
+   "away": "Liverpool FC",
+   "home_short": "Newcastle",
+   "away_short": "Liverpool",
+   "hg": 2,
+   "ag": 2,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.368,
+    "draw": 0.223,
+    "away": 0.409
+   },
+   "xg": [
+    1.69,
+    1.79
+   ]
+  },
+  {
+   "date": "2026-08-23",
+   "home": "Manchester City FC",
+   "away": "AFC Bournemouth",
+   "home_short": "Man City",
+   "away_short": "Bournemouth",
+   "hg": 2,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.633,
+    "draw": 0.197,
+    "away": 0.17
+   },
+   "xg": [
+    2.18,
+    1.04
+   ]
+  },
+  {
+   "date": "2026-08-23",
+   "home": "Brighton & Hove Albion FC",
+   "away": "Aston Villa FC",
+   "home_short": "Brighton",
+   "away_short": "Aston Villa",
+   "hg": 4,
+   "ag": 0,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.412,
+    "draw": 0.244,
+    "away": 0.344
+   },
+   "xg": [
+    1.55,
+    1.4
+   ]
+  },
+  {
+   "date": "2026-08-22",
+   "home": "Nottingham Forest FC",
+   "away": "Leeds United FC",
+   "home_short": "Forest",
+   "away_short": "Leeds",
+   "hg": 0,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.474,
+    "draw": 0.239,
+    "away": 0.286
+   },
+   "xg": [
+    1.69,
+    1.26
+   ]
+  },
+  {
+   "date": "2026-08-22",
+   "home": "Ipswich Town FC",
+   "away": "Sunderland AFC",
+   "home_short": "Ipswich",
+   "away_short": "Sunderland",
+   "hg": 2,
+   "ag": 1,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.244,
+    "draw": 0.245,
+    "away": 0.511
+   },
+   "xg": [
+    1.06,
+    1.65
+   ]
+  },
+  {
+   "date": "2026-08-22",
+   "home": "Hull City AFC",
+   "away": "Manchester United FC",
+   "home_short": "Hull City",
+   "away_short": "Man United",
+   "hg": 2,
+   "ag": 0,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.273,
+    "draw": 0.235,
+    "away": 0.492
+   },
+   "xg": [
+    1.25,
+    1.75
+   ]
+  },
+  {
+   "date": "2026-08-22",
+   "home": "Everton FC",
+   "away": "Crystal Palace FC",
+   "home_short": "Everton",
+   "away_short": "Crystal Palace",
+   "hg": 2,
+   "ag": 0,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.425,
+    "draw": 0.271,
+    "away": 0.305
+   },
+   "xg": [
+    1.35,
+    1.1
+   ]
+  },
+  {
+   "date": "2026-08-22",
+   "home": "Brentford FC",
+   "away": "Tottenham Hotspur FC",
+   "home_short": "Brentford",
+   "away_short": "Tottenham",
+   "hg": 3,
+   "ag": 0,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.503,
+    "draw": 0.221,
+    "away": 0.276
+   },
+   "xg": [
+    1.93,
+    1.38
+   ]
+  },
+  {
+   "date": "2026-08-21",
+   "home": "Arsenal FC",
+   "away": "Coventry City FC",
+   "home_short": "Arsenal",
+   "away_short": "Coventry",
+   "hg": 3,
+   "ag": 0,
+   "src": "openfootball",
+   "pre": {
+    "home": 0.767,
+    "draw": 0.152,
+    "away": 0.08
+   },
+   "xg": [
+    2.44,
+    0.65
+   ]
+  }
+ ],
+ "evaluation": {
+  "from": "2025-07-01",
+  "all": {
+   "n": 514,
+   "logloss": 1.0046,
+   "brier": 0.6002,
+   "accuracy": 0.5058,
+   "base_logloss": 1.0625,
+   "draw_rate": 0.2354,
+   "draw_pred": 0.2304,
+   "calibration": [
+    {
+     "bin": "0-10%",
+     "n": 15,
+     "predicted": 0.0797,
+     "actual": 0.0667
+    },
+    {
+     "bin": "10-20%",
+     "n": 170,
+     "predicted": 0.1681,
+     "actual": 0.1529
+    },
+    {
+     "bin": "20-30%",
+     "n": 640,
+     "predicted": 0.2427,
+     "actual": 0.2469
+    },
+    {
+     "bin": "30-40%",
+     "n": 276,
+     "predicted": 0.3497,
+     "actual": 0.3514
+    },
+    {
+     "bin": "40-50%",
+     "n": 209,
+     "predicted": 0.4481,
+     "actual": 0.4258
+    },
+    {
+     "bin": "50-60%",
+     "n": 139,
+     "predicted": 0.5487,
+     "actual": 0.5396
+    },
+    {
+     "bin": "60-70%",
+     "n": 70,
+     "predicted": 0.6436,
+     "actual": 0.7143
+    },
+    {
+     "bin": "70-80%",
+     "n": 19,
+     "predicted": 0.7411,
+     "actual": 0.7368
+    },
+    {
+     "bin": "80-90%",
+     "n": 4,
+     "predicted": 0.8318,
+     "actual": 1.0
+    }
+   ]
+  },
+  "season": {
+   "n": 161,
+   "logloss": 1.0155,
+   "brier": 0.6066,
+   "accuracy": 0.5217,
+   "base_logloss": 1.0768,
+   "draw_rate": 0.2733,
+   "draw_pred": 0.2322,
+   "calibration": [
+    {
+     "bin": "0-10%",
+     "n": 4,
+     "predicted": 0.0712,
+     "actual": 0.25
+    },
+    {
+     "bin": "10-20%",
+     "n": 44,
+     "predicted": 0.1633,
+     "actual": 0.1364
+    },
+    {
+     "bin": "20-30%",
+     "n": 213,
+     "predicted": 0.2434,
+     "actual": 0.2723
+    },
+    {
+     "bin": "30-40%",
+     "n": 84,
+     "predicted": 0.3523,
+     "actual": 0.2619
+    },
+    {
+     "bin": "40-50%",
+     "n": 69,
+     "predicted": 0.4501,
+     "actual": 0.4638
+    },
+    {
+     "bin": "50-60%",
+     "n": 44,
+     "predicted": 0.547,
+     "actual": 0.5455
+    },
+    {
+     "bin": "60-70%",
+     "n": 18,
+     "predicted": 0.6475,
+     "actual": 0.7222
+    },
+    {
+     "bin": "70-80%",
+     "n": 5,
+     "predicted": 0.7284,
+     "actual": 0.6
+    },
+    {
+     "bin": "80-90%",
+     "n": 2,
+     "predicted": 0.8329,
+     "actual": 1.0
+    }
+   ]
+  },
+  "sweep": [
+   {
+    "half_life": 180,
+    "ridge": 4.0,
+    "rho": -0.05,
+    "promoted_att": -0.15,
+    "promoted_def": 0.15,
+    "n": 514,
+    "logloss": 1.0076,
+    "brier": 0.6024,
+    "accuracy": 0.4922
+   },
+   {
+    "half_life": 270,
+    "ridge": 4.0,
+    "rho": -0.05,
+    "promoted_att": -0.15,
+    "promoted_def": 0.15,
+    "n": 514,
+    "logloss": 1.0055,
+    "brier": 0.6008,
+    "accuracy": 0.5
+   },
+   {
+    "half_life": 365,
+    "ridge": 4.0,
+    "rho": -0.05,
+    "promoted_att": -0.15,
+    "promoted_def": 0.15,
+    "n": 514,
+    "logloss": 1.0046,
+    "brier": 0.6003,
+    "accuracy": 0.5058
+   },
+   {
+    "half_life": 540,
+    "ridge": 4.0,
+    "rho": -0.05,
+    "promoted_att": -0.15,
+    "promoted_def": 0.15,
+    "n": 514,
+    "logloss": 1.0041,
+    "brier": 0.5999,
+    "accuracy": 0.5058
+   },
+   {
+    "half_life": 365,
+    "ridge": 4.0,
+    "rho": -0.05,
+    "promoted_att": 0.0,
+    "promoted_def": 0.0,
+    "n": 514,
+    "logloss": 1.0032,
+    "brier": 0.5993,
+    "accuracy": 0.5136
+   },
+   {
+    "half_life": 365,
+    "ridge": 4.0,
+    "rho": 0.0,
+    "promoted_att": -0.15,
+    "promoted_def": 0.15,
+    "n": 514,
+    "logloss": 1.0046,
+    "brier": 0.6002,
+    "accuracy": 0.5058
+   },
+   {
+    "half_life": 365,
+    "ridge": 4.0,
+    "rho": -0.1,
+    "promoted_att": -0.15,
+    "promoted_def": 0.15,
+    "n": 514,
+    "logloss": 1.0052,
+    "brier": 0.6006,
+    "accuracy": 0.5058
+   },
+   {
+    "half_life": 365,
+    "ridge": 8.0,
+    "rho": -0.05,
+    "promoted_att": -0.15,
+    "promoted_def": 0.15,
+    "n": 514,
+    "logloss": 1.0048,
+    "brier": 0.6006,
+    "accuracy": 0.5078
+   }
+  ],
+  "method": "Walk-forward: refit every Monday on matches before it, forecast that week."
+ },
+ "sources": [
+  {
+   "name": "openfootball/football.json",
+   "url": "https://github.com/openfootball/football.json",
+   "use": "Results 3 past seasons + this season's fixtures",
+   "license": "Public domain (CC0)"
+  },
+  {
+   "name": "Kalshi",
+   "url": "https://kalshi.com",
+   "use": "This season's scores (settled correct-score markets) and live prices"
+  }
+ ],
+ "src_counts": {
+  "openfootball": 45,
+  "kalshi": 116
+ },
+ "errors": []
+}
