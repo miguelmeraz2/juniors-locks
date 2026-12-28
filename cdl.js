@@ -432,6 +432,7 @@ async function load() {
   $("mu-season").onchange = modeInputs;
   // Kalshi prices and the results come from other files; draw the cards once they are in.
   await Promise.all([window.JLMarket?.ready(), window.JLRecommend?.ready()]);
+  if (window.JLParlayCard) window.JLParlayCard.section($("pod"), "cdl", "CDL parlay of the day", { href: "cdl.html#parlay", text: "Bet Builder →", go: () => show("parlay") });
   renderUpcoming(); fillMatchup(); renderRatings(); renderResults(); renderValidation(); loadPaper(); renderParlay();
 }
 

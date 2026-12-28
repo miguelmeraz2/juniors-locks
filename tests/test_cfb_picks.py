@@ -187,13 +187,18 @@ def test_started_games_have_no_picks(world):
 
 
 def test_parlay_band_search():
-    def lg(i, ask, p):
-        return dict(game_key=f'g{i}', ask=ask, fee=0.01, cost=ask + 0.01, model_prob=p, edge=p - ask - 0.01, open_interest=500, market_prob=ask)
+    def lg(i, ask, p, date='2026-12-28'):
+        return dict(game_key=f'g{i}', date=date, ask=ask, fee=0.01, cost=ask + 0.01, model_prob=p, edge=p - ask - 0.01, open_interest=500, market_prob=ask)
     legs = [lg(1, 0.70, 0.76), lg(2, 0.72, 0.78), lg(3, 0.90, 0.93), lg(4, 0.30, 0.28), lg(5, 0.50, 0.60)]
     p = cp.make_parlay(legs, cp.PARLAY_BAND, 'x', 'y')
-    assert p and 0.45 <= p['price_product'] <= 0.55 and len(p['legs']) >= 2
+    assert p and cp.PARLAY_BAND[0] <= p['price_product'] <= cp.PARLAY_BAND[1] and len(p['legs']) >= 2
     assert all(x['edge'] > 0 for x in p['legs'])
     assert cp.make_parlay([lg(1, 0.95, 0.99)], cp.PARLAY_BAND, 'x', 'y') is None
+    # v0.21.54: the first game day comes first, even with a leg 2c short of the price; then the next days are added.
+    games = lambda p: {x['game_key'] for x in p['legs']}
+    later = [lg(8, 0.70, 0.80, '2026-12-30'), lg(9, 0.72, 0.82, '2026-12-30')]
+    assert games(cp.make_parlay([lg(1, 0.70, 0.70), lg(2, 0.72, 0.78)] + later, cp.PARLAY_BAND, 'x', 'y')) == {'g1', 'g2'}
+    assert games(cp.make_parlay([lg(1, 0.70, 0.60), lg(2, 0.72, 0.78)] + later, cp.PARLAY_BAND, 'x', 'y')) == {'g8', 'g9'}
 
 
 def test_refresh_all_knows_the_job():

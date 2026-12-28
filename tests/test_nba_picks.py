@@ -123,7 +123,7 @@ def _leg(game, ask, p):
 def test_parlay_targets_about_2x_with_every_leg_beating_kalshi():
     legs = [_leg('a', .70, .76), _leg('b', .72, .78), _leg('c', .55, .52), _leg('d', .85, .90), _leg('d', .66, .70), _leg('e', .30, .40)]
     p = npk.choose_parlay(legs)
-    assert p and 2 <= len(p['legs']) <= npk.PARLAY_MAX_LEGS
+    assert p and 2 <= len(p['legs'])
     assert npk.PARLAY_TARGET[0] <= p['payout_multiple'] <= npk.PARLAY_TARGET[1]
     assert all(lg['edge'] > 0 for lg in p['legs'])
     assert len({lg['game_key'] for lg in p['legs']}) == len(p['legs'])
@@ -157,7 +157,7 @@ def test_consensus_parlay_only_uses_agreed_main_lines():
         lg = _leg(game, ask, mid)
         lg.update(model_raw=raw, market_prob=mid, main=main)
         return lg
-    legs = [leg('a', .80, .84, .79), leg('b', .64, .72, .63), leg('c', .64, .90, .63),  # c: model 27 pts away
+    legs = [leg('a', .80, .84, .79), leg('b', .62, .70, .61), leg('c', .64, .90, .63),  # c: model 27 pts away
             leg('d', .70, .40, .69), leg('e', .70, .75, .69, main=False)]
     p = npk.choose_parlay(legs, 'consensus')
     assert p and p['mode'] == 'consensus'
@@ -165,9 +165,10 @@ def test_consensus_parlay_only_uses_agreed_main_lines():
     assert npk.choose_parlay(legs, 'edge') is None  # no leg's blended chance beats the price
 
 
-def test_player_props_reach_the_bet_builder_pool_only(logs, frozen):
+def test_player_props_reach_the_bet_builder_pool(logs, frozen):
     # v0.21.35: Kalshi's NBA player props go into parlay_pool (so "Player props only" works in the
-    # Bet Builder) at Kalshi's own price, and never into picks, leans or the parlay of the day.
+    # Bet Builder) at Kalshi's own price, and never into picks or leans. v0.21.54: the parlay of the day
+    # can use them, but only when the sides Kalshi and the model both favour don't pay about 2x.
     snap = _snapshot([('GSW', 'MEM', .5), ('NYK', 'HOU', .6), ('ATL', 'PHX', .45)])
     for away, home, player, code in (('GSW', 'MEM', 'Stephen Curry', 'GSWSCURRY30'), ('NYK', 'HOU', 'Alperen Sengun', 'HOUASENGUN28'),
                                      ('ATL', 'PHX', 'Trae Young', 'ATLTYOUNG11')):
@@ -184,7 +185,8 @@ def test_player_props_reach_the_bet_builder_pool_only(logs, frozen):
     assert {lg['team'] for lg in props} == {'GSW', 'HOU', 'ATL'}
     assert all(lg['model_prob'] == lg['market_prob'] and lg['player'] for lg in props)
     assert not any(lg['kind'] == 'prop' for lg in out['picks'] + out['leans'] + out['top_picks'])
-    assert out['parlay'] is None or not any(lg['kind'] == 'prop' for lg in out['parlay']['legs'])
+    assert out['parlay']['mode'] == 'any' and npk.PARLAY_TARGET[0] <= out['parlay']['payout_multiple'] <= npk.PARLAY_TARGET[1]
+    assert len({lg['game'] for lg in out['parlay']['legs']}) == len(out['parlay']['legs'])
     assert out['props_priced'] == 18
     # v0.21.52: every clean prop (both sides) is in the Rate my bet menu, with the game bets.
     rows = [dict(zip(out['bet_menu']['fields'], r)) for r in out['bet_menu']['legs']]

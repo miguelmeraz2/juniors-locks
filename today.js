@@ -254,42 +254,42 @@
     const grid = el("div", null, box, "grid");
     for (const { sport, r } of best) card(grid, sport, r);
   }
-  // Today's parlay, or a line that says there isn't one. Shown only for the file's own day.
+  // Today's parlay, or a line that says there isn't one (parlay_card.js draws it).
   const WEAK = {
-    payout: "today’s strong picks don’t add up to about 2x.",
     legs: "at least one leg is under our Take it cutoff.",
-    thin: "it’s the best of a thin day. We would skip it.",
+    any: "today’s picks to win don’t pay about 2x together, so it uses other bets too.",
+    payout: "today’s strong picks don’t add up to about 2x.", // the last two were made until v0.21.53
+    thin: "it’s the best of a thin day.",
   };
-  function drawParlay(day, d, rows) {
-    const box = $("td-parlay");
-    box.replaceChildren();
-    const p = d?.parlay;
-    if (!d || d.date !== day || !p?.tested) return;
+  async function drawParlay(day, d, rows) {
+    const box = $("td-parlay"),
+      card = { title: "Parlay of the day", sport: "mixed" };
+    const p = d?.date === day ? d.parlay : null;
+    if (!p?.legs) {
+      window.JLParlayCard.draw(box, { ...card, none: !d ? "The parlay can’t be loaded right now. Try again in a minute." : d.date === day ? d.parlay_note : "Today’s parlay isn’t out yet. It appears after the first price update of the day." });
+      return;
+    }
     const games = p.legs.map((l) => rows.find((r) => r.key === l.key));
-    const legs = p.legs.map((l, i) => (games[i]?.wonBy ? (games[i].wonBy === l.team ? "hit" : "miss") : ""));
-    const result = legs.includes("miss") ? "miss" : legs.every((x) => x === "hit") ? "hit" : "";
-    const head = el("div", null, box, "dayhead");
-    el("h3", "Today’s parlay", head);
-    const sum = el("span", "Pays about " + p.payout_multiple.toFixed(1) + "x · " + pct(p.combined_model_prob) + " to hit", head, "td-paysum" + (result ? " td-" + result : ""));
-    if (result) el("span", " " + MARK[result], sum, "td-mark").setAttribute("aria-label", SAID[result]);
-    if (WEAK[p.step]) el("p", "Below our usual standard: " + WEAK[p.step], box, "td-weak");
-    const list = el("div", null, box, "td-rows");
-    p.legs.forEach((l, i) => {
-      const tr = el("div", null, list, "td-leg" + (legs[i] ? " td-" + legs[i] : ""));
-      const name = el("div", null, tr);
-      el("b", games[i]?.names ? games[i].names[l.team] + " to win" : l.label, name);
-      el("span", " at " + L.american(l.ask), name, "td-prob");
-      if (legs[i]) el("span", " " + MARK[legs[i]], name, "td-mark").setAttribute("aria-label", SAID[legs[i]]);
-      el("small", (SPORTS.find((x) => x.id === { nfl: "NFL", nba: "NBA", cfb: "NCAAF" }[l.sport])?.label || l.sport) + " · " + (games[i]?.state === "in" ? "Live" : legs[i] ? "Final" : time(Date.parse(l.starts))) + " · our confidence " + pct(l.own), name);
-      const link = /^https:\/\/kalshi\.com\//.test(l.url || "") && el("a", "Kalshi ↗", tr, "td-more");
-      if (link) Object.assign(link, { href: l.url, target: "_blank", rel: "noopener noreferrer" });
+    const toWin = (l) => l.kind === "moneyline" && l.side === "yes";
+    // A pick to win is graded from the score here; any other bet by Kalshi's result in the Pick tracker.
+    const begun = p.legs.some((l) => !toWin(l) && Date.parse(l.starts) <= Date.now());
+    const ledger = begun ? (await file("tracker"))?.ledger : null;
+    const kept = ledger?.find((x) => x.category === "parlay" && x.sport === "mixed" && x.date === d.date && x.legs.length === p.legs.length && x.legs.every((a) => p.legs.some((b) => a.ticker === b.ticker && a.side === b.side)));
+    const marks = p.legs.map((l, i) => {
+      if (toWin(l)) return games[i]?.wonBy ? (games[i].wonBy === l.team ? "hit" : "miss") : "";
+      return { won: "hit", lost: "miss" }[kept?.legs.find((x) => x.ticker === l.ticker && x.side === l.side)?.result] || "";
     });
-    const notes = ["Each leg is that team to win, at the price when we picked it."];
-    if (p.price_now && Math.abs(p.price_now - p.price_product) >= 0.02) notes.push("At today’s latest prices it pays about " + (1 / p.price_now).toFixed(1) + "x.");
-    if (!result && p.changed.length) notes.push("Our pick has changed since: " + p.changed.join(", ") + ". We would skip it now.");
-    const t = p.tested;
-    notes.push(t.hits + " of " + t.parlays + " past parlays picked this way hit (" + pct(t.hits / t.parlays) + ")" + (p.step === "usual" ? ", about break-even after fees." : "."));
-    el("p", notes.join(" "), box, "td-parlaynote");
+    const over = marks.includes("miss") || marks.every((m) => m === "hit");
+    const notes = [];
+    if (p.price_now && Math.abs(p.price_now - p.price_product) >= 0.02) notes.push("The prices are from when we picked it. At the latest ones it pays about " + (1 / p.price_now).toFixed(1) + "x.");
+    if (!over && p.changed.length) notes.push("Our pick has changed since: " + p.changed.join(", ") + ". We would skip it now.");
+    window.JLParlayCard.draw(box, {
+      ...card, parlay: p, marks, notes,
+      warn: WEAK[p.step] ? ["Below our usual standard: " + WEAK[p.step]] : [],
+      name: (l, i) => (toWin(l) && games[i]?.names?.[l.team] ? games[i].names[l.team] + " to win" : ""),
+      state: (l, i) => (games[i]?.state === "in" ? "Live" : marks[i] ? "Final" : ""),
+      more: { href: "#builder", text: "Bet Builder →" },
+    });
   }
   function draw(day, results) {
     const all = results.flatMap((r) => r.rows);

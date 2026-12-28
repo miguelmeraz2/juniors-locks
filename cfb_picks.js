@@ -5,7 +5,6 @@
      JLCfb.ready()            -> Promise, resolves once the file is read
      JLCfb.data()             -> the file, or null
      JLCfb.game(espnGame)     -> {edge, edgeValue, label, url, modelProb, marketProb, price, flagged, source, odds} or null
-     JLCfb.mountParlay(el)    -> small parlay card for the top of the college football games
      JLCfb.mountDetails(el)   -> the full "Kalshi picks & parlay" page
    No model maths happens here: every number comes from the results file. */
 (function () {
@@ -145,104 +144,6 @@
   }
 
   // ---------------------------------------------------------------- render
-  function link(parent, url, text) {
-    if (!url) return null;
-    const a = el("a", text || "Open ↗", parent, "dp-link");
-    a.href = url;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    return a;
-  }
-  function parlayText(p) {
-    const lines = [p.name + " (" + data.date + ", Kalshi prices " + data.kalshi_retrieved_at + ")"];
-    p.legs.forEach((l, i) =>
-      lines.push((i + 1) + ". " + (l.side === "yes" ? "YES " : "NO ") + (l.market || l.label) + " | " + (l.game_names || l.game) + " | buy at " + cents(l.ask) + " | our chance " + pct(l.model_prob) + " | " + (l.url || "")),
-    );
-    lines.push("Our chance all hit: " + pct(p.combined_model_prob, 1) + " (Kalshi " + pct(p.combined_market_prob, 1) + "), pays about " + num(p.payout_multiple, 2) + "x. Not guaranteed.");
-    return lines.join("\n");
-  }
-  function fallbackCopy(text, done) {
-    const t = el("textarea", text, document.body);
-    t.select();
-    try {
-      document.execCommand("copy");
-      done();
-    } finally {
-      t.remove();
-    }
-  }
-  function actions(parent, p, msg, labels) {
-    const openAll = el("button", labels[0], parent);
-    openAll.type = "button";
-    openAll.onclick = () => {
-      let blocked = 0;
-      for (const l of p.legs) if (l.url && !window.open(l.url, "_blank", "noopener")) blocked++;
-      msg.textContent = blocked ? "Your browser blocked " + blocked + " tab(s). Allow pop-ups for this page, or use the Open links." : "Opened " + p.legs.length + " Kalshi pages. Add each leg to a Combo there.";
-    };
-    const copy = el("button", labels[1], parent);
-    copy.type = "button";
-    copy.onclick = () => {
-      const text = parlayText(p);
-      const done = () => (msg.textContent = "Copied the legs to your clipboard.");
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
-      else fallbackCopy(text, done);
-    };
-  }
-
-  function compactParlay(root, p) {
-    const card = el("div", null, root, "dp-mini");
-    const head = el("div", null, card, "dp-mini-head");
-    el("strong", "College football parlay", head);
-    el("span", p.legs.length + " legs · our chance " + pct(p.combined_model_prob, 0) + " to hit (Kalshi " + pct(p.combined_market_prob, 0) + ") · pays ≈" + num(p.payout_multiple, 2) + "x", head, "dp-mini-sum");
-    const act = el("span", null, head, "dp-mini-act");
-    const msg = el("span", "", card, "dp-mini-msg");
-    actions(act, p, msg, ["Open all", "Copy"]);
-    const ol = el("ol", null, card, "dp-mini-legs");
-    for (const l of p.legs) {
-      const li = el("li", null, ol);
-      el("b", l.label, li);
-      li.appendChild(document.createTextNode(" · " + (l.game_names || l.game) + " · " + (l.side === "yes" ? "YES" : "NO") + " " + cents(l.ask) + " · our chance " + pct(l.model_prob) + " vs Kalshi " + pct(l.market_prob) + " · edge " + signed(l.edge) + " "));
-      link(li, l.url);
-    }
-    if (window.JLExtras && window.JLExtras.parlayCost) window.JLExtras.parlayCost(card, p);
-    return card;
-  }
-
-  function mountParlay(root) {
-    if (!root) return;
-    root.replaceChildren();
-    el("p", "Loading college football Kalshi picks…", root, "picks-note");
-    load().then(() => {
-      root.replaceChildren();
-      if (!data) {
-        el("p", "College football parlay: picks are not available right now. Check back soon.", root, "dp-mini");
-        return;
-      }
-      const age = ageHours();
-      const stale = !(age <= STALE_HOURS);
-      let card;
-      if (data.parlay) card = compactParlay(root, data.parlay);
-      else
-        card = el(
-          "div",
-          data.calibration || data.games.some((g) => g.model)
-            ? "College football parlay: no legs passed the filters for " + data.date + ". No bet is better than a bad one."
-            : "No college football parlay right now. Check back soon.",
-          root,
-          "dp-mini",
-        );
-      const foot = el("div", null, card, "dp-mini-foot" + (stale ? " dp-stale-text dp-warn" : ""));
-      foot.appendChild(
-        document.createTextNode(
-          "Kalshi prices from " + whenText() + (stale ? " (" + Math.round(age) + " h old)" : "") + ". Not a lock" +
-            (data.parlay ? ": loses about " + Math.round((1 - data.parlay.combined_model_prob) * 10) + " times in 10" : "") + ". ",
-        ),
-      );
-      const jump = el("a", "Best Picks and Bet Builder →", foot, "dp-link");
-      jump.href = "cfb_picks.html";
-    });
-  }
-
   function mountDetails(body) {
     if (!body) return;
     body.replaceChildren();
@@ -265,6 +166,8 @@
         body,
         "dp-banner" + (stale ? " dp-stale" : ""),
       );
+      const top = el("div", null, body);
+      window.JLParlayCard.fromFile(top, data, { title: "NCAAF parlay of the day", sport: "cfb" });
       window.JLRecommend.list(body, window.JLRecommend.games("cfb")); // v0.21.39: the same results as the game cards
       // v0.21.18: everything else on this tab was replaced by the Bet Builder (v0.21.20 name).
       if (window.JLParlayBuilder) {
@@ -274,7 +177,7 @@
     });
   }
 
-  window.JLCfb = Object.assign(window.JLCfb || {}, { ready: load, game, mountParlay, mountDetails, data: () => data });
+  window.JLCfb = Object.assign(window.JLCfb || {}, { ready: load, game, mountDetails, data: () => data });
 
   // v0.21.10: the Games tab (parlay card, Model picks, outlook strip on each card) uses the
   // shared kalshi_sport.js. ESPN abbreviations -> Kalshi team codes where they differ.
