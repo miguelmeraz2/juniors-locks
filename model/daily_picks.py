@@ -771,7 +771,15 @@ def main():
     except (OSError, ValueError):
         yards = None   # not built yet: the older estimate is used
     out = build(target, snap, games_csv, cache, ROOT / 'nfl_players_results.json', ROOT / 'cdl_results.json', inj, inj_time, ledger=ledger, yards=yards)
-    kalshi.write_menu(out, a.output.with_name('nfl_menu_results.json'))  # every clean leg, for Rate my bet
+    # v0.21.53: Rate my bet also lists the next week's NFL games (Monday and Thursday night games).
+    menus = [out.get('bet_menu')]
+    for day in kalshi.menu_dates(snap, target, 7):
+        try:
+            menus.append(build(day, snap, games_csv, cache, ROOT / 'nfl_players_results.json', ROOT / 'cdl_results.json', inj, inj_time, ledger=ledger, yards=yards).get('bet_menu'))
+        except Exception as e:  # the main file is still right; say what the list is missing
+            print(f'Rate my bet list: {day} skipped ({type(e).__name__}: {e})', file=sys.stderr)
+    out['bet_menu'] = kalshi.merge_menus(menus)
+    kalshi.write_menu(out, a.output.with_name('nfl_menu_results.json'))  # every open bet, for Rate my bet
     tmp = a.output.with_suffix('.tmp'); tmp.write_text(json.dumps(out, indent=1, allow_nan=False)); tmp.replace(a.output)
     p = out['parlay']
     print(f"Saved {a.output}: {len(out['picks'])} picks, {out['legs_flagged']} flagged legs left out.")

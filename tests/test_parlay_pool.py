@@ -66,10 +66,41 @@ def test_bet_menu_keeps_every_clean_leg_as_compact_rows(tmp_path):
     a = next(r for r in rows if r['ticker'] == 'A' and r['side'] == 'yes')
     assert a['kind'] == 1 and m['urls'][a['url']] == 'u1' and a['player'] == 'P One' and a['model_prob'] == 0.41
     assert a['model_alone'] is None  # no model_raw: no model of its own
-    assert kalshi.bet_menu([_leg('M', 'no', 0.4, 0.39, 0.41, model_raw=0.45)], 'nfl', 'x')['legs'][0][-2] == 0.45
+    assert kalshi.bet_menu([_leg('M', 'no', 0.4, 0.39, 0.41, model_raw=0.45)], 'nfl', 'x')['legs'][0][-3] == 0.45
     assert next(r for r in rows if r['ticker'] == 'B')['kind'] == 0
     out = dict(x=1, bet_menu=m)
     kalshi.write_menu(out, tmp_path / 'nba_menu_results.json')
     assert out == dict(x=1)
     import json
     assert json.loads((tmp_path / 'nba_menu_results.json').read_text()) == m
+
+
+def test_refresh_keeps_the_menu_files():
+    # v0.21.53: refresh_all runs each job in a staging folder and copied back only its main file,
+    # so the menu files never reached the site. Each picks job lists the menu it writes.
+    import fnmatch
+    import cloud
+    import refresh_all
+    for job, extras in refresh_all.EXTRA_OUTPUTS.items():
+        src = (ROOT / 'model' / refresh_all.JOBS[job][0]).read_text()
+        for name in extras:
+            assert f"'{name}'" in src, (job, name)
+            assert any(fnmatch.fnmatch('model/' + name, g) for g in cloud.DATA_GLOBS), name
+    assert set(refresh_all.EXTRA_OUTPUTS) == {'picks-daily', 'picks-nba', 'picks-cfb'}
+
+
+def test_menu_covers_the_next_days():
+    # v0.21.53: a Sunday NFL file's menu also lists Monday night (junior searched Malik Nabers, whose
+    # Giants played Monday, and found nothing).
+    snap = {'markets': [{'date': d} for d in ('2026-12-27', '2026-12-28', '2026-12-31', '2027-01-04')]}
+    assert kalshi.menu_dates(snap, '2026-12-27', 7) == ['2026-12-28', '2026-12-31']
+    a = kalshi.bet_menu([_leg('A', 'yes', 0.5, 0.49, 0.5, game_key='nfl:2026-12-27:JACDAL', url='u1')], 'nfl', 'x')
+    b = kalshi.bet_menu([_leg('N', 'yes', 0.4, 0.39, 0.4, game_key='nfl:2026-12-28:NYGDET', url='u2'),
+                         _leg('A', 'yes', 0.5, 0.49, 0.5, game_key='nfl:2026-12-27:JACDAL', url='u1')], 'nfl', 'x')
+    m = kalshi.merge_menus([a, b, None])
+    rows = [dict(zip(m['fields'], r)) for r in m['legs']]
+    assert [r['ticker'] for r in rows] == ['A', 'N']
+    assert [m['games'][r['game']][0] for r in rows] == ['nfl:2026-12-27:JACDAL', 'nfl:2026-12-28:NYGDET']
+    assert [m['urls'][r['url']] for r in rows] == ['u1', 'u2']
+    assert m['dates'] == ['2026-12-27', '2026-12-28']
+    assert kalshi.merge_menus([None]) is None
