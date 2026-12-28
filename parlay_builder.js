@@ -120,15 +120,20 @@
   }
 
   // ------------------------------------------------------------- adapters
-  function fromPicksFile(d) {
-    if (!d) return [];
-    const games = d.games || [];
-    const startOf = (l) => {
+  // A leg's start time: its own, else its game's in the picks file.
+  function starter(d) {
+    const games = (d && d.games) || [];
+    return (l) => {
       if (l.starts) return Date.parse(l.starts);
       const g = games.find((x) => (l.game_key && (x.key === l.game_key || x.game_key === l.game_key)) || (x.away && x.home && l.game === x.away + " @ " + x.home));
       const s = g && (g.kickoff_utc || g.start);
       return s ? Date.parse(s) : null;
     };
+  }
+  function fromPicksFile(d) {
+    if (!d) return [];
+    const games = d.games || [];
+    const startOf = starter(d);
     const out = new Map();
     const add = (l) => {
       if (!l || !l.ticker || l.ask == null || l.model_prob == null) return;
@@ -148,6 +153,7 @@
         prob: +l.model_prob,
         market: l.market_prob != null ? +l.market_prob : null,
         url: l.url || null,
+        player: l.player || null,
         priced: true,
       });
     };
@@ -241,6 +247,300 @@
     return out;
   }
 
+
+  // ------------------------------------------------------------- v0.21.52 Rate my bet
+  // The menu (model/<sport>_menu_results.json, model.kalshi.bet_menu) lists every clean contract,
+  // both sides, as rows. fromMenu turns them into legs, adding any leg of the picks file it lacks.
+  function fromMenu(menu, picks) {
+    const base = fromPicksFile(picks);
+    if (!menu || !Array.isArray(menu.legs) || !Array.isArray(menu.fields)) return base;
+    const startOf = starter(picks);
+    const ix = Object.fromEntries(menu.fields.map((f, i) => [f, i]));
+    const out = new Map();
+    for (const r of menu.legs) {
+      const v = (f) => r[ix[f]];
+      const g = (menu.games || [])[v("game")] || [];
+      const ask = +v("ask"),
+        bid = v("bid") != null ? +v("bid") : null;
+      const id = v("ticker") + "|" + (v("side") || "yes");
+      if (!Number.isFinite(ask) || v("model_prob") == null) continue;
+      out.set(id, {
+        id,
+        label: v("label"),
+        game: g[1] || "",
+        group: g[0] || g[1] || id,
+        kind: v("kind") === 1 ? "prop" : "game",
+        start: g[2] ? Date.parse(g[2]) : startOf({ game_key: g[0], game: g[1] }),
+        price: ask + (+v("fee") || 0),
+        ask,
+        bid,
+        prob: +v("model_prob"),
+        market: v("market_prob") != null ? +v("market_prob") : null,
+        url: (menu.urls || [])[v("url")] || null,
+        player: v("player") || null,
+        alone: ix.model_alone != null && v("model_alone") != null ? +v("model_alone") : null,
+        flag: ix.flag != null && v("flag") ? String(v("flag")) : null, // why the site left it out of its own picks
+        priced: true,
+      });
+    }
+    for (const l of base) if (!out.has(l.id)) out.set(l.id, l);
+    return [...out.values()];
+  }
+  // Fetches a menu file; falls back to the picks file's own legs if it is missing.
+  const menus = {};
+  function loadMenu(file, picks) {
+    if (!menus[file])
+      menus[file] = fetch(file, { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null);
+    return menus[file].then((m) => fromMenu(m, picks));
+  }
+
+  const GOOD = 0.97; // expected return within 3% of the best open bet at this payout
+  const OK = 0.9; // within 10%
+  const BETTER = 1.03; // a suggestion must return at least 3% more than the user's bet
+  const LONG_SHOT_HIT = 0.8; // under 12c: won 6.0% where 7.5% was priced (NFL props 5-10c, 2026)
+  const RANK = { good: 2, ok: 1, bad: 0 };
+  const worse = (a, b) => (RANK[a] <= RANK[b] ? a : b);
+  const groupOf = (l) => l.group || l.game || l.id;
+  const tidy = (l) => {
+    const { lp, ld, ...x } = l;
+    return x;
+  };
+  const words = (t) =>
+    String(t || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+
+  // Best set of n legs from cands (one per game, no game in `skip`) whose payout times `mult`
+  // lands in [lo, hi]. Returns {legs, lp, ld} or null.
+  function bestOf(cands, n, lo, hi, skip, mult) {
+    if (n === 0) return lo <= mult + 1e-9 && mult <= hi + 1e-9 ? { legs: [], lp: 0, ld: 0 } : null;
+    const by = new Map();
+    for (const l of cands) {
+      const g = groupOf(l);
+      if (skip.has(g)) continue;
+      if (!by.has(g)) by.set(g, []);
+      by.get(g).push(l);
+    }
+    if (by.size < n) return null;
+    return search([...by.values()], n, lo / mult, hi / mult);
+  }
+
+  /* rate(mine, pool, {now, priced}): is the user's own bet worth it, and is there a better one?
+     The verdict is the one junior asked for (Dec 27): good or bad with the chance and the odds the
+     bet would need to pay, the weak leg and why, a better combination, and a final call that can
+     still be a pass.
+       grade "good": pays at least its fair odds (our chance x payout >= 1) and nothing is wrong
+             "ok":   within 5% of fair ("close call"), or good but with same-game legs we can't price
+             "bad":  anything worse, or a bet that can't be placed
+     Returns {legs, n, decimal, american, prob, market, alone, fair, ev, grade, headline, call,
+     weak, notes: [{level, text}], best, more, ratio, suggestion, sameGame, kind} or {error}.
+     suggestion: {legs, kept, added, dropped, prob, decimal, american, fair, ev, alone, more, sameGame}. */
+  // junior (Dec 27): suggest a leg "even though there is not enough contracts for it". A leg left
+  // out only for a thin market can be suggested, with a warning; other reasons (injury news, the
+  // model far from Kalshi) only when nothing else fits.
+  const thinOnly = (f) => /^thin market[^.]*\.$/i.test(String(f).trim());
+  const CLOSE = 0.95; // a close call: our chance x payout within 5% of fair
+  const NEAR = 0.95; // a similar bet may pay up to 5% less profit than the user's ("almost the same")
+  function rate(mine, pool, opt) {
+    opt = opt || {};
+    const now = opt.now != null ? opt.now : Date.now();
+    const legs = (mine || []).filter((l) => l && Number.isFinite(l.price) && l.price > 0 && l.price < 1 && Number.isFinite(l.prob));
+    if (!legs.length) return { error: "Add at least one bet." };
+    if (legs.length > 5) return { error: "Five legs at most." };
+    const n = legs.length;
+    const notes = [];
+    let cap = "good";
+    const note = (level, text) => {
+      notes.push({ level, text });
+      if (level !== "info") cap = worse(cap, level);
+    };
+    const contract = (l) => String(l.id).split("|")[0];
+    const contracts = new Map();
+    for (const l of legs) contracts.set(contract(l), (contracts.get(contract(l)) || 0) + 1);
+    const both = [...contracts.values()].some((c) => c > 1);
+    if (both) note("bad", "It has both sides of the same bet, so one of them always loses and the parlay can’t hit.");
+    const started = legs.filter((l) => l.start && l.start < now);
+    for (const l of started) note("bad", l.label + ": the game has started, so this price is out of date and the bet may be closed.");
+    const askOf = (l) => (Number.isFinite(l.ask) ? l.ask : l.price);
+    for (const l of legs) {
+      if (opt.priced !== false && askOf(l) < MIN_PRICE - 1e-9)
+        note("bad", l.label + " is a long shot at " + cents(askOf(l)) + ". In our 2026 Kalshi backtests, contracts this cheap won less often than their price said (props at 5–10¢ won 6.0% of the time, priced at 7.5%).");
+      else if (opt.priced !== false && askOf(l) > MAX_PRICE + 1e-9)
+        note("ok", l.label + " costs " + cents(askOf(l)) + ": it raises the payout only " + Math.round((1 / l.price - 1) * 100) + "% but you still pay the fee, and in our backtests legs this dear won a little less often than priced.");
+      if (Number.isFinite(l.ask) && Number.isFinite(l.bid) && l.bid > 0 && l.ask - l.bid > maxGap(l.ask) + 1e-9)
+        note("ok", l.label + ": the gap between Kalshi’s buy and sell price is " + cents(l.ask - l.bid) + ", a hidden cost on a " + cents(l.ask) + " bet.");
+    }
+    for (const l of legs) if (l.flag) note("ok", l.label + ": we left this out of our own picks. " + l.flag);
+    const games = new Map();
+    for (const l of legs) games.set(groupOf(l), (games.get(groupOf(l)) || []).concat(l));
+    const same = [...games.values()].filter((g) => g.length > 1);
+    const sameGroups = new Set(same.map((g) => groupOf(g[0])));
+    for (const g of same)
+      note(
+        "ok",
+        g.map((l) => l.label).join(" and ") + " are from the same game (" + g[0].game + "). We multiply their chances as if they were unrelated, which can be off: a team’s win and one receiver’s yards barely move together, but a player’s points and assists can move together a lot.",
+      );
+
+    const prodOf = (ls, f) => (ls.every((l) => f(l) != null) ? ls.reduce((a, l) => a * f(l), 1) : null);
+    const decimal = legs.reduce((a, l) => a / l.price, 1);
+    const prob = legs.reduce((a, l) => a * l.prob, 1);
+    const market = prodOf(legs, (l) => l.market);
+    const alone = prodOf(legs, (l) => l.alone);
+    const broken = both || started.length > 0;
+    const ev = broken ? 0 : prob * decimal;
+    // For comparisons, a long shot's chance is cut to what such contracts actually won in the
+    // backtests (6.0% where 7.5% was priced, so x0.8); the chance shown stays the site's own.
+    const evCmp = legs.reduce((a, l) => a * (opt.priced !== false && askOf(l) < MIN_PRICE - 1e-9 ? LONG_SHOT_HIT : 1), ev);
+    const fair = prob > 0 ? 1 / prob : null; // the decimal odds this chance deserves
+
+    // The weak leg: the least chance per cent of price, by our model alone where it has a view
+    // (that is where the price and the model disagree most), else by the site's chance.
+    let weak = null;
+    if (!broken) {
+      const score = (l) => (l.alone != null ? l.alone : l.prob) / l.price;
+      const w = legs.slice().sort((a, b) => score(a) - score(b))[0];
+      if (n > 1 || score(w) < 1) weak = w;
+    }
+
+    // Candidates: the builder's own legs (12–90¢, tight books, not started), the same kinds of
+    // bet as the user's (props for an all-props bet), plus the user's own.
+    const kinds = new Set(legs.map((l) => l.kind));
+    const kind = kinds.size === 1 ? [...kinds][0] : "all";
+    const fine = (l) =>
+      l && Number.isFinite(l.prob) && l.prob > 0 && l.prob < 1 && Number.isFinite(l.price) && inRange(Number.isFinite(l.ask) && l.ask > 0 ? l.ask : l.price) &&
+      !(Number.isFinite(l.ask) && Number.isFinite(l.bid) && l.bid > 0 && l.ask - l.bid > maxGap(l.ask) + 1e-9) && !(l.start && l.start < now) && (!l.flag || thinOnly(l.flag));
+    const ids = new Set();
+    const cands = [];
+    for (const l of (pool || []).concat(legs))
+      if (!ids.has(l.id) && fine(l) && (kind === "all" || l.kind === kind)) {
+        ids.add(l.id);
+        cands.push(Object.assign({}, l, { lp: Math.log(l.prob), ld: -Math.log(l.price) }));
+      }
+    const lo = decimal * (1 - 1e-9),
+      hi = Math.max(hiOf(decimal), decimal * 1.000001);
+    const pack = (r) => {
+      if (!r) return null;
+      const d = Math.exp(r.ld),
+        p = Math.exp(r.lp),
+        ls = r.legs.map(tidy);
+      return { legs: ls, prob: p, decimal: d, american: amOf(d), fair: 1 / p, ev: p * d, alone: prodOf(ls, (l) => l.alone), market: prodOf(ls, (l) => l.market) };
+    };
+    // The best bet open now with as many legs (one per game) that pays at least as much.
+    let best = pack(bestOf(cands, n, lo, hi, new Set(), 1));
+    const ratio = best && best.ev > 0 ? Math.min(1, evCmp / best.ev) : broken ? 0 : null;
+    // Nothing in the builder's range pays this much with n legs (a long shot single, say):
+    // compare with n + 1 legs instead, which can reach the payout without the long shot.
+    let more = false;
+    if (!best && n < 5) {
+      best = pack(bestOf(cands, n + 1, lo, hi, new Set(), 1));
+      more = !!best;
+    }
+
+    // Similar bet: keep as many of the user's legs as possible (largest first) and fill the rest
+    // from the candidates, paying at least about as much (up to 5% less profit). Games where the
+    // user picked several legs stay open for a swap within that game, as a person would do it.
+    let suggestion = null;
+    const keepable = legs.filter((l) => fine(l) && !started.includes(l) && contracts.get(contract(l)) === 1);
+    const N = more ? n + 1 : n;
+    // One pass of the search: the best similar bet keeping k of the user's legs, largest k first.
+    // accept(sg) says whether a result is good enough; the first k with one wins.
+    const similar = (pool, lo2, hi2, accept) => {
+      for (let k = Math.min(N - 1, keepable.length); k >= 0; k--) {
+        let top = null;
+        const pick = (from, chosen) => {
+          if (chosen.length === k) {
+            const kept = new Set(chosen.map(groupOf));
+            if (chosen.length - kept.size > 0 && ![...kept].every((g) => sameGroups.has(g))) return;
+            const skip = new Set([...kept].filter((g) => !sameGroups.has(g)));
+            const used = new Set(chosen.map(contract));
+            const mult = chosen.reduce((a, l) => a / l.price, 1);
+            const r = bestOf(pool.filter((c) => !used.has(contract(c)) && !legs.some((x) => x.id === c.id && !chosen.includes(x))), N - k, lo2, hi2, skip, mult);
+            if (!r) return;
+            const all = chosen.map((l) => Object.assign({}, l, { lp: Math.log(l.prob), ld: -Math.log(l.price) })).concat(r.legs);
+            const lp = all.reduce((a, l) => a + l.lp, 0),
+              ld = all.reduce((a, l) => a + l.ld, 0);
+            if (!top || lp + ld > top.lp + top.ld) top = { legs: all, lp, ld, kept: chosen };
+            return;
+          }
+          for (let i = from; i < keepable.length; i++) pick(i + 1, chosen.concat(keepable[i]));
+        };
+        pick(0, []);
+        if (!top) continue;
+        const sg = pack(top);
+        sg.sameGame = new Set(sg.legs.map(groupOf)).size < sg.legs.length;
+        if (!accept(sg)) continue;
+        const keptIds = new Set(top.kept.map((l) => l.id));
+        sg.kept = sg.legs.filter((l) => keptIds.has(l.id));
+        sg.added = sg.legs.filter((l) => !keptIds.has(l.id));
+        sg.dropped = legs.filter((l) => !keptIds.has(l.id)).map(tidy);
+        sg.more = more;
+        sg.flagged = sg.legs.filter((l) => l.flag);
+        sg.better = sg.ev > evCmp * (1 + 1e-9);
+        return sg;
+      }
+      return null;
+    };
+    const loNear = 1 + (decimal - 1) * NEAR;
+    // Better means it returns clearly more (3%). One that removes every problem the user's bet
+    // has (same-game guess, long shot, dear leg) only has to be about as good as the best.
+    suggestion = similar(cands, loNear, hi, (sg) => {
+      const clean = !sg.sameGame && cap !== "good";
+      const bar = clean && best ? Math.min(evCmp * BETTER, best.ev * GOOD) : evCmp * BETTER;
+      return sg.ev >= bar - 1e-12;
+    });
+    // v0.21.52 (junior, Dec 27: "i want it to give a suggested pick"): always show one. If no bet
+    // passes the rules above, show the closest similar bet anyway, labelled for what it is: legs
+    // the site left out of its picks (thin markets...) are allowed, the payout band is a little
+    // wider, and the page says whether it beats the user's bet and whether it is still a pass.
+    if (!suggestion && !broken) {
+      const loose = [];
+      const seen = new Set(cands.map((c) => c.id));
+      for (const l of pool || [])
+        if (!seen.has(l.id) && l.flag && fine(Object.assign({}, l, { flag: null })) && (kind === "all" || l.kind === kind)) {
+          seen.add(l.id);
+          loose.push(Object.assign({}, l, { lp: Math.log(l.prob), ld: -Math.log(l.price) }));
+        }
+      const all = cands.concat(loose);
+      const band = (a, b) => similar(all, 1 + (decimal - 1) * a, Math.max(hi, 1 + (decimal - 1) * b), () => true);
+      // Clean and thin-market legs first; legs left out for other reasons only if nothing else fits.
+      suggestion = similar(cands, loNear, hi, () => true) || similar(all, loNear, hi, () => true) || band(0.85, 1.6) || band(0.5, 2.5);
+      if (suggestion) suggestion.fallback = true;
+    } else if (suggestion) suggestion.fallback = false;
+    if (!best && !suggestion && !broken) {
+      const open = new Set(cands.map(groupOf)).size;
+      notes.push({
+        level: "info",
+        text:
+          open < n
+            ? "Only " + open + " game" + (open === 1 ? " has" : "s have") + " open bets right now, so there is no version of this bet with one leg per game to compare it with."
+            : "Nothing else open now pays " + amOf(decimal) + " with " + n + (n === 1 ? " leg" : " legs") + " inside our price rules (12–90¢ legs, tight books), so there is nothing to compare it with.",
+      });
+    }
+
+    let grade = broken ? "bad" : evCmp >= 1 - 1e-9 ? "good" : evCmp >= CLOSE ? "ok" : "bad";
+    grade = worse(grade, cap);
+    const what = n === 1 ? "single bet" : n + "-leg parlay";
+    const word = grade === "good" ? "Good bet" : grade === "ok" ? "Close call" : "Bad bet";
+    const headline = broken
+      ? "Bad bet: it can’t be placed as it stands."
+      : word + " at " + amOf(decimal) + ". We give it a " + pct(prob, prob < 0.1 ? 1 : 0) + " chance, so it " + (grade === "good" ? "only needs to pay " : "would need to pay ") + amOf(fair) + " or better.";
+    let call;
+    if (broken) call = suggestion ? "Take the bet below instead." : "Fix the legs noted below first.";
+    else if (grade === "good") call = "Worth a bet at this price" + (suggestion && suggestion.better ? ", though the one below is better." : ".");
+    else if (suggestion && suggestion.better)
+      call =
+        "The " + (suggestion.kept.length ? "swap" : "bet") + " below is better" +
+        (suggestion.ev >= 1 - 1e-9 ? " and worth a bet." : ", but still a pass unless your app pays " + amOf(suggestion.fair) + " or more.");
+    else
+      call =
+        "Pass unless your app pays " + amOf(fair) + " or more." +
+        (suggestion ? " Nothing similar open now beats your bet; the closest option is below." : "");
+    return { legs: legs.map(tidy), n, what, decimal, american: amOf(decimal), prob, market, alone, fair, ev, grade, word, headline, call, weak: weak && tidy(weak), notes, best, more, ratio, suggestion, sameGame: same.length > 0, kind };
+  }
+
   // ------------------------------------------------------------- view
   function el(tag, txt, parent, cls) {
     const n = document.createElement(tag);
@@ -272,8 +572,19 @@
     box.dataset.sport = opts.sport || "";
     const head = el("div", null, box, "picks-head");
     el("h2", "Bet Builder", head);
-    el("span", "Type the odds you want and pick 1 to 5 legs. We find the bet most likely to hit that pays at least that much.", head);
-    const form = el("form", null, box, "pb-form");
+    const sub = el("span", "", head);
+    // v0.21.52: two modes. Build it for me (the search below) and Rate my bet (the user's own legs).
+    const canRate = opts.priced !== false; // fair-odds legs (CDL) all return the same, so there is nothing to rate
+    const tabs = el("div", null, box, "pb-modes");
+    tabs.setAttribute("role", "group");
+    tabs.setAttribute("aria-label", "Bet Builder mode");
+    const autoBox = el("div", null, box, "pb-mode");
+    const mineBox = el("div", null, box, "pb-mode");
+    const SUBS = {
+      auto: "Type the odds you want and pick 1 to 5 legs. We find the bet most likely to hit that pays at least that much.",
+      mine: "Pick your own legs (1 to 5). We tell you if it’s a good or bad bet for its payout, and suggest a similar one that rates better.",
+    };
+    const form = el("form", null, autoBox, "pb-form");
     form.setAttribute("aria-label", "Bet Builder settings");
     const store = "jl-pb:" + (opts.sport || "");
     let saved = {};
@@ -295,9 +606,9 @@
     const kSel = select(form, "Bet types", [["all", "All bets"], ["prop", "Player props only"], ["game", "Game bets only"]], ["all", "prop", "game"].includes(saved.kinds) ? saved.kinds : "all");
     const go = el("button", "Build bet", form);
     go.type = "submit";
-    const hint = el("p", "Examples: +200 pays $20 profit on $10. −150 means you risk $15 to win $10.", box, "picks-note pb-hint");
+    const hint = el("p", "Examples: +200 pays $20 profit on $10. −150 means you risk $15 to win $10.", autoBox, "picks-note pb-hint");
     hint.id = "pb-hint-" + (opts.sport || "").replace(/\W/g, "");
-    const out = el("div", null, box, "pb-out");
+    const out = el("div", null, autoBox, "pb-out");
     out.setAttribute("aria-live", "polite");
     function run() {
       const odds = parseOdds(tIn.value);
@@ -392,10 +703,332 @@
       run();
     });
     for (const s of [tIn, nSel, kSel]) s.addEventListener("change", run);
-    run();
-    return { run, box };
+
+    const mine = canRate ? mountMine(mineBox, opts) : null;
+    let mode = canRate && saved.mode === "mine" ? "mine" : "auto";
+    const btns = {};
+    function setMode(m) {
+      mode = m;
+      for (const [k, b] of Object.entries(btns)) b.setAttribute("aria-pressed", String(k === m));
+      autoBox.hidden = m !== "auto";
+      mineBox.hidden = m !== "mine";
+      sub.textContent = SUBS[m];
+      try {
+        const cur = JSON.parse(localStorage.getItem(store) || "{}") || {};
+        localStorage.setItem(store, JSON.stringify(Object.assign(cur, { mode: m })));
+      } catch {}
+      if (m === "mine") mine.show();
+      else run();
+    }
+    if (canRate)
+      for (const [k, t] of [["auto", "Build it for me"], ["mine", "Rate my bet"]]) {
+        const b = el("button", t, tabs, "pb-modebtn");
+        b.type = "button";
+        b.onclick = () => setMode(k);
+        btns[k] = b;
+      }
+    else tabs.hidden = true;
+    setMode(mode);
+    return { run: () => (mode === "mine" ? mine.show(true) : run()), box, mode: () => mode, setMode };
   }
 
-  window.JLParlayBuilder = { build, parseOdds, fromPicksFile, fromLaLiga, fromSoccer: fromLaLiga, fromCDL, mount, TARGETS, amOf, decOf, hiOf };
+  // v0.21.52 Rate my bet: search every open bet, add 1 to 5 legs, see the verdict.
+  function mountMine(box, opts) {
+    const store = "jl-pb-mine:" + (opts.sport || "");
+    let menu = null, // legs the user can pick from
+      loading = null,
+      picked = [];
+    try {
+      picked = JSON.parse(localStorage.getItem(store) || "[]") || [];
+    } catch {}
+    if (!Array.isArray(picked)) picked = [];
+    const find = el("div", null, box, "pb-find");
+    const fLab = el("label", null, find, "pb-field pb-search");
+    el("span", "Find a bet: player, team or game", fLab);
+    const q = el("input", null, fLab);
+    q.type = "search";
+    q.autocomplete = "off";
+    q.spellcheck = false;
+    q.placeholder = "e.g. Jokić points, Jacksonville";
+    const kSel = select(find, "Bet types", [["all", "All bets"], ["prop", "Player props"], ["game", "Game bets"]], "all");
+    const status = el("p", "", box, "picks-note pb-status");
+    status.setAttribute("aria-live", "polite");
+    const list = el("ul", null, box, "pb-results");
+    list.setAttribute("aria-label", "Matching bets");
+    const yours = el("div", null, box, "pb-yours");
+    const out = el("div", null, box, "pb-out");
+    out.setAttribute("aria-live", "polite");
+    const MAX_SHOWN = 30;
+
+    const save = () => {
+      try {
+        localStorage.setItem(store, JSON.stringify(picked.map((l) => l.id)));
+      } catch {}
+    };
+    const legMeta = (l) => {
+      const bits = [l.game];
+      if (l.start) bits.push(when(l.start));
+      bits.push("Kalshi " + cents(l.ask) + " (" + amOf(1 / l.price) + ")");
+      bits.push("our chance " + pct(l.prob));
+      return bits.join(" · ");
+    };
+
+    function load(force) {
+      if (menu && !force) return Promise.resolve(menu);
+      if (!loading || force) {
+        status.textContent = "Loading every open bet…";
+        loading = Promise.resolve(opts.menu ? opts.menu() : opts.legs())
+          .catch(() => opts.legs())
+          .then((m) => {
+            menu = (m || []).filter((l) => l && l.priced !== false && Number.isFinite(l.price));
+            // Keep the saved picks that are still open, with today's prices.
+            const ids = picked.map((x) => (typeof x === "string" ? x : x.id));
+            picked = ids.map((id) => menu.find((l) => l.id === id)).filter(Boolean);
+            status.textContent = menu.length ? menu.length.toLocaleString() + " bets open to pick from." : opts.empty || "No bets are loaded for this sport right now.";
+            return menu;
+          });
+      }
+      return loading;
+    }
+    function drawList() {
+      list.replaceChildren();
+      if (!menu) return;
+      const terms = words(q.value).split(/\s+/).filter(Boolean);
+      if (!terms.length) {
+        if (menu.length) el("li", "Type a player, team or game to see its bets.", list, "pb-empty");
+        return;
+      }
+      const now = Date.now();
+      const hits = menu.filter(
+        (l) => (kSel.value === "all" || l.kind === kSel.value) && !(l.start && l.start < now) && terms.every((t) => words(l.label + " " + l.game + " " + (l.player || "")).includes(t)),
+      );
+      hits.sort((a, b) => (a.start || 0) - (b.start || 0) || String(a.game).localeCompare(b.game) || String(a.label).localeCompare(b.label, undefined, { numeric: true }));
+      if (!hits.length) el("li", "No open bets match “" + q.value.trim() + "”.", list, "pb-empty");
+      for (const l of hits.slice(0, MAX_SHOWN)) {
+        const li = el("li", null, list);
+        const b = el("button", null, li, "pb-add");
+        b.type = "button";
+        const on = picked.some((x) => x.id === l.id);
+        b.disabled = on || picked.length >= 5;
+        b.setAttribute("aria-label", (on ? "Added: " : "Add ") + l.label + ", " + l.game);
+        el("strong", l.label, b);
+        el("span", " · " + legMeta(l), b, "pb-leg-meta");
+        if (l.flag) el("span", " ⚠ not in our picks", b, "pb-flagtag").title = l.flag;
+        el("span", on ? " ✓ added" : " + add", b, "pb-addtag");
+        b.onclick = () => {
+          picked.push(l);
+          save();
+          drawList();
+          doRate();
+        };
+      }
+      if (hits.length > MAX_SHOWN) el("li", "Showing " + MAX_SHOWN + " of " + hits.length + ". Type more to narrow it down.", list, "pb-empty");
+      if (picked.length >= 5) el("li", "Five legs is the most. Remove one to add another.", list, "pb-empty");
+    }
+    function legList(parent, legs, mark) {
+      const ol = el("ol", null, parent, "pb-legs");
+      for (const l of legs) {
+        const li = el("li", null, ol);
+        el("strong", l.label, li);
+        if (mark && mark(l)) el("span", " " + mark(l), li, "pb-tag");
+        el("span", " · " + legMeta(l) + (l.market != null && Math.abs(l.market - l.prob) >= 0.005 ? " · Kalshi " + pct(l.market) : "") + " ", li, "pb-leg-meta");
+        if (l.url) {
+          const a = el("a", "Open ↗", li, "dp-link");
+          a.href = l.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        }
+      }
+      return ol;
+    }
+    function actions(parent, legs, what) {
+      const act = el("div", null, parent, "dp-actions");
+      const msg = el("span", "", act, "dp-mini-msg");
+      const urls = [...new Set(legs.map((l) => l.url).filter(Boolean))];
+      if (urls.length) {
+        const b = el("button", urls.length === 1 && legs.length === 1 ? "Open on Kalshi" : "Open all on Kalshi", act);
+        b.type = "button";
+        b.onclick = () => {
+          let blocked = 0;
+          for (const u of urls) if (!window.open(u, "_blank", "noopener")) blocked++;
+          msg.textContent = blocked ? "Your browser blocked " + blocked + " tab(s); allow pop-ups or use the Open links." : "Opened " + urls.length + " Kalshi page" + (urls.length === 1 ? "" : "s") + ".";
+        };
+      }
+      const c = el("button", "Copy", act);
+      c.type = "button";
+      const d = legs.reduce((a, l) => a / l.price, 1);
+      c.onclick = () =>
+        copyText((opts.sport || "") + " " + what + ", " + amOf(d) + ":\n" + legs.map((l, i) => i + 1 + ". " + l.label + " (" + l.game + ")" + (l.url ? " " + l.url : "")).join("\n"), () => (msg.textContent = "Copied."));
+      act.insertBefore(msg, null);
+      return act;
+    }
+    function drawYours() {
+      yours.replaceChildren();
+      el("h3", "Your bet" + (picked.length ? " (" + picked.length + (picked.length === 1 ? " leg)" : " legs)") : ""), yours);
+      if (!picked.length) {
+        el("p", "No legs yet. Search above and tap a bet to add it.", yours, "picks-note");
+        return;
+      }
+      const ul = el("ul", null, yours, "pb-mine");
+      for (const l of picked) {
+        const li = el("li", null, ul);
+        el("strong", l.label, li);
+        el("span", " · " + legMeta(l) + " ", li, "pb-leg-meta");
+        const x = el("button", "Remove", li, "pb-remove");
+        x.type = "button";
+        x.setAttribute("aria-label", "Remove " + l.label);
+        x.onclick = () => {
+          picked = picked.filter((y) => y.id !== l.id);
+          save();
+          drawList();
+          doRate();
+        };
+      }
+      const clear = el("button", "Clear all", yours, "pb-remove");
+      clear.type = "button";
+      clear.onclick = () => {
+        picked = [];
+        save();
+        drawList();
+        doRate();
+      };
+    }
+    function doRate() {
+      drawYours();
+      out.replaceChildren();
+      if (!picked.length) return;
+      const r = rate(picked, menu, { priced: opts.priced });
+      if (r.error) {
+        el("p", r.error, out, "picks-note dp-warn");
+        return;
+      }
+      const v = el("div", null, out, "pb-verdict pb-" + r.grade);
+      el("b", r.word, v, "pb-grade");
+      el("span", r.headline.replace(/^(Good bet|Close call|Bad bet):?\s*/, ""), v);
+      const sum = el("div", null, out, "dp-sum");
+      const stat = (val, k, big) => {
+        const d = el("div", null, sum, "dp-stat" + (big ? " dp-big" : ""));
+        el("b", val, d);
+        el("span", k, d);
+      };
+      const p1 = (x) => pct(x, x < 0.1 ? 1 : 0);
+      stat(r.american, "pays, " + r.what + " on Kalshi prices after fees", true);
+      stat(p1(r.prob), r.sameGame ? "our chance (same game: rough)" : "our chance to hit");
+      if (r.fair) stat(amOf(r.fair), "should pay at least");
+      if (r.alone != null) stat(p1(r.alone), "our model alone");
+      if (r.market != null) stat(p1(r.market), "Kalshi’s chance");
+      stat("$" + (10 * r.ev).toFixed(2), "back on $10, on average");
+      if (r.weak) {
+        const w = r.weak;
+        const wp = el("p", null, out, "pb-weak");
+        el("b", r.n > 1 ? "Weak leg: " : "The price: ", wp);
+        el(
+          "span",
+          w.label + ". We give it " + pct(w.prob) + (w.alone != null ? " (our model alone " + pct(w.alone) + ")" : "") + ", but at " + cents(w.ask) + " plus the fee you’re paying for about " + pct(w.price) + "." +
+            (w.market != null && w.alone == null ? " That chance is Kalshi’s own price; the fee and the buy-sell gap are the cost." : ""),
+          wp,
+        );
+      }
+      if (r.notes.length) {
+        const ul = el("ul", null, out, "pb-notes");
+        for (const x of r.notes) el("li", x.text, ul, "pb-note-" + x.level);
+      }
+      const sg = r.suggestion;
+      if (sg) {
+        const box2 = el("div", null, out, "pb-suggest");
+        const kept = sg.kept.length;
+        const title = sg.better
+          ? sg.ev >= 1 - 1e-9
+            ? "Suggested pick, worth a bet"
+            : "Suggested pick: better than yours, still a pass"
+          : "Suggested pick: the closest option, not better than yours";
+        el("h3", title + " · " + sg.american + (sg.more ? " (" + sg.legs.length + " legs)" : kept ? " (keeps " + kept + " of your " + r.n + " legs)" : ""), box2);
+        const s2 = el("div", null, box2, "dp-sum");
+        const st = (val, k) => {
+          const d = el("div", null, s2, "dp-stat");
+          el("b", val, d);
+          el("span", k, d);
+        };
+        const rel = (sg.decimal - r.decimal) / (r.decimal - 1);
+        st(sg.american, Math.abs(rel) < 0.05 ? "pays (almost the same as yours)" : rel > 0 ? "pays (more than yours)" : "pays (less than yours, " + r.american + ")");
+        st(p1(sg.prob), (sg.sameGame ? "our chance (same game: rough)" : "our chance") + " · yours " + p1(r.prob));
+        st(amOf(sg.fair), "should pay at least");
+        if (sg.alone != null) st(p1(sg.alone), "our model alone");
+        // What to replace and why (junior, Dec 27): each dropped leg against the leg that takes its place.
+        const left = sg.added.slice();
+        const pairs = sg.dropped.map((d) => {
+          let k2 = left.findIndex((a) => groupOf(a) === groupOf(d));
+          if (k2 < 0) k2 = 0;
+          return [d, left.splice(k2, 1)[0] || null];
+        });
+        for (const a of left) pairs.push([null, a]);
+        const view = (l) => pct(l.prob) + (l.alone != null ? " (our model alone " + pct(l.alone) + ")" : "") + " for a price of about " + pct(l.price);
+        const sw = el("ul", null, box2, "pb-swaps");
+        for (const [d, a] of pairs) {
+          const li = el("li", null, sw);
+          if (d && a) {
+            el("b", "Replace " + d.label + " with " + a.label + ". ", li);
+            const gain = a.prob / a.price - d.prob / d.price;
+            el(
+              "span",
+              "Why: we give " + a.label + " " + view(a) + ", against " + view(d) + " for " + d.label + "." +
+                (gain > 0.001 ? " That is more chance for each dollar you put in." : gain < -0.001 ? " That is a little less chance per dollar, but it keeps the payout where you want it." : " About the same value per dollar.") +
+                (d.alone != null && a.alone != null && a.alone - a.price > d.alone - d.price + 0.01 ? " Our model alone likes it more too, though that’s only a hint." : ""),
+              li,
+            );
+          } else if (a) {
+            el("b", "Add " + a.label + ". ", li);
+            el("span", "Why: no single bet in our price rules pays " + r.american + " without a long shot, so a second leg gets there. We give it " + view(a) + ".", li);
+          } else if (d) {
+            el("b", "Drop " + d.label + ". ", li);
+          }
+          if (a && a.flag)
+            el("span", " Heads up: " + a.flag + (thinOnly(a.flag) ? " With few contracts open, the price can move when you buy, so check it on Kalshi first." : " We left it out of our own picks for that reason."), li, "pb-flagnote");
+        }
+        const why = [];
+        if (r.sameGame && !sg.sameGame) why.push("Its legs are from different games, so its chance isn’t a same-game guess.");
+        if (!sg.better) why.push("Nothing open now that pays about " + r.american + " beats your bet, so this is the closest alternative, shown so you can compare.");
+        if (why.length) el("p", why.join(" "), box2, "picks-note");
+        const keptIds = new Set(sg.kept.map((l) => l.id));
+        legList(box2, sg.legs, (l) => (keptIds.has(l.id) ? "yours" : "new"));
+        const act = actions(box2, sg.legs, sg.legs.length === 1 ? "bet" : "parlay");
+        const use = el("button", "Use this bet", act);
+        use.type = "button";
+        use.onclick = () => {
+          picked = sg.legs.map((l) => menu.find((m) => m.id === l.id) || l);
+          save();
+          drawList();
+          doRate();
+        };
+        act.insertBefore(use, act.firstChild);
+      } else if (r.grade !== "good" && r.best)
+        el("p", "No similar bet open now rates clearly better.", out, "picks-note");
+      const cp = el("p", null, out, "pb-call pb-" + r.grade);
+      el("b", "Our call: ", cp);
+      el("span", r.call, cp);
+      actions(out, picked, r.n === 1 ? "bet" : "parlay");
+      el(
+        "p",
+        "How we rate it: a bet is good when it pays more than its chance says it should, and we look for a similar bet (your legs kept where we can, about the same payout, legs 12–90¢ with tight books) that does better. " +
+          "Our player and game models have not beaten Kalshi’s prices in testing, so that chance is mostly Kalshi’s own (90% Kalshi, 10% our model; NBA player props: exactly Kalshi’s), and a model-alone number that disagrees is a small hint, not an edge. " +
+          "“Should pay at least” is the payout that would make the bet break even at our chance. Kalshi’s fee and buy-sell gap mean most parlays pay a little less, which is why most of them are a pass. A real parlay quote on Kalshi or a sportsbook app can differ." +
+          (opts.note ? " " + opts.note : ""),
+        out,
+        "picks-note",
+      );
+    }
+    q.addEventListener("input", drawList);
+    kSel.addEventListener("change", drawList);
+    return {
+      show(force) {
+        load(force).then(() => {
+          drawList();
+          doRate();
+        });
+      },
+    };
+  }
+
+  window.JLParlayBuilder = { build, rate, fromMenu, loadMenu, words, parseOdds, fromPicksFile, fromLaLiga, fromSoccer: fromLaLiga, fromCDL, mount, TARGETS, amOf, decOf, hiOf };
   if (typeof module !== "undefined") module.exports = window.JLParlayBuilder;
 })();

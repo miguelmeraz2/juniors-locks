@@ -186,3 +186,7 @@ def test_player_props_reach_the_bet_builder_pool_only(logs, frozen):
     assert not any(lg['kind'] == 'prop' for lg in out['picks'] + out['leans'] + out['top_picks'])
     assert out['parlay'] is None or not any(lg['kind'] == 'prop' for lg in out['parlay']['legs'])
     assert out['props_priced'] == 18
+    # v0.21.52: every clean prop (both sides) is in the Rate my bet menu, with the game bets.
+    rows = [dict(zip(out['bet_menu']['fields'], r)) for r in out['bet_menu']['legs']]
+    assert sum(r['kind'] == 1 for r in rows) == 18 and any(r['kind'] == 0 for r in rows)
+    assert {g[1] for g in out['bet_menu']['games']} == {'GSW @ MEM', 'NYK @ HOU', 'ATL @ PHX'}

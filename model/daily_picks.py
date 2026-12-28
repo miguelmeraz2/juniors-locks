@@ -589,7 +589,8 @@ def build(target_date: str, snap: dict, games_csv, cache: Path, players_path: Pa
     out = dict(schema_version=1, generated_at=now_utc().isoformat(timespec='seconds'), date=target_date,
                kalshi_retrieved_at=snap['retrieved_at'], kalshi_errors=snap['errors'], fee_note=snap['fee_note'],
                markets_seen=len(markets), legs_priced=len(legs), legs_flagged=len(legs) - len(clean),
-               picks=top[:40], parlay_pool=kalshi.parlay_pool(clean, MIN_OPEN_INTEREST), leans=kalshi.model_leans(clean, PICK_PRICE), best_plays=best_plays, parlay=parlay, parlay_alt=alt, parlay_note=parlay_note, cdl_compare=cdl_compare, games=list(games.values()), calibration=calibration, notes=notes,
+               picks=top[:40], parlay_pool=kalshi.parlay_pool(clean, MIN_OPEN_INTEREST),
+               bet_menu=kalshi.bet_menu(legs, 'nfl', now_utc().isoformat(timespec='seconds'), MIN_OPEN_INTEREST), leans=kalshi.model_leans(clean, PICK_PRICE), best_plays=best_plays, parlay=parlay, parlay_alt=alt, parlay_note=parlay_note, cdl_compare=cdl_compare, games=list(games.values()), calibration=calibration, notes=notes,
                settings=dict(pick_price=PICK_PRICE, prop_weight=PROP_WEIGHT, team_weight=TEAM_WEIGHT, edge_floor=EDGE_FLOOR, max_leg_price=MAX_LEG_PRICE,
                              min_open_interest=MIN_OPEN_INTEREST, legs=PARLAY_LEGS, parlay_target=PARLAY_TARGET, alt_target=ALT_TARGET),
                disclaimer='Model estimates, not guarantees. Most single picks are close to the market price; a 5-leg parlay usually loses.')
@@ -770,6 +771,7 @@ def main():
     except (OSError, ValueError):
         yards = None   # not built yet: the older estimate is used
     out = build(target, snap, games_csv, cache, ROOT / 'nfl_players_results.json', ROOT / 'cdl_results.json', inj, inj_time, ledger=ledger, yards=yards)
+    kalshi.write_menu(out, a.output.with_name('nfl_menu_results.json'))  # every clean leg, for Rate my bet
     tmp = a.output.with_suffix('.tmp'); tmp.write_text(json.dumps(out, indent=1, allow_nan=False)); tmp.replace(a.output)
     p = out['parlay']
     print(f"Saved {a.output}: {len(out['picks'])} picks, {out['legs_flagged']} flagged legs left out.")

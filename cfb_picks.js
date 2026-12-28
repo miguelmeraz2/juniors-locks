@@ -269,7 +269,7 @@
       // v0.21.18: everything else on this tab was replaced by the Bet Builder (v0.21.20 name).
       if (window.JLParlayBuilder) {
         const PB = window.JLParlayBuilder;
-        PB.mount(body, { sport: "College football", legs: () => PB.fromPicksFile(data), empty: "No college football bets right now." });
+        PB.mount(body, { sport: "College football", legs: () => PB.fromPicksFile(data), menu: () => PB.loadMenu("model/cfb_menu_results.json", data), empty: "No college football bets right now." });
       }
     });
   }

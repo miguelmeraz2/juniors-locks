@@ -272,6 +272,71 @@ POOL_KEYS = ('ticker', 'url', 'side', 'label', 'kind', 'stat', 'sport', 'game', 
              'starts', 'occurs', 'ask', 'bid', 'fee', 'cost', 'market_prob', 'model_prob', 'open_interest')
 
 
+# v0.21.52: every open leg, for "Rate my bet" in the Bet Builder, where the user picks their own
+# legs. The pool above keeps only 2 legs per game and price band, so most players' lines are not
+# in it. The menu keeps both sides of every contract priced MENU_PRICE, flagged ones too (thin
+# books, model far from Kalshi, injuries...) with the reason, because a user may want that bet:
+# the page warns about them rather than hiding them, and never suggests them. Started games are
+# left out. It is written to its
+# own file (e.g. model/nba_menu_results.json) as rows, not objects, so the page loads it only when
+# the user opens Rate my bet and the picks file stays the same size.
+MENU_PRICE = (0.03, 0.97)
+MENU_FIELDS = ('ticker', 'side', 'label', 'kind', 'game', 'ask', 'bid', 'fee', 'market_prob', 'model_prob', 'url', 'player', 'model_alone', 'flag')
+FLAG_WORDS = {'thin': 'Thin market: few contracts open.', 'wide': 'Wide gap between the buy and sell price.'}
+
+
+def bet_menu(legs: list[dict], sport: str, generated_at: str, min_open_interest: int = 0,
+             price: tuple[float, float] = MENU_PRICE) -> dict:
+    """{schema, sport, generated_at, fields, games: [[game_key, game, starts]], urls, legs: rows}.
+    A row follows `fields`; game and url are indexes into games and urls; kind is 1 for a prop;
+    flag is why the site left the leg out of its own picks (None for a clean leg)."""
+    games, urls, rows, seen = {}, {}, [], set()
+    for lg in legs:
+        flags = [FLAG_WORDS.get(f, f) for f in lg.get('flags') or []]
+        if any(f == 'started' or 'started' in f.lower() for f in lg.get('flags') or []):
+            continue
+        if lg.get('ask') is None or lg.get('bid') is None or lg.get('model_prob') is None or not price[0] <= lg['ask'] <= price[1]:
+            continue
+        if (lg.get('open_interest') or 0) < min_open_interest and not any(f.lower().startswith('thin') for f in flags):
+            flags.append(FLAG_WORDS['thin'])
+        key = (lg['ticker'], lg.get('side') or 'yes')
+        if key in seen:
+            continue
+        seen.add(key)
+        gk = lg.get('game_key') or lg.get('game')
+        if gk not in games:
+            games[gk] = (len(games), [gk, lg.get('game'), lg.get('starts')])
+        url = lg.get('url') or ''
+        if url not in urls:
+            urls[url] = len(urls)
+        rows.append([lg['ticker'], key[1], lg.get('label'), 1 if lg.get('kind') == 'prop' else 0, games[gk][0],
+                     lg['ask'], lg['bid'], lg.get('fee') or 0, lg.get('market_prob'), lg['model_prob'], urls[url],
+                     lg.get('player'), _alone(lg), ' '.join(dict.fromkeys(flags)) or None])
+    rows.sort(key=lambda r: (r[4], r[3], r[2] or ''))
+    return dict(schema=1, sport=sport, generated_at=generated_at, fields=list(MENU_FIELDS),
+                games=[g for _, g in sorted(games.values())], urls=list(urls), legs=rows)
+
+
+def _alone(lg: dict):
+    """The model's own chance, or None where there is no model (NBA props: Kalshi's price)."""
+    a = model_alone(lg)
+    if a is None or (lg.get('market_prob') is not None and abs(a - lg['market_prob']) < 1e-9):
+        return None
+    return round(a, 4)
+
+
+def write_menu(out: dict, path) -> None:
+    """Moves out['bet_menu'] (if any) to its own compact file at `path`."""
+    menu = out.pop('bet_menu', None)
+    if menu is None:
+        return
+    from pathlib import Path
+    path = Path(path)
+    tmp = path.with_suffix('.tmp')
+    tmp.write_text(json.dumps(menu, separators=(',', ':'), ensure_ascii=False, allow_nan=False))
+    tmp.replace(path)
+
+
 def parlay_pool(legs: list[dict], min_open_interest: int = 0, price: tuple[float, float] = POOL_PRICE,
                 max_spread: float = POOL_MAX_SPREAD, per_band: int = POOL_PER_BAND) -> list[dict]:
     """Clean legs for the parlay builder: no flags, priced inside `price`, a book no wider than
