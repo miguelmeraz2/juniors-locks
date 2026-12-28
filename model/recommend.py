@@ -359,14 +359,21 @@ def parlay_row(name: str, p: dict | None, games: dict) -> dict | None:
         return dict(call=PASS, reason=f"{DATA_PROBLEM} in {broken['away_name']} at {broken['home_name']}: {broken['reason']}")
     if any(against(x, games) for x in p['legs']):
         return dict(call=PASS, reason='One leg now goes against our pick on that game, so we would skip it.')
+    t = p.get('tested') or {}
     if name == 'mixed' and p.get('step') == 'usual':
-        t = p.get('tested') or {}
         return dict(call=LEAN, reason=f"{t.get('hits')} of {t.get('parlays')} past parlays picked this way hit, about break-even after fees.")
     if name == 'mixed':
         return dict(call=PASS, reason='It’s below our usual standard, so we would skip it.')
     if (p.get('ev_per_dollar') or 0) > 0:
         return dict(call=LEAN, reason='Our numbers are a little better than the price, but these parlays have no winning record yet.')
     return dict(call=PASS, reason='After fees it costs more than our chance is worth, so we would skip it.')
+
+
+def parlays(d: dict, games: dict) -> dict:
+    """Today's, NFL, NBA and college football from their own files; soccer and CDL from the mixed file's sections."""
+    made = {n: d[n].get('parlay') for n in d}
+    made.update({n: (x or {}).get('parlay') for n, x in (d['mixed'].get('sections') or {}).items()})
+    return {n: parlay_row(n, p, games) for n, p in made.items()}
 
 
 # ------------------------------------------------------------------ the file
@@ -416,7 +423,7 @@ def build(folder: Path, now: datetime | None = None) -> dict:
             p.update(call=PASS, headline=DATA_PROBLEM, reason=why, pick=None, data_problem=True)
     return dict(schema_version=1, engine_version=ENGINE, generated_at=iso(now), games=rows,
                 props=props,
-                parlays={n: parlay_row(n, d[n].get('parlay'), games) for n in d},
+                parlays=parlays(d, games),
                 counts={c: sum(r['call'] == c for r in live) for c in (BEST, LEAN, PASS)},
                 rules=dict(required=conf['main_at'], price=[LOW, HIGH], past={s: v['take'] for s, v in conf['main'].items()}))
 

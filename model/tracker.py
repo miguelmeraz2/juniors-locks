@@ -221,8 +221,10 @@ def published(path: Path, d: dict, lists: bool = True) -> list[dict]:
             f = leg_fields(lg, sport)
             if f:
                 out.append(dict(f, category=cat, date=lg.get('date') or date, shown_at=seen_at, source=path.name))
-    for key, name in (('parlay', 'Parlay of the day'), ('parlay_alt', 'Bigger-payout parlay')):
-        p = d.get(key)
+    cards = [(sport, date, d.get(key), name) for key, name in (('parlay', 'Parlay of the day'), ('parlay_alt', 'Bigger-payout parlay'))]
+    # v0.21.54: the soccer and CDL parlays of the day, in the same file as Today's.
+    cards += [(s, (x.get('parlay') or {}).get('date'), x.get('parlay'), 'Parlay of the day') for s, x in (d.get('sections') or {}).items()]
+    for sport, date, p, name in cards:
         if not p or not p.get('legs'):
             continue
         legs = [leg_fields(lg, sport) for lg in p['legs']]

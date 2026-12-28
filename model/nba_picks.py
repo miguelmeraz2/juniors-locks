@@ -27,7 +27,6 @@ tip-off. A scratch after the last refresh is not in the model.
 from __future__ import annotations
 
 import argparse
-import itertools
 import json
 import math
 import re
@@ -46,6 +45,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
 import kalshi  # noqa: E402
+import parlay as parlay_search  # noqa: E402
 from nba import REQUIRED  # noqa: E402
 from nba_research import KEYS  # noqa: E402
 
@@ -57,9 +57,9 @@ PROP_SERIES = {'KXNBAPTS': 'points', 'KXNBAREB': 'rebounds', 'KXNBAAST': 'assist
                'KXNBAPRA': 'points + rebounds + assists'}
 PICK_PRICE = (0.35, 0.60)      # v0.21.12: model picks priced 35-60c (about +185 to -150; was 40-60c)
 TOP_PICKS = 4
-PARLAY_TARGET = (1.90, 2.25)   # payout multiple (1 / product of asks)
+PARLAY_TARGET = (1 / parlay_search.PRICE[1], 1 / parlay_search.PRICE[0])   # payout multiple, 2x (1.98 to 2.27)
 PARLAY_LEG_PRICE = (0.50, 0.92)
-PARLAY_MAX_LEGS = 4
+ANY_MIN_OI, ANY_MAX_GAP = 100, 0.03   # v0.21.54: the 'any' parlay's legs need a busier market
 MIN_EDGE = 0.0                 # every leg must beat Kalshi's price after the fee
 MIN_OPEN_INTEREST = 20         # contracts; thinner books are skipped
 MAX_SPREAD = 0.05              # bid/ask gap; wider books are skipped
@@ -330,42 +330,40 @@ def choose_parlay(legs: list[dict], mode: str = 'edge'):
     mode 'edge': every leg's blended chance beats Kalshi's ask + fee.
     mode 'consensus' (used when the backtest gives the model no weight): every leg is
     favoured by both Kalshi and the model, and they agree within AGREE_GAP. Kalshi's
-    price is then the best estimate, so the expected return is about minus the fees."""
+    price is then the best estimate, so the expected return is about minus the fees.
+    mode 'any' (v0.21.54, when the first choice can't pay about 2x): any NBA bet Kalshi favours, player
+    props included. On a day with one game its legs share the game."""
     lo, hi = PARLAY_LEG_PRICE
-    by_game = defaultdict(list)
+    pool = []
     for lg in legs:
         if not lo <= lg['ask'] <= hi or lg['flags']:
             continue
+        raw = lg.get('model_raw')
         if mode == 'edge' and lg['edge'] > MIN_EDGE:
-            by_game[lg['game_key']].append(lg)
+            pool.append(lg)
         if mode == 'consensus' and lg.get('main') and lg['model_raw'] >= .5 and lg['market_prob'] >= .5 and abs(lg['model_raw'] - lg['market_prob']) <= AGREE_GAP:
-            by_game[lg['game_key']].append(lg)
-    # Per game keep the few best candidates: highest chance, then edge.
-    cands = [sorted(v, key=lambda x: (-x['model_prob'], -x['edge']))[:4] for v in by_game.values()]
-    best = None
-    for n in range(2, PARLAY_MAX_LEGS + 1):
-        for games in itertools.combinations(range(len(cands)), n):
-            for combo in itertools.product(*[cands[i] for i in games]):
-                price = float(np.prod([c['ask'] for c in combo]))
-                if not PARLAY_TARGET[0] <= 1 / price <= PARLAY_TARGET[1]:
-                    continue
-                prob = float(np.prod([c['model_prob'] for c in combo]))
-                key = (prob, prob / float(np.prod([c['cost'] for c in combo])))
-                if best is None or key > best[0]:
-                    best = (key, combo)
+            pool.append(lg)
+        if mode == 'any' and lg['market_prob'] >= .5 and (raw is None or raw >= .5) and (lg.get('open_interest') or 0) >= ANY_MIN_OI \
+                and lg['bid'] and lg['ask'] - lg['bid'] <= ANY_MAX_GAP + 1e-9:
+            pool.append(lg)
+    price = (1 / PARLAY_TARGET[1], 1 / PARLAY_TARGET[0])
+    same_game = mode == 'any' and len({lg['game_key'] for lg in pool}) == 1
+    best = parlay_search.choose(pool, price, same_game)
     if not best:
         return None
-    chosen = sorted(best[1], key=lambda c: c['occurs'] or '')
+    chosen = sorted(best, key=lambda c: c['occurs'] or '')
     prob = float(np.prod([c['model_prob'] for c in chosen])); price = float(np.prod([c['ask'] for c in chosen]))
     cost = float(np.prod([c['cost'] for c in chosen])); mkt = float(np.prod([c['market_prob'] for c in chosen]))
-    raw = float(np.prod([c['model_raw'] for c in chosen]))
-    return dict(name='NBA parlay of the day', mode=mode, legs=chosen, combined_model_prob=r4(prob), combined_raw_model_prob=r4(raw),
+    raw = [c.get('model_raw') for c in chosen]
+    raw = None if None in raw else float(np.prod(raw))
+    return dict(name='NBA parlay of the day', mode=mode, legs=chosen, same_game=same_game, combined_model_prob=r4(prob), combined_raw_model_prob=r4(raw),
                 combined_market_prob=r4(mkt), price_product=r4(price), price_with_fees=r4(cost), payout_multiple=r4(1 / price),
                 ev_per_dollar=r4(prob / cost - 1),
                 rule=(f'One leg per game; every leg beats Kalshi ask + fee' if mode == 'edge' else
+                      'Any NBA bets Kalshi favours, player props included; ' + ('one game left, so the legs share it' if same_game else 'one leg per game') if mode == 'any' else
                       f'One leg per game; every leg favoured by both Kalshi and the model, within {AGREE_GAP * 100:.0f} points of each other')
                      + f'; leg price {lo:.2f}-{hi:.2f}; payout {PARLAY_TARGET[0]:.1f}-{PARLAY_TARGET[1]:.1f}x; the combination most likely to hit.',
-                note='Combined chance assumes the games are independent. Kalshi prices a combo with its own quote; check it in the app.')
+                note=('These legs are from the same game and move together, so the combined chance is rough. ' if same_game else 'Combined chance assumes the games are independent. ') + 'Kalshi prices a combo with its own quote; check it in the app.')
 
 
 def rest_days(last: dict, played: dict, date: str, team: str) -> int:
@@ -506,10 +504,12 @@ def build(target: str, snap: dict, p: pd.DataFrame, backtest: dict | None, model
     mode = 'edge' if w > 0 else 'consensus'
     # v0.21.39: a parlay never bets against our pick on the same game.
     ours = {f"{g['away']} @ {g['home']}": (g['home'] if g['kalshi_home_win'] > 0.5 else g['away']) for g in games.values() if g.get('kalshi_home_win') not in (None, 0.5)}
-    parlay = choose_parlay([lg for lg in clean if not kalshi.against_pick(lg, ours.get(lg['game']))], mode)
+    parlay = choose_parlay([lg for lg in clean if not kalshi.against_pick(lg, ours.get(lg['game']))], mode) \
+        or choose_parlay([lg for lg in clean_all if not kalshi.against_pick(lg, ours.get(lg['game']))], 'any')
     if w == 0:
         notes.append('The backtest found the model less accurate than Kalshi, so its weight is 0 and no NBA edge is claimed. '
-                     'The parlay is a consensus pick: sides that Kalshi and the model both favour.')
+                     + ('The parlay is a consensus pick: sides that Kalshi and the model both favour.' if not parlay or parlay['mode'] != 'any' else
+                     'No sides that Kalshi and the model both favour pay about 2x together, so the parlay uses any bets Kalshi favours.'))
     if not parlay:
         notes.append('No combination of legs passed the parlay rules at about 2x today.')
     if any(g.get('flags_soft') for g in games.values()):
@@ -529,7 +529,7 @@ def build(target: str, snap: dict, p: pd.DataFrame, backtest: dict | None, model
                 upcoming=[dict(date=a['date'], away=a['away'], home=a['home'], **{k: r4(ahead_f[k0][k]) for k in ('home_score', 'away_score', 'home_win')})
                           for a in ahead if (k0 := (a['date'], a['away'], a['home'])) in ahead_f],
                 settings=dict(pick_price=PICK_PRICE, top_picks=TOP_PICKS, parlay_target=PARLAY_TARGET, parlay_leg_price=PARLAY_LEG_PRICE,
-                              parlay_max_legs=PARLAY_MAX_LEGS, min_open_interest=MIN_OPEN_INTEREST, max_book_gap=MAX_SPREAD),
+                              min_open_interest=MIN_OPEN_INTEREST, max_book_gap=MAX_SPREAD),
                 disclaimer='Model estimates, not guarantees. The model is blended with Kalshi because Kalshi has been the more accurate '
                            'of the two; the edges are small and these bets lose often. ' + (
                                'The injury report is in the model; a scratch after the last refresh is not.' if m.get('injuries') == 'injury report'

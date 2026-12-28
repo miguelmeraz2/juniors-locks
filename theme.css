@@ -94,9 +94,7 @@ html{transition:none}
   .toolbar input[type=search]{flex:1;min-width:0;width:auto}
   .toolbar input[type=date]{flex:1;min-width:0}
   button,input,select{min-height:40px}
-  .jl-bank-btn,.jl-bank-form button,.dp-mini-act button{min-height:34px}
-  .dp-mini-act{margin-left:0;width:100%}
-  .dp-mini-act button{flex:1}
+  .jl-bank-btn,.jl-bank-form button{min-height:34px}
   .dp-sum{gap:8px}
   .dp-stat{min-width:0;flex:1 1 42%;padding:8px 10px}
   .dp-stat b{font-size:18px}

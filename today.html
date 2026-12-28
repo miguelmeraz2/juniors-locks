@@ -1,18 +1,20 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><script src="theme.js?v=0.21.53"></script><script src="embed.js?v=0.21.53"></script><link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta charset="utf-8"><script src="theme.js?v=0.21.54"></script><script src="embed.js?v=0.21.54"></script><link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Junior’s Locks | Today</title>
-<link rel="stylesheet" href="slate.css?v=0.21.53"><link rel="stylesheet" href="daily_picks.css?v=0.21.53"><link rel="stylesheet" href="parlay_builder.css?v=0.21.53"><link rel="stylesheet" href="game_card.css?v=0.21.53"><link rel="stylesheet" href="today.css?v=0.21.53">
-<script src="prediction.js?v=0.21.53" defer></script><script src="evaluation.js?v=0.21.53" defer></script><script src="references.js?v=0.21.53" defer></script><script src="results.js?v=0.21.53" defer></script><script src="soccer_lines.js?v=0.21.53" defer></script><script src="recommend.js?v=0.21.53" defer></script><script src="live_scores.js?v=0.21.53" defer></script><script src="parlay_builder.js?v=0.21.53" defer></script><script src="game_card.js?v=0.21.53" defer></script><script src="slate.js?v=0.21.53" defer></script><script src="today.js?v=0.21.53" defer></script>
-<link rel="stylesheet" href="theme.css?v=0.21.53"></head>
+<link rel="stylesheet" href="slate.css?v=0.21.54"><link rel="stylesheet" href="daily_picks.css?v=0.21.54"><link rel="stylesheet" href="parlay_builder.css?v=0.21.54"><link rel="stylesheet" href="game_card.css?v=0.21.54"><link rel="stylesheet" href="today.css?v=0.21.54">
+<script src="prediction.js?v=0.21.54" defer></script><script src="evaluation.js?v=0.21.54" defer></script><script src="references.js?v=0.21.54" defer></script><script src="results.js?v=0.21.54" defer></script><script src="soccer_lines.js?v=0.21.54" defer></script><script src="recommend.js?v=0.21.54" defer></script><script src="parlay_card.js?v=0.21.54" defer></script><script src="live_scores.js?v=0.21.54" defer></script><script src="parlay_builder.js?v=0.21.54" defer></script><script src="game_card.js?v=0.21.54" defer></script><script src="slate.js?v=0.21.54" defer></script><script src="today.js?v=0.21.54" defer></script>
+<link rel="stylesheet" href="theme.css?v=0.21.54"></head>
 <body>
 <header><a class="brand" href="index.html"><span class="mark">J</span> JUNIOR’S <span class="accent">LOCKS</span></a><nav aria-label="Site"><a href="slate.html?sport=NFL">Games</a><a href="tracker.html">Pick tracker</a></nav></header>
 <main class="wrap">
 <section id="locks" class="td-sec">
   <div class="td-top"><div><h1>Today’s Locks</h1><p><span id="td-date">Today</span> · <span id="td-summary" role="status">Loading today’s games…</span></p></div><button type="button" id="td-reload" aria-label="Update scores" title="Update scores">↻</button></div>
   <p id="td-status" class="td-status" role="status"></p>
+  <div id="td-parlay"></div>
+  <h2 id="td-best">Best Picks</h2>
   <div id="td-locks"></div>
 </section>
 <section id="games" class="td-sec">
@@ -27,7 +29,6 @@
 </section>
 <section id="builder" class="td-sec">
   <h2>Bet Builder</h2>
-  <div id="td-parlay"></div>
   <div id="td-builder" class="dp"></div>
 </section>
 <section id="record" class="td-sec">

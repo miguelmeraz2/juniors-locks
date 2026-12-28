@@ -233,7 +233,8 @@ def main():
                             if f.exists(): shutil.copy2(f,stage/f.name)
                     if job=='picks-mixed':
                         # v0.21.33: our saved picks, the confidence cutoffs, and today's parlay if one is already up.
-                        for name in ('game_results.json','confidence.json','mixed_picks_results.json'):
+                        # v0.21.54: and every sport's bets, for Today's parlay and the soccer and CDL ones.
+                        for name in ('game_results.json','confidence.json','mixed_picks_results.json','daily_picks_results.json','nba_picks_results.json','cfb_picks_results.json','epl_results.json','laliga_results.json','cdl_results.json'):
                             if (ROOT/name).exists(): shutil.copy2(ROOT/name,stage/name)
                     if job=='picks-data-check':
                         import data_checks

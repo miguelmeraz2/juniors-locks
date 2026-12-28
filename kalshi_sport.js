@@ -15,7 +15,7 @@
    api.game(espnGame)             the file's game for an ESPN slate game, or null
    api.upcoming(espnGame)         our forecast for a game in the next few days, or null
    api.current()                  true when the file comes from the current NBA model
-   api.mountParlay(el)            small parlay card (top of the Games tab)
+   api.mountParlay(el)            the parlay of the day card (parlay_card.js)
    api.outlook(el, espnGame)      no-op since v0.21.21 (cards show one pick)
    api.mountDetails(el)           the full Kalshi picks & parlay tab
 */
@@ -23,7 +23,6 @@
   const registry = {};
   const FILE = { NBA: "nba", NCAAF: "cfb" }; // names in recommendations_results.json
   const pct = (x, d = 0) => (x == null || !Number.isFinite(+x) ? "—" : (x * 100).toFixed(d) + "%");
-  const cents = (x) => (x == null ? "—" : Math.round(x * 100) + "¢");
   const STALE_HOURS = 6;
   function el(tag, txt, parent, cls) {
     const n = document.createElement(tag);
@@ -36,30 +35,6 @@
     const d = new Date();
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
-  function link(parent, url, text) {
-    if (!url) return null;
-    const a = el("a", text || "Open ↗", parent, "dp-link");
-    a.href = url;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    return a;
-  }
-  function copyText(text, done) {
-    const fallback = () => {
-      const t = document.createElement("textarea");
-      t.value = text;
-      document.body.appendChild(t);
-      t.select();
-      try {
-        document.execCommand("copy");
-        done();
-      } catch {}
-      t.remove();
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
-    else fallback();
-  }
-
   function register(sport, opts) {
     let data = null,
       loading = null;
@@ -92,86 +67,17 @@
       return (data.upcoming || []).find((x) => x.away === away && x.home === home && x.date === day) || null;
     }
     const current = () => !!(data && (data.upcoming || []).length);
-    // v0.21.21: each leg shows our chance (the same number the game card's Our pick uses).
-    // The team model on its own is no longer shown anywhere.
-    function legLine(parent, l) {
-      el("b", l.label, parent);
-      parent.appendChild(document.createTextNode(" · " + l.game + " · Kalshi " + cents(l.ask) + " · our chance " + pct(l.model_prob) + " "));
-      link(parent, l.url);
-    }
-    function parlayText(p) {
-      return (
-        sport + " parlay (" + data.date + ", pays ≈" + (+p.payout_multiple).toFixed(2) + "x on Kalshi prices):\n" +
-        p.legs.map((l, i) => i + 1 + ". " + l.label + " (" + l.game + ") Kalshi " + cents(l.ask) + ", our chance " + pct(l.model_prob) + " " + (l.url || "")).join("\n")
-      );
-    }
-    function noFile(root, what) {
-      el("p", what + ": " + sport + " picks are not available right now. Check back soon.", root, "picks-note");
-    }
-    // v0.21.39: the parlay's own Lean or Pass, from model/recommend.py.
-    function parlayCall(card) {
-      const JR = window.JLRecommend;
-      if (!JR) return;
-      JR.ready().then(() => {
-        const c = JR.parlay(FILE[sport]);
-        if (!c) return;
-        const box = el("div", null, card, "dp-mini-foot call-parlay");
-        JR.draw(box, c, "tag");
-        el("span", " " + c.reason, box);
-      });
-    }
     function mountParlay(root) {
       if (!root) return;
-      root.replaceChildren();
-      el("p", "Loading today’s " + sport + " Kalshi picks…", root, "picks-note");
-      ready().then(() => {
-        root.replaceChildren();
-        if (!data) return noFile(root, "Parlay of the day");
-        const p = data.parlay;
-        const card = el("div", null, root, "dp-mini");
-        card.dataset.sport = sport;
-        const head = el("div", null, card, "dp-mini-head");
-        el("strong", sport + " parlay of the day", head);
-        const consensus = p && p.mode === "consensus";
-        if (p) {
-          el(
-            "span",
-            consensus
-              ? p.legs.length + " legs · pays ≈" + (+p.payout_multiple).toFixed(2) + "x · our chance " + pct(p.combined_market_prob) + " to hit"
-              : p.legs.length + " legs · pays ≈" + (+p.payout_multiple).toFixed(2) + "x · our chance " + pct(p.combined_model_prob) + " to hit",
-            head,
-            "dp-mini-sum",
-          );
-          const act = el("span", null, head, "dp-mini-act");
-          const msg = el("span", "", card, "dp-mini-msg");
-          const openAll = el("button", "Open all", act);
-          openAll.type = "button";
-          openAll.onclick = () => {
-            let blocked = 0;
-            for (const l of p.legs) if (l.url && !window.open(l.url, "_blank", "noopener")) blocked++;
-            msg.textContent = blocked ? "Your browser blocked " + blocked + " tab(s); allow pop-ups or use the Open links." : "Opened " + p.legs.length + " Kalshi pages.";
-          };
-          const copy = el("button", "Copy", act);
-          copy.type = "button";
-          copy.onclick = () => copyText(parlayText(p), () => (msg.textContent = "Copied."));
-          const ol = el("ol", null, card, "dp-mini-legs");
-          for (const l of p.legs) legLine(el("li", null, ol), l);
-          parlayCall(card);
-        } else el("span", data.parlay_note || "No combination of legs passed the parlay rules at about 2x today, so there is no parlay.", head, "dp-mini-sum");
-        // v0.21.21: just the header, legs and payout. Only an old-prices warning and the link stay.
-        const foot = el("div", null, card, "dp-mini-foot" + (stale() ? " dp-stale-text" : ""));
-        if (stale())
-          foot.appendChild(document.createTextNode("Kalshi prices are " + (data.date < today() ? "from an earlier day" : Math.round(ageHours()) + " h old") + ". "));
-        if (o.details) {
-          const a = el("a", "Best Picks and Bet Builder →", foot, "dp-link");
-          a.href = o.details;
-        }
-      });
+      ready().then(() => window.JLParlayCard.fromFile(root, data, { title: sport + " parlay of the day", sport: FILE[sport], more: o.details && !root.dataset.plain ? { href: o.details, text: "Bet Builder →" } : null }));
     }
     // v0.21.21: game cards show one pick only (the Our pick box), so this draws nothing for any
     // sport. Kept so older callers do not break.
     function outlook() {
       return null;
+    }
+    function noFile(root, what) {
+      el("p", what + ": " + sport + " picks are not available right now. Check back soon.", root, "picks-note");
     }
     function mountDetails(body) {
       if (!body) return;
@@ -187,6 +93,9 @@
           body,
           "dp-banner" + (stale() ? " dp-stale" : ""),
         );
+        const top = el("div", null, body);
+        top.dataset.plain = "1"; // the Bet Builder is on this page
+        mountParlay(top);
         window.JLRecommend.list(body, window.JLRecommend.games(FILE[sport] || sport)); // v0.21.39: the same results as the game cards
         // v0.21.18: everything else on this tab was replaced by the Bet Builder (v0.21.20 name).
         if (window.JLParlayBuilder) {

@@ -271,6 +271,7 @@ async function load() {
   if (window.JLRecommend) await window.JLRecommend.ready();
   $("status").textContent = `${R.games.toLocaleString()} matches · results through ${shortDay(R.data_through)} · updated ${new Date(R.generated_at).toLocaleString()}`;
   $("ll-search").oninput = renderMatches;
+  if (window.JLParlayCard) window.JLParlayCard.section($("pod"), document.body.dataset.league, LEAGUE_NAME + " parlay of the day", { href: document.body.dataset.league + ".html#parlay", text: "Bet Builder →", go: () => show("parlay") });
   renderMatches(); renderRatings(); renderResults(); renderValidation(); renderParlay();
   if (window.JLLive) {
     const note = el("p", null, null, "live-note");

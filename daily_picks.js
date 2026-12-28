@@ -5,7 +5,7 @@
      JLMarket.ready()            -> Promise, resolves once the file is read
      JLMarket.nfl(game)          -> {odds, edge, edgeValue, modelProb, marketProb, price, url, source, label} for an ESPN slate game, or null
      JLMarket.cdl(match)         -> {odds, edge, source} for a CDL match, or null
-     JLMarket.mountParlay(el)    -> renders the parlay, top picks and game analytics into el
+     JLMarket.mountParlay(el)    -> the NFL parlay of the day card (parlay_card.js)
    No model maths happens here: every number comes from the results file. */
 (function () {
   "use strict";
@@ -98,116 +98,9 @@
 
 
 
-  function parlayText(p) {
-    const lines = [p.name + " (" + data.date + ", Kalshi prices " + data.kalshi_retrieved_at + ")"];
-    p.legs.forEach((l, i) =>
-      lines.push((i + 1) + ". " + (l.side === "yes" ? "YES " : "NO ") + (l.market || l.label) + " | " + l.game + " | buy at " + cents(l.ask) + " | model " + pct(l.model_prob) + " | " + (l.url || "")),
-    );
-    lines.push("Model chance all hit: " + pct(p.combined_model_prob, 1) + " (Kalshi " + pct(p.combined_market_prob, 1) + "), pays about " + num(p.payout_multiple, 2) + "x. Not guaranteed.");
-    return lines.join("\n");
-  }
-  function fallbackCopy(text, done) {
-    const t = el("textarea", text, document.body);
-    t.select();
-    try {
-      document.execCommand("copy");
-      done();
-    } finally {
-      t.remove();
-    }
-  }
-
-
-
-  function legLink(parent, url) {
-    if (!url) return;
-    const a = el("a", "Open ↗", parent, "dp-link");
-    a.href = url;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-  }
-
-  // v0.21.8: a small parlay card near the top. Everything else goes below the games.
-  function compactParlay(root, p) {
-    const card = el("div", null, root, "dp-mini");
-    const head = el("div", null, card, "dp-mini-head");
-    // v0.21.19: just the header, legs and payout (junior: the stake and cost boxes were clutter).
-    el("strong", "NFL parlay of the day", head);
-    const mult = +p.payout_multiple;
-    el(
-      "span",
-      p.legs.length + " legs · pays ≈" + num(mult, 2) + "x" + (mult > 1 ? " (" + (mult >= 2 ? "+" + Math.round((mult - 1) * 100) : "−" + Math.round(100 / (mult - 1))) + ")" : ""),
-      head,
-      "dp-mini-sum",
-    );
-    const act = el("span", null, head, "dp-mini-act");
-    const msg = el("span", "", card, "dp-mini-msg");
-    const openAll = el("button", "Open all", act);
-    openAll.type = "button";
-    openAll.onclick = () => {
-      let blocked = 0;
-      for (const l of p.legs) if (l.url && !window.open(l.url, "_blank", "noopener")) blocked++;
-      msg.textContent = blocked ? "Your browser blocked " + blocked + " tab(s); allow pop-ups or use the Open links." : "Opened " + p.legs.length + " Kalshi pages.";
-    };
-    const copy = el("button", "Copy", act);
-    copy.type = "button";
-    copy.onclick = () => {
-      const text = parlayText(p);
-      const done = () => (msg.textContent = "Copied.");
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
-      else fallbackCopy(text, done);
-    };
-    if (p.same_game) el("p", "Same game: only one game is left today, so these legs move together and the chance to hit is rough. Check Kalshi's combo price.", card, "dp-mini-warn");
-    const ol = el("ol", null, card, "dp-mini-legs");
-    for (const l of p.legs) {
-      const li = el("li", null, ol);
-      el("b", l.label, li);
-      li.appendChild(document.createTextNode(" · " + l.game + " · " + (l.side === "yes" ? "YES" : "NO") + " " + cents(l.ask) + " "));
-      legLink(li, l.url);
-    }
-    return card;
-  }
-
-  // v0.21.39: the parlay's own Lean or Pass, from model/recommend.py.
-  function parlayCall(card, name) {
-    const JR = window.JLRecommend;
-    if (!JR) return;
-    JR.ready().then(() => {
-      const c = JR.parlay(name);
-      if (!c) return;
-      const box = el("div", null, card, "dp-mini-foot call-parlay");
-      JR.draw(box, c, "tag");
-      el("span", " " + c.reason, box);
-    });
-  }
-
   function mountParlay(root) {
     if (!root) return;
-    root.replaceChildren();
-    el("p", "Loading today's Kalshi picks…", root, "picks-note");
-    load().then(() => {
-      root.replaceChildren();
-      if (!data) {
-        el(
-          "p",
-          "Parlay of the day: picks are not available right now. Check back soon.",
-          root,
-          "picks-note",
-        );
-        return;
-      }
-      const age = ageHours();
-      const stale = age > STALE_HOURS || data.date < localDate(); // a later day’s games are fine
-      const when = new Date(data.kalshi_retrieved_at).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
-      let card;
-      if (data.parlay) {
-        card = compactParlay(root, data.parlay);
-        parlayCall(card, "nfl");
-      }
-      else card = el("div", data.parlay_note || "Parlay of the day: no legs passed the filters today.", root, "dp-mini");
-      // Only warn when the prices are old; otherwise the card is just the parlay.
-      if (stale) el("div", "Kalshi prices from " + when + " (" + Math.round(age) + " h old).", card, "dp-mini-foot dp-stale-text");
-    });
+    load().then(() => window.JLParlayCard.fromFile(root, data, { title: "NFL parlay of the day", sport: "nfl", more: root.dataset.plain ? null : { href: "kalshi_picks.html", text: "Bet Builder →" } }));
   }
 
   // v0.21.8: full detail for the NFL "Kalshi picks & parlay" tab.
@@ -231,6 +124,9 @@
         body,
         "dp-banner" + (stale ? " dp-stale" : ""),
       );
+      const top = el("div", null, body);
+      top.dataset.plain = "1"; // the Bet Builder is on this page
+      mountParlay(top);
       window.JLRecommend.list(body, [...window.JLRecommend.games("nfl"), ...window.JLRecommend.props("nfl")]); // v0.21.39: the same results as the game cards
       // v0.21.18: everything else on this tab was replaced by the Bet Builder (v0.21.20 name).
       if (window.JLParlayBuilder) {
@@ -240,5 +136,5 @@
     });
   }
 
-  window.JLMarket = Object.assign(window.JLMarket || {}, { ready: load, nfl, cdl, mountParlay, mountDetails, parlayCall, data: () => data });
+  window.JLMarket = Object.assign(window.JLMarket || {}, { ready: load, nfl, cdl, mountParlay, mountDetails, data: () => data });
 })();

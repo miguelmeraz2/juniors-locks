@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import argparse
 import difflib
-import itertools
 import json
 import os
 import sys
@@ -30,6 +29,7 @@ import numpy as np
 
 import cfbd
 import kalshi
+import parlay as parlay_search
 from cfb_names import norm
 
 ROOT = Path(__file__).resolve().parent
@@ -47,12 +47,11 @@ HIST_YEARS = (2022, 2023, 2024, 2025, 2026)
 TOP_PRICE = (0.40, 0.60)        # v0.21.22: "Model picks" priced 40-60c (about +150 to -150), as the user asked
 TOP_N = 4
 TOP_MIN_OI = 100
-PARLAY_BAND = (0.45, 0.55)      # combined Kalshi price -> pays about 1.8x-2.2x
+PARLAY_BAND = parlay_search.PRICE   # combined Kalshi price -> pays 2x (1.98x to 2.27x)
+EDGE_FLOOR = -0.02              # when no legs beat the price: at most 2c short of it
 ALT_BAND = (0.28, 0.38)         # bigger payout, about 2.6x-3.6x
 LEG_PRICE = (0.40, 0.92)
 LEG_MIN_OI = 50
-MIN_LEGS = 2                    # a parlay is at least 2 legs
-MAX_LEGS = 4
 KALSHI_LINE_GAP = 0.07          # Kalshi win price vs what the sportsbook line implies
 MODEL_LINE_GAP = dict(margin=14.0, total=14.0)  # model this far from the line = it is missing news
 MIN_SIMILAR = 300
@@ -516,16 +515,16 @@ def build(snap: dict, target: str, sched: list, cur_lines: dict, results: dict |
     top = choose_top(day, shown_picks(ledger))
     # v0.21.39: a parlay never bets against our pick on the same game.
     ours = {g['key']: kalshi.favourite(g.get('kalshi_win')) for g in games}
-    agree = [lg for lg in day if not kalshi.against_pick(lg, ours.get(lg['game_key']))]
-    parlay = make_parlay(agree, PARLAY_BAND, 'College football parlay', 'Aims for about 2x your money. Every leg has the model above Kalshi\'s price after fees.')
+    agree = [lg for lg in clean if lg['date'] >= target and not kalshi.against_pick(lg, ours.get(lg['game_key']))]
+    parlay = make_parlay(agree, PARLAY_BAND, 'College football parlay', 'Aims for about 2x your money: the most likely set of legs that pays about 2x.')
     alt = make_parlay(agree, ALT_BAND, 'Bigger-payout version', 'About 3x. Hits less often.')
     parlay_note = None
     if not state:
         parlay_note = 'No parlay yet: the college football model file is missing.'
     elif not parlay:
-        parlay_note = f'No parlay for {target}: no set of 2-4 legs that each beat Kalshi pays about 2x. No bet is better than a forced one.'
+        parlay_note = f'No parlay for {target}: no set of legs from the next few game days pays about 2x. No bet is better than a forced one.'
     if state and not parlay:
-        notes.append(f'No parlay today: no set of legs on {target} with the model above Kalshi\'s price pays close to 2x. No bet is better than a forced one.')
+        notes.append(f'No parlay today: no set of legs from {target} on pays close to 2x. No bet is better than a forced one.')
     data_info = dict(data_info, model=(state or {}).get('model'), latest_completed_game=(results or {}).get('latest_completed_game'))
     by_event = {}
     for m in markets:
@@ -548,7 +547,7 @@ def build(snap: dict, target: str, sched: list, cur_lines: dict, results: dict |
                 games=games, picks=picks[:40], parlay_pool=kalshi.parlay_pool([lg for lg in clean if lg['date'] == target], LEG_MIN_OI),
                 bet_menu=kalshi.bet_menu(legs, 'cfb', now.isoformat(timespec='seconds'), LEG_MIN_OI), top_picks=top, leans=top, parlay=parlay, parlay_alt=alt, parlay_note=parlay_note, notes=notes,
                 data_through=(results or {}).get('latest_completed_game'), model=(state or {}).get('model'),
-                settings=dict(pick_price=TOP_PRICE, top_price=TOP_PRICE, parlay_band=PARLAY_BAND, alt_band=ALT_BAND, leg_price=LEG_PRICE, leg_min_oi=LEG_MIN_OI, max_legs=MAX_LEGS),
+                settings=dict(pick_price=TOP_PRICE, top_price=TOP_PRICE, parlay_band=PARLAY_BAND, alt_band=ALT_BAND, leg_price=LEG_PRICE, leg_min_oi=LEG_MIN_OI),
                 disclaimer='Model estimates, not guarantees. Edges of a few cents are small, and a parlay that pays 2x loses about half the time.')
 
 
@@ -603,27 +602,14 @@ def outlook(g, ln, mdl, blend, kw):
 
 
 def make_parlay(legs: list, band: tuple, name: str, about: str) -> dict | None:
-    """Best set of 2-4 legs (one per game, every leg edge > 0) whose combined price is inside band."""
-    cands = [lg for lg in legs if lg['edge'] > 0 and LEG_PRICE[0] <= lg['ask'] <= LEG_PRICE[1] and (lg['open_interest'] or 0) >= LEG_MIN_OI]
-    by_game = {}
-    for lg in sorted(cands, key=lambda x: -x['model_prob']):
-        by_game.setdefault(lg['game_key'], []).append(lg)
-    pool = [lg for v in by_game.values() for lg in v[:6]][:40]
-    best, best_key = None, None
-    for n in range(MIN_LEGS, MAX_LEGS + 1):
-        for combo in itertools.combinations(pool, n):
-            if len({c['game_key'] for c in combo}) < n:
-                continue
-            price = float(np.prod([c['ask'] for c in combo]))
-            if not band[0] <= price <= band[1]:
-                continue
-            prob = float(np.prod([c['model_prob'] for c in combo]))
-            cost = float(np.prod([c['cost'] for c in combo]))
-            key = (prob / cost, prob)  # best expected return, then highest chance
-            if best_key is None or key > best_key:
-                best, best_key = combo, key
+    """The set of legs (one per game) most likely to hit whose combined price is inside band. v0.21.54: as
+    many legs as it takes. Every leg beats Kalshi's price after the fee; when no such set exists, legs up to 2c
+    short of it count too, and only then the next game day's legs."""
+    cands = [lg for lg in legs if LEG_PRICE[0] <= lg['ask'] <= LEG_PRICE[1] and (lg['open_interest'] or 0) >= LEG_MIN_OI]
+    best = parlay_search.widen([[lg for lg in cands if lg['edge'] > floor] for floor in (0, EDGE_FLOOR)], lambda lg: lg['date'], band)
     if not best:
         return None
+    best.sort(key=lambda lg: (lg['date'], lg.get('occurs') or ''))
     prob = float(np.prod([c['model_prob'] for c in best])); price = float(np.prod([c['ask'] for c in best]))
     cost = float(np.prod([c['cost'] for c in best]))
     mk = [c['market_prob'] for c in best]
@@ -631,9 +617,9 @@ def make_parlay(legs: list, band: tuple, name: str, about: str) -> dict | None:
                 combined_market_prob=r4(np.prod(mk)) if all(x is not None for x in mk) else None,
                 price_product=r4(price), price_with_fees=r4(cost), payout_multiple=r4(1 / price), ev_per_dollar=r4(prob / cost - 1),
                 target_multiple=round(1 / np.mean(band), 1),
-                rule=f'{MIN_LEGS}-{MAX_LEGS} legs, one per game, each with the model above the Kalshi price plus fee, each priced '
+                rule=f'One leg per game, each with the model above the Kalshi price plus fee (or at most {-EDGE_FLOOR * 100:.0f}c short of it when no such set exists), each priced '
                      f'{LEG_PRICE[0]:.2f}-{LEG_PRICE[1]:.2f} with {LEG_MIN_OI}+ contracts open and no data flags; combined price '
-                     f'{band[0]:.2f}-{band[1]:.2f}. Among those, the set with the best expected return.',
+                     f'{band[0]:.2f}-{band[1]:.2f}. Among those, the set most likely to hit.',
                 note='Combined chance assumes the games are independent. Kalshi quotes its own combo price, which can differ from '
                      'the product of single prices: check it in the app before buying.')
 

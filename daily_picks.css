@@ -37,17 +37,8 @@ details.dp-parlay>summary h2{display:inline}
 .dp-outlook p{font-size:13px;margin:4px 0}
 .dp-props{margin:4px 0;padding-left:18px;font-size:13px}
 /* v0.21.8 compact parlay card */
-.dp-mini{border:1px solid var(--jl-line);border-left:4px solid var(--jl-accent);border-radius:10px;background:var(--jl-panel);padding:8px 12px;margin:8px 0;font-size:13px}
-.dp-mini-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
-.dp-mini-head strong{font-size:14px}
-.dp-mini-sum{color:var(--jl-muted)}
-.dp-mini-act{margin-left:auto;display:flex;gap:6px}
-.dp-mini-act button{font-size:12px;padding:4px 10px;border-radius:7px;border:1px solid var(--jl-line);background:var(--jl-raised);color:var(--jl-text);cursor:pointer;font-weight:650}
-.dp-mini-act button:first-child{background:var(--jl-fill);color:var(--jl-onfill);border-color:var(--jl-fill)}
-.dp-mini-legs{margin:6px 0 2px;padding-left:20px;line-height:1.55}
 .dp-mini-msg{font-size:12px;color:var(--jl-muted)}
 .dp-mini-msg:empty{display:none}
-.dp-mini-foot{font-size:12px;color:var(--jl-muted);margin-top:2px}
 .dp-stale-text{color:var(--jl-warn)}
 .dp-more{border:1px solid var(--jl-line);border-radius:12px;background:var(--jl-panel);padding:8px 14px;margin:16px 0}
 .dp-more>summary{cursor:pointer;font-size:15px}
@@ -58,7 +49,6 @@ details.dp-parlay>summary h2{display:inline}
 .kx-best{font-size:13px;margin-top:4px}
 .kx-outlook .smallnote{font-size:12px;margin-top:4px}
 .top-edges td.num small{display:block;font-size:11px;color:var(--jl-muted)}
-.dp-mini-warn{font-size:12px;color:var(--jl-muted);margin:2px 0 4px;font-style:italic}
 
 /* v0.21.15 "Our pick": the site's own forecast (model blended with the market), shown first on every game */
 .jl-pred{border:2px solid var(--jl-accent);border-radius:12px;background:var(--jl-soft);padding:10px 14px;margin:8px 0 10px}
@@ -84,3 +74,26 @@ details.dp-game>.jl-pred{margin-top:10px}
 .gr-pick-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .gr-pick-main{font-size:17px;font-weight:800;color:var(--jl-text);margin:2px 0}
 @media (max-width:420px){.jl-pred-lines{gap:5px}.jl-pred-cell{padding:5px 6px}.jl-pred-v{font-size:14px}}
+/* v0.21.54 the parlay of the day card (parlay_card.js) */
+.pc{border:1px solid var(--jl-line);border-top:3px solid var(--jl-fill);border-radius:16px;background:var(--jl-panel);padding:14px 16px;margin:0 0 18px;font-size:14px}
+.pc-head{display:flex;align-items:center;justify-content:space-between;gap:10px 16px}
+.pc h2{font-size:19px;letter-spacing:-.01em;margin:0}
+.pc-sum{text-align:right;line-height:1.25;white-space:nowrap}
+.pc-sum b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.pc-sum span:not(.pc-mark){display:block;font-size:12.5px;color:var(--jl-muted)}
+.pc-legs{list-style:none;margin:10px 0;padding:0}
+.pc-legs li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--jl-line)}
+.pc-legs small{display:block;font-size:12.5px;color:var(--jl-muted);margin-top:1px}
+.pc-odds{font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+a.pc-odds,.pc-more{color:var(--jl-accent)}
+.pc-odds:hover,.pc-more:hover{text-decoration:underline}
+.pc-mark{font-weight:800;margin-left:6px}
+.pc-hit{color:var(--jl-best,var(--jl-accent))}.pc-miss{color:var(--jl-redtext)}
+.pc p{margin:6px 0 0}
+.pc-note{font-size:13px;color:var(--jl-muted)}
+.pc-warn{font-size:13px;font-weight:600;color:var(--jl-warn)}
+.pc-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:10px}
+.pc-foot:empty{display:none}
+.pc-foot button{font-size:13px;font-weight:650;padding:6px 12px;border-radius:8px;border:1px solid var(--jl-line);background:var(--jl-raised);color:var(--jl-text);cursor:pointer}
+.pc-more{font-size:13.5px;font-weight:600}
+@media(max-width:760px){.pc{padding:13px 14px}.pc h2{font-size:17px}.pc-foot button{min-height:36px}}

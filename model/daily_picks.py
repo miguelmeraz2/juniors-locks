@@ -27,7 +27,6 @@ the time; the combined probability shown is the product of the legs.
 from __future__ import annotations
 
 import argparse
-import itertools
 import json
 import math
 import re
@@ -48,6 +47,7 @@ sys.path.insert(0, str(ROOT))
 
 import kalshi  # noqa: E402
 import nfl_yards  # noqa: E402
+import parlay as parlay_search  # noqa: E402
 
 GAMES_URL = 'https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv'
 INJURY_URL = 'https://github.com/nflverse/nflverse-data/releases/download/injuries/injuries_{}.csv'
@@ -61,10 +61,8 @@ EDGE_FLOOR = -0.02      # parlay legs: model probability at least ask + fee - 2c
 MAX_LEG_PRICE = 0.92    # legs above this add almost no payout
 MIN_LEG_PRICE = 0.05
 MIN_OPEN_INTEREST = 50  # contracts; thinner books are skipped
-PARLAY_LEGS = 5         # most legs in a parlay
-PARLAY_TARGET = (1.85, 2.30)   # v0.21.11: payout multiple (1 / product of asks), about 2x
+PARLAY_TARGET = (1 / parlay_search.PRICE[1], 1 / parlay_search.PRICE[0])   # payout multiple, 2x (1.98 to 2.27)
 ALT_TARGET = (2.70, 3.60)      # bigger-payout version, about 3x
-PARLAY_PER_GAME = 3     # candidate legs kept per game when searching combinations
 PICK_PRICE = (0.40, 0.60)  # v0.21.19: single picks priced 40-60c (+150 to -150; junior's rule, was 35-60c)
 PICK_MIN_OI = 300         # single picks: contracts open
 MIN_SIMILAR = 300     # past games with a similar line needed to price a side or total
@@ -592,7 +590,7 @@ def build(target_date: str, snap: dict, games_csv, cache: Path, players_path: Pa
                picks=top[:40], parlay_pool=kalshi.parlay_pool(clean, MIN_OPEN_INTEREST),
                bet_menu=kalshi.bet_menu(legs, 'nfl', now_utc().isoformat(timespec='seconds'), MIN_OPEN_INTEREST), leans=kalshi.model_leans(clean, PICK_PRICE), best_plays=best_plays, parlay=parlay, parlay_alt=alt, parlay_note=parlay_note, cdl_compare=cdl_compare, games=list(games.values()), calibration=calibration, notes=notes,
                settings=dict(pick_price=PICK_PRICE, prop_weight=PROP_WEIGHT, team_weight=TEAM_WEIGHT, edge_floor=EDGE_FLOOR, max_leg_price=MAX_LEG_PRICE,
-                             min_open_interest=MIN_OPEN_INTEREST, legs=PARLAY_LEGS, parlay_target=PARLAY_TARGET, alt_target=ALT_TARGET),
+                             min_open_interest=MIN_OPEN_INTEREST, parlay_target=PARLAY_TARGET, alt_target=ALT_TARGET),
                disclaimer='Model estimates, not guarantees. Most single picks are close to the market price; a 5-leg parlay usually loses.')
     return out
 
@@ -629,56 +627,24 @@ def choose_best_plays(top: list, shown: dict | None = None, n: int = 5) -> list:
     return out
 
 
-def _slot(lg: dict):
-    """What a leg is about inside one game: a player, or the game's result/total.
-    Same-game legs must use different slots (never two bets on one player, never
-    a spread and a total together)."""
-    return ('player', lg.get('player')) if lg['kind'] == 'prop' else ('game',)
-
-
 def choose_parlay(clean: list, target: tuple, name: str, about: str):
     """v0.21.11: the parlay that pays about target[0]-target[1]x and is most likely to hit.
 
     Legs: no data flags, model chance >= 50%, model chance at least Kalshi ask + fee + EDGE_FLOOR,
     price MIN_LEG_PRICE-MAX_LEG_PRICE. With two or more games, one leg per game (independent).
     With a single game left (e.g. Monday night), legs may share the game, one per player plus at
-    most one spread/total/moneyline; such legs are linked, so the combined chance is rough."""
+    most one spread/total/moneyline; such legs are linked, so the combined chance is rough.
+    v0.21.54: as many legs as it takes (parlay.py); it was at most 5."""
     eligible = [lg for lg in clean if lg['sport'] == 'nfl' and lg['edge'] >= EDGE_FLOOR and MIN_LEG_PRICE <= lg['ask'] <= MAX_LEG_PRICE
                 and lg['model_prob'] >= 0.5]
     by_game = defaultdict(list)
     for lg in sorted(eligible, key=lambda x: (-x['model_prob'], -x['edge'])):
         by_game[lg['game_key']].append(lg)
-    best = None
-
-    def consider(combo):
-        nonlocal best
-        price = float(np.prod([c['ask'] for c in combo]))
-        if not target[0] <= 1 / price <= target[1]:
-            return
-        prob = float(np.prod([c['model_prob'] for c in combo]))
-        key = (prob, prob / float(np.prod([c['cost'] for c in combo])))
-        if best is None or key > best[0]:
-            best = (key, combo)
-
     same_game = len(by_game) < 2
-    if not same_game:
-        cands = [v[:PARLAY_PER_GAME] for v in by_game.values()]
-        for n in range(2, PARLAY_LEGS + 1):
-            for gs in itertools.combinations(range(len(cands)), n):
-                for combo in itertools.product(*[cands[i] for i in gs]):
-                    consider(combo)
-    elif by_game:
-        pool, seen = [], set()
-        for lg in next(iter(by_game.values())):
-            if _slot(lg) not in seen:  # best leg per player / one game-level leg
-                seen.add(_slot(lg)); pool.append(lg)
-        pool = pool[:12]
-        for n in range(2, PARLAY_LEGS + 1):
-            for combo in itertools.combinations(pool, n):
-                consider(combo)
+    best = parlay_search.choose(eligible, (1 / target[1], 1 / target[0]), same_game)
     if not best:
         return None
-    chosen = sorted(best[1], key=lambda c: (c.get('starts') or '', -c['model_prob']))
+    chosen = sorted(best, key=lambda c: (c.get('starts') or '', -c['model_prob']))
     prob = float(np.prod([c['model_prob'] for c in chosen])); price = float(np.prod([c['ask'] for c in chosen]))
     cost = float(np.prod([c['cost'] for c in chosen]))
     mk = [c['market_prob'] for c in chosen if c['market_prob'] is not None]
