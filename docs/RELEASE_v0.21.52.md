@@ -4,7 +4,8 @@
 - **The verdict follows the format from Dec 27:**
   - Good bet, Close call or Bad bet, with our chance and the odds the bet would need to pay to break even.
   - The weak leg and why: what we give it (and our model alone, where it has a view) against what the price charges.
-  - A better combination that keeps as many of your legs as possible and pays about the same.
+  - A suggested pick every time. It keeps as many of your legs as possible, pays about the same, and says what to replace, with what, and why (our chance and our model against the price of each leg). It's labelled honestly: "better than yours, still a pass", or "the closest option, not better than yours".
+  - Thin markets (few contracts open) can be suggested, with a warning to check the price on Kalshi first. Bets left out for other reasons (injury news, the model far from Kalshi) are suggested only when nothing else fits, and the reason is shown.
   - A final call, which can still be "pass unless your app pays +X or more".
 - **The verdict is honest about its limits.** Our models haven't beaten Kalshi's prices, so most chances are Kalshi's own (NBA player props: exactly Kalshi's). Legs from the same game are multiplied as if unrelated, and the page says so. Long shots under 12¢, legs over 90¢, wide books and bets the site left out of its own picks (thin markets, injuries, a model far from Kalshi) are named. Started games and both sides of one bet are blocked.
 - **Every open bet is listed, not just the builder's pool.** Each NFL, NBA and college football refresh writes `model/nfl_menu_results.json`, `nba_menu_results.json` and `cfb_menu_results.json`. These hold both sides of every contract priced 3–97¢, as compact rows, and the page loads them only when you open Rate my bet. Until the first refresh after this change, the picker uses the picks file's own legs.

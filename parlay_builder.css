@@ -52,3 +52,4 @@
 .pb-call.pb-good b{color:var(--jl-best)}.pb-call.pb-ok b{color:var(--jl-lean)}.pb-call.pb-bad b{color:var(--jl-neg)}
 .pb-suggest .dp-stat b{font-size:17px}
 .pb-flagtag{font-size:12px;font-weight:700;color:var(--jl-warn);white-space:nowrap}
+.pb-swaps{margin:6px 0 8px;padding-left:20px;font-size:14px;line-height:1.5}.pb-swaps li{margin:4px 0}.pb-flagnote{color:var(--jl-warn)}

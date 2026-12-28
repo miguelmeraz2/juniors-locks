@@ -230,7 +230,7 @@ const kl = (id, game, ask, extra = {}) => leg(id, game, ask + 0.01, ask - 0.005,
   assert.match(r.headline, /^Close call at −104\. We give it a 50% chance, so it would need to pay \+102 or better\.$/);
   r = PB.rate([menu[0], menu[1]], menu, { now: NOW });
   assert.equal(r.grade, "bad"); // 0.94 of fair
-  assert.match(r.call, /^Pass unless your app pays \+308 or more\.$/);
+  assert.match(r.call, /^Pass unless your app pays \+308 or more\./);
   // A leg the model likes (55% on a 51¢ cost) makes a good bet.
   const edge = kl("e", "G4", 0.5, { prob: 0.56 });
   r = PB.rate([edge], menu.concat(edge), { now: NOW });
@@ -276,10 +276,24 @@ const kl = (id, game, ask, extra = {}) => leg(id, game, ask + 0.01, ask - 0.005,
   // Nothing better open: no suggestion, and the reason.
   const lone = PB.rate([ml, yds], [ml, yds], { now: NOW });
   assert.equal(lone.suggestion, null);
-  // A leg the site left out of its picks can be rated (with the reason) but is never suggested.
+  // junior (Dec 27): always give a suggested pick, even on a thin market. A thin-market leg is
+  // suggested like any other, with the warning; one left out for another reason only as the
+  // closest option when nothing else fits.
+  const thin = kl("Meyers 25+", g, 0.76, { kind: "prop", prob: 0.78, flag: "Thin market: 25 contracts open." });
+  const t = PB.rate([ml, yds], [ml, yds, thin], { now: NOW });
+  assert.deepEqual(t.suggestion.added.map((l) => l.id), ["Meyers 25+"]);
+  assert.equal(t.suggestion.fallback, false);
+  assert.equal(t.suggestion.flagged.length, 1);
   const flagged = kl("Meyers 25+", g, 0.76, { kind: "prop", prob: 0.78, flag: "Model 80% vs Kalshi 75%: gap too large." });
   const f = PB.rate([ml, yds], [ml, yds, flagged], { now: NOW });
-  assert.equal(f.suggestion, null);
+  assert.equal(f.suggestion.fallback, true);
+  assert.equal(f.suggestion.better, true);
+  assert.deepEqual(f.suggestion.dropped.map((l) => l.id), ["Washington 50+"]);
+  // Nothing beats the user's bet: the closest is still shown, marked not better.
+  const worse2 = kl("Washington 40+", g, 0.85, { kind: "prop", prob: 0.8 });
+  const nb = PB.rate([ml, yds], [ml, yds, worse2], { now: NOW });
+  assert.ok(nb.suggestion && nb.suggestion.better === false && nb.suggestion.fallback === true);
+  assert.match(nb.call, /Nothing similar open now beats your bet; the closest option is below\./);
   const f2 = PB.rate([ml, flagged], [ml, yds, flagged], { now: NOW });
   assert.ok(f2.notes.some((x) => /left this out of our own picks\. Model 80%/.test(x.text)));
   assert.notEqual(f2.grade, "good");

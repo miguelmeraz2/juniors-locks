@@ -338,6 +338,10 @@
      Returns {legs, n, decimal, american, prob, market, alone, fair, ev, grade, headline, call,
      weak, notes: [{level, text}], best, more, ratio, suggestion, sameGame, kind} or {error}.
      suggestion: {legs, kept, added, dropped, prob, decimal, american, fair, ev, alone, more, sameGame}. */
+  // junior (Dec 27): suggest a leg "even though there is not enough contracts for it". A leg left
+  // out only for a thin market can be suggested, with a warning; other reasons (injury news, the
+  // model far from Kalshi) only when nothing else fits.
+  const thinOnly = (f) => /^thin market[^.]*\.$/i.test(String(f).trim());
   const CLOSE = 0.95; // a close call: our chance x payout within 5% of fair
   const NEAR = 0.95; // a similar bet may pay up to 5% less profit than the user's ("almost the same")
   function rate(mine, pool, opt) {
@@ -407,7 +411,7 @@
     const kind = kinds.size === 1 ? [...kinds][0] : "all";
     const fine = (l) =>
       l && Number.isFinite(l.prob) && l.prob > 0 && l.prob < 1 && Number.isFinite(l.price) && inRange(Number.isFinite(l.ask) && l.ask > 0 ? l.ask : l.price) &&
-      !(Number.isFinite(l.ask) && Number.isFinite(l.bid) && l.bid > 0 && l.ask - l.bid > maxGap(l.ask) + 1e-9) && !(l.start && l.start < now) && !l.flag;
+      !(Number.isFinite(l.ask) && Number.isFinite(l.bid) && l.bid > 0 && l.ask - l.bid > maxGap(l.ask) + 1e-9) && !(l.start && l.start < now) && (!l.flag || thinOnly(l.flag));
     const ids = new Set();
     const cands = [];
     for (const l of (pool || []).concat(legs))
@@ -441,43 +445,70 @@
     let suggestion = null;
     const keepable = legs.filter((l) => fine(l) && !started.includes(l) && contracts.get(contract(l)) === 1);
     const N = more ? n + 1 : n;
-    const loNear = 1 + (decimal - 1) * NEAR;
-    for (let k = Math.min(N - 1, keepable.length); k >= 0 && !suggestion; k--) {
-      let top = null;
-      const pick = (from, chosen) => {
-        if (chosen.length === k) {
-          const kept = new Set(chosen.map(groupOf));
-          if (chosen.length - kept.size > 0 && ![...kept].every((g) => sameGroups.has(g))) return;
-          const skip = new Set([...kept].filter((g) => !sameGroups.has(g)));
-          const used = new Set(chosen.map(contract));
-          const mult = chosen.reduce((a, l) => a / l.price, 1);
-          const r = bestOf(cands.filter((c) => !used.has(contract(c)) && !legs.some((x) => x.id === c.id && !chosen.includes(x))), N - k, loNear, hi, skip, mult);
-          if (!r) return;
-          const all = chosen.map((l) => Object.assign({}, l, { lp: Math.log(l.prob), ld: -Math.log(l.price) })).concat(r.legs);
-          const lp = all.reduce((a, l) => a + l.lp, 0),
-            ld = all.reduce((a, l) => a + l.ld, 0);
-          if (!top || lp + ld > top.lp + top.ld) top = { legs: all, lp, ld, kept: chosen };
-          return;
-        }
-        for (let i = from; i < keepable.length; i++) pick(i + 1, chosen.concat(keepable[i]));
-      };
-      pick(0, []);
-      if (!top) continue;
-      const sg = pack(top);
-      sg.sameGame = new Set(sg.legs.map(groupOf)).size < sg.legs.length;
-      // Better means it returns clearly more (3%). One that removes every problem the user's bet
-      // has (same-game guess, long shot, dear leg) only has to be about as good as the best.
-      const clean = !sg.sameGame && cap !== "good";
-      const bar = clean && best ? Math.min(evCmp * BETTER, best.ev * GOOD) : evCmp * BETTER;
-      if (sg.ev >= bar - 1e-12) {
+    // One pass of the search: the best similar bet keeping k of the user's legs, largest k first.
+    // accept(sg) says whether a result is good enough; the first k with one wins.
+    const similar = (pool, lo2, hi2, accept) => {
+      for (let k = Math.min(N - 1, keepable.length); k >= 0; k--) {
+        let top = null;
+        const pick = (from, chosen) => {
+          if (chosen.length === k) {
+            const kept = new Set(chosen.map(groupOf));
+            if (chosen.length - kept.size > 0 && ![...kept].every((g) => sameGroups.has(g))) return;
+            const skip = new Set([...kept].filter((g) => !sameGroups.has(g)));
+            const used = new Set(chosen.map(contract));
+            const mult = chosen.reduce((a, l) => a / l.price, 1);
+            const r = bestOf(pool.filter((c) => !used.has(contract(c)) && !legs.some((x) => x.id === c.id && !chosen.includes(x))), N - k, lo2, hi2, skip, mult);
+            if (!r) return;
+            const all = chosen.map((l) => Object.assign({}, l, { lp: Math.log(l.prob), ld: -Math.log(l.price) })).concat(r.legs);
+            const lp = all.reduce((a, l) => a + l.lp, 0),
+              ld = all.reduce((a, l) => a + l.ld, 0);
+            if (!top || lp + ld > top.lp + top.ld) top = { legs: all, lp, ld, kept: chosen };
+            return;
+          }
+          for (let i = from; i < keepable.length; i++) pick(i + 1, chosen.concat(keepable[i]));
+        };
+        pick(0, []);
+        if (!top) continue;
+        const sg = pack(top);
+        sg.sameGame = new Set(sg.legs.map(groupOf)).size < sg.legs.length;
+        if (!accept(sg)) continue;
         const keptIds = new Set(top.kept.map((l) => l.id));
         sg.kept = sg.legs.filter((l) => keptIds.has(l.id));
         sg.added = sg.legs.filter((l) => !keptIds.has(l.id));
         sg.dropped = legs.filter((l) => !keptIds.has(l.id)).map(tidy);
         sg.more = more;
-        suggestion = sg;
+        sg.flagged = sg.legs.filter((l) => l.flag);
+        sg.better = sg.ev > evCmp * (1 + 1e-9);
+        return sg;
       }
-    }
+      return null;
+    };
+    const loNear = 1 + (decimal - 1) * NEAR;
+    // Better means it returns clearly more (3%). One that removes every problem the user's bet
+    // has (same-game guess, long shot, dear leg) only has to be about as good as the best.
+    suggestion = similar(cands, loNear, hi, (sg) => {
+      const clean = !sg.sameGame && cap !== "good";
+      const bar = clean && best ? Math.min(evCmp * BETTER, best.ev * GOOD) : evCmp * BETTER;
+      return sg.ev >= bar - 1e-12;
+    });
+    // v0.21.52 (junior, Dec 27: "i want it to give a suggested pick"): always show one. If no bet
+    // passes the rules above, show the closest similar bet anyway, labelled for what it is: legs
+    // the site left out of its picks (thin markets...) are allowed, the payout band is a little
+    // wider, and the page says whether it beats the user's bet and whether it is still a pass.
+    if (!suggestion && !broken) {
+      const loose = [];
+      const seen = new Set(cands.map((c) => c.id));
+      for (const l of pool || [])
+        if (!seen.has(l.id) && l.flag && fine(Object.assign({}, l, { flag: null })) && (kind === "all" || l.kind === kind)) {
+          seen.add(l.id);
+          loose.push(Object.assign({}, l, { lp: Math.log(l.prob), ld: -Math.log(l.price) }));
+        }
+      const all = cands.concat(loose);
+      const band = (a, b) => similar(all, 1 + (decimal - 1) * a, Math.max(hi, 1 + (decimal - 1) * b), () => true);
+      // Clean and thin-market legs first; legs left out for other reasons only if nothing else fits.
+      suggestion = similar(cands, loNear, hi, () => true) || similar(all, loNear, hi, () => true) || band(0.85, 1.6) || band(0.5, 2.5);
+      if (suggestion) suggestion.fallback = true;
+    } else if (suggestion) suggestion.fallback = false;
     if (!best && !suggestion && !broken) {
       const open = new Set(cands.map(groupOf)).size;
       notes.push({
@@ -498,11 +529,15 @@
       : word + " at " + amOf(decimal) + ". We give it a " + pct(prob, prob < 0.1 ? 1 : 0) + " chance, so it " + (grade === "good" ? "only needs to pay " : "would need to pay ") + amOf(fair) + " or better.";
     let call;
     if (broken) call = suggestion ? "Take the bet below instead." : "Fix the legs noted below first.";
-    else if (grade === "good") call = "Worth a bet at this price" + (suggestion ? ", though the one below is better." : ".");
+    else if (grade === "good") call = "Worth a bet at this price" + (suggestion && suggestion.better ? ", though the one below is better." : ".");
+    else if (suggestion && suggestion.better)
+      call =
+        "The " + (suggestion.kept.length ? "swap" : "bet") + " below is better" +
+        (suggestion.ev >= 1 - 1e-9 ? " and worth a bet." : ", but still a pass unless your app pays " + amOf(suggestion.fair) + " or more.");
     else
       call =
-        (suggestion ? "The " + (suggestion.kept.length ? "swap" : "bet") + " below is better" + (suggestion.ev >= 1 - 1e-9 ? " and worth a bet." : ", but still a pass") : "Pass") +
-        (suggestion && suggestion.ev >= 1 - 1e-9 ? "" : " unless your app pays " + amOf(suggestion ? suggestion.fair : fair) + " or more.");
+        "Pass unless your app pays " + amOf(fair) + " or more." +
+        (suggestion ? " Nothing similar open now beats your bet; the closest option is below." : "");
     return { legs: legs.map(tidy), n, what, decimal, american: amOf(decimal), prob, market, alone, fair, ev, grade, word, headline, call, weak: weak && tidy(weak), notes, best, more, ratio, suggestion, sameGame: same.length > 0, kind };
   }
 
@@ -902,29 +937,60 @@
       if (sg) {
         const box2 = el("div", null, out, "pb-suggest");
         const kept = sg.kept.length;
-        el(
-          "h3",
-          (sg.more ? "Try " + sg.legs.length + " legs instead" : kept ? "Better combination (keeps " + kept + " of your " + r.n + " legs)" : "Better bet at this payout") + ": " + sg.american,
-          box2,
-        );
+        const title = sg.better
+          ? sg.ev >= 1 - 1e-9
+            ? "Suggested pick, worth a bet"
+            : "Suggested pick: better than yours, still a pass"
+          : "Suggested pick: the closest option, not better than yours";
+        el("h3", title + " · " + sg.american + (sg.more ? " (" + sg.legs.length + " legs)" : kept ? " (keeps " + kept + " of your " + r.n + " legs)" : ""), box2);
         const s2 = el("div", null, box2, "dp-sum");
         const st = (val, k) => {
           const d = el("div", null, s2, "dp-stat");
           el("b", val, d);
           el("span", k, d);
         };
-        st(sg.american, Math.abs(sg.decimal - r.decimal) / r.decimal < 0.03 ? "pays (almost the same)" : sg.decimal > r.decimal ? "pays (more)" : "pays");
+        const rel = (sg.decimal - r.decimal) / (r.decimal - 1);
+        st(sg.american, Math.abs(rel) < 0.05 ? "pays (almost the same as yours)" : rel > 0 ? "pays (more than yours)" : "pays (less than yours, " + r.american + ")");
         st(p1(sg.prob), (sg.sameGame ? "our chance (same game: rough)" : "our chance") + " · yours " + p1(r.prob));
         st(amOf(sg.fair), "should pay at least");
         if (sg.alone != null) st(p1(sg.alone), "our model alone");
+        // What to replace and why (junior, Dec 27): each dropped leg against the leg that takes its place.
+        const left = sg.added.slice();
+        const pairs = sg.dropped.map((d) => {
+          let k2 = left.findIndex((a) => groupOf(a) === groupOf(d));
+          if (k2 < 0) k2 = 0;
+          return [d, left.splice(k2, 1)[0] || null];
+        });
+        for (const a of left) pairs.push([null, a]);
+        const view = (l) => pct(l.prob) + (l.alone != null ? " (our model alone " + pct(l.alone) + ")" : "") + " for a price of about " + pct(l.price);
+        const sw = el("ul", null, box2, "pb-swaps");
+        for (const [d, a] of pairs) {
+          const li = el("li", null, sw);
+          if (d && a) {
+            el("b", "Replace " + d.label + " with " + a.label + ". ", li);
+            const gain = a.prob / a.price - d.prob / d.price;
+            el(
+              "span",
+              "Why: we give " + a.label + " " + view(a) + ", against " + view(d) + " for " + d.label + "." +
+                (gain > 0.001 ? " That is more chance for each dollar you put in." : gain < -0.001 ? " That is a little less chance per dollar, but it keeps the payout where you want it." : " About the same value per dollar.") +
+                (d.alone != null && a.alone != null && a.alone - a.price > d.alone - d.price + 0.01 ? " Our model alone likes it more too, though that’s only a hint." : ""),
+              li,
+            );
+          } else if (a) {
+            el("b", "Add " + a.label + ". ", li);
+            el("span", "Why: no single bet in our price rules pays " + r.american + " without a long shot, so a second leg gets there. We give it " + view(a) + ".", li);
+          } else if (d) {
+            el("b", "Drop " + d.label + ". ", li);
+          }
+          if (a && a.flag)
+            el("span", " Heads up: " + a.flag + (thinOnly(a.flag) ? " With few contracts open, the price can move when you buy, so check it on Kalshi first." : " We left it out of our own picks for that reason."), li, "pb-flagnote");
+        }
         const why = [];
-        if (sg.more) why.push("No single bet in our price rules pays " + r.american + ", so this gets there with one more leg and no long shot.");
         if (r.sameGame && !sg.sameGame) why.push("Its legs are from different games, so its chance isn’t a same-game guess.");
-        if (sg.ev < r.ev - 1e-9) why.push("It returns a little less on paper, but without the problems noted above.");
+        if (!sg.better) why.push("Nothing open now that pays about " + r.american + " beats your bet, so this is the closest alternative, shown so you can compare.");
         if (why.length) el("p", why.join(" "), box2, "picks-note");
         const keptIds = new Set(sg.kept.map((l) => l.id));
         legList(box2, sg.legs, (l) => (keptIds.has(l.id) ? "yours" : "new"));
-        if (sg.dropped.length) el("p", "Swaps out: " + sg.dropped.map((l) => l.label).join(", ") + ".", box2, "picks-note");
         const act = actions(box2, sg.legs, sg.legs.length === 1 ? "bet" : "parlay");
         const use = el("button", "Use this bet", act);
         use.type = "button";
