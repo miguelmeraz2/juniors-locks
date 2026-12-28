@@ -280,6 +280,7 @@
         player: v("player") || null,
         alone: ix.model_alone != null && v("model_alone") != null ? +v("model_alone") : null,
         flag: ix.flag != null && v("flag") ? String(v("flag")) : null, // why the site left it out of its own picks
+        team: ix.team != null ? v("team") || null : null,
         priced: true,
       });
     }
@@ -296,6 +297,28 @@
     return menus[file].then((m) => fromMenu(m, picks));
   }
 
+  // v0.21.53: team nicknames for the search ("giants", "jaguars", "lakers"); bets name teams by
+  // city or code. Keys are the codes in a leg's game ("NYG @ DET").
+  const NICK = {
+    nfl: "ARI Cardinals,ATL Falcons,BAL Ravens,BUF Bills,CAR Panthers,CHI Bears,CIN Bengals,CLE Browns,DAL Cowboys,DEN Broncos,DET Lions,GB Packers Green Bay,HOU Texans,IND Colts,JAX Jaguars Jags Jacksonville,KC Chiefs Kansas City,LV Raiders Las Vegas,LAC Chargers,LA Rams,LAR Rams,MIA Dolphins,MIN Vikings,NE Patriots New England,NO Saints New Orleans,NYG Giants,NYJ Jets,PHI Eagles,PIT Steelers,SF 49ers Niners San Francisco,SEA Seahawks,TB Buccaneers Bucs Tampa Bay,TEN Titans,WAS Commanders Washington",
+    nba: "ATL Hawks,BOS Celtics,BKN Nets,CHA Hornets,CHI Bulls,CLE Cavaliers Cavs,DAL Mavericks Mavs,DEN Nuggets,DET Pistons,GSW Warriors Golden State,HOU Rockets,IND Pacers,LAC Clippers,LAL Lakers,MEM Grizzlies,MIA Heat,MIL Bucks,MIN Timberwolves Wolves,NOP Pelicans,NYK Knicks,OKC Thunder,ORL Magic,PHI 76ers Sixers,PHX Suns,POR Trail Blazers,SAC Kings,SAS Spurs San Antonio,TOR Raptors,UTA Jazz,WAS Wizards",
+  };
+  const NICKS = {};
+  for (const [sp, list] of Object.entries(NICK))
+    for (const t of list.split(",")) {
+      const [code, ...rest] = t.split(" ");
+      NICKS[sp + ":" + code] = rest.join(" ");
+    }
+  // The bet's own words, with its team's nickname ("New York G wins" + "giants").
+  function labelText(l) {
+    const sp = String(l.group || "").split(":")[0];
+    return words(l.label + " " + (l.team ? NICKS[sp + ":" + l.team] || "" : ""));
+  }
+  function searchText(l) {
+    const sp = String(l.group || "").split(":")[0];
+    const codes = String(l.game || "").split(/\s*(?:@|vs\.?)\s*/);
+    return words(l.label + " " + l.game + " " + (l.player || "") + " " + codes.map((c) => NICKS[sp + ":" + c] || "").join(" "));
+  }
   const GOOD = 0.97; // expected return within 3% of the best open bet at this payout
   const OK = 0.9; // within 10%
   const BETTER = 1.03; // a suggestion must return at least 3% more than the user's bet
@@ -412,10 +435,15 @@
     const fine = (l) =>
       l && Number.isFinite(l.prob) && l.prob > 0 && l.prob < 1 && Number.isFinite(l.price) && inRange(Number.isFinite(l.ask) && l.ask > 0 ? l.ask : l.price) &&
       !(Number.isFinite(l.ask) && Number.isFinite(l.bid) && l.bid > 0 && l.ask - l.bid > maxGap(l.ask) + 1e-9) && !(l.start && l.start < now) && (!l.flag || thinOnly(l.flag));
+    // Same sport(s) as the user's legs ("nfl:2026-12-28:NYGDET" -> nfl), so an NFL parlay on the
+    // Today page isn't answered with a college game.
+    const sportOf = (l) => (String(groupOf(l)).includes(":") ? String(groupOf(l)).split(":")[0] : null);
+    const sports = new Set(legs.map(sportOf));
+    const sameSport = (l) => sports.has(null) || sports.has(sportOf(l));
     const ids = new Set();
     const cands = [];
     for (const l of (pool || []).concat(legs))
-      if (!ids.has(l.id) && fine(l) && (kind === "all" || l.kind === kind)) {
+      if (!ids.has(l.id) && fine(l) && (kind === "all" || l.kind === kind) && sameSport(l)) {
         ids.add(l.id);
         cands.push(Object.assign({}, l, { lp: Math.log(l.prob), ld: -Math.log(l.price) }));
       }
@@ -471,7 +499,6 @@
         if (!top) continue;
         const sg = pack(top);
         sg.sameGame = new Set(sg.legs.map(groupOf)).size < sg.legs.length;
-        if (!accept(sg)) continue;
         const keptIds = new Set(top.kept.map((l) => l.id));
         sg.kept = sg.legs.filter((l) => keptIds.has(l.id));
         sg.added = sg.legs.filter((l) => !keptIds.has(l.id));
@@ -479,6 +506,7 @@
         sg.more = more;
         sg.flagged = sg.legs.filter((l) => l.flag);
         sg.better = sg.ev > evCmp * (1 + 1e-9);
+        if (!accept(sg)) continue;
         return sg;
       }
       return null;
@@ -486,11 +514,14 @@
     const loNear = 1 + (decimal - 1) * NEAR;
     // Better means it returns clearly more (3%). One that removes every problem the user's bet
     // has (same-game guess, long shot, dear leg) only has to be about as good as the best.
-    suggestion = similar(cands, loNear, hi, (sg) => {
+    const strict = (sg) => {
       const clean = !sg.sameGame && cap !== "good";
       const bar = clean && best ? Math.min(evCmp * BETTER, best.ev * GOOD) : evCmp * BETTER;
       return sg.ev >= bar - 1e-12;
-    });
+    };
+    // Legs with no warning first; thin markets only if that finds nothing.
+    const plain = cands.filter((c) => !c.flag);
+    suggestion = similar(plain, loNear, hi, strict) || (plain.length < cands.length ? similar(cands, loNear, hi, strict) : null);
     // v0.21.52 (junior, Dec 27: "i want it to give a suggested pick"): always show one. If no bet
     // passes the rules above, show the closest similar bet anyway, labelled for what it is: legs
     // the site left out of its picks (thin markets...) are allowed, the payout band is a little
@@ -499,14 +530,17 @@
       const loose = [];
       const seen = new Set(cands.map((c) => c.id));
       for (const l of pool || [])
-        if (!seen.has(l.id) && l.flag && fine(Object.assign({}, l, { flag: null })) && (kind === "all" || l.kind === kind)) {
+        if (!seen.has(l.id) && l.flag && fine(Object.assign({}, l, { flag: null })) && (kind === "all" || l.kind === kind) && sameSport(l)) {
           seen.add(l.id);
           loose.push(Object.assign({}, l, { lp: Math.log(l.prob), ld: -Math.log(l.price) }));
         }
       const all = cands.concat(loose);
       const band = (a, b) => similar(all, 1 + (decimal - 1) * a, Math.max(hi, 1 + (decimal - 1) * b), () => true);
       // Clean and thin-market legs first; legs left out for other reasons only if nothing else fits.
-      suggestion = similar(cands, loNear, hi, () => true) || similar(all, loNear, hi, () => true) || band(0.85, 1.6) || band(0.5, 2.5);
+      const better = (sg) => sg.better;
+      suggestion =
+        similar(plain, loNear, hi, better) || similar(cands, loNear, hi, better) || similar(all, loNear, hi, better) ||
+        similar(plain, loNear, hi, () => true) || similar(cands, loNear, hi, () => true) || similar(all, loNear, hi, () => true) || band(0.85, 1.6) || band(0.5, 2.5);
       if (suggestion) suggestion.fallback = true;
     } else if (suggestion) suggestion.fallback = false;
     if (!best && !suggestion && !broken) {
@@ -800,10 +834,24 @@
       }
       const now = Date.now();
       const hits = menu.filter(
-        (l) => (kSel.value === "all" || l.kind === kSel.value) && !(l.start && l.start < now) && terms.every((t) => words(l.label + " " + l.game + " " + (l.player || "")).includes(t)),
+        (l) => (kSel.value === "all" || l.kind === kSel.value) && !(l.start && l.start < now) && terms.every((t) => (l._q || (l._q = searchText(l))).includes(t)),
       );
-      hits.sort((a, b) => (a.start || 0) - (b.start || 0) || String(a.game).localeCompare(b.game) || String(a.label).localeCompare(b.label, undefined, { numeric: true }));
-      if (!hits.length) el("li", "No open bets match “" + q.value.trim() + "”.", list, "pb-empty");
+      const inLabel = (l) => (terms.every((t) => (l._ql || (l._ql = labelText(l))).includes(t)) ? 0 : 1);
+      hits.sort((a, b) => inLabel(a) - inLabel(b) || (a.start || 0) - (b.start || 0) || String(a.game).localeCompare(b.game) || String(a.label).localeCompare(b.label, undefined, { numeric: true }));
+      if (!hits.length) {
+        // Say why (junior searched Malik Nabers and saw nothing): started, or not in the list at all.
+        const all = menu.filter((l) => terms.every((t) => (l._q || (l._q = searchText(l))).includes(t)));
+        const days = [...new Set(menu.filter((l) => l.start && l.start >= now).map((l) => l.start).sort((x, y) => x - y).map((t) => new Date(t).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })))];
+        el(
+          "li",
+          all.length
+            ? "“" + q.value.trim() + "”: that game has started" + (kSel.value !== "all" ? " or these bets are another type" : "") + ", so Kalshi’s pregame bets on it are closed."
+            : "No open bets match “" + q.value.trim() + "”. This list has Kalshi’s bets on games that haven’t started" + (days.length ? " (" + days.slice(0, 6).join(" · ") + (days.length > 6 ? " …" : "") + ")" : "") +
+                ". The game may be over or not listed on Kalshi yet, the player may be out, or check the spelling.",
+          list,
+          "pb-empty",
+        );
+      }
       for (const l of hits.slice(0, MAX_SHOWN)) {
         const li = el("li", null, list);
         const b = el("button", null, li, "pb-add");
@@ -1029,6 +1077,6 @@
     };
   }
 
-  window.JLParlayBuilder = { build, rate, fromMenu, loadMenu, words, parseOdds, fromPicksFile, fromLaLiga, fromSoccer: fromLaLiga, fromCDL, mount, TARGETS, amOf, decOf, hiOf };
+  window.JLParlayBuilder = { build, rate, fromMenu, loadMenu, words, searchText, parseOdds, fromPicksFile, fromLaLiga, fromSoccer: fromLaLiga, fromCDL, mount, TARGETS, amOf, decOf, hiOf };
   if (typeof module !== "undefined") module.exports = window.JLParlayBuilder;
 })();

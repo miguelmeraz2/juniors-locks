@@ -281,7 +281,7 @@ POOL_KEYS = ('ticker', 'url', 'side', 'label', 'kind', 'stat', 'sport', 'game', 
 # own file (e.g. model/nba_menu_results.json) as rows, not objects, so the page loads it only when
 # the user opens Rate my bet and the picks file stays the same size.
 MENU_PRICE = (0.03, 0.97)
-MENU_FIELDS = ('ticker', 'side', 'label', 'kind', 'game', 'ask', 'bid', 'fee', 'market_prob', 'model_prob', 'url', 'player', 'model_alone', 'flag')
+MENU_FIELDS = ('ticker', 'side', 'label', 'kind', 'game', 'ask', 'bid', 'fee', 'market_prob', 'model_prob', 'url', 'player', 'model_alone', 'flag', 'team')
 FLAG_WORDS = {'thin': 'Thin market: few contracts open.', 'wide': 'Wide gap between the buy and sell price.'}
 
 
@@ -311,7 +311,7 @@ def bet_menu(legs: list[dict], sport: str, generated_at: str, min_open_interest:
             urls[url] = len(urls)
         rows.append([lg['ticker'], key[1], lg.get('label'), 1 if lg.get('kind') == 'prop' else 0, games[gk][0],
                      lg['ask'], lg['bid'], lg.get('fee') or 0, lg.get('market_prob'), lg['model_prob'], urls[url],
-                     lg.get('player'), _alone(lg), ' '.join(dict.fromkeys(flags)) or None])
+                     lg.get('player'), _alone(lg), ' '.join(dict.fromkeys(flags)) or None, lg.get('team')])
     rows.sort(key=lambda r: (r[4], r[3], r[2] or ''))
     return dict(schema=1, sport=sport, generated_at=generated_at, fields=list(MENU_FIELDS),
                 games=[g for _, g in sorted(games.values())], urls=list(urls), legs=rows)
@@ -323,6 +323,39 @@ def _alone(lg: dict):
     if a is None or (lg.get('market_prob') is not None and abs(a - lg['market_prob']) < 1e-9):
         return None
     return round(a, 4)
+
+
+def menu_dates(snap: dict, target: str, days: int) -> list[str]:
+    """v0.21.53: later dates in the Kalshi snapshot, up to `days` after target, whose bets also go
+    in the Rate my bet menu (a Sunday file still lists Monday night's game)."""
+    from datetime import date, timedelta
+    last = (date.fromisoformat(target) + timedelta(days=days)).isoformat()
+    return sorted({m['date'] for m in snap.get('markets', []) if m.get('date') and target < m['date'] <= last})
+
+
+def merge_menus(menus: list[dict]) -> dict | None:
+    """One menu from several (the target day's and the days after it), keeping the first copy of a leg."""
+    menus = [m for m in menus if m]
+    if not menus:
+        return None
+    out = dict(menus[0], games=[], urls=[], legs=[])
+    gix, uix, seen = {}, {}, set()
+    for m in menus:
+        for r in m['legs']:
+            key = (r[0], r[1])
+            if key in seen:
+                continue
+            seen.add(key)
+            g = m['games'][r[4]]
+            if g[0] not in gix:
+                gix[g[0]] = len(out['games']); out['games'].append(g)
+            u = m['urls'][r[10]]
+            if u not in uix:
+                uix[u] = len(out['urls']); out['urls'].append(u)
+            r = list(r); r[4] = gix[g[0]]; r[10] = uix[u]
+            out['legs'].append(r)
+    out['dates'] = sorted({g[0].split(':')[1] for g in out['games'] if g[0] and g[0].count(':') >= 2})
+    return out
 
 
 def write_menu(out: dict, path) -> None:

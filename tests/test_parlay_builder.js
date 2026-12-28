@@ -218,6 +218,9 @@ const kl = (id, game, ask, extra = {}) => leg(id, game, ask + 0.01, ask - 0.005,
   assert.equal(w.url, "https://kalshi.com/x");
   assert.equal(PB.fromMenu(null, { parlay_pool: [] }).length, 0); // no menu file: the picks file's legs
   assert.equal(PB.words("Nikola Jokić"), "nikola jokic");
+  // Team nicknames find a team's bets (junior: "giants").
+  assert.ok(PB.searchText({ label: "New York G wins", game: "NYG @ DET", group: "nfl:2026-12-28:NYGDET" }).includes("giants"));
+  assert.ok(PB.searchText({ label: "LeBron James: 25+ points", game: "LAL @ BOS", group: "nba:2026-12-28:LALBOS", player: "LeBron James" }).includes("lakers"));
 }
 {
   // Graded against fair odds: our chance x payout. Kalshi's fee and spread make a plain bet a
@@ -299,6 +302,13 @@ const kl = (id, game, ask, extra = {}) => leg(id, game, ask + 0.01, ask - 0.005,
   assert.notEqual(f2.grade, "good");
   assert.ok(lone.notes.some((x) => /Only 1 game has open bets/.test(x.text)), JSON.stringify(lone.notes));
   assert.match(lone.call, /^Pass unless your app pays/);
+}
+{
+  // Suggestions stay in the user's sport (the Today page pools every sport).
+  const nfl1 = kl("N1", "nfl:1:AB", 0.5, { group: "nfl:1:AB", prob: 0.4 }), nfl2 = kl("N2", "nfl:1:CD", 0.5, { group: "nfl:1:CD" });
+  const cfb = kl("C1", "cfb:1:XY", 0.5, { group: "cfb:1:XY", prob: 0.6 });
+  const r = PB.rate([nfl1, nfl2], [nfl1, nfl2, cfb, kl("N3", "nfl:1:EF", 0.5, { group: "nfl:1:EF", prob: 0.49 })], { now: NOW });
+  assert.ok(r.suggestion && r.suggestion.legs.every((l) => l.group.startsWith("nfl:")), JSON.stringify(r.suggestion && r.suggestion.legs.map((l) => l.id)));
 }
 {
   // Long shots, near-certain legs, both sides of one bet, and started games.

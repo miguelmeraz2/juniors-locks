@@ -808,7 +808,15 @@ def main():
     if not (a.snapshot or a.offline):
         (cache / f'nba_kalshi_{target}.json').write_text(json.dumps(snap))
     out = build(target, snap, p, bt, model)
-    kalshi.write_menu(out, a.output.with_name('nba_menu_results.json'))  # every clean leg, for Rate my bet
+    # v0.21.53: Rate my bet also lists tomorrow's NBA games.
+    menus = [out.get('bet_menu')]
+    for day in kalshi.menu_dates(snap, target, 1):
+        try:
+            menus.append(build(day, snap, p, bt, model).get('bet_menu'))
+        except Exception as e:  # the main file is still right; say what the list is missing
+            print(f'Rate my bet list: {day} skipped ({type(e).__name__}: {e})', file=sys.stderr)
+    out['bet_menu'] = kalshi.merge_menus(menus)
+    kalshi.write_menu(out, a.output.with_name('nba_menu_results.json'))  # every open bet, for Rate my bet
     tmp = a.output.with_suffix('.tmp'); tmp.write_text(json.dumps(out, indent=1, allow_nan=False)); tmp.replace(a.output)
     print(f"Saved {a.output.name}: {len(out['games'])} games on {target}, {len(out['top_picks'])} model picks, data through {out['data_through']}.")
     pr = out['parlay']

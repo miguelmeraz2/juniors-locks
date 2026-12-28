@@ -8,6 +8,9 @@ JOBS={'nfl-team':('ensemble.py','nfl_results.json'), 'nfl-players':('nfl_players
 PICKS_INPUTS={'picks-daily':('nfl_results.json','nfl_players_results.json','nfl_yards_results.json','cdl_results.json','tracker_results.json'), 'picks-nba':('nba_injuries_results.json','nba_kalshi_backtest.json'), 'picks-cfb':('cfb_results.json','tracker_results.json')}
 # v0.21.41: the pick record, the call log and the Performance page's numbers, in that order.
 RECORD_JOBS=('picks-tracker','picks-calls','picks-performance')
+# v0.21.53: extra files a job writes next to its main one (Rate my bet's list of every open bet),
+# copied out of the staging folder once the main file passes its checks.
+EXTRA_OUTPUTS={'picks-daily':('nfl_menu_results.json',), 'picks-nba':('nba_menu_results.json',), 'picks-cfb':('cfb_menu_results.json',)}
 # Forecast jobs read the published player history of the same sport; they run after it in JOBS order.
 FORECAST_JOBS={'nfl-player-forecast','nba-player-forecast'}
 def now(): return dt.datetime.now(dt.timezone.utc).isoformat()
@@ -279,6 +282,8 @@ def main():
                         if archive.exists(): shutil.copy2(archive,run/archive.name)
                         atomic(stage/archive.name,archive)
                     atomic(stage/filename,dest)
+                    for extra in EXTRA_OUTPUTS.get(job,()):
+                        if (stage/extra).exists(): atomic(stage/extra,ROOT/extra)
                     entry.update(state='completed',last_success=now(),summary=info,error=None)
                     if job=='cdl-team' and not a.offline:
                         # v0.21.6: team logos for the CDL page; never fails the refresh (badges are shown instead).
