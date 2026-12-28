@@ -393,11 +393,16 @@
   async function drawBuilder() {
     const FILES = { NFL: "daily_picks", NBA: "nba_picks", NCAAF: "cfb_picks", EPL: "epl", LALIGA: "laliga" };
     const ids = Object.keys(FILES), pools = {};
-    await Promise.all(ids.map(async (id) => (pools[id] = PB[id === "EPL" || id === "LALIGA" ? "fromSoccer" : "fromPicksFile"](await file(FILES[id])))));
+    const raw = {};
+    await Promise.all(ids.map(async (id) => (pools[id] = PB[id === "EPL" || id === "LALIGA" ? "fromSoccer" : "fromPicksFile"]((raw[id] = await file(FILES[id]))))));
+    // v0.21.52 Rate my bet: every open bet for the Kalshi sports (their menu files), the soccer legs as they are.
+    const MENUS = { NFL: "model/nfl_menu_results.json", NBA: "model/nba_menu_results.json", NCAAF: "model/cfb_menu_results.json" };
+    const menuOf = (id) => (MENUS[id] ? PB.loadMenu(MENUS[id], raw[id]) : Promise.resolve(pools[id]));
     const field = el("label", "Sports ", $("td-builder"), "td-pick");
     const pick = el("select", null, field);
     for (const [v, t] of [["", "All sports"], ...SPORTS.filter((s) => FILES[s.id]).map((s) => [s.id, s.label])]) el("option", t, pick).value = v;
-    const b = PB.mount($("td-builder"), { sport: "Today", legs: () => (pick.value ? pools[pick.value] : ids.flatMap((id) => pools[id])), empty: "No bets are priced for that sport right now." });
+    const b = PB.mount($("td-builder"), { sport: "Today", legs: () => (pick.value ? pools[pick.value] : ids.flatMap((id) => pools[id])),
+      menu: () => (pick.value ? menuOf(pick.value) : Promise.all(ids.map(menuOf)).then((m) => m.flat())), empty: "No bets are priced for that sport right now." });
     pick.onchange = () => b.run();
   }
 

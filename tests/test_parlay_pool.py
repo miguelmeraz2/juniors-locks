@@ -48,3 +48,28 @@ def test_market_only_legs_keep_both_sides():
     legs = [_leg('P1', 'yes', 0.26, 0.24, 0.25), _leg('P1', 'no', 0.76, 0.74, 0.75)]
     pool = kalshi.parlay_pool(legs)
     assert sorted((lg['ticker'], lg['side']) for lg in pool) == [('P1', 'no'), ('P1', 'yes')]
+
+
+def test_bet_menu_keeps_every_clean_leg_as_compact_rows(tmp_path):
+    # v0.21.52: Rate my bet lists every contract, both sides, long shots and flagged legs included
+    # (the page warns about them), but not started games, in its own file so the picks file does not grow.
+    legs = [_leg('A', 'yes', 0.40, 0.39, 0.41, url='u1', player='P One'), _leg('A', 'no', 0.61, 0.60, 0.59, url='u1', player='P One'),
+            _leg('cheap', 'yes', 0.05, 0.04, 0.05, url='u1'), _leg('B', 'yes', 0.50, 0.49, 0.5, kind='spread', game='C @ D', game_key='h', url='u2'),
+            _leg('flag', 'yes', 0.50, 0.49, 0.50, flags=['Player listed Out.']), _leg('dust', 'yes', 0.01, 0.01, 0.01),
+            _leg('thin', 'yes', 0.50, 0.49, 0.50, open_interest=5), _leg('A', 'yes', 0.40, 0.39, 0.41)]
+    m = kalshi.bet_menu(legs, 'nba', '2026-12-28T00:00:00+00:00', min_open_interest=50)
+    rows = [dict(zip(m['fields'], r)) for r in m['legs']]
+    assert sorted((r['ticker'], r['side']) for r in rows) == [('A', 'no'), ('A', 'yes'), ('B', 'yes'), ('cheap', 'yes'), ('flag', 'yes'), ('thin', 'yes')]
+    assert {r['ticker']: r['flag'] for r in rows if r['flag']} == {'flag': 'Player listed Out.', 'thin': 'Thin market: few contracts open.'}
+    assert not any(r['ticker'] == 'gone' for r in [dict(zip(m['fields'], x)) for x in kalshi.bet_menu([_leg('gone', 'yes', .5, .49, .5, flags=['started'])], 'nba', 'x')['legs']])
+    assert m['games'] == [['g', 'A @ B', None], ['h', 'C @ D', None]]
+    a = next(r for r in rows if r['ticker'] == 'A' and r['side'] == 'yes')
+    assert a['kind'] == 1 and m['urls'][a['url']] == 'u1' and a['player'] == 'P One' and a['model_prob'] == 0.41
+    assert a['model_alone'] is None  # no model_raw: no model of its own
+    assert kalshi.bet_menu([_leg('M', 'no', 0.4, 0.39, 0.41, model_raw=0.45)], 'nfl', 'x')['legs'][0][-2] == 0.45
+    assert next(r for r in rows if r['ticker'] == 'B')['kind'] == 0
+    out = dict(x=1, bet_menu=m)
+    kalshi.write_menu(out, tmp_path / 'nba_menu_results.json')
+    assert out == dict(x=1)
+    import json
+    assert json.loads((tmp_path / 'nba_menu_results.json').read_text()) == m

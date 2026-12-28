@@ -524,6 +524,7 @@ def build(target: str, snap: dict, p: pd.DataFrame, backtest: dict | None, model
                 model=dict(name=m.get('name', 'NBA Ridge 100 (older model)'), injuries=m.get('injuries'), train_games=m['train_games'], calibration_games=m['calibration_games'],
                            calibration_start=m['calibration_start'], sd_margin=r4(m['sd_margin']), sd_total=r4(m['sd_total']), w=w),
                 backtest=backtest, top_picks=top, leans=kalshi.model_leans(clean, PICK_PRICE, TOP_PICKS), picks=sorted(clean, key=lambda z: -z['edge'])[:30], parlay_pool=kalshi.parlay_pool(clean_all, MIN_OPEN_INTEREST), parlay=parlay,
+                bet_menu=kalshi.bet_menu(legs, 'nba', now_utc().isoformat(timespec='seconds'), MIN_OPEN_INTEREST),
                 games=sorted(games.values(), key=lambda g: (g.get('start') or '', g['home'])), notes=notes,
                 upcoming=[dict(date=a['date'], away=a['away'], home=a['home'], **{k: r4(ahead_f[k0][k]) for k in ('home_score', 'away_score', 'home_win')})
                           for a in ahead if (k0 := (a['date'], a['away'], a['home'])) in ahead_f],
@@ -807,6 +808,7 @@ def main():
     if not (a.snapshot or a.offline):
         (cache / f'nba_kalshi_{target}.json').write_text(json.dumps(snap))
     out = build(target, snap, p, bt, model)
+    kalshi.write_menu(out, a.output.with_name('nba_menu_results.json'))  # every clean leg, for Rate my bet
     tmp = a.output.with_suffix('.tmp'); tmp.write_text(json.dumps(out, indent=1, allow_nan=False)); tmp.replace(a.output)
     print(f"Saved {a.output.name}: {len(out['games'])} games on {target}, {len(out['top_picks'])} model picks, data through {out['data_through']}.")
     pr = out['parlay']

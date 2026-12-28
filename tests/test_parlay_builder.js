@@ -199,4 +199,111 @@ assert.ok(Math.abs(get("B +1.5 maps") - 0.7) < 1e-9);
 assert.ok(Math.abs(get("Goes the full 5 maps") - 0.45) < 1e-9);
 assert.ok(cl.every((l) => l.price === l.prob && !l.priced));
 
+
+// ------------------------------------------------------------- v0.21.52 Rate my bet
+// Legs priced like Kalshi: price = ask + 1¢ fee, chance = the mid (bid 1¢ under the ask).
+const kl = (id, game, ask, extra = {}) => leg(id, game, ask + 0.01, ask - 0.005, Object.assign({ ask, bid: ask - 0.01, market: ask - 0.005 }, extra));
+{
+  // The menu file's rows become legs; picks-file legs it lacks are added; starts come from the menu.
+  const menu = { fields: ["ticker", "side", "label", "kind", "game", "ask", "bid", "fee", "market_prob", "model_prob", "url", "player"],
+    games: [["nfl:1:JACDAL", "JAX @ DAL", "2026-12-28T01:20:00+00:00"]], urls: ["https://kalshi.com/x"],
+    legs: [["W50", "yes", "Parker Washington: 50+ receiving yards", 1, 0, 0.6, 0.59, 0.017, 0.595, 0.6, 0, "Parker Washington"]] };
+  const m = PB.fromMenu(menu, { parlay_pool: [{ ticker: "ML", side: "yes", label: "Jacksonville wins", game: "JAX @ DAL", game_key: "nfl:1:JACDAL", kind: "moneyline", ask: 0.63, bid: 0.62, cost: 0.647, model_prob: 0.621, market_prob: 0.625 }] });
+  assert.equal(m.length, 2);
+  const w = m.find((l) => l.id === "W50|yes");
+  assert.equal(w.kind, "prop");
+  assert.equal(w.group, "nfl:1:JACDAL");
+  assert.equal(w.start, Date.parse("2026-12-28T01:20:00Z"));
+  assert.ok(Math.abs(w.price - 0.617) < 1e-9);
+  assert.equal(w.url, "https://kalshi.com/x");
+  assert.equal(PB.fromMenu(null, { parlay_pool: [] }).length, 0); // no menu file: the picks file's legs
+  assert.equal(PB.words("Nikola Jokić"), "nikola jokic");
+}
+{
+  // Graded against fair odds: our chance x payout. Kalshi's fee and spread make a plain bet a
+  // little worse than fair, so the honest answer for most parlays is "bad" or "close call".
+  const menu = [kl("a", "G1", 0.5), kl("b", "G2", 0.5), kl("c", "G3", 0.5)];
+  let r = PB.rate([menu[0]], menu, { now: NOW });
+  assert.equal(r.grade, "ok", r.headline); // 49.5% for 1/0.51: 97% of fair
+  assert.ok(Math.abs(r.ev - 0.495 / 0.51) < 1e-9);
+  assert.equal(PB.amOf(r.fair), "+102");
+  assert.match(r.headline, /^Close call at −104\. We give it a 50% chance, so it would need to pay \+102 or better\.$/);
+  r = PB.rate([menu[0], menu[1]], menu, { now: NOW });
+  assert.equal(r.grade, "bad"); // 0.94 of fair
+  assert.match(r.call, /^Pass unless your app pays \+308 or more\.$/);
+  // A leg the model likes (55% on a 51¢ cost) makes a good bet.
+  const edge = kl("e", "G4", 0.5, { prob: 0.56 });
+  r = PB.rate([edge], menu.concat(edge), { now: NOW });
+  assert.equal(r.grade, "good");
+  assert.equal(r.call, "Worth a bet at this price.");
+}
+{
+  // The weak leg, and a similar bet that keeps the good leg and swaps the weak one.
+  const menu = [kl("a", "G1", 0.5), kl("b", "G2", 0.5), kl("c", "G3", 0.5, { prob: 0.51 }), kl("weak", "G4", 0.5, { prob: 0.4 })];
+  const r = PB.rate([menu[0], menu[3]], menu, { now: NOW });
+  assert.equal(r.grade, "bad");
+  assert.equal(r.weak.id, "weak");
+  assert.ok(r.suggestion, "a similar bet");
+  assert.deepEqual(r.suggestion.kept.map((l) => l.id), ["a"]);
+  assert.deepEqual(r.suggestion.added.map((l) => l.id), ["c"]);
+  assert.ok(r.suggestion.ev > r.ev * 1.03);
+  assert.match(r.call, /^The swap below is better, but still a pass unless your app pays \+\d+ or more\.$/);
+  // A wide book is called out.
+  const w = PB.rate([kl("wide", "G1", 0.5, { bid: 0.42 })], menu, { now: NOW });
+  assert.ok(w.notes.some((x) => /gap between/.test(x.text)));
+}
+{
+  // Junior's example (Dec 27): Jaguars to win plus Parker Washington 50+ receiving yards, the
+  // only game left. The weak leg is the yards; the swap stays in that game (Jakobi Meyers 25+)
+  // and pays almost the same.
+  const g = "JAX @ DAL";
+  const ml = kl("JAX ML", g, 0.62, { kind: "game", prob: 0.61, alone: 0.57 });
+  const yds = kl("Washington 50+", g, 0.74, { kind: "prop", prob: 0.73, alone: 0.64, player: "Parker Washington" });
+  const meyers = kl("Meyers 25+", g, 0.76, { kind: "prop", prob: 0.78, alone: 0.8, player: "Jakobi Meyers" });
+  const others = [kl("Washington 40+", g, 0.85, { kind: "prop", prob: 0.84 }), kl("DAL total", g, 0.5, { kind: "game", prob: 0.49 })];
+  const r = PB.rate([ml, yds], [ml, yds, meyers, ...others], { now: NOW });
+  assert.equal(r.sameGame, true);
+  assert.equal(r.grade, "bad");
+  assert.equal(r.weak.id, "Washington 50+");
+  assert.ok(Math.abs(r.alone - 0.57 * 0.64) < 1e-9);
+  assert.ok(r.notes.some((x) => /same game \(JAX @ DAL\)/.test(x.text)));
+  assert.ok(r.suggestion, "a swap within the game");
+  assert.deepEqual(r.suggestion.kept.map((l) => l.id), ["JAX ML"]);
+  assert.deepEqual(r.suggestion.added.map((l) => l.id), ["Meyers 25+"]);
+  assert.ok(r.suggestion.decimal < r.decimal && r.suggestion.decimal >= 1 + (r.decimal - 1) * 0.95, "almost the same payout");
+  assert.equal(r.suggestion.sameGame, true);
+  assert.match(r.call, /still a pass unless your app pays/);
+  // Nothing better open: no suggestion, and the reason.
+  const lone = PB.rate([ml, yds], [ml, yds], { now: NOW });
+  assert.equal(lone.suggestion, null);
+  // A leg the site left out of its picks can be rated (with the reason) but is never suggested.
+  const flagged = kl("Meyers 25+", g, 0.76, { kind: "prop", prob: 0.78, flag: "Model 80% vs Kalshi 75%: gap too large." });
+  const f = PB.rate([ml, yds], [ml, yds, flagged], { now: NOW });
+  assert.equal(f.suggestion, null);
+  const f2 = PB.rate([ml, flagged], [ml, yds, flagged], { now: NOW });
+  assert.ok(f2.notes.some((x) => /left this out of our own picks\. Model 80%/.test(x.text)));
+  assert.notEqual(f2.grade, "good");
+  assert.ok(lone.notes.some((x) => /Only 1 game has open bets/.test(x.text)), JSON.stringify(lone.notes));
+  assert.match(lone.call, /^Pass unless your app pays/);
+}
+{
+  // Long shots, near-certain legs, both sides of one bet, and started games.
+  const shot = kl("shot", "G1", 0.08);
+  const menu = [shot, kl("p", "G2", 0.28), kl("q", "G3", 0.29), kl("r", "G4", 0.27)];
+  let r = PB.rate([shot], menu, { now: NOW });
+  assert.equal(r.grade, "bad");
+  assert.ok(r.notes.some((x) => /long shot at 8¢/.test(x.text)));
+  assert.ok(r.suggestion && r.suggestion.more && r.suggestion.legs.length === 2, "no single pays this much in range, so two legs");
+  r = PB.rate([kl("sure", "G1", 0.95, { prob: 0.99 })], menu, { now: NOW });
+  assert.ok(r.notes.some((x) => /raises the payout only/.test(x.text)));
+  assert.notEqual(r.grade, "good");
+  r = PB.rate([kl("T|yes", "G1", 0.5), kl("T|no", "G1", 0.51)], menu, { now: NOW });
+  assert.equal(r.grade, "bad");
+  assert.ok(r.notes.some((x) => /both sides/.test(x.text)));
+  r = PB.rate([kl("late", "G1", 0.5, { start: NOW - 60000 })], menu, { now: NOW });
+  assert.equal(r.grade, "bad");
+  assert.equal(r.headline, "Bad bet: it can’t be placed as it stands.");
+  assert.equal(PB.rate([], menu).error, "Add at least one bet.");
+}
+
 console.log("All parlay builder tests passed.");

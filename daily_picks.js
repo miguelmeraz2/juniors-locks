@@ -235,7 +235,7 @@
       // v0.21.18: everything else on this tab was replaced by the Bet Builder (v0.21.20 name).
       if (window.JLParlayBuilder) {
         const PB = window.JLParlayBuilder;
-        PB.mount(body, { sport: "NFL", legs: () => PB.fromPicksFile(data), empty: "No NFL bets right now." });
+        PB.mount(body, { sport: "NFL", legs: () => PB.fromPicksFile(data), menu: () => PB.loadMenu("model/nfl_menu_results.json", data), empty: "No NFL bets right now." });
       }
     });
   }

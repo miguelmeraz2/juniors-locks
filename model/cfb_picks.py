@@ -545,7 +545,8 @@ def build(snap: dict, target: str, sched: list, cur_lines: dict, results: dict |
                 data=data_info,
                 calibration=None if not cal else dict(games=cal['games'], seasons=cal['seasons'], weights={k: r4(v) for k, v in cal['weights'].items()},
                                                       folds=cal['folds'], resid_sd=cal['resid_sd']),
-                games=games, picks=picks[:40], parlay_pool=kalshi.parlay_pool([lg for lg in clean if lg['date'] == target], LEG_MIN_OI), top_picks=top, leans=top, parlay=parlay, parlay_alt=alt, parlay_note=parlay_note, notes=notes,
+                games=games, picks=picks[:40], parlay_pool=kalshi.parlay_pool([lg for lg in clean if lg['date'] == target], LEG_MIN_OI),
+                bet_menu=kalshi.bet_menu([lg for lg in legs if lg['date'] == target], 'cfb', now.isoformat(timespec='seconds'), LEG_MIN_OI), top_picks=top, leans=top, parlay=parlay, parlay_alt=alt, parlay_note=parlay_note, notes=notes,
                 data_through=(results or {}).get('latest_completed_game'), model=(state or {}).get('model'),
                 settings=dict(pick_price=TOP_PRICE, top_price=TOP_PRICE, parlay_band=PARLAY_BAND, alt_band=ALT_BAND, leg_price=LEG_PRICE, leg_min_oi=LEG_MIN_OI, max_legs=MAX_LEGS),
                 disclaimer='Model estimates, not guarantees. Edges of a few cents are small, and a parlay that pays 2x loses about half the time.')
@@ -722,6 +723,7 @@ def main():
     except (OSError, ValueError):
         ledger = None   # no pick record yet
     out = build(snap, target, sched, cur_lines, results, cal, info, ledger=ledger)
+    kalshi.write_menu(out, a.output.with_name('cfb_menu_results.json'))  # every clean leg, for Rate my bet
     tmp = a.output.with_suffix('.tmp'); tmp.write_text(json.dumps(out, indent=1, allow_nan=False)); tmp.replace(a.output)
     print(f"Saved {a.output}: {len(out['games'])} games from {target}, {len(out['picks'])} picks with an edge, {out['legs_flagged']} legs left out.")
     if out['calibration']:

@@ -191,7 +191,7 @@
         // v0.21.18: everything else on this tab was replaced by the Bet Builder (v0.21.20 name).
         if (window.JLParlayBuilder) {
           const PB = window.JLParlayBuilder;
-          PB.mount(body, { sport, legs: () => PB.fromPicksFile(data), empty: "No " + sport + " bets right now." });
+          PB.mount(body, { sport, legs: () => PB.fromPicksFile(data), menu: o.menu ? () => PB.loadMenu(o.menu, data) : null, empty: "No " + sport + " bets right now." });
         }
       });
     }
@@ -205,6 +205,7 @@
   const NBA = { GS: "GSW", NY: "NYK", NO: "NOP", SA: "SAS", UTAH: "UTA", WSH: "WAS", BK: "BKN", PHO: "PHX" };
   register("NBA", {
     file: "model/nba_picks_results.json",
+    menu: "model/nba_menu_results.json", // v0.21.52: every open bet, for Rate my bet
     details: "nba_kalshi.html",
     code: (a) => NBA[String(a || "").toUpperCase()] || String(a || "").toUpperCase(),
   });
