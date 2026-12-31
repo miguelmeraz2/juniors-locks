@@ -634,7 +634,8 @@ def choose_parlay(clean: list, target: tuple, name: str, about: str):
     price MIN_LEG_PRICE-MAX_LEG_PRICE. With two or more games, one leg per game (independent).
     With a single game left (e.g. Monday night), legs may share the game, one per player plus at
     most one spread/total/moneyline; such legs are linked, so the combined chance is rough.
-    v0.21.54: as many legs as it takes (parlay.py); it was at most 5."""
+    v0.21.54: as many legs as it takes (parlay.py); it was at most 5.
+    v0.21.55: legs with similar odds only."""
     eligible = [lg for lg in clean if lg['sport'] == 'nfl' and lg['edge'] >= EDGE_FLOOR and MIN_LEG_PRICE <= lg['ask'] <= MAX_LEG_PRICE
                 and lg['model_prob'] >= 0.5]
     by_game = defaultdict(list)
@@ -652,7 +653,7 @@ def choose_parlay(clean: list, target: tuple, name: str, about: str):
             f'{MIN_LEG_PRICE:.2f}-{MAX_LEG_PRICE:.2f} with {MIN_OPEN_INTEREST}+ contracts open; '
             + ('one game left, so legs share it: one per player and at most one spread/total/winner leg; '
                if same_game else 'one leg per game; ')
-            + f'payout {target[0]:.2f}-{target[1]:.2f}x. Among those, the set most likely to hit.')
+            + f'payout {target[0]:.2f}-{target[1]:.2f}x, legs with similar odds. Among those, the set most likely to hit.')
     note = ('Only one game is left today, so these legs are from the same game. They are linked (a high-scoring game moves several '
             'of them together), so the combined chance is a rough estimate. Kalshi quotes its own price for a same-game combo: '
             'check it in the app before buying.' if same_game else

@@ -255,6 +255,8 @@
     for (const { sport, r } of best) card(grid, sport, r);
   }
   // Today's parlay, or a line that says there isn't one (parlay_card.js draws it).
+  const LEAGUE = { nfl: "NFL", nba: "NBA", cfb: "NCAAF", epl: "EPL", laliga: "La Liga" };
+  // Parlays made until v0.21.54 that were under the usual standard.
   const WEAK = {
     legs: "at least one leg is under our Take it cutoff.",
     any: "today’s picks to win don’t pay about 2x together, so it uses other bets too.",
@@ -281,6 +283,8 @@
     });
     const over = marks.includes("miss") || marks.every((m) => m === "hit");
     const notes = [];
+    const from = Object.entries(p.considered || {}).sort((a, b) => b[1] - a[1]);
+    if (from.length) notes.push("Picked from " + from.reduce((n, x) => n + x[1], 0) + " bets on today’s games (" + from.map(([s, n]) => (LEAGUE[s] || s) + " " + n).join(", ") + "): winners, spreads, totals and props. It stays the same all day.");
     if (p.price_now && Math.abs(p.price_now - p.price_product) >= 0.02) notes.push("The prices are from when we picked it. At the latest ones it pays about " + (1 / p.price_now).toFixed(1) + "x.");
     if (!over && p.changed.length) notes.push("Our pick has changed since: " + p.changed.join(", ") + ". We would skip it now.");
     window.JLParlayCard.draw(box, {

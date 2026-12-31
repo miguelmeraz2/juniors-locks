@@ -43,7 +43,11 @@ assert.deepEqual(r.legs.map((l) => l.id).sort(), ["g1", "g2"]);
 // Matches a brute-force search on random slates, for every target and leg count.
 let seed = 7;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-function brute(legs, target, n, hi) {
+const gap = (legs) => {
+  const w = legs.map((l) => (1 - l.price) / l.price);
+  return Math.max(...w) / Math.min(...w);
+};
+function brute(legs, target, n, hi, most = Infinity) {
   const lo = PB.decOf(target);
   legs = legs.filter((l) => l.ask >= 0.12 && l.ask <= 0.9); // the builder's price range
   const games = [...new Set(legs.map((l) => l.group))];
@@ -52,7 +56,7 @@ function brute(legs, target, n, hi) {
     if (chosen.length === n) {
       const d = chosen.reduce((a, l) => a / l.price, 1);
       const p = chosen.reduce((a, l) => a * l.prob, 1);
-      if (d >= lo - 1e-9 && d <= hi && (!best || p > best)) best = p;
+      if (d >= lo - 1e-9 && d <= hi && (!best || p > best) && gap(chosen) <= most + 1e-9) best = p;
       return;
     }
     if (gi >= games.length || games.length - gi < n - chosen.length) return;
@@ -74,7 +78,12 @@ for (let t = 0; t < 120; t++) {
   const target = ODDS[Math.floor(rnd() * ODDS.length)];
   const n = 1 + Math.floor(rnd() * 5);
   const r = PB.build(slate, { target, n, now: NOW });
-  const b = brute(slate, target, n, PB.hiOf(PB.decOf(target))) || brute(slate, target, n, 1e9);
+  const hi = PB.hiOf(PB.decOf(target));
+  // v0.21.55: legs with similar odds first (1.5 times the profit, then 2), any legs only when there are none.
+  const near = n > 1 ? brute(slate, target, n, hi, 1.5) || brute(slate, target, n, hi, 2) : null;
+  if (near) assert.ok(gap(r.legs) <= 2 + 1e-9 && !r.uneven, "similar odds");
+  else if (n > 1 && !r.error) assert.ok(r.uneven, "says when they aren't");
+  const b = near || brute(slate, target, n, hi) || brute(slate, target, n, 1e9);
   if (b == null) assert.ok(r.error, "expected no parlay");
   else {
     assert.ok(!r.error, r.error);

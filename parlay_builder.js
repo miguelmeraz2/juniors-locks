@@ -78,6 +78,28 @@
     return best;
   }
 
+  // v0.21.55 (junior, Dec 31): a parlay's legs have similar odds, as in model/parlay.py. The best-paying
+  // leg's profit is at most 1.5 times the least-paying one's; if no set does that, at most 2 times.
+  const SIMILAR = [1.5, 2];
+  const profit = (price) => (1 - price) / price;
+  function searchSimilar(groups, n, lo, hi) {
+    const prices = [...new Set(groups.flat().map((l) => l.price))].sort((a, b) => a - b);
+    for (const most of SIMILAR) {
+      let best = null,
+        last = 0;
+      for (const low of prices) {
+        const high = Math.max(...prices.filter((p) => p >= low && profit(low) <= most * profit(p) + 1e-9));
+        if (high <= last) continue; // inside the range before it
+        last = high;
+        const near = groups.map((g) => g.filter((l) => l.price >= low && l.price <= high)).filter((g) => g.length);
+        const s = near.length >= n ? search(near, n, lo, hi) : null;
+        if (s && (!best || s.lp > best.lp)) best = s;
+      }
+      if (best) return best;
+    }
+    return null;
+  }
+
   const inRange = (p) => p >= MIN_PRICE - 1e-9 && p <= MAX_PRICE + 1e-9;
 
   function build(all, opt) {
@@ -109,14 +131,15 @@
           : "No open bets right now" + (kinds === "all" ? "" : " of that type") + ". Every game may have started, or prices aren’t loaded yet.",
       };
     const groups = [...byGroup.values()];
-    const best = search(groups, n, lo, hiOf(lo)) || search(groups, n, lo, 1000);
+    const even = n > 1 ? searchSimilar(groups, n, lo, hiOf(lo)) : null;
+    const best = even || search(groups, n, lo, hiOf(lo)) || search(groups, n, lo, 1000);
     if (!best) return { error: "No " + what + " pays " + amOf(lo) + " or more with the bets open now. " + (n < 5 ? "Try more legs or smaller odds." : "Try smaller odds.") };
     const picked = best.legs.slice().sort((a, b) => (a.start || 0) - (b.start || 0) || b.prob - a.prob);
     const decimal = Math.exp(best.ld);
     const prob = Math.exp(best.lp);
     const market = picked.every((l) => l.market != null) ? picked.reduce((a, l) => a * l.market, 1) : null;
     const closest = decimal > hiOf(lo) + 1e-9; // nothing in today's bets lands near the target
-    return { legs: picked.map(({ lp, ld, ...l }) => l), prob, market, decimal, american: amOf(decimal), target, targetText: amOf(lo), n, pool: legs.length, games: byGroup.size, closest };
+    return { legs: picked.map(({ lp, ld, ...l }) => l), prob, market, decimal, american: amOf(decimal), target, targetText: amOf(lo), n, pool: legs.length, games: byGroup.size, closest, uneven: n > 1 && !even };
   }
 
   // ------------------------------------------------------------- adapters
@@ -674,6 +697,7 @@
           out,
           "picks-note dp-warn",
         );
+      if (r.uneven && !r.closest) el("p", "No " + r.n + " legs with similar odds pay this much right now, so these legs’ odds are further apart.", out, "picks-note dp-warn");
       const sum = el("div", null, out, "dp-sum");
       const stat = (v, k, big) => {
         const d = el("div", null, sum, "dp-stat" + (big ? " dp-big" : ""));
@@ -723,7 +747,7 @@
       act.insertBefore(msg, null);
       el(
         "p",
-        "Picked from " + r.pool + " bets across " + r.games + " games" + (r.n > 1 ? ", one leg per game, so the chances multiply. " : ". ") +
+        "Picked from " + r.pool + " bets across " + r.games + " games" + (r.n > 1 ? ", one leg per game, so the chances multiply. " + (r.uneven ? "" : "The legs have similar odds. ") : ". ") +
           (opts.priced === false
             ? "No sportsbook prices are loaded here, so the odds are the model’s fair odds; a real book will pay less. "
             : "Payout uses each leg’s Kalshi ask plus the taker fee. Prices move: check each leg before you buy. ") +

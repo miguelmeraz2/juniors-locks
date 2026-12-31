@@ -224,7 +224,7 @@ def test_parlay_aims_for_about_2x_one_leg_per_game():
 
 def test_parlay_single_game_left_uses_distinct_players_and_is_marked():
     legs = [_leg('PIT@JAX', 'total', 0.92, 0.93), _leg('PIT@JAX', 'spread', 0.9, 0.92),
-            _leg('PIT@JAX', 'prop', 0.85, 0.86, 'P1'), _leg('PIT@JAX', 'prop', 0.84, 0.85, 'P1'),
+            _leg('PIT@JAX', 'prop', 0.85, 0.86, 'P1'), _leg('PIT@JAX', 'prop', 0.79, 0.80, 'P1'),
             _leg('PIT@JAX', 'prop', 0.7, 0.71, 'P2'), _leg('PIT@JAX', 'prop', 0.8, 0.8, 'P3')]
     p = dp.choose_parlay(legs, dp.PARLAY_TARGET, 'x', 'y')
     assert p and p['same_game'] and 'same game' in p['note']

@@ -1,28 +1,31 @@
-"""v0.21.54 Today's parlay from any of today's games, and the soccer and CDL parlays of the day.
+"""v0.21.55 Today's parlay from any of today's games, and the soccer and CDL parlays of the day.
 
 Runs after game_results.py and the picks files, and reads what they saved. The NFL, NBA and college football
-parlays are made in their own picks files; the search is the same one (parlay.py): the set of legs most likely
-to hit that pays about 2x, with as many legs as it takes, one per game.
+parlays are made in their own picks files; the search is the same one (parlay.py): the set of legs with similar
+odds most likely to hit that pays about 2x, with as many legs as it takes, one per game.
 
-Today: games that start today (Pacific time), none started yet. The first step that finds a parlay is used:
-  usual    our own pick to win on every leg at 44c to 54c together, our model at or above the sport's cutoff (confidence.json)
-  legs     our picks to win that our own model agrees with (50% or higher)
-  any      any bet from any sport: spreads, totals, player props, soccer. Not tested on past games
-"legs" and "any" are marked as below our usual standard. TESTED is how the first two did on past games since
-August 2025 (the project's mixed-parlay folder); up to nine legs gave the same result there as up to four.
-Until v0.21.53 the last step was our picks to win at 25c to 75c together, which hit 3 of 18 and often paid
-nothing like 2x.
+Today: every sport and every kind of bet on games that start today (Pacific time), none started yet, compared
+together: our picks to win that our own model agrees with, and any spread, total, player prop or soccer bet
+Kalshi and our number both favour. Until v0.21.54 only our picks to win were looked at on most days. That left
+out every spread, total and prop, and since the NBA has the most games it was nearly always an NBA parlay.
+  chance  Kalshi's own chance for each leg, moved at most MOST_EDGE towards ours. On past games every kind of leg
+          hit about as often as Kalshi's price said, and none of our larger edges on them has a winning record.
+  mix     sets within MIX of the most likely one are as good as tied (prices are whole cents), so the one from
+          the most sports is taken.
+On past games since August 2025 (our picks to win from three sports, NFL main spreads and NFL props): 54 of 103
+hit, 50% expected, -2.4 units after fees. The rule before it: 46 of 89, 53% expected, -8.2 units. The difference
+is well inside luck. NBA and college spreads, totals and props were not in that test.
 
 Soccer: the next match day's bets, or the next few days' when one day can't make 2x. The chance is Kalshi's
 price nudged a tenth of the way to the goals model, as in the Bet Builder.
 CDL: the team Kalshi favours in each match, once Kalshi has prices. The CDL model isn't used: Kalshi beat it.
 
 A parlay stays for the day, at the price it had when it was picked, so what the page shows is what the
-Pick tracker records and grades. One exception: a below-standard parlay gives way to a usual one that
-turns up before its first game starts. The two have different names, so the tracker counts both.
-Later runs only update today's price and say when our pick on a leg has changed.
+Pick tracker records and grades. Later runs only update today's price and say when our pick on a leg has changed.
+One made by an older rule is made again if none of its games has started; Today's has another name, so the
+tracker counts both.
 
-Reads  game_results.json, confidence.json, the picks files, the soccer and CDL files, mixed_picks_results.json (its own last file)
+Reads  game_results.json, the picks files, the soccer and CDL files, mixed_picks_results.json (its own last file)
 Writes mixed_picks_results.json
 """
 from __future__ import annotations
@@ -31,6 +34,7 @@ import argparse
 import json
 import math
 import sys
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -41,19 +45,20 @@ import parlay as search
 ROOT = Path(__file__).resolve().parent
 OUTPUT = 'mixed_picks_results.json'
 SITE_TZ = ZoneInfo('America/Los_Angeles')
-SPORTS = {'nfl': 'NFL', 'nba': 'NBA', 'cfb': 'NCAAF'}   # game_results.json name -> confidence.json name
+SPORTS = ('nfl', 'nba', 'cfb')      # the sports in game_results.json with a pick to win
 LEG_PRICE = (0.50, 0.92)
 LEG_GAP = 0.05                      # widest bid-ask gap for a leg
 FRESH = timedelta(hours=3)          # a price older than this is not used
 LEAST_OWN = 0.50                    # our own model has to agree with every winner leg, even on a weak day
-STEPS = ('usual', 'legs', 'any')
-TESTED = {'usual': dict(parlays=85, hits=48), 'legs': dict(parlays=22, hits=13), 'any': None}
+RULE = 'all'                        # the step saved with a parlay; older ones are usual, legs, any, payout and thin
+MOST_EDGE = 0.01                    # most our number can move a leg's chance away from Kalshi's when legs are ranked
+MIX = 0.01                          # sets this close in chance count as tied: the most sports wins
 ANY_MIN_OI = 100                    # contracts open, for the legs that aren't our pick to win
 SOCCER_WEIGHT = 0.1                 # as MODEL_WEIGHT in soccer_lines.js
 SOCCER = {'epl': 'Premier League', 'laliga': 'La Liga'}
 PICKS = {'nfl': 'daily_picks_results.json', 'nba': 'nba_picks_results.json', 'cfb': 'cfb_picks_results.json'}
-NAME, WEAK_NAME = 'Today’s parlay', 'Today’s parlay (below our usual standard)'
-NONE = 'No parlay right now. It needs bets from at least two of today’s games that haven’t started and that pay about 2x together.'
+NAME = 'Today’s parlay (all bets)'
+NONE = 'No parlay right now. It needs bets from at least two of today’s games that haven’t started and with similar odds that pay about 2x together.'
 
 
 def now_utc() -> datetime:
@@ -83,7 +88,7 @@ def our_winner(rec: dict) -> dict | None:
     return next((p for p in rec.get('predictions') or [] if p['market'] == 'winner'), None)
 
 
-def leg_for(rec: dict, conf: dict, now: datetime) -> dict | None:
+def leg_for(rec: dict, now: datetime) -> dict | None:
     """Our pick to win as a parlay leg, or None when it does not pass the rule."""
     win, start = our_winner(rec), parse_time(rec.get('kickoff'))
     if rec['sport'] not in SPORTS or not win or not start or start <= now or start.astimezone(SITE_TZ).date() != now.astimezone(SITE_TZ).date():
@@ -91,8 +96,7 @@ def leg_for(rec: dict, conf: dict, now: datetime) -> dict | None:
     seen = parse_time((rec.get('market') or {}).get('lines_at') or rec.get('snapshot_at'))
     quote = (rec.get('winner_quotes') or {}).get(win['side'])
     home_win = (rec.get('model') or {}).get('home_win')
-    cutoff = ((conf.get('sports') or {}).get(SPORTS[rec['sport']]) or {}).get('take_at')
-    if not quote or not seen or now - seen > FRESH or home_win is None or cutoff is None or win.get('model_prob') is None:
+    if not quote or not seen or now - seen > FRESH or home_win is None or win.get('model_prob') is None:
         return None
     own = home_win if win['side'] == 'home' else 1 - home_win
     # Whole percents, as recommend.py compares them.
@@ -103,7 +107,7 @@ def leg_for(rec: dict, conf: dict, now: datetime) -> dict | None:
     return dict(ticker=quote['ticker'], url=quote.get('url'), side='yes', kind='moneyline', label=team + ' to win', sport=rec['sport'],
                 game=f"{rec['away']} @ {rec['home']}", key=rec['key'], team=rec[win['side']], starts=rec['kickoff'],
                 ask=r4(quote['ask']), fee=r4(fee), cost=r4(quote['ask'] + fee), model_prob=r4(win['model_prob']),
-                market_prob=r4((quote['ask'] + quote['bid']) / 2), own=r4(own), strong=round(own * 100) >= round(cutoff * 100))
+                market_prob=r4((quote['ask'] + quote['bid']) / 2), own=r4(own))
 
 
 def is_today(start: datetime | None, now: datetime) -> bool:
@@ -133,7 +137,8 @@ def pool_legs(files: dict, results: dict, now: datetime) -> list[dict]:
             continue
         for x in d.get('parlay_pool') or []:
             rec = games.get((sport, x['game']))
-            if not rec or not usable(x) or x['model_prob'] < 0.5 or (x.get('open_interest') or 0) < ANY_MIN_OI:
+            # Winners come from leg_for, which also asks our own model.
+            if not rec or x['kind'] == 'moneyline' or (x.get('model_raw') or 1) < LEAST_OWN or not usable(x) or x['model_prob'] < 0.5 or (x.get('open_interest') or 0) < ANY_MIN_OI:
                 continue
             win = our_winner(rec)
             if win and kalshi.against_pick(x, rec[win['side']], rec.get(win['side'] + '_name')):
@@ -205,19 +210,19 @@ def order(legs: list[dict]) -> list[dict]:
     return sorted(legs, key=lambda x: (x['starts'], x['ticker']))
 
 
-def choose(winners: list[dict], others: list[dict] = ()) -> tuple[str, list[dict]] | None:
-    """The first step that finds a parlay, and its set most likely to hit."""
-    for step, pool in zip(STEPS, ([x for x in winners if x['strong']], winners, [*winners, *others])):
-        # Our picks to win are ranked by Kalshi's price, as in the test; other bets by our chance.
-        legs = search.choose([dict(x, model_prob=x['ask'], full=x) for x in pool] if step != 'any' else [dict(x, full=x) for x in pool],
-                             search.PRICE if step == 'any' else search.TESTED_PRICE)
-        if legs:
-            return step, order([x['full'] for x in legs])
-    return None
+def chance(x: dict) -> float:
+    """A leg's chance for ranking: Kalshi's, moved at most MOST_EDGE towards ours."""
+    return x['market_prob'] + max(-MOST_EDGE, min(MOST_EDGE, x['model_prob'] - x['market_prob']))
 
 
-def make(step: str, legs: list[dict], at: str) -> dict:
-    return dict(name=NAME if step == 'usual' else WEAK_NAME, step=step, legs=legs, picked_at=at, tested=TESTED[step], **search.numbers(legs))
+def choose(legs: list[dict]) -> list[dict] | None:
+    best = search.choose([dict(x, model_prob=chance(x), full=x) for x in legs], mix=MIX)
+    return best and order([x['full'] for x in best])
+
+
+def make(legs: list[dict], pool: list[dict], at: str) -> dict:
+    """The parlay as saved, with how many bets from each sport it was chosen from."""
+    return dict(name=NAME, step=RULE, legs=legs, picked_at=at, considered=dict(Counter(x['sport'] for x in pool)), **search.numbers(legs))
 
 
 def refresh(parlay: dict, games: dict, now: datetime, quotes: dict | None = None) -> dict:
@@ -237,34 +242,38 @@ def refresh(parlay: dict, games: dict, now: datetime, quotes: dict | None = None
     return out
 
 
+def waiting(parlay: dict, now: datetime) -> bool:
+    return all(parse_time(x['starts']) > now for x in parlay['legs'])
+
+
 def section(name: str, legs: list[dict], old: dict | None, note: str, now: datetime) -> dict:
     """One soccer league's or the CDL's parlay: kept until its first game's day is over."""
     day = lambda s: parse_time(s).astimezone(SITE_TZ).date().isoformat()
     parlay = (old or {}).get('parlay')
-    if not parlay or day(parlay['legs'][0]['starts']) < now.astimezone(SITE_TZ).date().isoformat():
+    over = parlay and day(parlay['legs'][0]['starts']) < now.astimezone(SITE_TZ).date().isoformat()
+    older = parlay and parlay.get('step') != RULE and waiting(parlay, now)   # made before legs had to have similar odds
+    if not parlay or over or older:
         best = search.widen([legs], lambda x: day(x['starts']))
         best = best and order(best)
-        parlay = best and dict(name=name, legs=best, date=day(best[0]['starts']), picked_at=now.isoformat(timespec='seconds'), **search.numbers(best))
+        parlay = best and dict(name=name, step=RULE, legs=best, date=day(best[0]['starts']), picked_at=now.isoformat(timespec='seconds'), **search.numbers(best))
     if parlay:
         parlay = refresh(parlay, {}, now, {(x['ticker'], x['side']): x['ask'] for x in legs})
     return dict(parlay=parlay or None, parlay_note=None if parlay else note)
 
 
-def build(results: dict, conf: dict, old: dict | None, now: datetime | None = None, files: dict | None = None) -> dict:
+def build(results: dict, old: dict | None, now: datetime | None = None, files: dict | None = None) -> dict:
     now, files = now or now_utc(), files or {}
     date, at = now.astimezone(SITE_TZ).date().isoformat(), now.isoformat(timespec='seconds')
     games = {r['key']: r for r in results.get('games') or []}
-    legs = [x for x in (leg_for(r, conf, now) for r in games.values()) if x]
+    legs = [x for x in (leg_for(r, now) for r in games.values()) if x]
     soccer = {k: soccer_legs(k, files.get(k), now) for k in SOCCER}
     others = pool_legs(files, results, now) + [x for v in soccer.values() for x in v]
     parlay = old['parlay'] if old and old.get('date') == date and old.get('parlay') else None
-    if parlay and 'step' not in parlay:   # saved by v0.21.36 or older, which only made usual ones
-        parlay = dict(parlay, step='usual', tested=TESTED['usual'])
-    waiting = parlay and parlay['step'] != 'usual' and all(parse_time(x['starts']) > now for x in parlay['legs'])
-    if not parlay or waiting:
-        best = choose(legs, [x for x in others if is_today(parse_time(x['starts']), now)])
-        if best and (not parlay or best[0] == 'usual'):
-            parlay = make(*best, at)
+    if not parlay or (parlay.get('step') != RULE and waiting(parlay, now)):
+        everything = legs + [x for x in others if is_today(parse_time(x['starts']), now)]
+        best = choose(everything)
+        if best:
+            parlay = make(best, everything, at)
     was = (old or {}).get('sections') or {}
     sections = {k: section(f'{label} parlay of the day', soccer[k], was.get(k),
                            f'No {label} parlay right now. It needs Kalshi prices on at least two upcoming matches that pay about 2x together.', now)
@@ -273,7 +282,7 @@ def build(results: dict, conf: dict, old: dict | None, now: datetime | None = No
                               'No CDL parlay right now. It appears once Kalshi has prices on at least two matches the same day.', now)
     quotes = {(x['ticker'], x['side']): x['ask'] for x in others}
     return dict(schema_version=1, sport='mixed', generated_at=at, kalshi_retrieved_at=at, date=date, markets_seen=len(games), picks=[], top_picks=[],
-                eligible=sum(x['strong'] for x in legs), parlay=refresh(parlay, games, now, quotes) if parlay else None, parlay_note=None if parlay else NONE,
+                eligible=len(legs), parlay=refresh(parlay, games, now, quotes) if parlay else None, parlay_note=None if parlay else NONE,
                 sections=sections)
 
 
@@ -281,15 +290,15 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--offline', action='store_true', help='accepted for the refresh; this script downloads nothing')
     ap.parse_args(argv)
-    results, conf = read(ROOT / 'game_results.json'), read(ROOT / 'confidence.json')
-    if not results or not conf:
-        print('game_results.json or confidence.json is missing', file=sys.stderr)
+    results = read(ROOT / 'game_results.json')
+    if not results:
+        print('game_results.json is missing', file=sys.stderr)
         return 1
     files = {k: read(ROOT / f) for k, f in {**PICKS, 'epl': 'epl_results.json', 'laliga': 'laliga_results.json', 'cdl': 'cdl_results.json'}.items()}
-    d = build(results, conf, read(ROOT / OUTPUT), files=files)
+    d = build(results, read(ROOT / OUTPUT), files=files)
     (ROOT / OUTPUT).write_text(json.dumps(d, indent=1))
     p = d['parlay']
-    print(f"Today's parlay {d['date']}: {d['eligible']} strong picks; " + (', '.join(x['label'] for x in p['legs']) + f" pays about {p['payout_multiple']:.2f}x ({p['step']})" if p else 'none today'))
+    print(f"Today's parlay {d['date']}: " + (', '.join(x['label'] for x in p['legs']) + f" pays about {p['payout_multiple']:.2f}x, from {sum((p.get('considered') or {}).values())} bets" if p else 'none today'))
     for k, v in d['sections'].items():
         print(f"{k}: " + (', '.join(x['label'] for x in v['parlay']['legs']) if v['parlay'] else v['parlay_note']))
     return 0
