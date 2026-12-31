@@ -619,7 +619,7 @@ def make_parlay(legs: list, band: tuple, name: str, about: str) -> dict | None:
                 target_multiple=round(1 / np.mean(band), 1),
                 rule=f'One leg per game, each with the model above the Kalshi price plus fee (or at most {-EDGE_FLOOR * 100:.0f}c short of it when no such set exists), each priced '
                      f'{LEG_PRICE[0]:.2f}-{LEG_PRICE[1]:.2f} with {LEG_MIN_OI}+ contracts open and no data flags; combined price '
-                     f'{band[0]:.2f}-{band[1]:.2f}. Among those, the set most likely to hit.',
+                     f'{band[0]:.2f}-{band[1]:.2f}, legs with similar odds. Among those, the set most likely to hit.',
                 note='Combined chance assumes the games are independent. Kalshi quotes its own combo price, which can differ from '
                      'the product of single prices: check it in the app before buying.')
 

@@ -135,6 +135,9 @@ def test_props_are_never_best_and_parlays_follow_the_games():
     tested = dict(hits=48, parlays=85)
     assert R.parlay_row('mixed', dict(legs=[ours], step='usual', tested=tested), games)['call'] == 'lean'
     assert R.parlay_row('mixed', dict(legs=[ours], step='thin', tested=tested), games)['call'] == 'pass'
+    # v0.21.55: Today's parlay from every kind of bet is rated on its price, like the others.
+    assert R.parlay_row('mixed', dict(legs=[ours], step='all', ev_per_dollar=-0.05), games)['call'] == 'pass'
+    assert R.parlay_row('mixed', dict(legs=[ours], step='all', ev_per_dollar=0.02), games)['call'] == 'lean'
     assert R.parlay_row('nfl', dict(legs=[ours], ev_per_dollar=0.02), games)['call'] == 'lean'
     assert 'against our pick' in R.parlay_row('nfl', dict(legs=[ours, other], ev_per_dollar=0.02), games)['reason']
     assert R.parlay_row('nfl', None, games) is None

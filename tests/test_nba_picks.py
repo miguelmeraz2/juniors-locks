@@ -157,7 +157,7 @@ def test_consensus_parlay_only_uses_agreed_main_lines():
         lg = _leg(game, ask, mid)
         lg.update(model_raw=raw, market_prob=mid, main=main)
         return lg
-    legs = [leg('a', .80, .84, .79), leg('b', .62, .70, .61), leg('c', .64, .90, .63),  # c: model 27 pts away
+    legs = [leg('a', .74, .80, .73), leg('b', .67, .70, .66), leg('c', .64, .90, .63),  # c: model 27 pts away
             leg('d', .70, .40, .69), leg('e', .70, .75, .69, main=False)]
     p = npk.choose_parlay(legs, 'consensus')
     assert p and p['mode'] == 'consensus'

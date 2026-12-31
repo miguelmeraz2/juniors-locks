@@ -269,7 +269,7 @@ POOL_MAX_SPREAD = 0.06
 POOL_BAND = 0.05        # price bands per game, so the pool covers cheap and expensive legs alike
 POOL_PER_BAND = 2       # legs kept per game and price band
 POOL_KEYS = ('ticker', 'url', 'side', 'label', 'kind', 'stat', 'sport', 'game', 'game_key', 'player', 'team', 'strike',
-             'starts', 'occurs', 'ask', 'bid', 'fee', 'cost', 'market_prob', 'model_prob', 'open_interest')
+             'starts', 'occurs', 'ask', 'bid', 'fee', 'cost', 'market_prob', 'model_prob', 'model_raw', 'open_interest')
 
 
 # v0.21.52: every open leg, for "Rate my bet" in the Bet Builder, where the user picks their own

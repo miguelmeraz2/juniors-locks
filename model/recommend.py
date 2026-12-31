@@ -25,7 +25,8 @@ Three different chances appear on a game, and they are not the same thing:
                A team can be 73% to win and still only 45% to win by 5 or more.
 
 Player props get the same three words, but none can be a Best Pick: no prop test has passed.
-A parlay is a Lean when it follows a rule with a record, otherwise a Pass.
+A parlay is a Lean when our chance beats its price after fees, otherwise a Pass. (Today's own picks-to-win rule,
+used until v0.21.54, was a Lean for its past record.)
 
 The bet on a game doesn't change once it is set (game_results.py; for soccer and CDL, from a day before
 the start). Its price does, and the result with it. A game that has started keeps its last pregame row for
@@ -362,7 +363,7 @@ def parlay_row(name: str, p: dict | None, games: dict) -> dict | None:
     t = p.get('tested') or {}
     if name == 'mixed' and p.get('step') == 'usual':
         return dict(call=LEAN, reason=f"{t.get('hits')} of {t.get('parlays')} past parlays picked this way hit, about break-even after fees.")
-    if name == 'mixed':
+    if name == 'mixed' and p.get('step') in ('legs', 'any', 'payout', 'thin'):   # made until v0.21.54
         return dict(call=PASS, reason='It’s below our usual standard, so we would skip it.')
     if (p.get('ev_per_dollar') or 0) > 0:
         return dict(call=LEAN, reason='Our numbers are a little better than the price, but these parlays have no winning record yet.')

@@ -362,7 +362,7 @@ def choose_parlay(legs: list[dict], mode: str = 'edge'):
                 rule=(f'One leg per game; every leg beats Kalshi ask + fee' if mode == 'edge' else
                       'Any NBA bets Kalshi favours, player props included; ' + ('one game left, so the legs share it' if same_game else 'one leg per game') if mode == 'any' else
                       f'One leg per game; every leg favoured by both Kalshi and the model, within {AGREE_GAP * 100:.0f} points of each other')
-                     + f'; leg price {lo:.2f}-{hi:.2f}; payout {PARLAY_TARGET[0]:.1f}-{PARLAY_TARGET[1]:.1f}x; the combination most likely to hit.',
+                     + f'; leg price {lo:.2f}-{hi:.2f}; payout {PARLAY_TARGET[0]:.1f}-{PARLAY_TARGET[1]:.1f}x; legs with similar odds; the combination most likely to hit.',
                 note=('These legs are from the same game and move together, so the combined chance is rough. ' if same_game else 'Combined chance assumes the games are independent. ') + 'Kalshi prices a combo with its own quote; check it in the app.')
 
 
