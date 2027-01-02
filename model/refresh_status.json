@@ -1,0 +1,471 @@
+{
+  "jobs": {
+    "nfl-team": {
+      "state": "completed",
+      "attempted_at": "2027-01-02T13:06:01.963978+00:00",
+      "last_success": "2027-01-02T13:06:26.209331+00:00",
+      "summary": {
+        "data_through": "2026-12-31",
+        "games": null,
+        "historical_test_games": 272
+      },
+      "error": null
+    },
+    "nfl-players": {
+      "state": "completed",
+      "attempted_at": "2027-01-02T13:06:26.211409+00:00",
+      "last_success": "2027-01-02T13:06:29.142105+00:00",
+      "summary": {
+        "records": 23429,
+        "profiles": 987,
+        "coverage": [
+          {
+            "season": 2023,
+            "records": 5906,
+            "latest_week": 18
+          },
+          {
+            "season": 2024,
+            "records": 5947,
+            "latest_week": 18
+          },
+          {
+            "season": 2025,
+            "records": 6112,
+            "latest_week": 18
+          },
+          {
+            "season": 2026,
+            "records": 5464,
+            "latest_week": 17
+          }
+        ],
+        "previous_team_records_excluded": 0,
+        "added_records": 0,
+        "missing_records": 0,
+        "coverage_check": "individual identifiers",
+        "data_through": "2026 week 17"
+      },
+      "error": null
+    },
+    "nfl-player-forecast": {
+      "state": "completed",
+      "attempted_at": "2027-01-02T13:06:49.705877+00:00",
+      "last_success": "2027-01-02T13:06:52.391971+00:00",
+      "summary": {
+        "profiles": 833,
+        "metrics": [
+          "passing_yards",
+          "rushing_yards",
+          "receiving_yards",
+          "receiving_yards",
+          "receiving_yards",
+          "receptions",
+          "receptions",
+          "receptions"
+        ],
+        "data_through": "2026 week 17"
+      },
+      "error": null
+    },
+    "nba-team": {
+      "state": "completed",
+      "attempted_at": "2027-01-02T13:06:52.394011+00:00",
+      "last_success": "2027-01-02T13:07:17.328850+00:00",
+      "summary": {
+        "data_through": "2026-12-31",
+        "games": 4195,
+        "historical_test_games": null
+      },
+      "error": null
+    },
+    "nba-players": {
+      "state": "completed",
+      "attempted_at": "2027-01-02T13:07:17.330533+00:00",
+      "last_success": "2027-01-02T13:07:22.565725+00:00",
+      "summary": {
+        "records": 90490,
+        "profiles": 871,
+        "coverage": [
+          {
+            "season": 2024,
+            "records": 26401,
+            "games": 1230,
+            "latest_date": "2024-04-14"
+          },
+          {
+            "season": 2025,
+            "records": 26306,
+            "games": 1230,
+            "latest_date": "2025-04-13"
+          },
+          {
+            "season": 2026,
+            "records": 26651,
+            "games": 1230,
+            "latest_date": "2026-04-12"
+          },
+          {
+            "season": 2027,
+            "records": 11132,
+            "games": 505,
+            "latest_date": "2026-12-31"
+          }
+        ],
+        "previous_team_records_excluded": 0,
+        "added_records": 0,
+        "missing_records": 0,
+        "coverage_check": "individual identifiers",
+        "data_through": "2026-12-31"
+      },
+      "error": null
+    },
+    "nba-player-forecast": {
+      "state": "completed",
+      "attempted_at": "2027-01-02T13:07:22.568990+00:00",
+      "last_success": "2027-01-02T13:08:07.401197+00:00",
+      "summary": {
+        "data_through": "2026-12-31",
+        "active_players": 460,
+        "models": {
+          "pts": "Ridge",
+          "reb": "Ridge",
+          "ast": "Ridge",
+          "fg3m": "EWMA",
+          "stl": "Ridge",
+          "blk": "Minutes x rate x opponent",
+          "min": "Ridge"
+        }
+      },
+      "error": null
+    },
+    "cfb-team": {
+      "state": "completed",
+      "attempted_at": "2027-01-02T13:08:13.402360+00:00",
+      "error": null,
+      "last_success": "2027-01-02T13:08:19.845164+00:00",
+      "summary": {
+        "data_through": "2026-12-12",
+        "games": 3773,
+        "historical_test_games": null
+      }
+    },
+    "cfb-players": {
+      "state": "completed",
+      "attempted_at": "2027-01-02T13:08:19.846862+00:00",
+      "error": null,
+      "last_success": "2027-01-02T13:08:24.778075+00:00",
+      "summary": {
+        "records": 62701,
+        "profiles": 6058,
+        "coverage": [
+          {
+            "season": 2023,
+            "latest_date": "2023-12-09",
+            "records": 15361,
+            "expected_games": 750,
+            "matched_games": 750,
+            "games_with_offensive_stats": 750
+          },
+          {
+            "season": 2024,
+            "latest_date": "2024-12-14",
+            "records": 15411,
+            "expected_games": 752,
+            "matched_games": 752,
+            "games_with_offensive_stats": 752
+          },
+          {
+            "season": 2025,
+            "latest_date": "2025-12-13",
+            "records": 15889,
+            "expected_games": 762,
+            "matched_games": 762,
+            "games_with_offensive_stats": 762
+          },
+          {
+            "season": 2026,
+            "latest_date": "2026-12-12",
+            "records": 16040,
+            "expected_games": 775,
+            "matched_games": 775,
+            "games_with_offensive_stats": 775
+          }
+        ],
+        "previous_team_records_excluded": 0,
+        "added_records": 0,
+        "missing_records": 0,
+        "coverage_check": "individual identifiers",
+        "data_through": "2026-12-12"
+      }
+    },
+    "cdl-team": {
+      "state": "completed",
+      "attempted_at": "2027-01-02T13:08:24.781504+00:00",
+      "error": null,
+      "last_success": "2027-01-02T13:08:42.057115+00:00",
+      "summary": {
+        "data_through": "2026-12-13T23:30:00Z",
+        "matches": 1417,
+        "maps": 5649,
+        "model": "Mode Elo + margin",
+        "upcoming": 42
+      }
+    },
+    "picks-daily": {
+      "state": "completed",
+      "attempted_at": "2027-01-02T17:00:07.897610+00:00",
+      "last_success": "2027-01-02T17:00:19.410624+00:00",
+      "summary": {
+        "date": "2027-01-02",
+        "markets_seen": 678,
+        "picks": 40,
+        "parlay_legs": 2,
+        "data_through": "2027-01-02T17:00:11+00:00"
+      },
+      "error": null
+    },
+    "picks-cfb": {
+      "state": "completed",
+      "attempted_at": "2027-01-02T17:00:19.464531+00:00",
+      "last_success": "2027-01-02T17:00:22.300207+00:00",
+      "summary": {
+        "date": "2027-01-02",
+        "markets_seen": 207,
+        "picks": 40,
+        "parlay_legs": 2,
+        "data_through": "2026-12-12"
+      },
+      "error": null
+    },
+    "picks-nba": {
+      "state": "completed",
+      "attempted_at": "2027-01-02T17:00:22.348552+00:00",
+      "last_success": "2027-01-02T17:01:09.059540+00:00",
+      "summary": {
+        "date": "2027-01-02",
+        "markets_seen": 2773,
+        "picks": 30,
+        "parlay_legs": 2,
+        "data_through": "2027-01-01"
+      },
+      "error": null
+    },
+    "picks-tracker": {
+      "state": "completed",
+      "attempted_at": "2027-01-02T17:01:11.858459+00:00",
+      "last_success": "2027-01-02T17:01:47.955883+00:00",
+      "summary": {
+        "picks": 1061,
+        "new": 1,
+        "settled": 166,
+        "won": 76,
+        "lost": 90,
+        "open_moves": 59,
+        "data_through": "2027-01-02T17:01:11+00:00"
+      },
+      "error": null
+    },
+    "picks-results": {
+      "state": "completed",
+      "attempted_at": "2027-01-02T17:01:09.117532+00:00",
+      "last_success": "2027-01-02T17:01:09.425489+00:00",
+      "summary": {
+        "games": 233,
+        "new": 0,
+        "hit": 379,
+        "miss": 262,
+        "push": 2,
+        "pending": 54,
+        "errors": 0,
+        "data_through": "2027-01-02T17:01:09+00:00"
+      },
+      "error": null
+    },
+    "nba-injuries": {
+      "state": "completed",
+      "attempted_at": "2027-01-02T16:58:52.047391+00:00",
+      "last_success": "2027-01-02T16:58:52.701652+00:00",
+      "summary": {
+        "teams": 30,
+        "players": 133,
+        "data_through": "2027-01-02T16:58:52+00:00"
+      },
+      "error": null
+    },
+    "cdl-paper": {
+      "state": "completed",
+      "attempted_at": "2027-01-02T13:08:42.624462+00:00",
+      "last_success": "2027-01-02T13:08:45.208425+00:00",
+      "summary": {
+        "scored": 2,
+        "skipped": 2,
+        "verdict": "waiting",
+        "bets": 3,
+        "data_through": "2027-01-02T13:08:45.167374+00:00"
+      },
+      "error": null
+    },
+    "laliga-team": {
+      "state": "completed",
+      "attempted_at": "2027-01-02T16:59:00.386350+00:00",
+      "last_success": "2027-01-02T16:59:32.439188+00:00",
+      "summary": {
+        "data_through": "2027-01-02",
+        "games": 1291,
+        "upcoming": 24,
+        "logloss": 0.9546,
+        "errors": 1
+      },
+      "error": null
+    },
+    "epl-team": {
+      "state": "completed",
+      "attempted_at": "2027-01-02T16:59:32.499340+00:00",
+      "last_success": "2027-01-02T17:00:04.098153+00:00",
+      "summary": {
+        "data_through": "2027-01-02",
+        "games": 1291,
+        "upcoming": 27,
+        "logloss": 1.0003,
+        "errors": 0
+      },
+      "error": null
+    },
+    "picks-mixed": {
+      "state": "completed",
+      "attempted_at": "2027-01-02T17:01:09.487867+00:00",
+      "last_success": "2027-01-02T17:01:09.611621+00:00",
+      "summary": {
+        "date": "2027-01-02",
+        "markets_seen": 233,
+        "picks": 0,
+        "parlay_legs": 5,
+        "data_through": "2027-01-02T17:01:09+00:00"
+      },
+      "error": null
+    },
+    "nfl-yards": {
+      "state": "completed",
+      "attempted_at": "2027-01-02T13:06:29.250182+00:00",
+      "last_success": "2027-01-02T13:06:49.704081+00:00",
+      "summary": {
+        "season": 2026,
+        "week": 17,
+        "data_through": "2026 week 17",
+        "projects": "2026 week 17",
+        "projections": {
+          "rushing_yards": 130,
+          "passing_yards": 26,
+          "receiving_yards": 345,
+          "receptions": 248
+        }
+      },
+      "error": null
+    },
+    "nba-open-picks": {
+      "state": "completed",
+      "attempted_at": "2027-01-02T16:58:58.688625+00:00",
+      "last_success": "2027-01-02T16:59:00.138355+00:00",
+      "summary": {
+        "games": 82,
+        "picks": 44,
+        "priced": 25,
+        "errors": 0,
+        "data_through": "2027-01-02T16:58:58+00:00"
+      },
+      "error": null
+    },
+    "nba-lineup-projections": {
+      "state": "completed",
+      "attempted_at": "2027-01-02T16:58:52.750451+00:00",
+      "last_success": "2027-01-02T16:58:58.443171+00:00",
+      "summary": {
+        "data_through": "2027-01-01",
+        "games": 18,
+        "players": 508,
+        "injury_report": "2027-01-02T11:45:00-05:00",
+        "trained_at": "2027-01-01T05:13:33+00:00"
+      },
+      "error": null
+    },
+    "nba-early-picks": {
+      "state": "completed",
+      "attempted_at": "2027-01-02T16:59:00.186895+00:00",
+      "last_success": "2027-01-02T16:59:00.336160+00:00",
+      "summary": {
+        "games": 43,
+        "picks": 789,
+        "graded": 745,
+        "errors": 0,
+        "data_through": "2027-01-02T16:59:00+00:00"
+      },
+      "error": null
+    },
+    "kalshi-prices": {
+      "state": "completed",
+      "attempted_at": "2027-01-02T17:00:04.170203+00:00",
+      "last_success": "2027-01-02T17:00:07.843926+00:00",
+      "summary": {
+        "games": 83,
+        "with_prices": 54,
+        "prices": 2444,
+        "errors": 0,
+        "unmatched": 2,
+        "data_through": "2027-01-02T17:00:07+00:00"
+      },
+      "error": null
+    },
+    "picks-data-check": {
+      "state": "completed",
+      "attempted_at": "2027-01-02T17:01:09.660412+00:00",
+      "last_success": "2027-01-02T17:01:11.502675+00:00",
+      "summary": {
+        "data_through": "2027-01-02T17:01:10+00:00",
+        "blocked_sports": [],
+        "blocked_games": 0,
+        "warnings": 1
+      },
+      "error": null
+    },
+    "picks-recommend": {
+      "state": "completed",
+      "attempted_at": "2027-01-02T17:01:11.585645+00:00",
+      "last_success": "2027-01-02T17:01:11.804244+00:00",
+      "summary": {
+        "best": 1,
+        "lean": 12,
+        "pass": 95,
+        "data_through": "2027-01-02T17:01:11+00:00"
+      },
+      "error": null
+    },
+    "picks-calls": {
+      "state": "completed",
+      "attempted_at": "2027-01-02T17:01:48.063077+00:00",
+      "last_success": "2027-01-02T17:02:03.667964+00:00",
+      "summary": {
+        "games_and_props": 228,
+        "new": 0,
+        "forecasts": 110,
+        "data_through": "2027-01-02T17:01:48+00:00"
+      },
+      "error": null
+    },
+    "picks-performance": {
+      "state": "completed",
+      "attempted_at": "2027-01-02T17:02:03.721033+00:00",
+      "last_success": "2027-01-02T17:02:03.927948+00:00",
+      "summary": {
+        "won": 76,
+        "lost": 90,
+        "push": 0,
+        "pending": 1,
+        "data_through": "2027-01-02T17:02:03+00:00"
+      },
+      "error": null
+    }
+  },
+  "started_at": "2027-01-02T17:02:03.720082+00:00",
+  "finished_at": "2027-01-02T17:02:03.930083+00:00"
+}
